@@ -24,9 +24,12 @@ made it.
 ## The layers, in order
 
 1. Money. Who funds Congress. (The whole job today.)
-2. Election outcomes.
-3. Perception: polling and ads.
-4. Behavior in session: votes, bills, priorities.
+2. Behavior in session: votes, bills, priorities. What they do with
+   the power the money helps buy. This comes second, before
+   everything else, because the point of following the money is
+   seeing what it gets.
+3. Election outcomes.
+4. Perception: polling and ads.
 5. Promises vs. reality.
 6. The voter guide that brings it together.
 
