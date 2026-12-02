@@ -14,5 +14,8 @@ principles, and how it gets built. These are the working rules.
 - **Code explains itself.** Small functions, names that say what a
   thing is. Comments only for what the code cannot show: an FEC
   quirk, a decision and who made it.
+- **Use the language best suited to the task.** This repo is not
+  Python-only. Whatever the language, the least code that does the
+  job correctly wins.
 - **Nothing merges and nothing goes public without Craig's
   go-ahead.** If a step is blocked, say what blocked it and stop.
