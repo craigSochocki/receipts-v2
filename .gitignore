@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.duckdb
+data/store/
+.DS_Store

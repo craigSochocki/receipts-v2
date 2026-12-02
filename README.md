@@ -1,0 +1,21 @@
+# The Receipts v2
+
+Every person in Congress, and the money behind them, from FEC filings.
+A voter guide for 2028, built one layer at a time.
+
+**[VISION.md](VISION.md) is the one document that explains this
+project**: what it is, why it is being rebuilt, the principles, and
+how it gets built. Read it first.
+
+## Status
+
+Skeleton. No code yet. The build starts with one FEC file reader,
+then the roster, then one money class at a time, each diffed against
+v1 (github.com/craigSochocki/the-receipts), which stays live as the
+oracle until v2 matches it.
+
+## Rules for working here
+
+See [AGENTS.md](AGENTS.md). The short version: one change per commit,
+small pull requests, FEC filings are the source of truth, and no
+difference from v1 is ever tuned away.
