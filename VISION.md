@@ -63,10 +63,11 @@ really well before doing more.
   honestly show today and grows as modules land, so the app can be
   watched evolving. A section with no data yet says so; nothing is
   ever mocked or filled in.
-- While v2 is built, v1 is the oracle. Same pinned FEC snapshot in,
-  same dataset out. Every difference between v2's output and v1's is
-  either a v2 bug or a change Craig approves in writing. A difference
-  is never tuned away to make a check pass.
+- While v2 is built, v1 is the reference. Same pinned FEC snapshot
+  in, and v2's output is compared against v1's. A difference is a
+  question, answered by going back to the filings: sometimes v1 is
+  right, sometimes v2 is. A difference is never tuned away to make
+  a check pass.
 - Layer 1 is done when the diff against v1 is zero unexplained
   differences and the code is small enough to read in one sitting.
   Only then does the site move to v2, and only then does layer 2

@@ -13,7 +13,7 @@ The site is live at https://craigsochocki.github.io/receipts-v2/ —
 today it is only the intro page. No data code yet. The build starts
 with one FEC file reader, then the roster, then one money class at
 a time, each diffed against v1 (github.com/craigSochocki/the-receipts),
-which stays live as the oracle until v2 matches it.
+which stays live as the reference while v2 is built.
 
 ## Rules for working here
 
