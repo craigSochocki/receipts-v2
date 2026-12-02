@@ -41,6 +41,10 @@ really well before doing more.
 - FEC filings are the source of truth. Every figure traces to a
   filing. If two sources disagree, the filing wins and the
   disagreement is written down.
+- The input is the FEC bulk files, pinned to a versioned snapshot
+  for each release: a fixed input is the only kind that can be
+  verified exhaustively. The API never feeds the dataset. It
+  audits it: cross-checks, freshness questions, one-off lookups.
 - Show the evidence, never just the number.
 - Money is exact. Integer cents, never floats. The grain is the
   two-year cycle; a career figure is the sum of its cycles.
