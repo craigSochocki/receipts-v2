@@ -59,6 +59,10 @@ really well before doing more.
 - From scratch, in this repo, one small step at a time. One change
   per commit. A pull request small enough to review in minutes; if
   it grows, it gets split.
+- The site exists from the start. It renders whatever the code can
+  honestly show today and grows as modules land, so the app can be
+  watched evolving. A section with no data yet says so; nothing is
+  ever mocked or filled in.
 - While v2 is built, v1 is the oracle. Same pinned FEC snapshot in,
   same dataset out. Every difference between v2's output and v1's is
   either a v2 bug or a change Craig approves in writing. A difference
