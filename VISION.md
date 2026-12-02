@@ -1,0 +1,71 @@
+# The Receipts v2: Vision
+
+## What this is
+
+The Receipts shows the effect money has on politics, as a voter guide
+for the 2028 elections. It starts with one job: every person in
+Congress, and the money behind them, taken from FEC filings.
+
+## Why a v2
+
+The first version works. Its numbers are verified and public. But it
+was built in layers: a Python pipeline, a from-scratch re-derivation
+when the numbers were questioned, a dbt project on top, and each layer
+stayed. The result does the job, but no one can hold the whole system
+in their head, and code you cannot hold in your head is code you
+cannot trust yourself to change.
+
+V2 is the same job with the least machinery that can do it correctly.
+One codebase, small enough to read in one sitting. Code that explains
+itself: names that say what a thing is, small functions, comments only
+where the code cannot speak, like an FEC quirk or a decision and who
+made it.
+
+## The layers, in order
+
+1. Money. Who funds Congress. (The whole job today.)
+2. Election outcomes.
+3. Perception: polling and ads.
+4. Behavior in session: votes, bills, priorities.
+5. Promises vs. reality.
+6. The voter guide that brings it together.
+
+A layer is finished before the next one starts. Do the current work
+really well before doing more.
+
+## Principles
+
+- FEC filings are the source of truth. Every figure traces to a
+  filing. If two sources disagree, the filing wins and the
+  disagreement is written down.
+- Show the evidence, never just the number.
+- Money is exact. Integer cents, never floats. The grain is the
+  two-year cycle; a career figure is the sum of its cycles.
+- Money types are never blended. Individual, corporate PAC, AIPAC
+  direct and UDP benefit are separate columns with separate names,
+  because they are separate things.
+- A flag is a money fact, not an insult: a member is flagged if they
+  took AIPAC direct money or a UDP benefit. Corporate PAC money is
+  judged by tiers with stated thresholds. Below a threshold is
+  "below threshold", never "clean".
+- Cutoffs differ by data family and are labelled wherever a figure
+  appears. The current cycle is partial, and the site says so.
+
+## How v2 gets built
+
+- From scratch, in this repo, one small step at a time. One change
+  per commit. A pull request small enough to review in minutes; if
+  it grows, it gets split.
+- While v2 is built, v1 is the oracle. Same pinned FEC snapshot in,
+  same dataset out. Every difference between v2's output and v1's is
+  either a v2 bug or a change Craig approves in writing. A difference
+  is never tuned away to make a check pass.
+- Layer 1 is done when the diff against v1 is zero unexplained
+  differences and the code is small enough to read in one sitting.
+  Only then does the site move to v2, and only then does layer 2
+  start.
+
+## Out of scope for now
+
+New layers, user accounts, a social bot, paid hosting, state and
+local races. All of those wait until layer 1 is done, and done well.
