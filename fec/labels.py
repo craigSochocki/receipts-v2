@@ -10,8 +10,12 @@ def label(member: Enum) -> str:
     return " ".join("PAC" if word == "pac" else word.capitalize() for word in words)
 
 
-def race(candidate: Candidate) -> str:
-    text = f"{candidate.state} {label(candidate.office)}"
+def seat(candidate: Candidate) -> str:
+    text = label(candidate.office)
     if candidate.office is Office.HOUSE and candidate.district:
         text += f" {candidate.district}"
     return text
+
+
+def race(candidate: Candidate) -> str:
+    return f"{candidate.state} {seat(candidate)}"
