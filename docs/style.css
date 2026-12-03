@@ -14,10 +14,6 @@ body.wide {
 .lede {
   font-size: 1.2rem;
 }
-.cite {
-  font-size: 0.75em;
-  vertical-align: super;
-}
 .find-candidate {
   display: flex;
   flex-wrap: wrap;

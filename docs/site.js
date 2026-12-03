@@ -12,19 +12,13 @@ function fecCandidateUrl(candidateId) {
   return "https://www.fec.gov/data/candidate/" + candidateId + "/";
 }
 
-function fecCommitteeUrl(committeeId) {
-  return "https://www.fec.gov/data/committee/" + committeeId + "/";
-}
-
-function citeCell(cell, url) {
-  if (!cell.textContent) return;
+function fecLink(url) {
   const link = document.createElement("a");
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener";
-  link.className = "cite";
   link.textContent = "FEC";
-  cell.append(" ", link);
+  return link;
 }
 
 function showUnavailable(tableId) {
