@@ -67,19 +67,19 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 </table>
 <footer>Last updated <span id="updated"></span></footer>
 <script>
-fetch("sources.json")
-  .then(response => response.json())
-  .then(sources => {
-    const body = document.querySelector("#sources tbody");
-    for (const source of sources) {
-      const row = body.insertRow();
-      row.insertCell().textContent = source.source;
-      row.insertCell().textContent = source.rows.toLocaleString("en-US");
-      row.insertCell().textContent = longDate(source.updated);
+function fillTable(tableId, items, cells) {
+  const body = document.querySelector("#" + tableId + " tbody");
+  for (const item of items) {
+    const row = body.insertRow();
+    for (const cell of cells(item)) {
+      row.insertCell().textContent = cell;
     }
-    const latest = sources.map(s => s.updated).sort().at(-1);
-    document.getElementById("updated").textContent = longTimestamp(latest);
-  });
+  }
+}
+
+function number(n) {
+  return n.toLocaleString("en-US");
+}
 
 function longDate(iso) {
   return new Date(iso).toLocaleDateString("en-US",
@@ -91,32 +91,25 @@ function longTimestamp(iso) {
     { year: "numeric", month: "long", day: "numeric",
       hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" });
 }
-</script>
-<script>
+
+fetch("sources.json")
+  .then(response => response.json())
+  .then(sources => {
+    fillTable("sources", sources,
+      s => [s.source, number(s.rows), longDate(s.updated)]);
+    const latest = sources.map(s => s.updated).sort().at(-1);
+    document.getElementById("updated").textContent = longTimestamp(latest);
+  });
+
 fetch("committee_types.json")
   .then(response => response.json())
-  .then(types => {
-    const body = document.querySelector("#committee-types tbody");
-    for (const type of types) {
-      const row = body.insertRow();
-      row.insertCell().textContent = type.type;
-      row.insertCell().textContent = type.committees.toLocaleString("en-US");
-      row.insertCell().textContent = type.description;
-    }
-  });
-</script>
-<script>
+  .then(types => fillTable("committee-types", types,
+    t => [t.type, number(t.committees), t.description]));
+
 fetch("candidates.json")
   .then(response => response.json())
-  .then(offices => {
-    const body = document.querySelector("#candidates tbody");
-    for (const office of offices) {
-      const row = body.insertRow();
-      row.insertCell().textContent = office.office;
-      row.insertCell().textContent = office.in_file.toLocaleString("en-US");
-      row.insertCell().textContent = office.running_2026.toLocaleString("en-US");
-    }
-  });
+  .then(offices => fillTable("candidates", offices,
+    o => [o.office, number(o.in_file), number(o.running_2026)]));
 </script>
 </body>
 </html>
