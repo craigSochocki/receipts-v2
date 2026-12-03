@@ -49,6 +49,14 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 </tbody>
 </table>
 <p><a class="button" href="https://github.com/craigSochocki/receipts-v2/actions/workflows/refresh.yml">Refresh the data</a></p>
+<h2>Committees by type</h2>
+<table id="committee-types">
+<thead>
+<tr><th>Type</th><th>Committees</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
 <footer>Last updated <span id="updated"></span></footer>
 <script>
 fetch("sources.json")
@@ -75,6 +83,19 @@ function longTimestamp(iso) {
     { year: "numeric", month: "long", day: "numeric",
       hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" });
 }
+</script>
+<script>
+fetch("committee_types.json")
+  .then(response => response.json())
+  .then(types => {
+    const body = document.querySelector("#committee-types tbody");
+    for (const type of types) {
+      const row = body.insertRow();
+      row.insertCell().textContent = type.type;
+      row.insertCell().textContent = type.committees.toLocaleString("en-US");
+      row.insertCell().textContent = type.description;
+    }
+  });
 </script>
 </body>
 </html>
