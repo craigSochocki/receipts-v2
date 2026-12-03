@@ -12,6 +12,7 @@ is committed and pushed. A file with no pin yet is pinned fresh.
 """
 
 import hashlib
+import logging
 import shutil
 import subprocess
 import sys
@@ -85,7 +86,7 @@ def refresh(key: str, cycle: int) -> None:
         fresh = download_inner(fec_file, cycle, Path(temp))
         new = fingerprint(fresh)
         if new == old:
-            print(f"{fec_file.title} {cycle}: unchanged ({new[:8]}...)")
+            logging.info(f"{fec_file.title} {cycle}: unchanged ({new[:8]}...)")
             return
         rows = sum(1 for _ in fresh.open("rb"))
         pinned.parent.mkdir(parents=True, exist_ok=True)
@@ -94,14 +95,15 @@ def refresh(key: str, cycle: int) -> None:
     note_path.write_text(source_note(fec_file, cycle, rows, new))
     if old is None:
         message = f"data: pin the {cycle} {fec_file.title.lower()}"
-        print(f"{fec_file.title} {cycle}: pinned fresh ({new[:8]}...)")
+        logging.info(f"{fec_file.title} {cycle}: pinned fresh ({new[:8]}...)")
     else:
         message = f"data: refresh {cycle} {fec_file.title.lower()} ({old[:8]}... -> {new[:8]}...)"
-        print(f"{fec_file.title} {cycle}: changed ({old[:8]}... -> {new[:8]}...)")
+        logging.info(f"{fec_file.title} {cycle}: changed ({old[:8]}... -> {new[:8]}...)")
     commit([pinned, note_path], message)
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     key, cycle = sys.argv[1], int(sys.argv[2])
     refresh(key, cycle)
 
