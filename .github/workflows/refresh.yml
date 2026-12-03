@@ -33,6 +33,7 @@ jobs:
           python3 export_linkages.py
           python3 export_money.py
           python3 export_spotlights.py
+          python3 export_roster.py
       - name: Commit the exports if they changed
         run: |
           git add docs/
