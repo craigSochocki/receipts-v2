@@ -66,7 +66,14 @@ class Committee:
         return self.committee_type is CommitteeType.SUPER_PAC
 
     def is_corporate_pac(self) -> bool:
-        return self.organization_type in (
+        pac_types = (
+            CommitteeType.PAC_QUALIFIED,
+            CommitteeType.PAC_NONQUALIFIED,
+            CommitteeType.HYBRID_PAC_QUALIFIED,
+            CommitteeType.HYBRID_PAC_NONQUALIFIED,
+        )
+        corporate_orgs = (
             OrganizationType.CORPORATION,
             OrganizationType.CORPORATION_WITHOUT_CAPITAL_STOCK,
         )
+        return self.committee_type in pac_types and self.organization_type in corporate_orgs
