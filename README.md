@@ -28,7 +28,7 @@ package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
 
-Next: the pas2 reader, then the roster.
+Next: the site's first money table, then the roster.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
