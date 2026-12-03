@@ -15,13 +15,13 @@ from pathlib import Path
 from fec.candidate import CandidateId
 from fec.committee import CommitteeId
 from fec.linkage import Designation, Linkage
+from fec.rows import read_rows
 
 CANDIDATE, ELECTION_YEAR, COMMITTEE, DESIGNATION, LINKAGE_ID = 0, 1, 3, 5, 6
 
 
 def read_linkages(path: Path) -> list[Linkage]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [to_linkage(line.split("|")) for line in lines if line]
+    return [to_linkage(fields) for fields in read_rows(path)]
 
 
 def to_linkage(fields: list[str]) -> Linkage:

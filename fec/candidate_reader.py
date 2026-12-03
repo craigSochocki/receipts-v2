@@ -8,13 +8,13 @@ file that changes.
 from pathlib import Path
 
 from fec.candidate import Candidate, CandidateId, Office
+from fec.rows import read_rows
 
 ID, NAME, PARTY, ELECTION_YEAR, STATE, OFFICE, DISTRICT = 0, 1, 2, 3, 4, 5, 6
 
 
 def read_candidates(path: Path) -> list[Candidate]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [to_candidate(line.split("|")) for line in lines if line]
+    return [to_candidate(fields) for fields in read_rows(path)]
 
 
 def to_candidate(fields: list[str]) -> Candidate:

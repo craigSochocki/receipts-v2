@@ -8,13 +8,13 @@ file that changes.
 from pathlib import Path
 
 from fec.committee import Committee, CommitteeId, CommitteeType
+from fec.rows import read_rows
 
 ID, NAME, TYPE = 0, 1, 9
 
 
 def read_committees(path: Path) -> list[Committee]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [to_committee(line.split("|")) for line in lines if line]
+    return [to_committee(fields) for fields in read_rows(path)]
 
 
 def to_committee(fields: list[str]) -> Committee:
