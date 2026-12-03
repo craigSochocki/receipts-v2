@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 export_sources.py
           python3 export_money.py
+          python3 export_spotlights.py
       - name: Commit the exports if they changed
         run: |
           git add docs/
