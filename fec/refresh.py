@@ -47,10 +47,9 @@ def pinned_fingerprint(source_note: Path) -> str | None:
 
 def download_inner(fec_file: FecFile, cycle: int, folder: Path) -> Path:
     zip_path = folder / fec_file.zip_name(cycle)
-    with urllib.request.urlopen(fec_file.url(cycle)) as response:
-        with zip_path.open("wb") as file:
-            # copyfileobj streams the download to disk in chunks, never whole in memory.
-            shutil.copyfileobj(response, file)
+    with urllib.request.urlopen(fec_file.url(cycle)) as response, zip_path.open("wb") as file:
+        # copyfileobj streams the download to disk in chunks, never whole in memory.
+        shutil.copyfileobj(response, file)
     with zipfile.ZipFile(zip_path) as archive:
         archive.extract(fec_file.inner_name, folder)
     return folder / fec_file.inner_name

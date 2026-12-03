@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "receipts-v2"
+version = "0.1.0"
+description = "The Receipts v2: every person in Congress, and the money behind them, from FEC filings."
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools]
+packages = ["fec"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+ignore = [
+    # The scripts log through the root logger on purpose: one
+    # basicConfig line in main() is the whole logging setup.
+    "LOG015",
+]
