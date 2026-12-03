@@ -17,7 +17,7 @@ different acts and are never added together.</p>
 <summary><h2>Most committee contributions</h2></summary>
 <table id="contributions">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>Total</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -27,7 +27,7 @@ different acts and are never added together.</p>
 <summary><h2>Most independent spending for</h2></summary>
 <table id="ie-for">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>Total</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -37,7 +37,7 @@ different acts and are never added together.</p>
 <summary><h2>Most independent spending against</h2></summary>
 <table id="ie-against">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>Total</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -50,7 +50,7 @@ and money earmarked by individuals and passed through it. The
 two are shown separately and are never added together.</p>
 <table id="aipac">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>AIPAC's own</th><th>Earmarked through AIPAC</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>AIPAC's own</th><th>Earmarked through AIPAC</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -63,7 +63,7 @@ independent: money spent for a candidate is not given to them,
 and money spent against a candidate is spent attacking them.</p>
 <table id="udp">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>For</th><th>Against</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>For</th><th>Against</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -103,7 +103,7 @@ sort the roster by it.</p>
 <div class="table-scroll">
 <table id="roster">
 <thead>
-<tr><th>Candidate</th><th>FEC</th><th>Race</th><th>Party</th><th>Principal committee</th><th>AIPAC</th><th>UDP</th><th>Corporate PAC</th><th>Contributions</th><th>Spending for</th><th>Spending against</th></tr>
+<tr><th>Candidate</th><th>Race</th><th>Party</th><th>Principal committee</th><th>AIPAC</th><th>UDP</th><th>Corporate PAC</th><th>Contributions</th><th>Spending for</th><th>Spending against</th><th>FEC</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -120,23 +120,15 @@ fetch("spotlights.json")
   })
   .then(spotlights => {
     fillTable("contributions", spotlights.contributions,
-      c => [c.name, "", c.race, money(c.total_cents)]);
+      c => [c.name, c.race, money(c.total_cents)]);
     fillTable("ie-for", spotlights.ie_for,
-      c => [c.name, "", c.race, money(c.total_cents)]);
+      c => [c.name, c.race, money(c.total_cents)]);
     fillTable("ie-against", spotlights.ie_against,
-      c => [c.name, "", c.race, money(c.total_cents)]);
+      c => [c.name, c.race, money(c.total_cents)]);
     fillTable("aipac", spotlights.aipac,
-      c => [c.name, "", c.race, money(c.own_cents), money(c.earmarked_cents)]);
+      c => [c.name, c.race, money(c.own_cents), money(c.earmarked_cents)]);
     fillTable("udp", spotlights.udp,
-      c => [c.name, "", c.race, money(c.for_cents), money(c.against_cents)]);
-    for (const [tableId, rows] of Object.entries({
-      "contributions": spotlights.contributions, "ie-for": spotlights.ie_for,
-      "ie-against": spotlights.ie_against, "aipac": spotlights.aipac,
-      "udp": spotlights.udp })) {
-      const body = document.querySelector("#" + tableId + " tbody");
-      rows.forEach((row, i) =>
-        body.rows[i].cells[1].append(fecLink(fecCandidateUrl(row.candidate_id))));
-    }
+      c => [c.name, c.race, money(c.for_cents), money(c.against_cents)]);
   })
   .catch(() => {
     for (const id of ["contributions", "ie-for", "ie-against", "aipac", "udp"]) {
@@ -152,18 +144,18 @@ const udpText = r => {
   return parts.length ? parts.join(" · ") : "—";
 };
 load("roster.json", "roster",
-  r => [r.name, "", r.race, r.party, r.committee || "—",
+  r => [r.name, r.race, r.party, r.committee || "—",
     r.aipac_cents > 0 ? money(r.aipac_cents) : "—", udpText(r),
     r.corporate_pac_cents > 0 ? money(r.corporate_pac_cents) : "—",
-    money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents)],
+    money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents), ""],
   items => {
     const body = document.querySelector("#roster tbody");
-    const textKeys = [r => r.filed_name, r => r.candidate_id, r => r.race,
-      r => r.party, r => r.committee, null, null, null, null, null, null];
-    const numKeys = [null, null, null, null, null,
+    const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
+      null, null, null, null, null, null, r => r.candidate_id];
+    const numKeys = [null, null, null, null,
       r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
       r => r.corporate_pac_cents, r => r.contributions_cents,
-      r => r.ie_for_cents, r => r.ie_against_cents];
+      r => r.ie_for_cents, r => r.ie_against_cents, null];
     items.forEach((item, i) => {
       const row = body.rows[i];
       textKeys.forEach((key, j) => { if (key) row.dataset["c" + j] = key(item); });
@@ -174,12 +166,12 @@ load("roster.json", "roster",
         || item.udp_against_cents > 0 || item.corporate_pac_cents > 0) ? "1" : "";
       row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
         + " " + item.party + " " + item.committee).toLowerCase();
-      row.cells[1].append(fecLink(fecCandidateUrl(item.candidate_id)));
-      if (item.aipac_cents > 0) row.cells[5].classList.add("marked");
+      row.cells[10].append(fecLink(fecCandidateUrl(item.candidate_id)));
+      if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
       if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
-        row.cells[6].classList.add("marked");
+        row.cells[5].classList.add("marked");
       }
-      if (item.corporate_pac_cents > 0) row.cells[7].classList.add("marked");
+      if (item.corporate_pac_cents > 0) row.cells[6].classList.add("marked");
     });
     document.getElementById("count-aipac").textContent =
       items.filter(item => item.aipac_cents > 0).length.toLocaleString("en-US");
