@@ -74,18 +74,14 @@ summary h3 {
 #roster tbody tr:nth-child(even) td:first-child {
   background: #f5f5f5;
 }
-.badge {
+.mark {
   display: inline-block;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  background: #f2c14e;
-  color: #33270a;
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
+  color: #b07c1c;
+  font-size: 0.85rem;
+  line-height: 1;
 }
-.badge + .badge {
-  margin-left: 0.25rem;
+.mark + .mark {
+  margin-left: 0.3rem;
 }
 .roster-controls {
   display: flex;
@@ -190,9 +186,8 @@ tbody tr:nth-child(even) {
   tbody tr:nth-child(even) {
     background: #1e1e1e;
   }
-  .badge {
-    background: #d4a03c;
-    color: #171106;
+  .mark {
+    color: #d4a03c;
   }
   a {
     color: #8ab4f8;

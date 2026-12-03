@@ -89,9 +89,10 @@ independent spending for or against the candidate; spending
 against an opponent is credited to no one. The Corporate PAC
 column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
-corporations without capital stock. The Marks column shows a
-badge for each of those three kinds of money a candidate
-took. A negative figure means
+corporations without capital stock. The Marks column marks a
+candidate for each of those three kinds of money they took:
+● AIPAC, ▲ United Democracy Project, ■ corporate PAC.
+A negative figure means
 refunds and voided transactions in the filings add up to more
 than the money in. Click a column heading to
 sort the roster by it. The roster shows 100 candidates at a
@@ -178,10 +179,13 @@ const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
 const markCount = r => (r.aipac_cents > 0 ? 1 : 0)
   + (r.udp_for_cents > 0 || r.udp_against_cents > 0 ? 1 : 0)
   + (r.corporate_pac_cents > 0 ? 1 : 0);
-const badge = text => {
+const markIcon = (glyph, label) => {
   const span = document.createElement("span");
-  span.className = "badge";
-  span.textContent = text;
+  span.className = "mark";
+  span.textContent = glyph;
+  span.title = label;
+  span.setAttribute("role", "img");
+  span.setAttribute("aria-label", label);
   return span;
 };
 const haystack = r => (r.name + " " + r.filed_name + " " + r.race
@@ -232,11 +236,11 @@ fetch("roster.json")
       slice.forEach((item, i) => {
         const row = body.rows[i];
         const marks = row.cells[1];
-        if (item.aipac_cents > 0) marks.append(badge("AIPAC"));
+        if (item.aipac_cents > 0) marks.append(markIcon("●", "AIPAC"));
         if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
-          marks.append(badge("UDP"));
+          marks.append(markIcon("▲", "United Democracy Project"));
         }
-        if (item.corporate_pac_cents > 0) marks.append(badge("CORP PAC"));
+        if (item.corporate_pac_cents > 0) marks.append(markIcon("■", "Corporate PAC"));
         if (!marks.hasChildNodes()) marks.textContent = "—";
         row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
       });
