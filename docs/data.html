@@ -20,14 +20,12 @@ from.</p>
 </tbody>
 </table>
 <p><a class="button" href="https://github.com/craigSochocki/receipts-v2/actions/workflows/refresh.yml">Refresh the data</a></p>
-<footer>Last updated <span id="updated"></span></footer>
+<footer>Last updated <span id="updated">unknown</span></footer>
 <script src="site.js"></script>
 <script>
-fetch("sources.json")
-  .then(response => response.json())
-  .then(sources => {
-    fillTable("sources", sources,
-      s => [s.source, number(s.rows), longDate(s.updated)]);
+load("sources.json", "sources",
+  s => [s.source, number(s.rows), longDate(s.updated)],
+  sources => {
     const latest = sources.map(s => s.updated).sort().at(-1);
     document.getElementById("updated").textContent = longTimestamp(latest);
   });

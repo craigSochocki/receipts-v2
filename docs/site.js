@@ -8,6 +8,27 @@ function fillTable(tableId, items, cells) {
   }
 }
 
+function showUnavailable(tableId) {
+  const table = document.getElementById(tableId);
+  const row = table.querySelector("tbody").insertRow();
+  const cell = row.insertCell();
+  cell.colSpan = table.querySelectorAll("th").length;
+  cell.textContent = "This data could not be loaded.";
+}
+
+function load(url, tableId, cells, also) {
+  fetch(url)
+    .then(response => {
+      if (!response.ok) throw new Error(url);
+      return response.json();
+    })
+    .then(items => {
+      fillTable(tableId, items, cells);
+      if (also) also(items);
+    })
+    .catch(() => showUnavailable(tableId));
+}
+
 function number(n) {
   return n.toLocaleString("en-US");
 }
