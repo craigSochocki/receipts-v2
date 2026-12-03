@@ -93,7 +93,8 @@ against an opponent is credited to no one. The Corporate PAC
 column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
 corporations without capital stock. Click a column heading to
-sort the roster by it.</p>
+sort the roster by it. The roster shows 100 candidates at a
+time; page through it with the buttons below the table.</p>
 </details>
 <p class="roster-controls">
 <input type="search" id="roster-search" placeholder="Search name, race, party, or committee">
@@ -111,6 +112,11 @@ sort the roster by it.</p>
 </tbody>
 </table>
 </div>
+<p class="roster-controls">
+<button id="page-prev" type="button">← Previous</button>
+<span id="page-status"></span>
+<button id="page-next" type="button">Next →</button>
+</p>
 </details>
 <footer><a href="index.html#about">About</a> · <a href="data.html">Data sources</a></footer>
 <script src="site.js"></script>
@@ -145,36 +151,35 @@ const udpText = r => {
   if (r.udp_against_cents > 0) parts.push("Against " + money(r.udp_against_cents));
   return parts.length ? parts.join(" · ") : "—";
 };
-load("roster.json", "roster",
-  r => [r.name, r.race, r.party, r.committee || "—",
-    r.aipac_cents > 0 ? money(r.aipac_cents) : "—", udpText(r),
-    r.corporate_pac_cents > 0 ? money(r.corporate_pac_cents) : "—",
-    money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents), ""],
-  items => {
+const PAGE_SIZE = 100;
+const rosterCells = r => [r.name, r.race, r.party, r.committee || "—",
+  r.aipac_cents > 0 ? money(r.aipac_cents) : "—", udpText(r),
+  r.corporate_pac_cents > 0 ? money(r.corporate_pac_cents) : "—",
+  money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents), ""];
+const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
+  null, null, null, null, null, null, r => r.candidate_id];
+const numKeys = [null, null, null, null,
+  r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
+  r => r.corporate_pac_cents, r => r.contributions_cents,
+  r => r.ie_for_cents, r => r.ie_against_cents, null];
+const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
+  || r.udp_against_cents > 0 || r.corporate_pac_cents > 0;
+const haystack = r => (r.name + " " + r.filed_name + " " + r.race
+  + " " + r.party + " " + r.committee).toLowerCase();
+
+fetch("roster.json")
+  .then(response => {
+    if (!response.ok) throw new Error("roster.json");
+    return response.json();
+  })
+  .then(items => {
     const body = document.querySelector("#roster tbody");
-    const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
-      null, null, null, null, null, null, r => r.candidate_id];
-    const numKeys = [null, null, null, null,
-      r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
-      r => r.corporate_pac_cents, r => r.contributions_cents,
-      r => r.ie_for_cents, r => r.ie_against_cents, null];
-    items.forEach((item, i) => {
-      const row = body.rows[i];
-      textKeys.forEach((key, j) => { if (key) row.dataset["c" + j] = key(item); });
-      numKeys.forEach((key, j) => { if (key) row.dataset["n" + j] = key(item); });
-      row.dataset.party = item.party;
-      row.dataset.state = item.state;
-      row.dataset.marked = (item.aipac_cents > 0 || item.udp_for_cents > 0
-        || item.udp_against_cents > 0 || item.corporate_pac_cents > 0) ? "1" : "";
-      row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
-        + " " + item.party + " " + item.committee).toLowerCase();
-      row.cells[10].append(fecLink(fecCandidateUrl(item.candidate_id)));
-      if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
-      if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
-        row.cells[5].classList.add("marked");
-      }
-      if (item.corporate_pac_cents > 0) row.cells[6].classList.add("marked");
-    });
+    const scroller = document.querySelector(".table-scroll");
+    let view = items;
+    let page = 0;
+    let sortedBy = -1;
+    let ascending = true;
+
     document.getElementById("count-aipac").textContent =
       items.filter(item => item.aipac_cents > 0).length.toLocaleString("en-US");
     document.getElementById("count-udp").textContent =
@@ -182,7 +187,7 @@ load("roster.json", "roster",
         || item.udp_against_cents > 0).length.toLocaleString("en-US");
     document.getElementById("count-corporate").textContent =
       items.filter(item => item.corporate_pac_cents > 0).length.toLocaleString("en-US");
-    makeSortable("roster");
+
     const fill = (select, values) => {
       for (const value of values) {
         if (!value) continue;
@@ -196,27 +201,75 @@ load("roster.json", "roster",
       [...new Set(items.map(item => item.party))].sort());
     fill(document.getElementById("roster-state"),
       [...new Set(items.map(item => item.state))].sort());
+
+    const sortView = () => {
+      const key = numKeys[sortedBy] || textKeys[sortedBy];
+      const numeric = numKeys[sortedBy] !== null;
+      view.sort((a, b) => {
+        const order = numeric ? key(a) - key(b) : key(a).localeCompare(key(b));
+        return ascending ? order : -order;
+      });
+    };
+
+    const renderPage = () => {
+      const pages = Math.max(1, Math.ceil(view.length / PAGE_SIZE));
+      page = Math.min(page, pages - 1);
+      body.replaceChildren();
+      const slice = view.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+      fillTable("roster", slice, rosterCells);
+      slice.forEach((item, i) => {
+        const row = body.rows[i];
+        row.cells[10].append(fecLink(fecCandidateUrl(item.candidate_id)));
+        if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
+        if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
+          row.cells[5].classList.add("marked");
+        }
+        if (item.corporate_pac_cents > 0) row.cells[6].classList.add("marked");
+      });
+      document.getElementById("roster-count").textContent =
+        "Showing " + number(view.length) + " of " + number(items.length) + " candidates.";
+      document.getElementById("page-status").textContent =
+        "Page " + number(page + 1) + " of " + number(pages);
+      document.getElementById("page-prev").disabled = page === 0;
+      document.getElementById("page-next").disabled = page >= pages - 1;
+      scroller.scrollTop = 0;
+    };
+
     const applyFilters = () => {
       const query = document.getElementById("roster-search").value.toLowerCase();
       const party = document.getElementById("roster-party").value;
       const state = document.getElementById("roster-state").value;
       const markedOnly = document.getElementById("roster-marked").checked;
-      let shown = 0;
-      for (const row of body.rows) {
-        const visible = row.dataset.text.includes(query)
-          && (!party || row.dataset.party === party)
-          && (!state || row.dataset.state === state)
-          && (!markedOnly || row.dataset.marked);
-        row.style.display = visible ? "" : "none";
-        if (visible) shown++;
-      }
-      document.getElementById("roster-count").textContent =
-        "Showing " + number(shown) + " of " + number(items.length) + " candidates.";
+      view = items.filter(item => haystack(item).includes(query)
+        && (!party || item.party === party)
+        && (!state || item.state === state)
+        && (!markedOnly || isMarked(item)));
+      if (sortedBy >= 0) sortView();
+      page = 0;
+      renderPage();
     };
+
+    const headers = document.querySelectorAll("#roster thead th");
+    headers.forEach((header, j) => {
+      header.addEventListener("click", () => {
+        ascending = j === sortedBy ? !ascending : numKeys[j] === null;
+        sortedBy = j;
+        sortView();
+        headers.forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
+        header.classList.add(ascending ? "sorted-asc" : "sorted-desc");
+        renderPage();
+      });
+    });
+
     document.getElementById("roster-search").addEventListener("input", applyFilters);
     for (const id of ["roster-party", "roster-state", "roster-marked"]) {
       document.getElementById(id).addEventListener("change", applyFilters);
     }
+    document.getElementById("page-prev").addEventListener("click",
+      () => { page--; renderPage(); });
+    document.getElementById("page-next").addEventListener("click",
+      () => { page++; renderPage(); });
+
     const incoming = new URLSearchParams(location.search).get("q");
     if (incoming) {
       document.getElementById("roster-search").value = incoming;
@@ -225,7 +278,8 @@ load("roster.json", "roster",
     } else {
       applyFilters();
     }
-  });
+  })
+  .catch(() => showUnavailable("roster"));
 </script>
 <script>
 fetch("money.json")

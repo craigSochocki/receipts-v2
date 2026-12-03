@@ -16,8 +16,9 @@ committee money by kind); a candidates page shows spotlight
 tables of the money around the candidates running in 2026 and
 the full roster of those candidates, with AIPAC, United
 Democracy Project, and corporate PAC money marked per
-candidate; the roster sorts by any column and filters by
-search, party, state, or AIPAC/UDP money; the data sources and the refresh button live on
+candidate; the roster sorts by any column, pages 100
+candidates at a time, and filters by search, party, state, or
+marked money; the data sources and the refresh button live on
 their own page, docs/data.html. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Every section on
 the front and candidates pages collapses from its heading.
