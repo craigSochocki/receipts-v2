@@ -54,7 +54,7 @@ def main() -> None:
         m = money[cid]
         return {
             "name": candidates[cid].display_name, "candidate_id": cid.value,
-            "race": race(candidates[cid]),
+            "race": race(candidates[cid]), "party": candidates[cid].party,
             "aipac_cents": m.aipac_cents,
             "udp_for_cents": m.udp_for_cents,
             "udp_against_cents": m.udp_against_cents,
