@@ -1,0 +1,306 @@
+{
+  "contributions": [
+    {
+      "name": "GUTHRIE, S. BRETT BRETT HON.",
+      "race": "KY House 02",
+      "total_cents": 329681600
+    },
+    {
+      "name": "SMITH, JASON T",
+      "race": "MO House 08",
+      "total_cents": 322027400
+    },
+    {
+      "name": "JOHNSON, JAMES MICHAEL",
+      "race": "LA House 04",
+      "total_cents": 320031000
+    },
+    {
+      "name": "ALLRED, COLIN",
+      "race": "TX Senate",
+      "total_cents": 313602500
+    },
+    {
+      "name": "HUSTED, JON",
+      "race": "OH Senate",
+      "total_cents": 288061100
+    },
+    {
+      "name": "COLLINS, SUSAN M.",
+      "race": "ME Senate",
+      "total_cents": 270847900
+    },
+    {
+      "name": "JEFFRIES, HAKEEM",
+      "race": "NY House 08",
+      "total_cents": 263384100
+    },
+    {
+      "name": "FITZPATRICK, BRIAN",
+      "race": "PA House 01",
+      "total_cents": 260395700
+    },
+    {
+      "name": "EMMER, THOMAS EARL JR.",
+      "race": "MN House 06",
+      "total_cents": 250874400
+    },
+    {
+      "name": "MILLER-MEEKS, MARIANNETTE JANE",
+      "race": "IA House 01",
+      "total_cents": 248896600
+    }
+  ],
+  "ie_for": [
+    {
+      "name": "PAXTON, WARREN KENNETH JR.",
+      "race": "TX Senate",
+      "total_cents": 7811278100
+    },
+    {
+      "name": "HUSTED, JON",
+      "race": "OH Senate",
+      "total_cents": 3804621800
+    },
+    {
+      "name": "STEVENS, HALEY",
+      "race": "MI Senate",
+      "total_cents": 3400354900
+    },
+    {
+      "name": "ROGERS, MICHAEL J",
+      "race": "MI Senate",
+      "total_cents": 2953577000
+    },
+    {
+      "name": "BORES, ALEXANDER",
+      "race": "NY House 12",
+      "total_cents": 2344373400
+    },
+    {
+      "name": "MOORE, FELIX BARRY",
+      "race": "AL Senate",
+      "total_cents": 1651400600
+    },
+    {
+      "name": "BOAFO, ADRIAN",
+      "race": "MD House 05",
+      "total_cents": 1209497300
+    },
+    {
+      "name": "LETLOW, JULIA",
+      "race": "LA Senate",
+      "total_cents": 1208055400
+    },
+    {
+      "name": "TUREK, JOSHUA",
+      "race": "IA Senate",
+      "total_cents": 1202872300
+    },
+    {
+      "name": "MORRIS, NATE",
+      "race": "KY Senate",
+      "total_cents": 1158999200
+    }
+  ],
+  "ie_against": [
+    {
+      "name": "TALARICO, JAMES",
+      "race": "TX Senate",
+      "total_cents": 9550530100
+    },
+    {
+      "name": "BROWN, SHERROD",
+      "race": "OH Senate",
+      "total_cents": 8003236300
+    },
+    {
+      "name": "EL-SAYED, ABDUL",
+      "race": "MI Senate",
+      "total_cents": 7907473000
+    },
+    {
+      "name": "PAXTON, WARREN KENNETH JR.",
+      "race": "TX Senate",
+      "total_cents": 4599293800
+    },
+    {
+      "name": "COOPER, ROY",
+      "race": "NC Senate",
+      "total_cents": 4091763100
+    },
+    {
+      "name": "JACKSON, TROY DALE",
+      "race": "ME Senate",
+      "total_cents": 3843373900
+    },
+    {
+      "name": "HUSTED, JON",
+      "race": "OH Senate",
+      "total_cents": 3591241000
+    },
+    {
+      "name": "TUREK, JOSHUA",
+      "race": "IA Senate",
+      "total_cents": 3306239200
+    },
+    {
+      "name": "ROGERS, MICHAEL J",
+      "race": "MI Senate",
+      "total_cents": 2635655500
+    },
+    {
+      "name": "PELTOLA, MARY",
+      "race": "AK Senate",
+      "total_cents": 2316423900
+    }
+  ],
+  "aipac": [
+    {
+      "name": "GOTTHEIMER, JOSH",
+      "race": "NJ House 05",
+      "own_cents": 1000000,
+      "earmarked_cents": 6572400
+    },
+    {
+      "name": "RILEY, JOSH",
+      "race": "NY House 19",
+      "own_cents": 0,
+      "earmarked_cents": 4017500
+    },
+    {
+      "name": "SCHOLTEN, HILLARY",
+      "race": "MI House 03",
+      "own_cents": 1000000,
+      "earmarked_cents": 2038400
+    },
+    {
+      "name": "CUELLAR, HENRY R.",
+      "race": "TX House 28",
+      "own_cents": 1000000,
+      "earmarked_cents": 1180000
+    },
+    {
+      "name": "PATRONIS, JIMMY JR.",
+      "race": "FL House 01",
+      "own_cents": 2000000,
+      "earmarked_cents": -600
+    },
+    {
+      "name": "VAN EPPS, MATTHEW ROBERT",
+      "race": "TN House 07",
+      "own_cents": 1500000,
+      "earmarked_cents": 349400
+    },
+    {
+      "name": "LIEU, TED",
+      "race": "CA House 36",
+      "own_cents": 1000000,
+      "earmarked_cents": 839600
+    },
+    {
+      "name": "FULLER, CLAY",
+      "race": "GA House 14",
+      "own_cents": 1500000,
+      "earmarked_cents": 0
+    },
+    {
+      "name": "BELL, WESLEY",
+      "race": "MO House 01",
+      "own_cents": 1000000,
+      "earmarked_cents": 499400
+    },
+    {
+      "name": "FINE, RANDY",
+      "race": "FL House 06",
+      "own_cents": 1500000,
+      "earmarked_cents": -600
+    }
+  ],
+  "udp": [
+    {
+      "name": "EL-SAYED, ABDUL",
+      "race": "MI Senate",
+      "for_cents": 0,
+      "against_cents": 2014090100
+    },
+    {
+      "name": "STEVENS, HALEY",
+      "race": "MI Senate",
+      "for_cents": 1051781100,
+      "against_cents": 0
+    },
+    {
+      "name": "BOAFO, ADRIAN",
+      "race": "MD House 05",
+      "for_cents": 573400800,
+      "against_cents": 0
+    },
+    {
+      "name": "CONYEARS-ERVIN, MELISSA",
+      "race": "IL House 07",
+      "for_cents": 496849300,
+      "against_cents": 0
+    },
+    {
+      "name": "MASSIE, THOMAS H.",
+      "race": "KY House 04",
+      "for_cents": 0,
+      "against_cents": 357510600
+    },
+    {
+      "name": "BUSH, CORI",
+      "race": "MO House 01",
+      "for_cents": 0,
+      "against_cents": 243514500
+    },
+    {
+      "name": "MALINOWSKI, TOM",
+      "race": "NJ House 11",
+      "for_cents": 0,
+      "against_cents": 232691700
+    },
+    {
+      "name": "WAHAB, AISHA",
+      "race": "CA House 14",
+      "for_cents": 0,
+      "against_cents": 164213800
+    },
+    {
+      "name": "HERNANDEZ, MELISSA",
+      "race": "CA House 14",
+      "for_cents": 82529100,
+      "against_cents": 0
+    },
+    {
+      "name": "BELL, WESLEY",
+      "race": "MO House 01",
+      "for_cents": 68562500,
+      "against_cents": 0
+    },
+    {
+      "name": "GALLREIN, ED",
+      "race": "KY House 04",
+      "for_cents": 57931600,
+      "against_cents": 0
+    },
+    {
+      "name": "FRIEDMAN, JASON",
+      "race": "IL House 07",
+      "for_cents": 0,
+      "against_cents": 5974800
+    },
+    {
+      "name": "HERRERA, BRANDON",
+      "race": "TX House 23",
+      "for_cents": 0,
+      "against_cents": -4500
+    },
+    {
+      "name": "GOMEZ, JIMMY",
+      "race": "CA House 34",
+      "for_cents": -2815900,
+      "against_cents": 0
+    }
+  ]
+}
