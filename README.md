@@ -31,7 +31,12 @@ package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
 
-Next: the tier presets (Strict, Balanced, Lenient) as a display choice over the corporate PAC figures.
+The tier presets (Strict, Balanced, Lenient) as a display choice
+over the corporate PAC figures are parked: Balanced and Lenient
+judge corporate money against each candidate's total receipts,
+and no pin holds total receipts yet. Next: checks for the code
+itself (ruff, mypy, and a pytest suite over the readers, the
+domain rules, and the money rules).
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
