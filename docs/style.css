@@ -122,6 +122,16 @@ summary h3 {
 .badge-r {
   background: #b23a48;
 }
+.badge-i {
+  background: #6b7280;
+}
+.badge-l {
+  background: #e3b505;
+  color: #1a1a1a;
+}
+.badge-g {
+  background: #2e8540;
+}
 .pill-corp {
   background: #111;
   color: #fff;

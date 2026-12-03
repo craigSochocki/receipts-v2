@@ -81,9 +81,11 @@ plus independent spending for and against, which the columns
 keep separate. A dash means the linkage file names no
 principal campaign committee for that candidate. Party is
 shown as filed; DFL is Minnesota's Democratic-Farmer-Labor
-Party, the state's Democratic party. A blue D circle by a
-name marks a Democrat, a red R circle a Republican; other
-parties show no circle. The AIPAC
+Party, the state's Democratic party. A circle by a name
+marks the party: blue D for a Democrat, red R for a
+Republican, gray I for an Independent, gold L for a
+Libertarian, and green G for Green. Other parties show no
+circle. The AIPAC
 column is AIPAC's own contributions plus earmarks transmitted
 through it to the candidate; refunded earmarks are not
 receipts. The UDP column is the United Democracy Project's
@@ -207,6 +209,9 @@ const PARTY_BADGES = {
   DEM: ["D", "badge-d", "Democratic"],
   DFL: ["D", "badge-d", "Democratic"],
   REP: ["R", "badge-r", "Republican"],
+  IND: ["I", "badge-i", "Independent"],
+  LIB: ["L", "badge-l", "Libertarian"],
+  GRE: ["G", "badge-g", "Green"],
 };
 const haystack = r => (r.name + " " + r.filed_name + " " + r.race
   + " " + r.party + " " + r.committee).toLowerCase();
