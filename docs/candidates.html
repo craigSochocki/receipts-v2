@@ -130,15 +130,15 @@ fetch("spotlights.json")
   })
   .then(spotlights => {
     fillTable("contributions", spotlights.contributions,
-      c => [c.name, c.race, money(c.total_cents)]);
+      c => [c.name, c.race, moneyShort(c.total_cents)]);
     fillTable("ie-for", spotlights.ie_for,
-      c => [c.name, c.race, money(c.total_cents)]);
+      c => [c.name, c.race, moneyShort(c.total_cents)]);
     fillTable("ie-against", spotlights.ie_against,
-      c => [c.name, c.race, money(c.total_cents)]);
+      c => [c.name, c.race, moneyShort(c.total_cents)]);
     fillTable("aipac", spotlights.aipac,
-      c => [c.name, c.race, money(c.own_cents), money(c.earmarked_cents)]);
+      c => [c.name, c.race, moneyShort(c.own_cents), moneyShort(c.earmarked_cents)]);
     fillTable("udp", spotlights.udp,
-      c => [c.name, c.race, money(c.for_cents), money(c.against_cents)]);
+      c => [c.name, c.race, moneyShort(c.for_cents), moneyShort(c.against_cents)]);
   })
   .catch(() => {
     for (const id of ["contributions", "ie-for", "ie-against", "aipac", "udp"]) {

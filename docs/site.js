@@ -54,6 +54,17 @@ function money(cents) {
   return sign + "$" + text;
 }
 
+function moneyShort(cents) {
+  const dollars = cents / 100;
+  if (Math.abs(dollars) >= 1_000_000_000) {
+    return (dollars < 0 ? "-$" : "$") + (Math.abs(dollars) / 1_000_000_000).toFixed(1) + "B";
+  }
+  if (Math.abs(dollars) >= 1_000_000) {
+    return (dollars < 0 ? "-$" : "$") + (Math.abs(dollars) / 1_000_000).toFixed(1) + "M";
+  }
+  return money(cents);
+}
+
 function longDate(iso) {
   return new Date(iso).toLocaleDateString("en-US",
     { year: "numeric", month: "long", day: "numeric" });
