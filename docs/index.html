@@ -40,31 +40,11 @@ the definitions of what counts are stated next to every table.</p>
 </tbody>
 </table>
 <p><a href="candidates.html">See all candidates</a></p>
-<details>
-<summary><h2>Committees by type</h2></summary>
-<table id="committee-types">
-<thead>
-<tr><th>Type</th><th>Committees</th><th>What it is</th></tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-</details>
 <details open>
 <summary><h2>Candidates by office</h2></summary>
 <table id="candidates">
 <thead>
 <tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-</details>
-<details>
-<summary><h2>Committees by designation</h2></summary>
-<table id="linkages">
-<thead>
-<tr><th>Designation</th><th>Linkages</th><th>What it is</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -83,14 +63,8 @@ the definitions of what counts are stated next to every table.</p>
 <footer><a href="candidates.html">Candidates</a> · <a href="data.html">Data sources</a></footer>
 <script src="site.js"></script>
 <script>
-load("committee_types.json", "committee-types",
-  t => [t.type, number(t.committees), t.description]);
-
 load("candidates.json", "candidates",
   o => [o.office, number(o.in_file), number(o.running_2026)]);
-
-load("linkages.json", "linkages",
-  d => [d.designation, number(d.linkages), d.description]);
 
 fetch("money.json")
   .then(response => {

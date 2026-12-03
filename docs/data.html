@@ -24,10 +24,36 @@ from.</p>
 <tbody>
 </tbody>
 </table>
+<details>
+<summary><h2>Committees by type</h2></summary>
+<table id="committee-types">
+<thead>
+<tr><th>Type</th><th>Committees</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</details>
+<details>
+<summary><h2>Committees by designation</h2></summary>
+<table id="linkages">
+<thead>
+<tr><th>Designation</th><th>Linkages</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</details>
 <p><a class="button" href="https://github.com/craigSochocki/receipts-v2/actions/workflows/refresh.yml">Refresh the data</a></p>
 <footer>Last updated <span id="updated">unknown</span></footer>
 <script src="site.js"></script>
 <script>
+load("committee_types.json", "committee-types",
+  t => [t.type, number(t.committees), t.description]);
+
+load("linkages.json", "linkages",
+  d => [d.designation, number(d.linkages), d.description]);
+
 load("sources.json", "sources",
   s => [s.source, number(s.rows), longDate(s.updated)],
   sources => {
