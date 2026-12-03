@@ -23,7 +23,7 @@ committee pin into Committee objects: every committee has a
 validated ID, a name, and a type with a plain-English
 description.
 
-Next: the Candidate class and its reader, then the linkage file
+Next: the candidate reader, then the linkage file
 that connects candidates to their committees, then one money
 class at a time.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
