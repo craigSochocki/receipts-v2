@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 export_sources.py
           python3 export_committee_types.py
+          python3 export_candidates.py
       - name: Commit the exports if they changed
         run: |
           git add docs/
