@@ -41,7 +41,9 @@ tbody tr:nth-child(even) {
 #udp :is(th, td):nth-child(4),
 #roster :is(th, td):nth-child(5),
 #roster :is(th, td):nth-child(6),
-#roster :is(th, td):nth-child(7) {
+#roster :is(th, td):nth-child(7),
+#roster :is(th, td):nth-child(8),
+#roster :is(th, td):nth-child(9) {
   text-align: right;
 }
 .button {

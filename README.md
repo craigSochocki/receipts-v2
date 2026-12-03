@@ -14,8 +14,10 @@ the front page shows the intro and four tables (committees by
 type, candidates by office, committees by designation,
 committee money by kind); a candidates page shows spotlight
 tables of the money around the candidates running in 2026 and
-the full roster of those candidates; the data sources and
-the refresh button live on their own page, docs/data.html. The pages fill their tables from JSON
+the full roster of those candidates, with AIPAC and United
+Democracy Project money marked per candidate; the data
+sources and the refresh button live on their own page,
+docs/data.html. The pages fill their tables from JSON
 files in docs/ exported from the pinned data.
 
 The 2026 pins live under data/fec/2026/: the committee
@@ -29,7 +31,7 @@ package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
 
-Next: the flags: AIPAC and United Democracy Project money marked per candidate on the roster.
+Next: corporate PAC money per candidate, the next layer of the marks.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
