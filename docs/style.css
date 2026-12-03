@@ -11,6 +11,15 @@ body {
 body.wide {
   max-width: 75rem;
 }
+details {
+  margin-bottom: 1rem;
+}
+summary {
+  cursor: pointer;
+}
+summary h2 {
+  display: inline;
+}
 .table-scroll {
   overflow: auto;
   max-height: 85vh;

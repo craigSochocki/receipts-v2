@@ -19,7 +19,8 @@ Democracy Project, and corporate PAC money marked per
 candidate; the roster sorts by any column and filters by
 search, party, state, or AIPAC/UDP money; the data sources and the refresh button live on
 their own page, docs/data.html. The pages fill their tables from JSON
-files in docs/ exported from the pinned data.
+files in docs/ exported from the pinned data. Every section on
+the front and candidates pages collapses from its heading.
 
 The 2026 pins live under data/fec/2026/: the committee
 master (cm), the candidate master (cn), the candidate-committee
