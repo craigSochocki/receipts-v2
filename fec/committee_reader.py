@@ -7,10 +7,10 @@ file that changes.
 
 from pathlib import Path
 
-from fec.committee import Committee, CommitteeId, CommitteeType
+from fec.committee import Committee, CommitteeId, CommitteeType, OrganizationType
 from fec.rows import read_rows
 
-ID, NAME, TYPE = 0, 1, 9
+ID, NAME, TYPE, ORGANIZATION_TYPE = 0, 1, 9, 12
 
 
 def read_committees(path: Path) -> list[Committee]:
@@ -22,4 +22,5 @@ def to_committee(fields: list[str]) -> Committee:
         id=CommitteeId(fields[ID]),
         name=fields[NAME],
         committee_type=CommitteeType.from_code(fields[TYPE]),
+        organization_type=OrganizationType.from_code(fields[ORGANIZATION_TYPE]),
     )

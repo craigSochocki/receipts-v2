@@ -42,11 +42,31 @@ class CommitteeType(CodedEnum):
     PARTY_QUALIFIED = ("Y", "A political party committee that has qualified.")
 
 
+class OrganizationType(CodedEnum):
+    """The kind of organization a committee is connected to, as the file states it."""
+
+    UNKNOWN = ("", "The file does not state an organization type for this committee.")
+    CORPORATION = ("C", "A corporation.")
+    INAUGURAL = ("I", "The file uses this code once, for an inaugural committee.")
+    LABOR_ORGANIZATION = ("L", "A labor organization.")
+    MEMBERSHIP_ORGANIZATION = ("M", "A membership organization.")
+    TRADE_ASSOCIATION = ("T", "A trade association.")
+    COOPERATIVE = ("V", "A cooperative.")
+    CORPORATION_WITHOUT_CAPITAL_STOCK = ("W", "A corporation without capital stock, such as a mutual insurer.")
+
+
 @dataclass(frozen=True)
 class Committee:
     id: CommitteeId
     name: str
     committee_type: CommitteeType
+    organization_type: OrganizationType
 
     def is_super_pac(self) -> bool:
         return self.committee_type is CommitteeType.SUPER_PAC
+
+    def is_corporate_pac(self) -> bool:
+        return self.organization_type in (
+            OrganizationType.CORPORATION,
+            OrganizationType.CORPORATION_WITHOUT_CAPITAL_STOCK,
+        )
