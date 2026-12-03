@@ -16,17 +16,12 @@ from collections import Counter
 from pathlib import Path
 
 from fec.files import FILES
-from fec.linkage import Designation
+from fec.labels import label
 from fec.linkage_reader import read_linkages
 
 REPO_ROOT = Path(__file__).parent
 PIN = REPO_ROOT / FILES["ccl"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "linkages.json"
-
-
-def label(designation: Designation) -> str:
-    words = designation.name.replace("_", " ").lower().split()
-    return " ".join("PAC" if word == "pac" else word.capitalize() for word in words)
 
 
 def main() -> None:

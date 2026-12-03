@@ -15,18 +15,13 @@ import logging
 from collections import Counter
 from pathlib import Path
 
-from fec.committee import CommitteeType
 from fec.committee_reader import read_committees
 from fec.files import FILES
+from fec.labels import label
 
 REPO_ROOT = Path(__file__).parent
 PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "committee_types.json"
-
-
-def label(committee_type: CommitteeType) -> str:
-    words = committee_type.name.replace("_", " ").lower().split()
-    return " ".join("PAC" if word == "pac" else word.capitalize() for word in words)
 
 
 def main() -> None:
