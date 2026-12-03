@@ -24,7 +24,7 @@ class FecFile:
         return f"{base}/{cycle}/{self.zip_name(cycle)}"
 
     def pinned_path(self, cycle: int) -> Path:
-        return Path("data/fec") / str(cycle) / self.inner_name
+        return Path("data/fec") / str(cycle) / self.key / self.inner_name
 
 
 FILES = {
