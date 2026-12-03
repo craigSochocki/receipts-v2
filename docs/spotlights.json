@@ -160,19 +160,19 @@
       "name": "GOTTHEIMER, JOSH",
       "race": "NJ House 05",
       "own_cents": 1000000,
-      "earmarked_cents": 6572400
+      "earmarked_cents": 6573000
     },
     {
       "name": "RILEY, JOSH",
       "race": "NY House 19",
       "own_cents": 0,
-      "earmarked_cents": 4017500
+      "earmarked_cents": 4018100
     },
     {
       "name": "SCHOLTEN, HILLARY",
       "race": "MI House 03",
       "own_cents": 1000000,
-      "earmarked_cents": 2038400
+      "earmarked_cents": 2056400
     },
     {
       "name": "CUELLAR, HENRY R.",
@@ -184,37 +184,37 @@
       "name": "PATRONIS, JIMMY JR.",
       "race": "FL House 01",
       "own_cents": 2000000,
-      "earmarked_cents": -600
+      "earmarked_cents": 0
     },
     {
       "name": "VAN EPPS, MATTHEW ROBERT",
       "race": "TN House 07",
       "own_cents": 1500000,
-      "earmarked_cents": 349400
+      "earmarked_cents": 350000
     },
     {
       "name": "LIEU, TED",
       "race": "CA House 36",
       "own_cents": 1000000,
-      "earmarked_cents": 839600
+      "earmarked_cents": 840200
+    },
+    {
+      "name": "BELL, WESLEY",
+      "race": "MO House 01",
+      "own_cents": 1000000,
+      "earmarked_cents": 500000
+    },
+    {
+      "name": "FINE, RANDY",
+      "race": "FL House 06",
+      "own_cents": 1500000,
+      "earmarked_cents": 0
     },
     {
       "name": "FULLER, CLAY",
       "race": "GA House 14",
       "own_cents": 1500000,
       "earmarked_cents": 0
-    },
-    {
-      "name": "BELL, WESLEY",
-      "race": "MO House 01",
-      "own_cents": 1000000,
-      "earmarked_cents": 499400
-    },
-    {
-      "name": "FINE, RANDY",
-      "race": "FL House 06",
-      "own_cents": 1500000,
-      "earmarked_cents": -600
     }
   ],
   "udp": [

@@ -10,7 +10,9 @@ with the most committee money around them, in separate lists
 per kind. Contributions, independent spending for, and
 independent spending against are different acts; no list adds
 them together, and the AIPAC list keeps the committee's own
-money and earmarked money in separate columns.
+money and earmarked money in separate columns. Earmarked money
+counts transmissions to the candidate only; rows voiding an
+earmark are refunds to the donor, never receipts.
 """
 
 import json
@@ -60,7 +62,11 @@ def main() -> None:
     aipac_own, aipac_earmarked = defaultdict(int), defaultdict(int)
     for t in transactions:
         if t.committee_id == AIPAC and t.kind is TransactionKind.CONTRIBUTION:
-            (aipac_earmarked if t.is_earmarked() else aipac_own)[t.candidate_id] += t.amount_cents
+            if t.is_earmarked():
+                if t.amount_cents > 0:
+                    aipac_earmarked[t.candidate_id] += t.amount_cents
+            else:
+                aipac_own[t.candidate_id] += t.amount_cents
     aipac_ranked = sorted(
         set(aipac_own) | set(aipac_earmarked),
         key=lambda cid: (-(aipac_own[cid] + aipac_earmarked[cid]), candidates[cid].name),
