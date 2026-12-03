@@ -18,11 +18,10 @@ import logging
 from collections import defaultdict
 from pathlib import Path
 
-from fec.candidate import Candidate, Office
 from fec.candidate_reader import read_candidates
 from fec.committee import CommitteeId
 from fec.files import FILES
-from fec.labels import label
+from fec.labels import race
 from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
 
@@ -33,13 +32,6 @@ OUT = REPO_ROOT / "docs" / "spotlights.json"
 
 AIPAC = CommitteeId("C00797670")
 UDP = CommitteeId("C00799031")
-
-
-def race(candidate: Candidate) -> str:
-    text = f"{candidate.state} {label(candidate.office)}"
-    if candidate.office is Office.HOUSE and candidate.district:
-        text += f" {candidate.district}"
-    return text
 
 
 def top(totals: dict, candidates: dict, limit: int) -> list:
