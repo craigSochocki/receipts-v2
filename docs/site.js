@@ -93,6 +93,26 @@ function appendMarks(cell, item) {
   if (!cell.hasChildNodes()) cell.textContent = "—";
 }
 
+const PARTY_BADGES = {
+  DEM: ["D", "badge-d", "Democratic"],
+  DFL: ["D", "badge-d", "Democratic"],
+  REP: ["R", "badge-r", "Republican"],
+  IND: ["I", "badge-i", "Independent"],
+  LIB: ["L", "badge-l", "Libertarian"],
+  GRE: ["G", "badge-g", "Green"],
+};
+
+function prependBadge(cell, party) {
+  const badge = PARTY_BADGES[party];
+  if (!badge) return;
+  const span = document.createElement("span");
+  span.className = "party-badge " + badge[1];
+  span.textContent = badge[0];
+  span.title = badge[2];
+  span.setAttribute("aria-hidden", "true");
+  cell.prepend(span);
+}
+
 function longTimestamp(iso) {
   return new Date(iso).toLocaleString("en-US",
     { year: "numeric", month: "long", day: "numeric",
