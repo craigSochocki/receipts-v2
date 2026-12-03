@@ -10,21 +10,20 @@ with the most committee money around them, in separate lists
 per kind. Contributions, independent spending for, and
 independent spending against are different acts; no list adds
 them together, and the AIPAC list keeps the committee's own
-money and earmarked money in separate columns. Earmarked money
-counts transmissions to the candidate only; rows voiding an
-earmark are refunds to the donor, never receipts.
+money and earmarked money in separate columns. The money
+itself is totaled by fec.candidate_money, where the rules
+live.
 """
 
 import json
 import logging
-from collections import defaultdict
 from pathlib import Path
 
+from fec.candidate import CandidateId
+from fec.candidate_money import UDP, money_by_candidate
 from fec.candidate_reader import read_candidates
-from fec.committee import CommitteeId
 from fec.files import FILES
 from fec.labels import race
-from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
 
 REPO_ROOT = Path(__file__).parent
@@ -32,65 +31,54 @@ CANDIDATES_PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "spotlights.json"
 
-AIPAC = CommitteeId("C00797670")
-UDP = CommitteeId("C00799031")
-
-
-def top(totals: dict, candidates: dict, limit: int) -> list:
-    ranked = sorted(totals.items(), key=lambda item: (-item[1], candidates[item[0]].name))
-    return ranked[:limit]
-
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     candidates = {c.id: c for c in read_candidates(CANDIDATES_PIN) if c.election_year == 2026}
     transactions = [t for t in read_transactions(PAS2_PIN) if t.candidate_id in candidates]
+    money = money_by_candidate(transactions)
 
-    def totals_for(kinds: set, committee: CommitteeId | None = None) -> dict:
-        totals = defaultdict(int)
-        for t in transactions:
-            if t.kind in kinds and (committee is None or t.committee_id == committee):
-                totals[t.candidate_id] += t.amount_cents
-        return totals
+    def top(field: str, limit: int = 10) -> list[CandidateId]:
+        ranked = sorted(
+            (cid for cid in money if getattr(money[cid], field) != 0),
+            key=lambda cid: (-getattr(money[cid], field), candidates[cid].name),
+        )
+        return ranked[:limit]
 
-    def money_list(totals: dict, limit: int = 10) -> list:
+    def money_list(field: str) -> list:
         return [
-            {"name": candidates[cid].name, "race": race(candidates[cid]), "total_cents": total}
-            for cid, total in top(totals, candidates, limit)
+            {"name": candidates[cid].name, "race": race(candidates[cid]),
+             "total_cents": getattr(money[cid], field)}
+            for cid in top(field)
         ]
 
-    aipac_own, aipac_earmarked = defaultdict(int), defaultdict(int)
-    for t in transactions:
-        if t.committee_id == AIPAC and t.kind is TransactionKind.CONTRIBUTION:
-            if t.is_earmarked():
-                if t.amount_cents > 0:
-                    aipac_earmarked[t.candidate_id] += t.amount_cents
-            else:
-                aipac_own[t.candidate_id] += t.amount_cents
-    aipac_ranked = sorted(
-        set(aipac_own) | set(aipac_earmarked),
-        key=lambda cid: (-(aipac_own[cid] + aipac_earmarked[cid]), candidates[cid].name),
-    )[:10]
-
-    udp_for = totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_FOR}, UDP)
-    udp_against = totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_AGAINST}, UDP)
+    udp_pool = {
+        t.candidate_id
+        for t in transactions
+        if t.candidate_id is not None
+        and t.committee_id == UDP
+        and t.is_independent_expenditure()
+    }
     udp_ranked = sorted(
-        set(udp_for) | set(udp_against),
-        key=lambda cid: (-(udp_for[cid] + udp_against[cid]), candidates[cid].name),
+        udp_pool,
+        key=lambda cid: (-(money[cid].udp_for_cents + money[cid].udp_against_cents),
+                         candidates[cid].name),
     )
 
     spotlights = {
-        "contributions": money_list(totals_for({TransactionKind.CONTRIBUTION, TransactionKind.IN_KIND_CONTRIBUTION})),
-        "ie_for": money_list(totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_FOR})),
-        "ie_against": money_list(totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_AGAINST})),
+        "contributions": money_list("contributions_cents"),
+        "ie_for": money_list("ie_for_cents"),
+        "ie_against": money_list("ie_against_cents"),
         "aipac": [
             {"name": candidates[cid].name, "race": race(candidates[cid]),
-             "own_cents": aipac_own[cid], "earmarked_cents": aipac_earmarked[cid]}
-            for cid in aipac_ranked
+             "own_cents": money[cid].aipac_own_cents,
+             "earmarked_cents": money[cid].aipac_earmarked_cents}
+            for cid in top("aipac_cents")
         ],
         "udp": [
             {"name": candidates[cid].name, "race": race(candidates[cid]),
-             "for_cents": udp_for[cid], "against_cents": udp_against[cid]}
+             "for_cents": money[cid].udp_for_cents,
+             "against_cents": money[cid].udp_against_cents}
             for cid in udp_ranked
         ],
     }

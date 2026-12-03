@@ -10,6 +10,7 @@ the committee's own ID in the candidate column for committees
 with no candidate. Those read as candidate_id None.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from fec.candidate import CandidateId
@@ -39,3 +40,25 @@ class Linkage:
 
     def is_principal_campaign_committee(self) -> bool:
         return self.designation is Designation.PRINCIPAL_CAMPAIGN_COMMITTEE
+
+
+def principal_committees(
+    linkages: Iterable[Linkage], election_year: int
+) -> dict[CandidateId, CommitteeId]:
+    """Each candidate's principal campaign committee for one year.
+
+    A candidate can hold two in a year, an earlier registration
+    and its successor; committee IDs are issued in order, so the
+    highest ID is the current committee.
+    """
+    principal: dict[CandidateId, CommitteeId] = {}
+    for linkage in linkages:
+        if (
+            linkage.candidate_id is not None
+            and linkage.is_principal_campaign_committee()
+            and linkage.election_year == election_year
+        ):
+            current = principal.get(linkage.candidate_id)
+            if current is None or linkage.committee_id.value > current.value:
+                principal[linkage.candidate_id] = linkage.committee_id
+    return principal
