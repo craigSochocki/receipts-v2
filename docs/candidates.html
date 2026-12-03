@@ -214,7 +214,7 @@ const numKeys = [null, r => markCount(r), null, null, null,
   r => r.corporate_pac_cents, r => r.contributions_cents,
   r => r.ie_for_cents, r => r.ie_against_cents, null];
 const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
-  || r.udp_against_cents > 0 || r.corporate_pac_cents > 0;
+  || r.corporate_pac_cents > 0;
 const markCount = r => (r.aipac_cents > 0 ? 1 : 0)
   + (r.udp_for_cents > 0 ? 1 : 0)
   + (r.corporate_pac_cents > 0 ? 1 : 0);
