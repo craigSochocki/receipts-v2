@@ -99,6 +99,25 @@ summary h3 {
   background: #1a7f37;
   color: #fff;
 }
+.party-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-right: 0.45rem;
+  vertical-align: -0.28em;
+}
+.badge-d {
+  background: #3d5a80;
+}
+.badge-r {
+  background: #b23a48;
+}
 .pill-corp {
   background: #111;
   color: #fff;
