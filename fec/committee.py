@@ -1,0 +1,61 @@
+"""Committees, as the domain sees them.
+
+Nothing here knows the committee master file exists. A Committee is
+built from facts; the reader that translates file rows into
+Committees is the only place raw FEC strings appear.
+"""
+
+import re
+from dataclasses import dataclass
+from enum import Enum
+
+
+@dataclass(frozen=True)
+class CommitteeId:
+    """An FEC committee ID: the letter C followed by eight digits."""
+
+    value: str
+
+    def __post_init__(self) -> None:
+        if not re.fullmatch(r"C\d{8}", self.value):
+            raise ValueError(f"Not a committee ID: {self.value!r}")
+
+
+class CommitteeType(Enum):
+    """The FEC's committee type codes, as they appear in the file."""
+
+    COMMUNICATION_COST = ("C", "A corporation or union reporting what it spent communicating with its own members.")
+    ELECTIONEERING_COMMUNICATION = ("E", "A filer reporting electioneering communications: broadcast ads naming a candidate near an election.")
+    HOUSE = ("H", "A candidate's principal campaign committee for the U.S. House.")
+    INDEPENDENT_EXPENDITURE_FILER = ("I", "A person or group reporting independent expenditures, not itself a registered committee.")
+    PAC_NONQUALIFIED = ("N", "A PAC that has not yet met the FEC's requirements to qualify.")
+    SUPER_PAC = ("O", "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly.")
+    PRESIDENTIAL = ("P", "A candidate's principal campaign committee for President.")
+    PAC_QUALIFIED = ("Q", "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.")
+    SENATE = ("S", "A candidate's principal campaign committee for the U.S. Senate.")
+    SINGLE_CANDIDATE_INDEPENDENT_EXPENDITURE = ("U", "A super PAC devoted to a single candidate.")
+    HYBRID_PAC_NONQUALIFIED = ("V", "A hybrid (Carey) PAC, not yet qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.")
+    HYBRID_PAC_QUALIFIED = ("W", "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.")
+    PARTY_NONQUALIFIED = ("X", "A political party committee that has not yet qualified.")
+    PARTY_QUALIFIED = ("Y", "A political party committee that has qualified.")
+
+    def __init__(self, code: str, description: str) -> None:
+        self.code = code
+        self.description = description
+
+    @classmethod
+    def from_code(cls, code: str) -> "CommitteeType":
+        for member in cls:
+            if member.code == code:
+                return member
+        raise ValueError(f"Unknown committee type code: {code!r}")
+
+
+@dataclass(frozen=True)
+class Committee:
+    id: CommitteeId
+    name: str
+    committee_type: CommitteeType
+
+    def is_super_pac(self) -> bool:
+        return self.committee_type is CommitteeType.SUPER_PAC
