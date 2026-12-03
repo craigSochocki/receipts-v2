@@ -94,7 +94,10 @@ blue <span class="pill pill-aipac">AIPAC</span> pill means
 AIPAC money or spending on the candidate's behalf by the
 United Democracy Project, AIPAC's allied super PAC. The
 <span class="pill pill-corp">$$$</span> pill means corporate
-PAC money. Spending against a candidate earns no pill.
+PAC money. Spending against a candidate earns no AIPAC pill;
+it earns the outlined
+<span class="pill pill-target">UDP TARGET</span> pill, which
+this site counts in the candidate's favor.
 A negative figure means
 refunds and voided transactions in the filings add up to more
 than the money in. Click a column heading to
@@ -178,7 +181,7 @@ const numKeys = [null, r => markCount(r), null, null, null,
   r => r.corporate_pac_cents, r => r.contributions_cents,
   r => r.ie_for_cents, r => r.ie_against_cents, null];
 const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
-  || r.corporate_pac_cents > 0;
+  || r.udp_against_cents > 0 || r.corporate_pac_cents > 0;
 const markCount = r => (r.aipac_cents > 0 ? 1 : 0)
   + (r.udp_for_cents > 0 ? 1 : 0)
   + (r.corporate_pac_cents > 0 ? 1 : 0);
@@ -238,6 +241,9 @@ fetch("roster.json")
         const marks = row.cells[1];
         if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
           marks.append(pill("pill-aipac", "AIPAC"));
+        }
+        if (item.udp_against_cents > 0) {
+          marks.append(pill("pill-target", "UDP TARGET"));
         }
         if (item.corporate_pac_cents > 0) marks.append(pill("pill-corp", "$$$"));
         if (!marks.hasChildNodes()) marks.textContent = "—";
