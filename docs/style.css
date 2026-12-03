@@ -74,20 +74,6 @@ summary h3 {
 #roster tbody tr:nth-child(even) td:first-child {
   background: #f5f5f5;
 }
-.mark-legend {
-  list-style: none;
-  padding: 0;
-}
-.mark-legend li {
-  margin: 0.25rem 0;
-}
-.mark-legend .swatch {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.5em;
-  background: rgba(176, 124, 28, 0.35);
-}
 .badge {
   display: inline-block;
   padding: 0.05rem 0.45rem;
@@ -203,9 +189,6 @@ tbody tr:nth-child(even) {
   }
   tbody tr:nth-child(even) {
     background: #1e1e1e;
-  }
-  .mark-legend .swatch {
-    background: rgba(212, 160, 60, 0.45);
   }
   .badge {
     background: #d4a03c;

@@ -73,11 +73,6 @@ and money spent against a candidate is spent attacking them.</p>
 </details>
 <details open>
 <summary><h2>The roster</h2></summary>
-<ul class="mark-legend">
-<li><span class="swatch"></span><strong>AIPAC</strong> — its PAC's contributions, including earmarked gifts · <span id="count-aipac"></span> candidates</li>
-<li><span class="swatch"></span><strong>UDP</strong> — super PAC spending for or against · <span id="count-udp"></span> candidates</li>
-<li><span class="swatch"></span><strong>Corporate PAC</strong> — contributions from company PACs · <span id="count-corporate"></span> candidates</li>
-</ul>
 <details>
 <summary><h3>How this table works</h3></summary>
 <p>Every candidate running in 2026, sorted by the total
@@ -204,14 +199,6 @@ fetch("roster.json")
     let page = 0;
     let sortedBy = -1;
     let ascending = true;
-
-    document.getElementById("count-aipac").textContent =
-      items.filter(item => item.aipac_cents > 0).length.toLocaleString("en-US");
-    document.getElementById("count-udp").textContent =
-      items.filter(item => item.udp_for_cents > 0
-        || item.udp_against_cents > 0).length.toLocaleString("en-US");
-    document.getElementById("count-corporate").textContent =
-      items.filter(item => item.corporate_pac_cents > 0).length.toLocaleString("en-US");
 
     const fill = (select, values) => {
       for (const value of values) {
