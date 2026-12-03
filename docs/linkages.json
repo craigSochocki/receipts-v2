@@ -1,0 +1,37 @@
+[
+  {
+    "designation": "Principal Campaign Committee",
+    "description": "The candidate's own principal campaign committee.",
+    "linkages": 7182
+  },
+  {
+    "designation": "Joint Fundraiser",
+    "description": "A joint fundraising committee, raising money for a candidate together with other committees.",
+    "linkages": 583
+  },
+  {
+    "designation": "Authorized",
+    "description": "Authorized by a candidate to raise and spend money on their behalf.",
+    "linkages": 410
+  },
+  {
+    "designation": "Unauthorized",
+    "description": "Not authorized by any candidate.",
+    "linkages": 211
+  },
+  {
+    "designation": "Leadership PAC",
+    "description": "A leadership PAC: sponsored by a candidate or officeholder, it raises money to support others.",
+    "linkages": 45
+  },
+  {
+    "designation": "Lobbyist Registrant PAC",
+    "description": "A PAC of a registered lobbyist or lobbying organization.",
+    "linkages": 14
+  },
+  {
+    "designation": "Unknown",
+    "description": "The file does not state a designation for this linkage.",
+    "linkages": 5
+  }
+]
