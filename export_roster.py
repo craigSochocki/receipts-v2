@@ -68,6 +68,7 @@ def main() -> None:
         {
             "name": c.name,
             "race": race(c),
+            "state": c.state,
             "party": c.party,
             "committee": committees[principal[c.id]].name if c.id in principal and principal[c.id] in committees else "",
             "aipac_own_cents": money[c.id].aipac_own_cents,

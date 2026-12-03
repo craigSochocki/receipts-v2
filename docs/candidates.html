@@ -72,7 +72,15 @@ independent spending for or against the candidate; spending
 against an opponent is credited to no one. The Corporate PAC
 column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
-corporations without capital stock.</p>
+corporations without capital stock. Click a column heading to
+sort the roster by it.</p>
+<p class="roster-controls">
+<input type="search" id="roster-search" placeholder="Search name, race, party, or committee">
+<select id="roster-party"><option value="">All parties</option></select>
+<select id="roster-state"><option value="">All states</option></select>
+<label><input type="checkbox" id="roster-marked"> AIPAC or UDP only</label>
+</p>
+<p id="roster-count"></p>
 <div class="table-scroll">
 <table id="roster">
 <thead>
@@ -132,8 +140,48 @@ load("roster.json", "roster",
       const row = body.rows[i];
       textKeys.forEach((key, j) => { if (key) row.dataset["c" + j] = key(item); });
       numKeys.forEach((key, j) => { if (key) row.dataset["n" + j] = key(item); });
+      row.dataset.party = item.party;
+      row.dataset.state = item.state;
+      row.dataset.marked = (item.aipac_cents > 0 || item.udp_for_cents > 0
+        || item.udp_against_cents > 0) ? "1" : "";
+      row.dataset.text = (item.name + " " + item.race + " " + item.party
+        + " " + item.committee).toLowerCase();
     });
     makeSortable("roster");
+    const fill = (select, values) => {
+      for (const value of values) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      }
+    };
+    fill(document.getElementById("roster-party"),
+      [...new Set(items.map(item => item.party))].sort());
+    fill(document.getElementById("roster-state"),
+      [...new Set(items.map(item => item.state))].sort());
+    const applyFilters = () => {
+      const query = document.getElementById("roster-search").value.toLowerCase();
+      const party = document.getElementById("roster-party").value;
+      const state = document.getElementById("roster-state").value;
+      const markedOnly = document.getElementById("roster-marked").checked;
+      let shown = 0;
+      for (const row of body.rows) {
+        const visible = row.dataset.text.includes(query)
+          && (!party || row.dataset.party === party)
+          && (!state || row.dataset.state === state)
+          && (!markedOnly || row.dataset.marked);
+        row.style.display = visible ? "" : "none";
+        if (visible) shown++;
+      }
+      document.getElementById("roster-count").textContent =
+        "Showing " + number(shown) + " of " + number(items.length) + " candidates.";
+    };
+    document.getElementById("roster-search").addEventListener("input", applyFilters);
+    for (const id of ["roster-party", "roster-state", "roster-marked"]) {
+      document.getElementById(id).addEventListener("change", applyFilters);
+    }
+    applyFilters();
   });
 </script>
 </body>

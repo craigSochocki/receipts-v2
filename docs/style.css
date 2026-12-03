@@ -21,6 +21,15 @@ body.wide {
   top: 0;
   background: #fff;
 }
+.roster-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.roster-controls input[type="search"] {
+  flex: 1 1 12rem;
+}
 #roster th {
   cursor: pointer;
 }
