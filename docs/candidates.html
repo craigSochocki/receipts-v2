@@ -102,7 +102,8 @@ it earns the light-blue
 this site counts in the candidate's favor. The green
 <span class="pill pill-clean">CLEAN</span> pill means none of
 the three: no AIPAC money, no United Democracy Project
-spending for them, and no corporate PAC money.
+spending for them, and no corporate PAC money. A candidate
+with no committee money of any kind shows a dash instead.
 A negative figure means
 refunds and voided transactions in the filings add up to more
 than the money in. Click a column heading to
@@ -273,7 +274,9 @@ fetch("roster.json")
           marks.append(pill("pill-target", "UDP TARGET"));
         }
         if (item.corporate_pac_cents > 0) marks.append(pill("pill-corp", "$$$"));
-        if (!tookMoney) marks.append(pill("pill-clean", "CLEAN"));
+        const hasActivity = item.contributions_cents + item.ie_for_cents
+          + item.ie_against_cents > 0;
+        if (!tookMoney && hasActivity) marks.append(pill("pill-clean", "CLEAN"));
         if (!marks.hasChildNodes()) marks.textContent = "—";
         row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
       });
