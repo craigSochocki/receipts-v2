@@ -18,6 +18,7 @@ from pathlib import Path
 
 from fec.candidate_reader import read_candidates
 from fec.files import FILES
+from fec.labels import label
 
 REPO_ROOT = Path(__file__).parent
 PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
@@ -31,7 +32,7 @@ def main() -> None:
     running_2026 = Counter(c.office for c in candidates if c.election_year == 2026)
     offices = [
         {
-            "office": office.name.capitalize(),
+            "office": label(office),
             "in_file": count,
             "running_2026": running_2026[office],
         }
