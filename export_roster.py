@@ -8,7 +8,10 @@ Reads the pinned candidate master, committee master, linkage
 file, and pas2 file through their readers and writes
 docs/roster.json: one entry per candidate running in 2026, with
 their party as filed, their principal campaign committee, and
-the committee money around them. Contributions, independent
+the committee money around them. Names are shown as the
+candidate presents them (Candidate.display_name); the name as
+filed rides along as filed_name, because the page sorts the
+roster by surname and searches both forms. Contributions, independent
 spending for, and independent spending against are different
 acts and stay in separate columns. Thirteen candidates have two
 principal committees in the 2026 linkage rows, an earlier
@@ -66,7 +69,8 @@ def main() -> None:
 
     roster = [
         {
-            "name": c.name,
+            "name": c.display_name,
+            "filed_name": c.name,
             "race": race(c),
             "state": c.state,
             "party": c.party,

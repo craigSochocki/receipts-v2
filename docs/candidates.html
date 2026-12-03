@@ -142,7 +142,7 @@ load("roster.json", "roster",
     money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents)],
   items => {
     const body = document.querySelector("#roster tbody");
-    const textKeys = [r => r.name, r => r.race, r => r.party, r => r.committee,
+    const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
       null, null, null, null, null, null];
     const numKeys = [null, null, null, null,
       r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
@@ -156,8 +156,8 @@ load("roster.json", "roster",
       row.dataset.state = item.state;
       row.dataset.marked = (item.aipac_cents > 0 || item.udp_for_cents > 0
         || item.udp_against_cents > 0) ? "1" : "";
-      row.dataset.text = (item.name + " " + item.race + " " + item.party
-        + " " + item.committee).toLowerCase();
+      row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
+        + " " + item.party + " " + item.committee).toLowerCase();
     });
     makeSortable("roster");
     const fill = (select, values) => {
