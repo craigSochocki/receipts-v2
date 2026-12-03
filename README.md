@@ -10,9 +10,9 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-it shows the intro, the data-sources table, and the
-committees-by-type table, which the page fills from JSON files
-in docs/ exported from the pinned data.
+it shows the intro and three tables (the data sources,
+committees by type, and candidates by office), which the page
+fills from JSON files in docs/ exported from the pinned data.
 
 The 2026 committee master is pinned under data/fec/2026/cm/,
 and the 2026 candidate master under data/fec/2026/cn/. A

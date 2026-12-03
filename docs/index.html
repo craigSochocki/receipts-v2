@@ -57,6 +57,14 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 <tbody>
 </tbody>
 </table>
+<h2>Candidates by office</h2>
+<table id="candidates">
+<thead>
+<tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
 <footer>Last updated <span id="updated"></span></footer>
 <script>
 fetch("sources.json")
@@ -94,6 +102,19 @@ fetch("committee_types.json")
       row.insertCell().textContent = type.type;
       row.insertCell().textContent = type.committees.toLocaleString("en-US");
       row.insertCell().textContent = type.description;
+    }
+  });
+</script>
+<script>
+fetch("candidates.json")
+  .then(response => response.json())
+  .then(offices => {
+    const body = document.querySelector("#candidates tbody");
+    for (const office of offices) {
+      const row = body.insertRow();
+      row.insertCell().textContent = office.office;
+      row.insertCell().textContent = office.in_file.toLocaleString("en-US");
+      row.insertCell().textContent = office.running_2026.toLocaleString("en-US");
     }
   });
 </script>
