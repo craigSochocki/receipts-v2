@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 
 from fec.coded_enum import CodedEnum
+from fec.name_overrides import DISPLAY_NAME_OVERRIDES
 
 
 @dataclass(frozen=True)
@@ -144,8 +145,13 @@ class Candidate:
         Titles and credentials are dropped, a generational suffix
         moves to the end, and a token the form repeated shows once.
         The filed name on `name` never changes; this is how it is
-        shown, not a different fact.
+        shown, not a different fact. The override list in
+        fec/name_overrides.py wins over the rule for the names it
+        covers.
         """
+        override = DISPLAY_NAME_OVERRIDES.get(self.id.value)
+        if override is not None:
+            return override
         filed = self.name.strip()
         if not filed:
             return ""
