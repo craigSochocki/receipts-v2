@@ -70,6 +70,29 @@ function longDate(iso) {
     { year: "numeric", month: "long", day: "numeric" });
 }
 
+function pill(className, text) {
+  const span = document.createElement("span");
+  span.className = "pill " + className;
+  span.textContent = text;
+  return span;
+}
+
+function appendMarks(cell, item) {
+  const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
+    || item.corporate_pac_cents > 0;
+  if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
+    cell.append(pill("pill-aipac", "AIPAC"));
+  }
+  if (item.udp_against_cents > 0) {
+    cell.append(pill("pill-target", "UDP TARGET"));
+  }
+  if (item.corporate_pac_cents > 0) cell.append(pill("pill-corp", "$$$"));
+  const hasActivity = item.contributions_cents + item.ie_for_cents
+    + item.ie_against_cents > 0;
+  if (!tookMoney && hasActivity) cell.append(pill("pill-clean", "CLEAN"));
+  if (!cell.hasChildNodes()) cell.textContent = "—";
+}
+
 function longTimestamp(iso) {
   return new Date(iso).toLocaleString("en-US",
     { year: "numeric", month: "long", day: "numeric",

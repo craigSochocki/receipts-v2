@@ -204,12 +204,6 @@ const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
 const markCount = r => (r.aipac_cents > 0 ? 1 : 0)
   + (r.udp_for_cents > 0 ? 1 : 0)
   + (r.corporate_pac_cents > 0 ? 1 : 0);
-const pill = (className, text) => {
-  const span = document.createElement("span");
-  span.className = "pill " + className;
-  span.textContent = text;
-  return span;
-};
 const PARTY_BADGES = {
   DEM: ["D", "badge-d", "Democratic"],
   DFL: ["D", "badge-d", "Democratic"],
@@ -298,20 +292,7 @@ fetch("roster.json")
           row.cells[0].prepend(s);
         }
         if (item.committee) row.cells[4].title = item.committee;
-        const marks = row.cells[1];
-        const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
-          || item.corporate_pac_cents > 0;
-        if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
-          marks.append(pill("pill-aipac", "AIPAC"));
-        }
-        if (item.udp_against_cents > 0) {
-          marks.append(pill("pill-target", "UDP TARGET"));
-        }
-        if (item.corporate_pac_cents > 0) marks.append(pill("pill-corp", "$$$"));
-        const hasActivity = item.contributions_cents + item.ie_for_cents
-          + item.ie_against_cents > 0;
-        if (!tookMoney && hasActivity) marks.append(pill("pill-clean", "CLEAN"));
-        if (!marks.hasChildNodes()) marks.textContent = "—";
+        appendMarks(row.cells[1], item);
         row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
       });
       document.getElementById("roster-count").textContent =
