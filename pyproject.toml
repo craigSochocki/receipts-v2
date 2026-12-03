@@ -21,6 +21,10 @@ packages = ["fec"]
 [tool.mypy]
 files = "fec,export_candidates.py,export_committee_types.py,export_linkages.py,export_money.py,export_roster.py,export_sources.py,export_spotlights.py"
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
 [tool.ruff]
 line-length = 100
 
