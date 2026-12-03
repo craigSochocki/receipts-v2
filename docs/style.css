@@ -77,8 +77,10 @@ summary h3 {
 .mark {
   display: inline-block;
   color: #b07c1c;
-  font-size: 0.85rem;
   line-height: 1;
+}
+.mark svg {
+  vertical-align: -0.2em;
 }
 .mark + .mark {
   margin-left: 0.3rem;
