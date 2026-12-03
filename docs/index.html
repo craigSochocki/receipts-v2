@@ -26,6 +26,20 @@ totals <strong id="lede-against"></strong>, more than the
 </form>
 <p class="freshness" hidden>2026 cycle. Committee money as filed
 through <span id="filed-through"></span>.</p>
+<p id="about">Why these three? This site tracks AIPAC, its allied
+super PAC the United Democracy Project, and corporate PACs, because
+each moves money at a scale that can move elections. The selection
+is an editorial choice. It is stated here so you can judge it, and
+the definitions of what counts are stated next to every table.</p>
+<h2>Most independent spending against <span class="scope" id="scope-top-against"></span></h2>
+<table id="top-against">
+<thead>
+<tr><th>Candidate</th><th>Race</th><th>Spending against</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><a href="candidates.html">See all candidates</a></p>
 <details>
 <summary><h2>Committees by type</h2></summary>
 <table id="committee-types">
@@ -66,11 +80,6 @@ through <span id="filed-through"></span>.</p>
 </tbody>
 </table>
 </details>
-<p id="about">Why these three? This site tracks AIPAC, its allied
-super PAC the United Democracy Project, and corporate PACs, because
-each moves money at a scale that can move elections. The selection
-is an editorial choice. It is stated here so you can judge it, and
-the definitions of what counts are stated next to every table.</p>
 <footer><a href="candidates.html">Candidates</a> · <a href="data.html">Data sources</a></footer>
 <script src="site.js"></script>
 <script>
@@ -102,6 +111,21 @@ fetch("money.json")
     document.querySelector(".freshness").hidden = false;
   })
   .catch(() => showUnavailable("money"));
+
+fetch("spotlights.json")
+  .then(response => {
+    if (!response.ok) throw new Error("spotlights.json");
+    return response.json();
+  })
+  .then(spotlights => {
+    const rows = spotlights.ie_against.slice(0, 5);
+    fillTable("top-against", rows,
+      c => [c.name, c.race, moneyShort(c.total_cents)]);
+    document.getElementById("scope-top-against").textContent =
+      "— top " + number(rows.length) + " of "
+      + number(spotlights.counts.ie_against) + " candidates";
+  })
+  .catch(() => showUnavailable("top-against"));
 </script>
 </body>
 </html>

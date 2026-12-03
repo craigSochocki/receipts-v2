@@ -197,6 +197,7 @@ tbody tr:nth-child(even) {
 #contributions :is(th, td):nth-child(3),
 #ie-for :is(th, td):nth-child(3),
 #ie-against :is(th, td):nth-child(3),
+#top-against :is(th, td):nth-child(3),
 #aipac :is(th, td):nth-child(3),
 #aipac :is(th, td):nth-child(4),
 #udp :is(th, td):nth-child(3),
