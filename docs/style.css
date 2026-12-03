@@ -38,7 +38,10 @@ tbody tr:nth-child(even) {
 #aipac :is(th, td):nth-child(3),
 #aipac :is(th, td):nth-child(4),
 #udp :is(th, td):nth-child(3),
-#udp :is(th, td):nth-child(4) {
+#udp :is(th, td):nth-child(4),
+#roster :is(th, td):nth-child(5),
+#roster :is(th, td):nth-child(6),
+#roster :is(th, td):nth-child(7) {
   text-align: right;
 }
 .button {
