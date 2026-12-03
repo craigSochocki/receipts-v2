@@ -57,6 +57,13 @@ load("linkages.json", "linkages",
 load("sources.json", "sources",
   s => [s.source, number(s.rows), longDate(s.updated)],
   sources => {
+    const body = document.querySelector("#sources tbody");
+    sources.forEach((s, i) => {
+      const link = document.createElement("a");
+      link.href = s.url;
+      link.textContent = s.source;
+      body.rows[i].cells[0].replaceChildren(link);
+    });
     const latest = sources.map(s => s.updated).sort().at(-1);
     document.getElementById("updated").textContent = longTimestamp(latest);
   });

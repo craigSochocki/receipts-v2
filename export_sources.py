@@ -23,8 +23,10 @@ def read_note(path: Path) -> dict:
     lines = path.read_text().splitlines()
     rows = next(line.split(":", 1)[1] for line in lines if line.startswith("Rows:"))
     downloaded = next(line.split(":", 1)[1] for line in lines if line.startswith("Downloaded:"))
+    url = next(line.split(":", 1)[1] for line in lines if line.startswith("Source:"))
     return {
         "source": lines[0].removeprefix("# "),
+        "url": url.strip(),
         "rows": int(rows.replace(",", "").strip()),
         "updated": downloaded.strip(),
     }
