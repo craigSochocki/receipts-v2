@@ -15,6 +15,15 @@ principal committees in the 2026 linkage rows, an earlier
 registration and its successor; the roster names the most
 recently registered one, because committee IDs are issued in
 order.
+
+The roster also marks two committees, under rules Craig set on
+Dec 3, 2026. The AIPAC figure is AIPAC's own contributions, net
+as filed, plus earmarks transmitted through AIPAC to the
+candidate; rows voiding an earmark are refunds to the donor,
+never receipts, and never subtract. The UDP figures are the
+United Democracy Project's independent spending for and against
+the candidate; spending against an opponent is credited to no
+one, because the filings cannot say whom it was meant to help.
 """
 
 import json
@@ -23,6 +32,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from fec.candidate_reader import read_candidates
+from fec.committee import CommitteeId
 from fec.committee_reader import read_committees
 from fec.files import FILES
 from fec.labels import race
@@ -37,6 +47,9 @@ COMMITTEES_PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 LINKAGES_PIN = REPO_ROOT / FILES["ccl"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "roster.json"
+
+AIPAC = CommitteeId("C00797670")
+UDP = CommitteeId("C00799031")
 
 
 def main() -> None:
@@ -68,20 +81,43 @@ def main() -> None:
     ie_for = totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_FOR})
     ie_against = totals_for({TransactionKind.INDEPENDENT_EXPENDITURE_AGAINST})
 
+    aipac_own, aipac_earmarked = defaultdict(int), defaultdict(int)
+    udp_for, udp_against = defaultdict(int), defaultdict(int)
+    for t in transactions:
+        if t.candidate_id not in candidates:
+            continue
+        if t.committee_id == AIPAC and t.kind is TransactionKind.CONTRIBUTION:
+            if t.is_earmarked():
+                if t.amount_cents > 0:
+                    aipac_earmarked[t.candidate_id] += t.amount_cents
+            else:
+                aipac_own[t.candidate_id] += t.amount_cents
+        if t.committee_id == UDP:
+            if t.kind is TransactionKind.INDEPENDENT_EXPENDITURE_FOR:
+                udp_for[t.candidate_id] += t.amount_cents
+            elif t.kind is TransactionKind.INDEPENDENT_EXPENDITURE_AGAINST:
+                udp_against[t.candidate_id] += t.amount_cents
+
     roster = [
         {
             "name": c.name,
             "race": race(c),
             "party": c.party,
             "committee": committees.get(principal[c.id], "") if c.id in principal else "",
+            "aipac_own_cents": aipac_own[c.id],
+            "aipac_earmarked_cents": aipac_earmarked[c.id],
+            "aipac_cents": aipac_own[c.id] + aipac_earmarked[c.id],
+            "udp_for_cents": udp_for[c.id],
+            "udp_against_cents": udp_against[c.id],
             "contributions_cents": contributions[c.id],
             "ie_for_cents": ie_for[c.id],
             "ie_against_cents": ie_against[c.id],
         }
         for c in sorted(candidates.values(), key=lambda c: (c.state, c.name))
     ]
+    marked = sum(1 for r in roster if r["aipac_cents"] > 0 or r["udp_for_cents"] > 0 or r["udp_against_cents"] > 0)
     OUT.write_text(json.dumps(roster, indent=2) + "\n")
-    logging.info(f"Wrote {OUT.relative_to(REPO_ROOT)}: {len(roster)} candidates, {len(principal)} with a principal campaign committee.")
+    logging.info(f"Wrote {OUT.relative_to(REPO_ROOT)}: {len(roster)} candidates, {len(principal)} with a principal campaign committee, {marked} with an AIPAC or UDP mark.")
 
 
 if __name__ == "__main__":
