@@ -31,6 +31,9 @@ summary {
   cursor: pointer;
   list-style: none;
 }
+.scope {
+  font-weight: normal;
+}
 summary::-webkit-details-marker {
   display: none;
 }

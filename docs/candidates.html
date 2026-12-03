@@ -16,7 +16,7 @@ different acts and are never added together.</p>
 <p class="freshness" hidden>2026 cycle. Committee money as filed
 through <span id="filed-through"></span>.</p>
 <details open>
-<summary><h2>Most committee contributions</h2></summary>
+<summary><h2>Most committee contributions <span class="scope" id="scope-contributions"></span></h2></summary>
 <table id="contributions">
 <thead>
 <tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
@@ -26,7 +26,7 @@ through <span id="filed-through"></span>.</p>
 </table>
 </details>
 <details open>
-<summary><h2>Most independent spending for</h2></summary>
+<summary><h2>Most independent spending for <span class="scope" id="scope-ie-for"></span></h2></summary>
 <table id="ie-for">
 <thead>
 <tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
@@ -36,7 +36,7 @@ through <span id="filed-through"></span>.</p>
 </table>
 </details>
 <details open>
-<summary><h2>Most independent spending against</h2></summary>
+<summary><h2>Most independent spending against <span class="scope" id="scope-ie-against"></span></h2></summary>
 <table id="ie-against">
 <thead>
 <tr><th>Candidate</th><th>Race</th><th>Total</th></tr>
@@ -46,7 +46,7 @@ through <span id="filed-through"></span>.</p>
 </table>
 </details>
 <details open>
-<summary><h2>AIPAC</h2></summary>
+<summary><h2>AIPAC <span class="scope" id="scope-aipac"></span></h2></summary>
 <p>AIPAC's contributions split into money from its own treasury
 and money earmarked by individuals and passed through it. The
 two are shown separately and are never added together.</p>
@@ -59,7 +59,7 @@ two are shown separately and are never added together.</p>
 </table>
 </details>
 <details open>
-<summary><h2>United Democracy Project</h2></summary>
+<summary><h2>United Democracy Project <span class="scope" id="scope-udp"></span></h2></summary>
 <p>The United Democracy Project is a super PAC. Its spending is
 independent: money spent for a candidate is not given to them,
 and money spent against a candidate is spent attacking them.</p>
@@ -139,6 +139,16 @@ fetch("spotlights.json")
       c => [c.name, c.race, moneyShort(c.own_cents), moneyShort(c.earmarked_cents)]);
     fillTable("udp", spotlights.udp,
       c => [c.name, c.race, moneyShort(c.for_cents), moneyShort(c.against_cents)]);
+    const scope = (id, rows, total) => {
+      document.getElementById(id).textContent = rows < total
+        ? "— top " + number(rows) + " of " + number(total) + " candidates"
+        : "— all " + number(total) + " candidates";
+    };
+    scope("scope-contributions", spotlights.contributions.length, spotlights.counts.contributions);
+    scope("scope-ie-for", spotlights.ie_for.length, spotlights.counts.ie_for);
+    scope("scope-ie-against", spotlights.ie_against.length, spotlights.counts.ie_against);
+    scope("scope-aipac", spotlights.aipac.length, spotlights.counts.aipac);
+    scope("scope-udp", spotlights.udp.length, spotlights.counts.udp);
   })
   .catch(() => {
     for (const id of ["contributions", "ie-for", "ie-against", "aipac", "udp"]) {

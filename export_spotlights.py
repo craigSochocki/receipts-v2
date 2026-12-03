@@ -7,7 +7,8 @@ Run from the repo root:
 Reads the pinned candidate master and pas2 file through their
 readers and writes docs/spotlights.json: the 2026 candidates
 with the most committee money around them, in separate lists
-per kind. Contributions, independent spending for, and
+per kind, plus a counts entry giving the number of candidates
+with money in each list. Contributions, independent spending for, and
 independent spending against are different acts; no list adds
 them together, and the AIPAC list keeps the committee's own
 money and earmarked money in separate columns. The money
@@ -84,6 +85,13 @@ def main() -> None:
              "against_cents": money[cid].udp_against_cents}
             for cid in udp_ranked
         ],
+        "counts": {
+            "contributions": sum(1 for m in money.values() if m.contributions_cents > 0),
+            "ie_for": sum(1 for m in money.values() if m.ie_for_cents > 0),
+            "ie_against": sum(1 for m in money.values() if m.ie_against_cents > 0),
+            "aipac": sum(1 for m in money.values() if m.aipac_cents > 0),
+            "udp": len(udp_ranked),
+        },
     }
     OUT.write_text(json.dumps(spotlights, indent=2) + "\n")
     logging.info(f"Wrote {OUT.relative_to(REPO_ROOT)}: spotlights over {len(candidates)} candidates running in 2026.")

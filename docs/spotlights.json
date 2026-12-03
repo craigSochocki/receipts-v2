@@ -356,5 +356,12 @@
       "for_cents": -2815900,
       "against_cents": 0
     }
-  ]
+  ],
+  "counts": {
+    "contributions": 1354,
+    "ie_for": 805,
+    "ie_against": 421,
+    "aipac": 295,
+    "udp": 14
+  }
 }
