@@ -10,7 +10,8 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-today it is only the intro page. The 2026 committee master is
+today it shows the intro and the data-sources table, which the
+page fills from docs/sources.json. The 2026 committee master is
 pinned under data/fec/, and the fec package refreshes it
 (python3 -m fec.refresh cm 2026). Next: the committee reader,
 then the roster, then one money class at a time, each diffed
