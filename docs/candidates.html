@@ -92,7 +92,9 @@ independent spending for or against the candidate; spending
 against an opponent is credited to no one. The Corporate PAC
 column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
-corporations without capital stock. Click a column heading to
+corporations without capital stock. A negative figure means
+refunds and voided transactions in the filings add up to more
+than the money in. Click a column heading to
 sort the roster by it. The roster shows 100 candidates at a
 time; page through it with the buttons below the table.</p>
 </details>
@@ -147,14 +149,14 @@ fetch("spotlights.json")
 <script>
 const udpText = r => {
   const parts = [];
-  if (r.udp_for_cents > 0) parts.push("For " + money(r.udp_for_cents));
-  if (r.udp_against_cents > 0) parts.push("Against " + money(r.udp_against_cents));
+  if (r.udp_for_cents !== 0) parts.push("For " + money(r.udp_for_cents));
+  if (r.udp_against_cents !== 0) parts.push("Against " + money(r.udp_against_cents));
   return parts.length ? parts.join(" · ") : "—";
 };
 const PAGE_SIZE = 100;
 const rosterCells = r => [r.name, r.race, r.party, r.committee || "—",
-  r.aipac_cents > 0 ? money(r.aipac_cents) : "—", udpText(r),
-  r.corporate_pac_cents > 0 ? money(r.corporate_pac_cents) : "—",
+  r.aipac_cents !== 0 ? money(r.aipac_cents) : "—", udpText(r),
+  r.corporate_pac_cents !== 0 ? money(r.corporate_pac_cents) : "—",
   money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents), ""];
 const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
   null, null, null, null, null, null, r => r.candidate_id];
