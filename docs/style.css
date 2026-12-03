@@ -185,7 +185,7 @@ td {
   #aipac td:first-child,
   #udp td:first-child,
   #top-against td:first-child {
-    max-width: 10rem;
+    max-width: 9rem;
   }
 }
 footer {
@@ -235,7 +235,7 @@ tbody tr:nth-child(even) {
 #aipac td:first-child,
 #udp td:first-child,
 #top-against td:first-child {
-  max-width: 15rem;
+  max-width: 13rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
