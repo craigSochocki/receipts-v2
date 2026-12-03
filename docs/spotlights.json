@@ -3,7 +3,6 @@
     {
       "name": "Brett Guthrie",
       "candidate_id": "H8KY02031",
-      "race": "KY House 02",
       "party": "REP",
       "state": "KY",
       "seat": "House 02",
@@ -19,7 +18,6 @@
     {
       "name": "Jason T Smith",
       "candidate_id": "H4MO08162",
-      "race": "MO House 08",
       "party": "REP",
       "state": "MO",
       "seat": "House 08",
@@ -35,7 +33,6 @@
     {
       "name": "James Michael Johnson",
       "candidate_id": "H6LA04138",
-      "race": "LA House 04",
       "party": "REP",
       "state": "LA",
       "seat": "House 04",
@@ -51,7 +48,6 @@
     {
       "name": "Colin Allred",
       "candidate_id": "S4TX00722",
-      "race": "TX Senate",
       "party": "DEM",
       "state": "TX",
       "seat": "Senate",
@@ -67,7 +63,6 @@
     {
       "name": "Jon Husted",
       "candidate_id": "S6OH00304",
-      "race": "OH Senate",
       "party": "REP",
       "state": "OH",
       "seat": "Senate",
@@ -83,7 +78,6 @@
     {
       "name": "Susan M. Collins",
       "candidate_id": "S6ME00159",
-      "race": "ME Senate",
       "party": "REP",
       "state": "ME",
       "seat": "Senate",
@@ -99,7 +93,6 @@
     {
       "name": "Hakeem Jeffries",
       "candidate_id": "H2NY10092",
-      "race": "NY House 08",
       "party": "DEM",
       "state": "NY",
       "seat": "House 08",
@@ -115,7 +108,6 @@
     {
       "name": "Brian Fitzpatrick",
       "candidate_id": "H6PA08277",
-      "race": "PA House 01",
       "party": "REP",
       "state": "PA",
       "seat": "House 01",
@@ -131,7 +123,6 @@
     {
       "name": "Thomas Earl Emmer Jr.",
       "candidate_id": "H4MN06087",
-      "race": "MN House 06",
       "party": "REP",
       "state": "MN",
       "seat": "House 06",
@@ -147,7 +138,6 @@
     {
       "name": "Mariannette Jane Miller-Meeks",
       "candidate_id": "H8IA02043",
-      "race": "IA House 01",
       "party": "REP",
       "state": "IA",
       "seat": "House 01",
@@ -165,7 +155,6 @@
     {
       "name": "Ken Paxton",
       "candidate_id": "S6TX00388",
-      "race": "TX Senate",
       "party": "REP",
       "state": "TX",
       "seat": "Senate",
@@ -181,7 +170,6 @@
     {
       "name": "Jon Husted",
       "candidate_id": "S6OH00304",
-      "race": "OH Senate",
       "party": "REP",
       "state": "OH",
       "seat": "Senate",
@@ -197,7 +185,6 @@
     {
       "name": "Haley Stevens",
       "candidate_id": "S6MI00426",
-      "race": "MI Senate",
       "party": "DEM",
       "state": "MI",
       "seat": "Senate",
@@ -213,7 +200,6 @@
     {
       "name": "Mike Rogers",
       "candidate_id": "S4MI00595",
-      "race": "MI Senate",
       "party": "REP",
       "state": "MI",
       "seat": "Senate",
@@ -229,7 +215,6 @@
     {
       "name": "Alexander Bores",
       "candidate_id": "H6NY12214",
-      "race": "NY House 12",
       "party": "DEM",
       "state": "NY",
       "seat": "House 12",
@@ -245,7 +230,6 @@
     {
       "name": "Barry Moore",
       "candidate_id": "S6AL00476",
-      "race": "AL Senate",
       "party": "REP",
       "state": "AL",
       "seat": "Senate",
@@ -261,7 +245,6 @@
     {
       "name": "Adrian Boafo",
       "candidate_id": "H6MD05321",
-      "race": "MD House 05",
       "party": "DEM",
       "state": "MD",
       "seat": "House 05",
@@ -277,7 +260,6 @@
     {
       "name": "Julia Letlow",
       "candidate_id": "S6LA00664",
-      "race": "LA Senate",
       "party": "REP",
       "state": "LA",
       "seat": "Senate",
@@ -293,7 +275,6 @@
     {
       "name": "Joshua Turek",
       "candidate_id": "S6IA00298",
-      "race": "IA Senate",
       "party": "DEM",
       "state": "IA",
       "seat": "Senate",
@@ -309,7 +290,6 @@
     {
       "name": "Nate Morris",
       "candidate_id": "S6KY00302",
-      "race": "KY Senate",
       "party": "REP",
       "state": "KY",
       "seat": "Senate",
@@ -327,7 +307,6 @@
     {
       "name": "James Talarico",
       "candidate_id": "S6TX00479",
-      "race": "TX Senate",
       "party": "DEM",
       "state": "TX",
       "seat": "Senate",
@@ -343,7 +322,6 @@
     {
       "name": "Sherrod Brown",
       "candidate_id": "S6OH00163",
-      "race": "OH Senate",
       "party": "DEM",
       "state": "OH",
       "seat": "Senate",
@@ -359,7 +337,6 @@
     {
       "name": "Abdul El-Sayed",
       "candidate_id": "S6MI00418",
-      "race": "MI Senate",
       "party": "DEM",
       "state": "MI",
       "seat": "Senate",
@@ -375,7 +352,6 @@
     {
       "name": "Ken Paxton",
       "candidate_id": "S6TX00388",
-      "race": "TX Senate",
       "party": "REP",
       "state": "TX",
       "seat": "Senate",
@@ -391,7 +367,6 @@
     {
       "name": "Roy Cooper",
       "candidate_id": "S6NC00407",
-      "race": "NC Senate",
       "party": "DEM",
       "state": "NC",
       "seat": "Senate",
@@ -407,7 +382,6 @@
     {
       "name": "Troy Dale Jackson",
       "candidate_id": "S6ME00464",
-      "race": "ME Senate",
       "party": "DEM",
       "state": "ME",
       "seat": "Senate",
@@ -423,7 +397,6 @@
     {
       "name": "Jon Husted",
       "candidate_id": "S6OH00304",
-      "race": "OH Senate",
       "party": "REP",
       "state": "OH",
       "seat": "Senate",
@@ -439,7 +412,6 @@
     {
       "name": "Joshua Turek",
       "candidate_id": "S6IA00298",
-      "race": "IA Senate",
       "party": "DEM",
       "state": "IA",
       "seat": "Senate",
@@ -455,7 +427,6 @@
     {
       "name": "Mike Rogers",
       "candidate_id": "S4MI00595",
-      "race": "MI Senate",
       "party": "REP",
       "state": "MI",
       "seat": "Senate",
@@ -471,7 +442,6 @@
     {
       "name": "Mary Peltola",
       "candidate_id": "S6AK00276",
-      "race": "AK Senate",
       "party": "DEM",
       "state": "AK",
       "seat": "Senate",
@@ -489,7 +459,6 @@
     {
       "name": "Josh Gottheimer",
       "candidate_id": "H6NJ05171",
-      "race": "NJ House 05",
       "party": "DEM",
       "state": "NJ",
       "seat": "House 05",
@@ -506,7 +475,6 @@
     {
       "name": "Josh Riley",
       "candidate_id": "H8NY22177",
-      "race": "NY House 19",
       "party": "DEM",
       "state": "NY",
       "seat": "House 19",
@@ -523,7 +491,6 @@
     {
       "name": "Hillary Scholten",
       "candidate_id": "H0MI03316",
-      "race": "MI House 03",
       "party": "DEM",
       "state": "MI",
       "seat": "House 03",
@@ -540,7 +507,6 @@
     {
       "name": "Henry R. Cuellar",
       "candidate_id": "H2TX23082",
-      "race": "TX House 28",
       "party": "DEM",
       "state": "TX",
       "seat": "House 28",
@@ -557,7 +523,6 @@
     {
       "name": "Jimmy Patronis Jr.",
       "candidate_id": "H6FL01390",
-      "race": "FL House 01",
       "party": "REP",
       "state": "FL",
       "seat": "House 01",
@@ -574,7 +539,6 @@
     {
       "name": "Matthew Robert Van Epps",
       "candidate_id": "H6TN07161",
-      "race": "TN House 07",
       "party": "REP",
       "state": "TN",
       "seat": "House 07",
@@ -591,7 +555,6 @@
     {
       "name": "Ted Lieu",
       "candidate_id": "H4CA33119",
-      "race": "CA House 36",
       "party": "DEM",
       "state": "CA",
       "seat": "House 36",
@@ -608,7 +571,6 @@
     {
       "name": "Wesley Bell",
       "candidate_id": "H4MO01134",
-      "race": "MO House 01",
       "party": "DEM",
       "state": "MO",
       "seat": "House 01",
@@ -625,7 +587,6 @@
     {
       "name": "Randy Fine",
       "candidate_id": "H6FL06258",
-      "race": "FL House 06",
       "party": "REP",
       "state": "FL",
       "seat": "House 06",
@@ -642,7 +603,6 @@
     {
       "name": "Clay Fuller",
       "candidate_id": "H0GA14030",
-      "race": "GA House 14",
       "party": "REP",
       "state": "GA",
       "seat": "House 14",
@@ -661,7 +621,6 @@
     {
       "name": "Abdul El-Sayed",
       "candidate_id": "S6MI00418",
-      "race": "MI Senate",
       "party": "DEM",
       "state": "MI",
       "seat": "Senate",
@@ -678,7 +637,6 @@
     {
       "name": "Haley Stevens",
       "candidate_id": "S6MI00426",
-      "race": "MI Senate",
       "party": "DEM",
       "state": "MI",
       "seat": "Senate",
@@ -695,7 +653,6 @@
     {
       "name": "Adrian Boafo",
       "candidate_id": "H6MD05321",
-      "race": "MD House 05",
       "party": "DEM",
       "state": "MD",
       "seat": "House 05",
@@ -712,7 +669,6 @@
     {
       "name": "Melissa Conyears-Ervin",
       "candidate_id": "H4IL07177",
-      "race": "IL House 07",
       "party": "DEM",
       "state": "IL",
       "seat": "House 07",
@@ -729,7 +685,6 @@
     {
       "name": "Thomas H. Massie",
       "candidate_id": "H2KY04121",
-      "race": "KY House 04",
       "party": "REP",
       "state": "KY",
       "seat": "House 04",
@@ -746,7 +701,6 @@
     {
       "name": "Cori Bush",
       "candidate_id": "H8MO01143",
-      "race": "MO House 01",
       "party": "DEM",
       "state": "MO",
       "seat": "House 01",
@@ -763,7 +717,6 @@
     {
       "name": "Tom Malinowski",
       "candidate_id": "H6NJ11245",
-      "race": "NJ House 11",
       "party": "DEM",
       "state": "NJ",
       "seat": "House 11",
@@ -780,7 +733,6 @@
     {
       "name": "Aisha Wahab",
       "candidate_id": "H0CA15213",
-      "race": "CA House 14",
       "party": "DEM",
       "state": "CA",
       "seat": "House 14",
@@ -797,7 +749,6 @@
     {
       "name": "Melissa Hernandez",
       "candidate_id": "H6CA14163",
-      "race": "CA House 14",
       "party": "DEM",
       "state": "CA",
       "seat": "House 14",
@@ -814,7 +765,6 @@
     {
       "name": "Wesley Bell",
       "candidate_id": "H4MO01134",
-      "race": "MO House 01",
       "party": "DEM",
       "state": "MO",
       "seat": "House 01",
@@ -831,7 +781,6 @@
     {
       "name": "Ed Gallrein",
       "candidate_id": "H6KY04171",
-      "race": "KY House 04",
       "party": "REP",
       "state": "KY",
       "seat": "House 04",
@@ -848,7 +797,6 @@
     {
       "name": "Jason Friedman",
       "candidate_id": "H6IL07339",
-      "race": "IL House 07",
       "party": "DEM",
       "state": "IL",
       "seat": "House 07",
@@ -865,7 +813,6 @@
     {
       "name": "Brandon Herrera",
       "candidate_id": "H4TX23120",
-      "race": "TX House 23",
       "party": "REP",
       "state": "TX",
       "seat": "House 23",
@@ -882,7 +829,6 @@
     {
       "name": "Jimmy Gomez",
       "candidate_id": "H8CA34266",
-      "race": "CA House 34",
       "party": "DEM",
       "state": "CA",
       "seat": "House 34",

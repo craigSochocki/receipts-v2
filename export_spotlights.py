@@ -25,7 +25,7 @@ from fec.candidate_money import UDP, corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
 from fec.committee_reader import read_committees
 from fec.files import FILES
-from fec.labels import race, seat
+from fec.labels import seat
 from fec.transaction_reader import read_transactions
 
 REPO_ROOT = Path(__file__).parent
@@ -54,7 +54,7 @@ def main() -> None:
         m = money[cid]
         return {
             "name": candidates[cid].display_name, "candidate_id": cid.value,
-            "race": race(candidates[cid]), "party": candidates[cid].party,
+            "party": candidates[cid].party,
             "state": candidates[cid].state, "seat": seat(candidates[cid]),
             "aipac_cents": m.aipac_cents,
             "udp_for_cents": m.udp_for_cents,

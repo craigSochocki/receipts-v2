@@ -39,7 +39,7 @@ from fec.candidate_money import corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
 from fec.committee_reader import read_committees
 from fec.files import FILES
-from fec.labels import race, seat
+from fec.labels import seat
 from fec.linkage import principal_committees
 from fec.linkage_reader import read_linkages
 from fec.transaction_reader import read_transactions
@@ -74,7 +74,6 @@ def main() -> None:
             "name": c.display_name,
             "filed_name": c.name,
             "candidate_id": c.id.value,
-            "race": race(c),
             "state": c.state,
             "seat": seat(c),
             "party": c.party,

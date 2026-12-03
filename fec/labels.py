@@ -15,7 +15,3 @@ def seat(candidate: Candidate) -> str:
     if candidate.office is Office.HOUSE and candidate.district:
         text += f" {candidate.district}"
     return text
-
-
-def race(candidate: Candidate) -> str:
-    return f"{candidate.state} {seat(candidate)}"
