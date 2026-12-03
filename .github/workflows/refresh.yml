@@ -21,6 +21,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Refresh the committee master
         run: python3 -m fec.refresh cm 2026
+      - name: Refresh the candidate master
+        run: python3 -m fec.refresh cn 2026
+      - name: Refresh the candidate-committee linkage
+        run: python3 -m fec.refresh ccl 2026
       - name: Export the site's data files
         run: |
           python3 export_sources.py

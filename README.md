@@ -18,9 +18,9 @@ pinned data.
 
 The 2026 committee master is pinned under data/fec/2026/cm/,
 and the 2026 candidate master under data/fec/2026/cn/. A
-GitHub Actions workflow refreshes the committee master daily;
-a refresh can also be run by hand (python3 -m fec.refresh cm
-2026) or from the button on the site. The fec package reads the
+GitHub Actions workflow refreshes all three pinned files
+daily; a refresh can also be run by hand (python3 -m
+fec.refresh cm 2026) or from the button on the site. The fec package reads the
 committee pin into Committee objects: every committee has a
 validated ID, a name, and a type with a plain-English
 description.
