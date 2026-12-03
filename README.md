@@ -25,8 +25,8 @@ committee pin into Committee objects: every committee has a
 validated ID, a name, and a type with a plain-English
 description.
 
-Next: the linkage reader, then one money
-class at a time.
+Next: pas2, the first money file,
+then the roster.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
