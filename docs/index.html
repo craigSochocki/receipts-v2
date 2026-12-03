@@ -9,7 +9,7 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <h1>The Receipts</h1>
@@ -34,7 +34,7 @@ the definitions of what counts are stated next to every table.</p>
 <h2>Most independent spending against <span class="scope" id="scope-top-against"></span></h2>
 <table id="top-against">
 <thead>
-<tr><th>Candidate</th><th>Marks</th><th>Race</th><th>Spending against</th></tr>
+<tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>Spending against</th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -61,7 +61,7 @@ the definitions of what counts are stated next to every table.</p>
 </table>
 </details>
 <footer><a href="candidates.html">Candidates</a> · <a href="data.html">Data sources</a></footer>
-<script src="site.js?v=11"></script>
+<script src="site.js?v=12"></script>
 <script>
 load("candidates.json", "candidates",
   o => [o.office, number(o.in_file), number(o.running_2026)]);
@@ -101,7 +101,7 @@ fetch("spotlights.json")
   .then(spotlights => {
     const rows = spotlights.ie_against.slice(0, 5);
     fillTable("top-against", rows,
-      c => [c.name, "", c.race, moneyShort(c.total_cents)]);
+      c => [c.name, "", c.state, c.seat, moneyShort(c.total_cents)]);
     const body = document.querySelector("#top-against tbody");
     rows.forEach((item, i) => {
       prependBadge(body.rows[i].cells[0], item.party);

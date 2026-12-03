@@ -170,9 +170,9 @@ td {
     padding-right: 0.5rem;
     padding-left: 0.5rem;
   }
-  #roster th:nth-child(4), #roster td:nth-child(4),
   #roster th:nth-child(5), #roster td:nth-child(5),
-  #roster th:nth-child(9), #roster td:nth-child(9) {
+  #roster th:nth-child(6), #roster td:nth-child(6),
+  #roster th:nth-child(10), #roster td:nth-child(10) {
     display: none;
   }
   #roster td:first-child,
@@ -209,20 +209,20 @@ tbody tr:nth-child(even) {
 #sources :is(th, td):nth-child(2),
 #money :is(th, td):nth-child(2),
 #money :is(th, td):nth-child(3),
-#contributions :is(th, td):nth-child(4),
-#ie-for :is(th, td):nth-child(4),
-#ie-against :is(th, td):nth-child(4),
-#top-against :is(th, td):nth-child(4),
-#aipac :is(th, td):nth-child(4),
+#contributions :is(th, td):nth-child(5),
+#ie-for :is(th, td):nth-child(5),
+#ie-against :is(th, td):nth-child(5),
+#top-against :is(th, td):nth-child(5),
 #aipac :is(th, td):nth-child(5),
-#udp :is(th, td):nth-child(4),
+#aipac :is(th, td):nth-child(6),
 #udp :is(th, td):nth-child(5),
-#roster :is(th, td):nth-child(6),
+#udp :is(th, td):nth-child(6),
 #roster :is(th, td):nth-child(7),
 #roster :is(th, td):nth-child(8),
 #roster :is(th, td):nth-child(9),
 #roster :is(th, td):nth-child(10),
-#roster :is(th, td):nth-child(11) {
+#roster :is(th, td):nth-child(11),
+#roster :is(th, td):nth-child(12) {
   text-align: right;
 }
 #roster td:first-child,
@@ -237,7 +237,7 @@ tbody tr:nth-child(even) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#roster td:nth-child(5) {
+#roster td:nth-child(6) {
   max-width: 15rem;
   overflow: hidden;
   text-overflow: ellipsis;
