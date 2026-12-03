@@ -11,13 +11,13 @@ with no candidate. Those read as candidate_id None.
 """
 
 from dataclasses import dataclass
-from enum import Enum
 
 from fec.candidate import CandidateId
+from fec.coded_enum import CodedEnum
 from fec.committee import CommitteeId
 
 
-class Designation(Enum):
+class Designation(CodedEnum):
     """The FEC's committee designation codes, as the linkage file states them."""
 
     UNKNOWN = ("", "The file does not state a designation for this linkage.")
@@ -27,17 +27,6 @@ class Designation(Enum):
     JOINT_FUNDRAISER = ("J", "A joint fundraising committee, raising money for a candidate together with other committees.")
     PRINCIPAL_CAMPAIGN_COMMITTEE = ("P", "The candidate's own principal campaign committee.")
     UNAUTHORIZED = ("U", "Not authorized by any candidate.")
-
-    def __init__(self, code: str, description: str) -> None:
-        self.code = code
-        self.description = description
-
-    @classmethod
-    def from_code(cls, code: str) -> "Designation":
-        for member in cls:
-            if member.code == code:
-                return member
-        raise ValueError(f"Unknown designation code: {code!r}")
 
 
 @dataclass(frozen=True)

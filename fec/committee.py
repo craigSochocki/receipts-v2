@@ -7,7 +7,8 @@ Committees is the only place raw FEC strings appear.
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+
+from fec.coded_enum import CodedEnum
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,7 @@ class CommitteeId:
             raise ValueError(f"Not a committee ID: {self.value!r}")
 
 
-class CommitteeType(Enum):
+class CommitteeType(CodedEnum):
     """The FEC's committee type codes, as they appear in the file."""
 
     UNKNOWN = ("", "The file does not state a type for this committee.")
@@ -39,17 +40,6 @@ class CommitteeType(Enum):
     HYBRID_PAC_QUALIFIED = ("W", "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.")
     PARTY_NONQUALIFIED = ("X", "A political party committee that has not yet qualified.")
     PARTY_QUALIFIED = ("Y", "A political party committee that has qualified.")
-
-    def __init__(self, code: str, description: str) -> None:
-        self.code = code
-        self.description = description
-
-    @classmethod
-    def from_code(cls, code: str) -> "CommitteeType":
-        for member in cls:
-            if member.code == code:
-                return member
-        raise ValueError(f"Unknown committee type code: {code!r}")
 
 
 @dataclass(frozen=True)

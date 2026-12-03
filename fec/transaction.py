@@ -11,13 +11,13 @@ is a negative transaction, and the file's rows sum as filed.
 
 from dataclasses import dataclass
 from datetime import date
-from enum import Enum
 
 from fec.candidate import CandidateId
+from fec.coded_enum import CodedEnum
 from fec.committee import CommitteeId
 
 
-class TransactionKind(Enum):
+class TransactionKind(CodedEnum):
     """The FEC's pas2 transaction types."""
 
     CONTRIBUTION = ("24K", "A contribution made to a candidate's committee.")
@@ -27,17 +27,6 @@ class TransactionKind(Enum):
     IN_KIND_CONTRIBUTION = ("24Z", "An in-kind contribution made to a registered filer.")
     COMMUNICATION_COST_FOR = ("24F", "A communication cost for a candidate, reported by a Form 7 filer.")
     COMMUNICATION_COST_AGAINST = ("24N", "A communication cost against a candidate, reported by a Form 7 filer.")
-
-    def __init__(self, code: str, description: str) -> None:
-        self.code = code
-        self.description = description
-
-    @classmethod
-    def from_code(cls, code: str) -> "TransactionKind":
-        for member in cls:
-            if member.code == code:
-                return member
-        raise ValueError(f"Unknown transaction type code: {code!r}")
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,8 @@ Candidates is the only place raw FEC strings appear.
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+
+from fec.coded_enum import CodedEnum
 
 
 @dataclass(frozen=True)
@@ -28,23 +29,12 @@ class CandidateId:
             raise ValueError(f"Not a candidate ID: {self.value!r}")
 
 
-class Office(Enum):
+class Office(CodedEnum):
     """The office a candidate seeks, as the file's office column states it."""
 
     HOUSE = ("H", "The U.S. House of Representatives.")
     SENATE = ("S", "The U.S. Senate.")
     PRESIDENT = ("P", "President of the United States.")
-
-    def __init__(self, code: str, description: str) -> None:
-        self.code = code
-        self.description = description
-
-    @classmethod
-    def from_code(cls, code: str) -> "Office":
-        for member in cls:
-            if member.code == code:
-                return member
-        raise ValueError(f"Unknown office code: {code!r}")
 
 
 @dataclass(frozen=True)
