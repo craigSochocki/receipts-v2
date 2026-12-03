@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data sources · The Receipts</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">← The Receipts</a></p>
+<h1>Data sources</h1>
+<p>Every figure on this site traces to an FEC bulk file pinned in
+the project's repository. These are the files the site is built
+from.</p>
+<table id="sources">
+<thead>
+<tr><th>Source</th><th>Rows</th><th>Updated</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><a class="button" href="https://github.com/craigSochocki/receipts-v2/actions/workflows/refresh.yml">Refresh the data</a></p>
+<footer>Last updated <span id="updated"></span></footer>
+<script src="site.js"></script>
+<script>
+fetch("sources.json")
+  .then(response => response.json())
+  .then(sources => {
+    fillTable("sources", sources,
+      s => [s.source, number(s.rows), longDate(s.updated)]);
+    const latest = sources.map(s => s.updated).sort().at(-1);
+    document.getElementById("updated").textContent = longTimestamp(latest);
+  });
+</script>
+</body>
+</html>
