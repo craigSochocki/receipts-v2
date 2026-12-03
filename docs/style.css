@@ -21,15 +21,20 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-summary h2::before {
+summary > :is(h2, h3)::before {
   content: "▶";
   display: inline-block;
   margin-right: 0.35em;
   font-size: 0.7em;
   transition: transform 0.15s ease;
 }
-details[open] summary h2::before {
+details[open] > summary > :is(h2, h3)::before {
   transform: rotate(90deg);
+}
+summary h3 {
+  display: inline;
+  font-size: 1rem;
+  margin: 0;
 }
 .table-scroll {
   overflow: auto;
@@ -40,6 +45,24 @@ details[open] summary h2::before {
   position: sticky;
   top: 0;
   background: #fff;
+}
+.mark-legend {
+  list-style: none;
+  padding: 0;
+}
+.mark-legend li {
+  margin: 0.25rem 0;
+}
+.mark-legend .swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.5em;
+  background: rgba(176, 124, 28, 0.35);
+}
+#roster td.marked {
+  font-weight: 700;
+  background: rgba(176, 124, 28, 0.16);
 }
 .roster-controls {
   display: flex;
@@ -131,6 +154,12 @@ tbody tr:nth-child(even) {
   }
   tbody tr:nth-child(even) {
     background: #1e1e1e;
+  }
+  .mark-legend .swatch {
+    background: rgba(212, 160, 60, 0.45);
+  }
+  #roster td.marked {
+    background: rgba(212, 160, 60, 0.25);
   }
   a {
     color: #8ab4f8;

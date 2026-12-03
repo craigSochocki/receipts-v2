@@ -71,6 +71,13 @@ and money spent against a candidate is spent attacking them.</p>
 </details>
 <details open>
 <summary><h2>The roster</h2></summary>
+<ul class="mark-legend">
+<li><span class="swatch"></span><strong>AIPAC</strong> — its PAC's contributions, including earmarked gifts · <span id="count-aipac"></span> candidates</li>
+<li><span class="swatch"></span><strong>UDP</strong> — super PAC spending for or against · <span id="count-udp"></span> candidates</li>
+<li><span class="swatch"></span><strong>Corporate PAC</strong> — contributions from company PACs · <span id="count-corporate"></span> candidates</li>
+</ul>
+<details>
+<summary><h3>How this table works</h3></summary>
 <p>Every candidate running in 2026, sorted by the total
 committee money around them, largest first: contributions
 plus independent spending for and against, which the columns
@@ -85,11 +92,12 @@ column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
 corporations without capital stock. Click a column heading to
 sort the roster by it.</p>
+</details>
 <p class="roster-controls">
 <input type="search" id="roster-search" placeholder="Search name, race, party, or committee">
 <select id="roster-party"><option value="">All parties</option></select>
 <select id="roster-state"><option value="">All states</option></select>
-<label><input type="checkbox" id="roster-marked"> AIPAC or UDP only</label>
+<label><input type="checkbox" id="roster-marked"> Marked money only</label>
 </p>
 <p id="roster-count"></p>
 <div class="table-scroll">
@@ -155,10 +163,22 @@ load("roster.json", "roster",
       row.dataset.party = item.party;
       row.dataset.state = item.state;
       row.dataset.marked = (item.aipac_cents > 0 || item.udp_for_cents > 0
-        || item.udp_against_cents > 0) ? "1" : "";
+        || item.udp_against_cents > 0 || item.corporate_pac_cents > 0) ? "1" : "";
       row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
         + " " + item.party + " " + item.committee).toLowerCase();
+      if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
+      if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
+        row.cells[5].classList.add("marked");
+      }
+      if (item.corporate_pac_cents > 0) row.cells[6].classList.add("marked");
     });
+    document.getElementById("count-aipac").textContent =
+      items.filter(item => item.aipac_cents > 0).length.toLocaleString("en-US");
+    document.getElementById("count-udp").textContent =
+      items.filter(item => item.udp_for_cents > 0
+        || item.udp_against_cents > 0).length.toLocaleString("en-US");
+    document.getElementById("count-corporate").textContent =
+      items.filter(item => item.corporate_pac_cents > 0).length.toLocaleString("en-US");
     makeSortable("roster");
     const fill = (select, values) => {
       for (const value of values) {
