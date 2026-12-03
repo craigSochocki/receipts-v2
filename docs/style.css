@@ -8,6 +8,24 @@ body {
   margin: 2rem auto;
   padding: 0 1rem;
 }
+body.wide {
+  max-width: 75rem;
+}
+.table-scroll {
+  overflow: auto;
+  max-height: 85vh;
+  border: 1px solid #999;
+}
+#roster thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+@media (max-width: 700px) {
+  th, td {
+    padding-right: 0.5rem;
+  }
+}
 footer {
   margin-top: 3rem;
   border-top: 1px solid #999;
@@ -58,6 +76,12 @@ tbody tr:nth-child(even) {
 @media (prefers-color-scheme: dark) {
   body {
     color: #eee;
+    background: #121212;
+  }
+  .table-scroll {
+    border-color: #444;
+  }
+  #roster thead th {
     background: #121212;
   }
   footer {
