@@ -238,8 +238,31 @@ fetch("roster.json")
         select.appendChild(option);
       }
     };
-    fill(document.getElementById("roster-party"),
-      [...new Set(items.map(item => item.party))].sort());
+    const PARTY_GROUPS = {
+      DEM: ["DEM", "DFL"],
+      REP: ["REP"],
+      IND: ["IND"],
+      LIB: ["LIB"],
+      GRE: ["GRE"],
+    };
+    const PARTY_LABELS = [["DEM", "Democratic"], ["REP", "Republican"],
+      ["IND", "Independent"], ["LIB", "Libertarian"], ["GRE", "Green"],
+      ["OTHER", "All other parties"]];
+    const partySelect = document.getElementById("roster-party");
+    for (const [value, label] of PARTY_LABELS) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      partySelect.appendChild(option);
+    }
+    const partyMatches = (code, filter) => {
+      if (!filter) return true;
+      if (filter === "OTHER") {
+        return code !== ""
+          && !Object.values(PARTY_GROUPS).flat().includes(code);
+      }
+      return PARTY_GROUPS[filter].includes(code);
+    };
     fill(document.getElementById("roster-state"),
       [...new Set(items.map(item => item.state))].sort());
 
@@ -301,7 +324,7 @@ fetch("roster.json")
       const state = document.getElementById("roster-state").value;
       const markedOnly = document.getElementById("roster-marked").checked;
       view = items.filter(item => haystack(item).includes(query)
-        && (!party || item.party === party)
+        && partyMatches(item.party, party)
         && (!state || item.state === state)
         && (!markedOnly || isMarked(item)));
       if (sortedBy >= 0) sortView();
