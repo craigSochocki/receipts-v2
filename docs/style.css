@@ -118,7 +118,8 @@ td {
   color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
-  margin-right: 0.45rem;
+  margin-right: 0.32rem;
+  transform: translateY(-1px);
 }
 .badge-d {
   background: #3d5a80;
