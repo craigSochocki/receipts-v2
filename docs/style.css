@@ -88,9 +88,18 @@ summary h3 {
   margin-right: 0.5em;
   background: rgba(176, 124, 28, 0.35);
 }
-#roster td.marked {
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #f2c14e;
+  color: #33270a;
+  font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(176, 124, 28, 0.16);
+  white-space: nowrap;
+}
+.badge + .badge {
+  margin-left: 0.25rem;
 }
 .roster-controls {
   display: flex;
@@ -152,12 +161,12 @@ tbody tr:nth-child(even) {
 #aipac :is(th, td):nth-child(4),
 #udp :is(th, td):nth-child(3),
 #udp :is(th, td):nth-child(4),
-#roster :is(th, td):nth-child(5),
 #roster :is(th, td):nth-child(6),
 #roster :is(th, td):nth-child(7),
 #roster :is(th, td):nth-child(8),
 #roster :is(th, td):nth-child(9),
-#roster :is(th, td):nth-child(10) {
+#roster :is(th, td):nth-child(10),
+#roster :is(th, td):nth-child(11) {
   text-align: right;
 }
 .button {
@@ -198,8 +207,9 @@ tbody tr:nth-child(even) {
   .mark-legend .swatch {
     background: rgba(212, 160, 60, 0.45);
   }
-  #roster td.marked {
-    background: rgba(212, 160, 60, 0.25);
+  .badge {
+    background: #d4a03c;
+    color: #171106;
   }
   a {
     color: #8ab4f8;

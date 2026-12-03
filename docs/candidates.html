@@ -94,7 +94,9 @@ independent spending for or against the candidate; spending
 against an opponent is credited to no one. The Corporate PAC
 column is contributions from PACs whose connected organization
 the committee master codes as a corporation, including
-corporations without capital stock. A negative figure means
+corporations without capital stock. The Marks column shows a
+badge for each of those three kinds of money a candidate
+took. A negative figure means
 refunds and voided transactions in the filings add up to more
 than the money in. Click a column heading to
 sort the roster by it. The roster shows 100 candidates at a
@@ -110,7 +112,7 @@ time; page through it with the buttons below the table.</p>
 <div class="table-scroll">
 <table id="roster">
 <thead>
-<tr><th><button type="button">Candidate</button></th><th><button type="button">Race</button></th><th><button type="button">Party</button></th><th><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th><button type="button">Contributions</button></th><th><button type="button">Spending for</button></th><th><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
+<tr><th><button type="button">Candidate</button></th><th><button type="button">Marks</button></th><th><button type="button">Race</button></th><th><button type="button">Party</button></th><th><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th><button type="button">Contributions</button></th><th><button type="button">Spending for</button></th><th><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -166,18 +168,27 @@ const udpText = r => {
   return parts.length ? parts.join(" · ") : "—";
 };
 const PAGE_SIZE = 100;
-const rosterCells = r => [r.name, r.race, r.party, r.committee || "—",
+const rosterCells = r => [r.name, "", r.race, r.party, r.committee || "—",
   r.aipac_cents !== 0 ? money(r.aipac_cents) : "—", udpText(r),
   r.corporate_pac_cents !== 0 ? money(r.corporate_pac_cents) : "—",
   money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents), ""];
-const textKeys = [r => r.filed_name, r => r.race, r => r.party, r => r.committee,
+const textKeys = [r => r.filed_name, null, r => r.race, r => r.party, r => r.committee,
   null, null, null, null, null, null, r => r.candidate_id];
-const numKeys = [null, null, null, null,
+const numKeys = [null, r => markCount(r), null, null, null,
   r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
   r => r.corporate_pac_cents, r => r.contributions_cents,
   r => r.ie_for_cents, r => r.ie_against_cents, null];
 const isMarked = r => r.aipac_cents > 0 || r.udp_for_cents > 0
   || r.udp_against_cents > 0 || r.corporate_pac_cents > 0;
+const markCount = r => (r.aipac_cents > 0 ? 1 : 0)
+  + (r.udp_for_cents > 0 || r.udp_against_cents > 0 ? 1 : 0)
+  + (r.corporate_pac_cents > 0 ? 1 : 0);
+const badge = text => {
+  const span = document.createElement("span");
+  span.className = "badge";
+  span.textContent = text;
+  return span;
+};
 const haystack = r => (r.name + " " + r.filed_name + " " + r.race
   + " " + r.party + " " + r.committee).toLowerCase();
 
@@ -233,12 +244,14 @@ fetch("roster.json")
       fillTable("roster", slice, rosterCells);
       slice.forEach((item, i) => {
         const row = body.rows[i];
-        row.cells[10].append(fecLink(fecCandidateUrl(item.candidate_id)));
-        if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
+        const marks = row.cells[1];
+        if (item.aipac_cents > 0) marks.append(badge("AIPAC"));
         if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
-          row.cells[5].classList.add("marked");
+          marks.append(badge("UDP"));
         }
-        if (item.corporate_pac_cents > 0) row.cells[6].classList.add("marked");
+        if (item.corporate_pac_cents > 0) marks.append(badge("CORP PAC"));
+        if (!marks.hasChildNodes()) marks.textContent = "—";
+        row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
       });
       document.getElementById("roster-count").textContent =
         "Showing " + number(view.length) + " of " + number(items.length) + " candidates.";
