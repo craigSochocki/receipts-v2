@@ -16,9 +16,20 @@ details {
 }
 summary {
   cursor: pointer;
+  list-style: none;
 }
-summary h2 {
-  display: inline;
+summary::-webkit-details-marker {
+  display: none;
+}
+summary h2::before {
+  content: "▶";
+  display: inline-block;
+  margin-right: 0.35em;
+  font-size: 0.7em;
+  transition: transform 0.15s ease;
+}
+details[open] summary h2::before {
+  transform: rotate(90deg);
 }
 .table-scroll {
   overflow: auto;
