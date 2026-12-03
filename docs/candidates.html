@@ -150,6 +150,7 @@ load("roster.json", "roster",
     makeSortable("roster");
     const fill = (select, values) => {
       for (const value of values) {
+        if (!value) continue;
         const option = document.createElement("option");
         option.value = value;
         option.textContent = value;
