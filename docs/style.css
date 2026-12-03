@@ -74,16 +74,25 @@ summary h3 {
 #roster tbody tr:nth-child(even) td:first-child {
   background: #f5f5f5;
 }
-.mark {
+.pill {
   display: inline-block;
-  color: #b07c1c;
-  line-height: 1;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
-.mark svg {
-  vertical-align: -0.2em;
-}
-.mark + .mark {
+.pill + .pill {
   margin-left: 0.3rem;
+}
+.pill-aipac {
+  background: #0038b8;
+  color: #fff;
+}
+.pill-corp {
+  background: #111;
+  color: #fff;
 }
 .roster-controls {
   display: flex;
@@ -188,8 +197,9 @@ tbody tr:nth-child(even) {
   tbody tr:nth-child(even) {
     background: #1e1e1e;
   }
-  .mark {
-    color: #d4a03c;
+  .pill-corp {
+    background: #e8e8e8;
+    color: #111;
   }
   a {
     color: #8ab4f8;
