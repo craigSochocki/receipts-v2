@@ -16,14 +16,15 @@ function fecCommitteeUrl(committeeId) {
   return "https://www.fec.gov/data/committee/" + committeeId + "/";
 }
 
-function linkCell(cell, url) {
+function citeCell(cell, url) {
   if (!cell.textContent) return;
   const link = document.createElement("a");
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener";
-  link.textContent = cell.textContent;
-  cell.replaceChildren(link);
+  link.className = "cite";
+  link.textContent = "FEC";
+  cell.append(" ", link);
 }
 
 function showUnavailable(tableId) {

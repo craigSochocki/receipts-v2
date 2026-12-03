@@ -135,7 +135,7 @@ fetch("spotlights.json")
       "udp": spotlights.udp })) {
       const body = document.querySelector("#" + tableId + " tbody");
       rows.forEach((row, i) =>
-        linkCell(body.rows[i].cells[0], fecCandidateUrl(row.candidate_id)));
+        citeCell(body.rows[i].cells[0], fecCandidateUrl(row.candidate_id)));
     }
   })
   .catch(() => {
@@ -174,8 +174,8 @@ load("roster.json", "roster",
         || item.udp_against_cents > 0 || item.corporate_pac_cents > 0) ? "1" : "";
       row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
         + " " + item.party + " " + item.committee).toLowerCase();
-      linkCell(row.cells[0], fecCandidateUrl(item.candidate_id));
-      if (item.committee) linkCell(row.cells[3], fecCommitteeUrl(item.committee_id));
+      citeCell(row.cells[0], fecCandidateUrl(item.candidate_id));
+      if (item.committee) citeCell(row.cells[3], fecCommitteeUrl(item.committee_id));
       if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
       if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
         row.cells[5].classList.add("marked");
