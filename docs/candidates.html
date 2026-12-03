@@ -234,6 +234,7 @@ fetch("money.json")
     return response.json();
   })
   .then(data => {
+    if (!data.through) return;
     document.getElementById("filed-through").textContent =
       longDate(data.through + "T00:00:00");
     document.querySelector(".freshness").hidden = false;
