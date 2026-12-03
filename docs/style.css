@@ -101,8 +101,14 @@ summary h3 {
 .roster-controls input[type="search"] {
   flex: 1 1 12rem;
 }
-#roster th {
+#roster th button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
+  text-align: inherit;
 }
 #roster th.sorted-asc::after {
   content: " ▲";

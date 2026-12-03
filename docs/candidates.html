@@ -110,7 +110,7 @@ time; page through it with the buttons below the table.</p>
 <div class="table-scroll">
 <table id="roster">
 <thead>
-<tr><th>Candidate</th><th>Race</th><th>Party</th><th>Principal committee</th><th>AIPAC</th><th>UDP</th><th>Corporate PAC</th><th>Contributions</th><th>Spending for</th><th>Spending against</th><th>FEC</th></tr>
+<tr><th><button type="button">Candidate</button></th><th><button type="button">Race</button></th><th><button type="button">Party</button></th><th><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th><button type="button">Contributions</button></th><th><button type="button">Spending for</button></th><th><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
 </thead>
 <tbody>
 </tbody>
@@ -265,13 +265,17 @@ fetch("roster.json")
 
     const headers = document.querySelectorAll("#roster thead th");
     headers.forEach((header, j) => {
-      header.addEventListener("click", () => {
+      header.querySelector("button").addEventListener("click", () => {
         ascending = j === sortedBy ? !ascending : numKeys[j] === null;
         sortedBy = j;
         page = 0;
         sortView();
-        headers.forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
+        headers.forEach(h => {
+          h.classList.remove("sorted-asc", "sorted-desc");
+          h.removeAttribute("aria-sort");
+        });
         header.classList.add(ascending ? "sorted-asc" : "sorted-desc");
+        header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
         renderPage();
       });
     });
