@@ -31,4 +31,5 @@ FILES = {
     "cm": FecFile(key="cm", inner_name="cm.txt", title="Committee master"),
     "cn": FecFile(key="cn", inner_name="cn.txt", title="Candidate master"),
     "ccl": FecFile(key="ccl", inner_name="ccl.txt", title="Candidate-committee linkage"),
+    "pas2": FecFile(key="pas2", inner_name="itpas2.txt", title="Committee money for and against candidates"),
 }
