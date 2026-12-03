@@ -10,10 +10,12 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-today it is only the intro page. No data code yet. The build starts
-with one FEC file reader, then the roster, then one money class at
-a time, each diffed against v1 (github.com/craigSochocki/the-receipts),
-which stays live as the reference while v2 is built.
+today it is only the intro page. The 2026 committee master is
+pinned under data/fec/, and the fec package refreshes it
+(python3 -m fec.refresh cm 2026). Next: the committee reader,
+then the roster, then one money class at a time, each diffed
+against v1 (github.com/craigSochocki/the-receipts), which stays
+live as the reference while v2 is built.
 
 ## Rules for working here
 
