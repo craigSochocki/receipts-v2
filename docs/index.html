@@ -26,6 +26,14 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 <tbody>
 </tbody>
 </table>
+<h2>Committees by designation</h2>
+<table id="linkages">
+<thead>
+<tr><th>Designation</th><th>Linkages</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
 <footer><a href="data.html">Data sources</a></footer>
 <script src="site.js"></script>
 <script>
@@ -38,6 +46,11 @@ fetch("candidates.json")
   .then(response => response.json())
   .then(offices => fillTable("candidates", offices,
     o => [o.office, number(o.in_file), number(o.running_2026)]));
+
+fetch("linkages.json")
+  .then(response => response.json())
+  .then(designations => fillTable("linkages", designations,
+    d => [d.designation, number(d.linkages), d.description]));
 </script>
 </body>
 </html>

@@ -10,9 +10,10 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-the front page shows the intro and two tables (committees by
-type, candidates by office); the data sources and the refresh
-button live on their own page, docs/data.html. The pages fill
+the front page shows the intro and three tables (committees by
+type, candidates by office, committees by designation); the
+data sources and the refresh button live on their own page,
+docs/data.html. The pages fill
 their tables from JSON files in docs/ exported from the
 pinned data.
 
