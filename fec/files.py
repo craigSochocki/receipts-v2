@@ -30,4 +30,5 @@ class FecFile:
 FILES = {
     "cm": FecFile(key="cm", inner_name="cm.txt", title="Committee master"),
     "cn": FecFile(key="cn", inner_name="cn.txt", title="Candidate master"),
+    "ccl": FecFile(key="ccl", inner_name="ccl.txt", title="Candidate-committee linkage"),
 }
