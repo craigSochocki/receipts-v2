@@ -214,7 +214,14 @@ load("roster.json", "roster",
     for (const id of ["roster-party", "roster-state", "roster-marked"]) {
       document.getElementById(id).addEventListener("change", applyFilters);
     }
-    applyFilters();
+    const incoming = new URLSearchParams(location.search).get("q");
+    if (incoming) {
+      document.getElementById("roster-search").value = incoming;
+      applyFilters();
+      document.getElementById("roster").scrollIntoView();
+    } else {
+      applyFilters();
+    }
   });
 </script>
 </body>

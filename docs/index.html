@@ -10,7 +10,15 @@
 <h1>The Receipts</h1>
 <p>Every person in Congress, and the money behind them, traced to the
 FEC filings it came from. Layer 1, the money, is being built now.</p>
-<details open>
+<p class="lede" hidden>Independent spending against 2026 candidates
+totals <strong id="lede-against"></strong>, more than the
+<strong id="lede-for"></strong> spent for them.</p>
+<form class="find-candidate" action="candidates.html" method="get">
+<label for="candidate-q">Find a candidate</label>
+<input type="search" id="candidate-q" name="q" placeholder="Candidate name">
+<button type="submit">Search</button>
+</form>
+<details>
 <summary><h2>Committees by type</h2></summary>
 <table id="committee-types">
 <thead>
@@ -30,7 +38,7 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 </tbody>
 </table>
 </details>
-<details open>
+<details>
 <summary><h2>Committees by designation</h2></summary>
 <table id="linkages">
 <thead>
@@ -63,7 +71,15 @@ load("linkages.json", "linkages",
   d => [d.designation, number(d.linkages), d.description]);
 
 load("money.json", "money",
-  k => [k.kind, number(k.transactions), money(k.total_cents), k.description]);
+  k => [k.kind, number(k.transactions), money(k.total_cents), k.description],
+  kinds => {
+    const total = label => kinds.find(k => k.kind === label).total_cents;
+    document.getElementById("lede-against").textContent =
+      money(total("Independent Expenditure Against"));
+    document.getElementById("lede-for").textContent =
+      money(total("Independent Expenditure For"));
+    document.querySelector(".lede").hidden = false;
+  });
 </script>
 </body>
 </html>
