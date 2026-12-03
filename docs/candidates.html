@@ -97,7 +97,10 @@ United Democracy Project, AIPAC's allied super PAC. The
 PAC money. Spending against a candidate earns no AIPAC pill;
 it earns the outlined
 <span class="pill pill-target">UDP TARGET</span> pill, which
-this site counts in the candidate's favor.
+this site counts in the candidate's favor. The green
+<span class="pill pill-clean">CLEAN</span> pill means none of
+the three: no AIPAC money, no United Democracy Project
+spending for them, and no corporate PAC money.
 A negative figure means
 refunds and voided transactions in the filings add up to more
 than the money in. Click a column heading to
@@ -239,6 +242,8 @@ fetch("roster.json")
       slice.forEach((item, i) => {
         const row = body.rows[i];
         const marks = row.cells[1];
+        const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
+          || item.corporate_pac_cents > 0;
         if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
           marks.append(pill("pill-aipac", "AIPAC"));
         }
@@ -246,6 +251,7 @@ fetch("roster.json")
           marks.append(pill("pill-target", "UDP TARGET"));
         }
         if (item.corporate_pac_cents > 0) marks.append(pill("pill-corp", "$$$"));
+        if (!tookMoney) marks.append(pill("pill-clean", "CLEAN"));
         if (!marks.hasChildNodes()) marks.textContent = "—";
         row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
       });

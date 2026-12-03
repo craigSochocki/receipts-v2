@@ -95,6 +95,10 @@ summary h3 {
   border-color: #0038b8;
   color: #0038b8;
 }
+.pill-clean {
+  background: #1a7f37;
+  color: #fff;
+}
 .pill-corp {
   background: #111;
   color: #fff;
