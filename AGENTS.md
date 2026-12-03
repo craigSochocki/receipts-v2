@@ -5,6 +5,10 @@ principles, and how it gets built. These are the working rules.
 
 - **One change per commit**, named for what it does. A pull request
   is small enough to review in minutes. If it grows, split it.
+- **Docs move with the code.** If a commit changes what exists or
+  what the project can do, the same commit updates the docs that
+  describe it, README status first. A commit that leaves the docs
+  describing a world that no longer exists is unfinished.
 - **The filings are the standard.** v1 is a reference, not an
   oracle. A difference from v1 is a question, answered by going
   back to the filings; sometimes v2 will be the correct one. Never
