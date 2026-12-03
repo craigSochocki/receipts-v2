@@ -24,6 +24,11 @@ never receipts, and never subtract. The UDP figures are the
 United Democracy Project's independent spending for and against
 the candidate; spending against an opponent is credited to no
 one, because the filings cannot say whom it was meant to help.
+
+Entries are sorted by the total committee money around the
+candidate, contributions plus independent spending for and
+against, largest first. The total is a sort key only and never
+a displayed figure, because the three are different acts.
 """
 
 import json
@@ -113,7 +118,10 @@ def main() -> None:
             "ie_for_cents": ie_for[c.id],
             "ie_against_cents": ie_against[c.id],
         }
-        for c in sorted(candidates.values(), key=lambda c: (c.state, c.name))
+        for c in sorted(
+            candidates.values(),
+            key=lambda c: (-(contributions[c.id] + ie_for[c.id] + ie_against[c.id]), c.name),
+        )
     ]
     marked = sum(1 for r in roster if r["aipac_cents"] > 0 or r["udp_for_cents"] > 0 or r["udp_against_cents"] > 0)
     OUT.write_text(json.dumps(roster, indent=2) + "\n")
