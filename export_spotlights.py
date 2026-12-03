@@ -21,14 +21,16 @@ import logging
 from pathlib import Path
 
 from fec.candidate import CandidateId
-from fec.candidate_money import UDP, money_by_candidate
+from fec.candidate_money import UDP, corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
+from fec.committee_reader import read_committees
 from fec.files import FILES
 from fec.labels import race
 from fec.transaction_reader import read_transactions
 
 REPO_ROOT = Path(__file__).parent
 CANDIDATES_PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
+COMMITTEES_PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "spotlights.json"
 
@@ -36,8 +38,10 @@ OUT = REPO_ROOT / "docs" / "spotlights.json"
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     candidates = {c.id: c for c in read_candidates(CANDIDATES_PIN) if c.election_year == 2026}
+    committees = {c.id: c for c in read_committees(COMMITTEES_PIN)}
     transactions = [t for t in read_transactions(PAS2_PIN) if t.candidate_id in candidates]
     money = money_by_candidate(transactions)
+    corporate = corporate_pac_totals(transactions, committees)
 
     def top(field: str, limit: int = 10) -> list[CandidateId]:
         ranked = sorted(
@@ -46,11 +50,23 @@ def main() -> None:
         )
         return ranked[:limit]
 
+    def row(cid: CandidateId) -> dict:
+        m = money[cid]
+        return {
+            "name": candidates[cid].display_name, "candidate_id": cid.value,
+            "race": race(candidates[cid]),
+            "aipac_cents": m.aipac_cents,
+            "udp_for_cents": m.udp_for_cents,
+            "udp_against_cents": m.udp_against_cents,
+            "corporate_pac_cents": corporate[cid],
+            "contributions_cents": m.contributions_cents,
+            "ie_for_cents": m.ie_for_cents,
+            "ie_against_cents": m.ie_against_cents,
+        }
+
     def money_list(field: str) -> list:
         return [
-            {"name": candidates[cid].display_name, "candidate_id": cid.value,
-             "race": race(candidates[cid]),
-             "total_cents": getattr(money[cid], field)}
+            {**row(cid), "total_cents": getattr(money[cid], field)}
             for cid in top(field)
         ]
 
@@ -72,15 +88,13 @@ def main() -> None:
         "ie_for": money_list("ie_for_cents"),
         "ie_against": money_list("ie_against_cents"),
         "aipac": [
-            {"name": candidates[cid].display_name, "candidate_id": cid.value,
-             "race": race(candidates[cid]),
+            {**row(cid),
              "own_cents": money[cid].aipac_own_cents,
              "earmarked_cents": money[cid].aipac_earmarked_cents}
             for cid in top("aipac_cents")
         ],
         "udp": [
-            {"name": candidates[cid].display_name, "candidate_id": cid.value,
-             "race": race(candidates[cid]),
+            {**row(cid),
              "for_cents": money[cid].udp_for_cents,
              "against_cents": money[cid].udp_against_cents}
             for cid in udp_ranked
