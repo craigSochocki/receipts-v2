@@ -95,6 +95,7 @@ summary h3 {
   color: #fff;
 }
 .pill-target {
+  background: #d3e0fb;
   border-color: #0038b8;
   color: #0038b8;
 }
@@ -233,8 +234,9 @@ tbody tr:nth-child(even) {
     color: #111;
   }
   .pill-target {
+    background: #31497a;
     border-color: #8ab4f8;
-    color: #8ab4f8;
+    color: #c9dbff;
   }
   a {
     color: #8ab4f8;
