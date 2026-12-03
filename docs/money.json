@@ -1,44 +1,47 @@
-[
-  {
-    "kind": "Contribution",
-    "description": "A contribution made to a candidate's committee.",
-    "transactions": 217157,
-    "total_cents": 46493134500
-  },
-  {
-    "kind": "Independent Expenditure For",
-    "description": "An independent expenditure supporting a candidate.",
-    "transactions": 22920,
-    "total_cents": 78847402300
-  },
-  {
-    "kind": "Independent Expenditure Against",
-    "description": "An independent expenditure opposing a candidate.",
-    "transactions": 9097,
-    "total_cents": 117550901200
-  },
-  {
-    "kind": "Coordinated Party Expenditure",
-    "description": "A coordinated party expenditure: spent by a party committee in coordination with a candidate.",
-    "transactions": 2893,
-    "total_cents": 35406993500
-  },
-  {
-    "kind": "In Kind Contribution",
-    "description": "An in-kind contribution made to a registered filer.",
-    "transactions": 537,
-    "total_cents": 396634500
-  },
-  {
-    "kind": "Communication Cost For",
-    "description": "A communication cost for a candidate, reported by a Form 7 filer.",
-    "transactions": 142,
-    "total_cents": 150895300
-  },
-  {
-    "kind": "Communication Cost Against",
-    "description": "A communication cost against a candidate, reported by a Form 7 filer.",
-    "transactions": 29,
-    "total_cents": 0
-  }
-]
+{
+  "through": "2026-11-21",
+  "kinds": [
+    {
+      "kind": "Contribution",
+      "description": "A contribution made to a candidate's committee.",
+      "transactions": 217157,
+      "total_cents": 46493134500
+    },
+    {
+      "kind": "Independent Expenditure For",
+      "description": "An independent expenditure supporting a candidate.",
+      "transactions": 22920,
+      "total_cents": 78847402300
+    },
+    {
+      "kind": "Independent Expenditure Against",
+      "description": "An independent expenditure opposing a candidate.",
+      "transactions": 9097,
+      "total_cents": 117550901200
+    },
+    {
+      "kind": "Coordinated Party Expenditure",
+      "description": "A coordinated party expenditure: spent by a party committee in coordination with a candidate.",
+      "transactions": 2893,
+      "total_cents": 35406993500
+    },
+    {
+      "kind": "In Kind Contribution",
+      "description": "An in-kind contribution made to a registered filer.",
+      "transactions": 537,
+      "total_cents": 396634500
+    },
+    {
+      "kind": "Communication Cost For",
+      "description": "A communication cost for a candidate, reported by a Form 7 filer.",
+      "transactions": 142,
+      "total_cents": 150895300
+    },
+    {
+      "kind": "Communication Cost Against",
+      "description": "A communication cost against a candidate, reported by a Form 7 filer.",
+      "transactions": 29,
+      "total_cents": 0
+    }
+  ]
+}

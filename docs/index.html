@@ -19,6 +19,8 @@ totals <strong id="lede-against"></strong>, more than the
 <input type="search" id="candidate-q" name="q" placeholder="Candidate name">
 <button type="submit">Search</button>
 </form>
+<p class="freshness" hidden>2026 cycle. Committee money as filed
+through <span id="filed-through"></span>.</p>
 <details>
 <summary><h2>Committees by type</h2></summary>
 <table id="committee-types">
@@ -76,16 +78,25 @@ load("candidates.json", "candidates",
 load("linkages.json", "linkages",
   d => [d.designation, number(d.linkages), d.description]);
 
-load("money.json", "money",
-  k => [k.kind, number(k.transactions), money(k.total_cents), k.description],
-  kinds => {
-    const total = label => kinds.find(k => k.kind === label).total_cents;
+fetch("money.json")
+  .then(response => {
+    if (!response.ok) throw new Error("money.json");
+    return response.json();
+  })
+  .then(data => {
+    fillTable("money", data.kinds,
+      k => [k.kind, number(k.transactions), money(k.total_cents), k.description]);
+    const total = label => data.kinds.find(k => k.kind === label).total_cents;
     document.getElementById("lede-against").textContent =
       money(total("Independent Expenditure Against"));
     document.getElementById("lede-for").textContent =
       money(total("Independent Expenditure For"));
     document.querySelector(".lede").hidden = false;
-  });
+    document.getElementById("filed-through").textContent =
+      longDate(data.through + "T00:00:00");
+    document.querySelector(".freshness").hidden = false;
+  })
+  .catch(() => showUnavailable("money"));
 </script>
 </body>
 </html>

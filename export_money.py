@@ -5,11 +5,12 @@ Run from the repo root:
     python3 export_money.py
 
 Reads the pinned pas2 file through the transaction reader and
-writes docs/money.json: one entry per transaction kind, with a
-display label, its description, how many transactions the file
-holds of that kind, and their total in exact cents. The kinds
-are never added together: a contribution and an independent
-expenditure are different acts, and no figure here blends them.
+writes docs/money.json: the last transaction date in the file,
+and one entry per transaction kind, with a display label, its
+description, how many transactions the file holds of that kind,
+and their total in exact cents. The kinds are never added
+together: a contribution and an independent expenditure are
+different acts, and no figure here blends them.
 """
 
 import json
@@ -39,7 +40,9 @@ def main() -> None:
          "transactions": n, "total_cents": totals[k]}
         for k, n in counts.most_common()
     ]
-    OUT.write_text(json.dumps(kinds, indent=2) + "\n")
+    through = max(t.date for t in transactions if t.date is not None)
+    data = {"through": through.isoformat(), "kinds": kinds}
+    OUT.write_text(json.dumps(data, indent=2) + "\n")
     logging.info(f"Wrote {OUT.relative_to(REPO_ROOT)}: {len(kinds)} kinds, {len(transactions)} transactions.")
 
 

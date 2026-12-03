@@ -13,6 +13,8 @@
 the FEC's 2026 cycle committee-money file. Contributions,
 independent spending for, and independent spending against are
 different acts and are never added together.</p>
+<p class="freshness" hidden>2026 cycle. Committee money as filed
+through <span id="filed-through"></span>.</p>
 <details open>
 <summary><h2>Most committee contributions</h2></summary>
 <table id="contributions">
@@ -224,6 +226,19 @@ load("roster.json", "roster",
       applyFilters();
     }
   });
+</script>
+<script>
+fetch("money.json")
+  .then(response => {
+    if (!response.ok) throw new Error("money.json");
+    return response.json();
+  })
+  .then(data => {
+    document.getElementById("filed-through").textContent =
+      longDate(data.through + "T00:00:00");
+    document.querySelector(".freshness").hidden = false;
+  })
+  .catch(() => {});
 </script>
 </body>
 </html>
