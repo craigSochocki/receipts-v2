@@ -22,7 +22,9 @@ jobs:
       - name: Refresh pas2
         run: python3 -m fec.refresh pas2 2026
       - name: Export the site's data files
-        run: python3 export_sources.py
+        run: |
+          python3 export_sources.py
+          python3 export_money.py
       - name: Commit the exports if they changed
         run: |
           git add docs/
