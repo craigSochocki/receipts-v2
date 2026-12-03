@@ -24,6 +24,7 @@ class CommitteeId:
 class CommitteeType(Enum):
     """The FEC's committee type codes, as they appear in the file."""
 
+    UNKNOWN = ("", "The file does not state a type for this committee.")
     COMMUNICATION_COST = ("C", "A corporation or union reporting what it spent communicating with its own members.")
     ELECTIONEERING_COMMUNICATION = ("E", "A filer reporting electioneering communications: broadcast ads naming a candidate near an election.")
     HOUSE = ("H", "A candidate's principal campaign committee for the U.S. House.")
