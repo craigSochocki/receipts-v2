@@ -1,0 +1,30 @@
+name: Refresh pas2 (weekly)
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the bot's git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Refresh pas2
+        run: python3 -m fec.refresh pas2 2026
+      - name: Export the site's data files
+        run: python3 export_sources.py
+      - name: Commit the exports if they changed
+        run: |
+          git add docs/
+          git diff --cached --quiet || git commit -m "site: refresh the exported data"
+          git push

@@ -17,17 +17,18 @@ docs/data.html. The pages fill
 their tables from JSON files in docs/ exported from the
 pinned data.
 
-The 2026 committee master is pinned under data/fec/2026/cm/,
-and the 2026 candidate master under data/fec/2026/cn/. A
-GitHub Actions workflow refreshes all three pinned files
-daily; a refresh can also be run by hand (python3 -m
-fec.refresh cm 2026) or from the button on the site. The fec package reads the
-committee pin into Committee objects: every committee has a
-validated ID, a name, and a type with a plain-English
-description.
+The 2026 pins live under data/fec/2026/: the committee
+master (cm), the candidate master (cn), the candidate-committee
+linkage (ccl), and pas2, the committee money for and against
+candidates. A GitHub Actions workflow refreshes cm, cn, and
+ccl daily, and a second workflow refreshes pas2 weekly on
+Mondays; a refresh can also be run by hand (python3 -m
+fec.refresh cm 2026) or from the button on the site. The fec
+package reads the three masters into Committee, Candidate, and
+Linkage objects, each with validated IDs and plain-English
+descriptions of their codes.
 
-Next: pas2, the first money file,
-then the roster.
+Next: the pas2 money class and its reader, then the roster.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
