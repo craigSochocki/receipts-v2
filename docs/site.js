@@ -113,8 +113,3 @@ function prependBadge(cell, party) {
   cell.prepend(span);
 }
 
-function longTimestamp(iso) {
-  return new Date(iso).toLocaleString("en-US",
-    { year: "numeric", month: "long", day: "numeric",
-      hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" });
-}
