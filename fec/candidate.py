@@ -37,11 +37,12 @@ class Office(CodedEnum):
     PRESIDENT = ("P", "President of the United States.")
 
 
-# Courtesy titles, degrees, and ranks as filed (HON, MR, MD,
-# COMMANDER USN), compared in the plain form _plain produces.
-# They ride along in the name field but are not part of the name.
+# Courtesy titles, degrees, and ranks as filed (HON, MR, SEN,
+# REP, MD, COMMANDER USN), compared in the plain form _plain
+# produces. They ride along in the name field but are not part
+# of the name.
 _TITLES_AND_CREDENTIALS = frozenset({
-    "HON", "MR", "MRS", "MS", "DR",
+    "HON", "MR", "MRS", "MS", "DR", "SEN", "REP",
     "MD", "DDS", "PHD", "ESQ", "FACS", "JD",
     "RET", "LTC", "COL", "MAJ", "GEN", "CAPT", "CPT", "SGT", "LT",
     "ADM", "COMMANDER", "USA", "USN", "USMC", "USAF", "USCG",

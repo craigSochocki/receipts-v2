@@ -62,6 +62,8 @@ def test_office_raises_on_an_unseen_code():
     ("MONTANEZ BERRIOS (DMB), DELIRIS", "Deliris Montanez Berrios"),
     # Titles and credentials as filed are dropped.
     ("SCALISE, STEVE MR", "Steve Scalise"),
+    ("CORNYN, JOHN SEN", "John Cornyn"),
+    ("WALBERG, TIMOTHY L REP", "Timothy L Walberg"),
     ("WATERS, MAXINE MS", "Maxine Waters"),
     ("DUNN, NEAL PATRICK MD, FACS", "Neal Patrick Dunn"),
     ("WENDELIN, STEVEN COMMANDER USN, (RET)", "Steven Wendelin"),
