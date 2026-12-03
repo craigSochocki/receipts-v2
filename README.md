@@ -31,12 +31,16 @@ package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
 
-The tier presets (Strict, Balanced, Lenient) as a display choice
-over the corporate PAC figures are parked: Balanced and Lenient
-judge corporate money against each candidate's total receipts,
-and no pin holds total receipts yet. Next: checks for the code
-itself (ruff, mypy, and a pytest suite over the readers, the
-domain rules, and the money rules).
+Checks run on every push: ruff, mypy, a pytest suite over the
+readers, the domain rules, and the money rules, and a step that
+reruns every exporter and fails if the committed data files
+differ.
+
+Next: the candidate summary file (weball) or scoping layer 2,
+behavior in session. The tier presets (Strict, Balanced,
+Lenient) as a display choice over the corporate PAC figures stay
+parked until a pin holds each candidate's total receipts, which
+Balanced and Lenient judge corporate money against.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
