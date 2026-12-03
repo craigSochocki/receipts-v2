@@ -19,6 +19,7 @@ from pathlib import Path
 
 from fec.files import FILES
 from fec.labels import label
+from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
 
 REPO_ROOT = Path(__file__).parent
@@ -30,7 +31,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     transactions = read_transactions(PIN)
     counts = Counter(t.kind for t in transactions)
-    totals = defaultdict(int)
+    totals: defaultdict[TransactionKind, int] = defaultdict(int)
     for t in transactions:
         totals[t.kind] += t.amount_cents
     kinds = [

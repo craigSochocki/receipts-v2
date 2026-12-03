@@ -85,8 +85,12 @@ def main() -> None:
             key=lambda c: (-money[c.id].total_cents, c.name),
         )
     ]
-    marked = sum(1 for r in roster if r["aipac_cents"] > 0 or r["udp_for_cents"] > 0 or r["udp_against_cents"] > 0)
-    with_corporate = sum(1 for r in roster if r["corporate_pac_cents"] > 0)
+    marked = sum(
+        1
+        for c in candidates.values()
+        if money[c.id].aipac_cents > 0 or money[c.id].udp_for_cents > 0 or money[c.id].udp_against_cents > 0
+    )
+    with_corporate = sum(1 for c in candidates.values() if corporate[c.id] > 0)
     OUT.write_text(json.dumps(roster, indent=2) + "\n")
     logging.info(f"Wrote {OUT.relative_to(REPO_ROOT)}: {len(roster)} candidates, {len(principal)} with a principal campaign committee, {marked} with an AIPAC or UDP mark, {with_corporate} with corporate PAC money.")
 
