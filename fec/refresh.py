@@ -19,7 +19,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 from fec.files import FILES, FecFile
@@ -61,7 +61,7 @@ def source_note(fec_file: FecFile, cycle: int, rows: int, sha256: str) -> str:
 
 Source: {fec_file.url(cycle)}
 (the file `{fec_file.inner_name}` inside the zip, stored here unmodified)
-Downloaded: {date.today().isoformat()}
+Downloaded: {datetime.now().astimezone().isoformat(timespec="seconds")}
 Rows: {rows:,}
 SHA-256: {sha256}
 """
