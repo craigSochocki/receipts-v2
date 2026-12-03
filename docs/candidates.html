@@ -254,6 +254,7 @@ fetch("roster.json")
       header.addEventListener("click", () => {
         ascending = j === sortedBy ? !ascending : numKeys[j] === null;
         sortedBy = j;
+        page = 0;
         sortView();
         headers.forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
         header.classList.add(ascending ? "sorted-asc" : "sorted-desc");
