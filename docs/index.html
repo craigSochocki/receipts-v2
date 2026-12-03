@@ -26,6 +26,14 @@ th, td {
 th {
   border-bottom: 1px solid #999;
 }
+.button {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #999;
+  border-radius: 0.3rem;
+  color: inherit;
+  text-decoration: none;
+}
 </style>
 </head>
 <body>
@@ -40,6 +48,7 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 <tbody>
 </tbody>
 </table>
+<p><a class="button" href="https://github.com/craigSochocki/receipts-v2/actions/workflows/refresh.yml">Refresh the data</a></p>
 <footer>Last updated <span id="updated"></span></footer>
 <script>
 fetch("sources.json")
