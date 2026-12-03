@@ -209,6 +209,12 @@ tbody tr:nth-child(even) {
 #roster :is(th, td):nth-child(11) {
   text-align: right;
 }
+#roster td:nth-child(5) {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .button {
   display: inline-block;
   padding: 0.3rem 0.8rem;

@@ -269,6 +269,7 @@ fetch("roster.json")
           s.setAttribute("aria-hidden", "true");
           row.cells[0].prepend(s);
         }
+        if (item.committee) row.cells[4].title = item.committee;
         const marks = row.cells[1];
         const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
           || item.corporate_pac_cents > 0;
