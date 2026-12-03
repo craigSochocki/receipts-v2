@@ -34,6 +34,14 @@ FEC filings it came from. Layer 1, the money, is being built now.</p>
 <tbody>
 </tbody>
 </table>
+<h2>Committee money by kind</h2>
+<table id="money">
+<thead>
+<tr><th>Kind</th><th>Transactions</th><th>Total</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
 <footer><a href="data.html">Data sources</a></footer>
 <script src="site.js"></script>
 <script>
@@ -45,6 +53,9 @@ load("candidates.json", "candidates",
 
 load("linkages.json", "linkages",
   d => [d.designation, number(d.linkages), d.description]);
+
+load("money.json", "money",
+  k => [k.kind, number(k.transactions), money(k.total_cents), k.description]);
 </script>
 </body>
 </html>

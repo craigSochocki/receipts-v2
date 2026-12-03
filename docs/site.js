@@ -33,6 +33,14 @@ function number(n) {
   return n.toLocaleString("en-US");
 }
 
+function money(cents) {
+  const sign = cents < 0 ? "-" : "";
+  const dollars = Math.abs(cents) / 100;
+  const text = dollars.toLocaleString("en-US",
+    { minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2, maximumFractionDigits: 2 });
+  return sign + "$" + text;
+}
+
 function longDate(iso) {
   return new Date(iso).toLocaleDateString("en-US",
     { year: "numeric", month: "long", day: "numeric" });

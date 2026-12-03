@@ -29,7 +29,9 @@ tbody tr:nth-child(even) {
 #candidates :is(th, td):nth-child(2),
 #candidates :is(th, td):nth-child(3),
 #linkages :is(th, td):nth-child(2),
-#sources :is(th, td):nth-child(2) {
+#sources :is(th, td):nth-child(2),
+#money :is(th, td):nth-child(2),
+#money :is(th, td):nth-child(3) {
   text-align: right;
 }
 .button {

@@ -10,8 +10,9 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-the front page shows the intro and three tables (committees by
-type, candidates by office, committees by designation); the
+the front page shows the intro and four tables (committees by
+type, candidates by office, committees by designation,
+committee money by kind); the
 data sources and the refresh button live on their own page,
 docs/data.html. The pages fill
 their tables from JSON files in docs/ exported from the
@@ -28,7 +29,7 @@ package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
 
-Next: the site's first money table, then the roster.
+Next: the roster.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
