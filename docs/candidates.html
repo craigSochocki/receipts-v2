@@ -119,7 +119,22 @@ load("roster.json", "roster",
   r => [r.name, r.race, r.party, r.committee || "—",
     r.aipac_cents > 0 ? money(r.aipac_cents) : "—", udpText(r),
     r.corporate_pac_cents > 0 ? money(r.corporate_pac_cents) : "—",
-    money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents)]);
+    money(r.contributions_cents), money(r.ie_for_cents), money(r.ie_against_cents)],
+  items => {
+    const body = document.querySelector("#roster tbody");
+    const textKeys = [r => r.name, r => r.race, r => r.party, r => r.committee,
+      null, null, null, null, null, null];
+    const numKeys = [null, null, null, null,
+      r => r.aipac_cents, r => r.udp_for_cents + r.udp_against_cents,
+      r => r.corporate_pac_cents, r => r.contributions_cents,
+      r => r.ie_for_cents, r => r.ie_against_cents];
+    items.forEach((item, i) => {
+      const row = body.rows[i];
+      textKeys.forEach((key, j) => { if (key) row.dataset["c" + j] = key(item); });
+      numKeys.forEach((key, j) => { if (key) row.dataset["n" + j] = key(item); });
+    });
+    makeSortable("roster");
+  });
 </script>
 </body>
 </html>

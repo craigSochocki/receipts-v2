@@ -21,6 +21,15 @@ body.wide {
   top: 0;
   background: #fff;
 }
+#roster th {
+  cursor: pointer;
+}
+#roster th.sorted-asc::after {
+  content: " ▲";
+}
+#roster th.sorted-desc::after {
+  content: " ▼";
+}
 @media (max-width: 700px) {
   th, td {
     padding-right: 0.5rem;

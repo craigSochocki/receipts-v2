@@ -29,6 +29,33 @@ function load(url, tableId, cells, also) {
     .catch(() => showUnavailable(tableId));
 }
 
+function makeSortable(tableId) {
+  const table = document.getElementById(tableId);
+  const body = table.querySelector("tbody");
+  const headers = table.querySelectorAll("thead th");
+  let sortedBy = -1;
+  let ascending = true;
+  headers.forEach((header, j) => {
+    header.addEventListener("click", () => {
+      if (!body.rows.length) return;
+      const numeric = ("n" + j) in body.rows[0].dataset;
+      ascending = j === sortedBy ? !ascending : !numeric;
+      sortedBy = j;
+      const attr = (numeric ? "n" : "c") + j;
+      const rows = [...body.rows];
+      rows.sort((a, b) => {
+        const order = numeric
+          ? Number(a.dataset[attr]) - Number(b.dataset[attr])
+          : a.dataset[attr].localeCompare(b.dataset[attr]);
+        return ascending ? order : -order;
+      });
+      for (const row of rows) body.appendChild(row);
+      headers.forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
+      header.classList.add(ascending ? "sorted-asc" : "sorted-desc");
+    });
+  });
+}
+
 function number(n) {
   return n.toLocaleString("en-US");
 }
