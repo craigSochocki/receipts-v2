@@ -2,27 +2,27 @@
   {
     "type": "House",
     "description": "A candidate's principal campaign committee for the U.S. House.",
-    "committees": 5780
+    "committees": 5781
   },
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3736
+    "committees": 3733
   },
   {
     "type": "PAC Qualified",
     "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
-    "committees": 3301
+    "committees": 3303
   },
   {
     "type": "Super PAC",
     "description": "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly.",
-    "committees": 2688
+    "committees": 2689
   },
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1500
+    "committees": 1501
   },
   {
     "type": "Senate",
@@ -32,7 +32,7 @@
   {
     "type": "Hybrid PAC Nonqualified",
     "description": "A hybrid (Carey) PAC, not yet qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 955
+    "committees": 954
   },
   {
     "type": "Independent Expenditure Filer",
@@ -52,7 +52,7 @@
   {
     "type": "Hybrid PAC Qualified",
     "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 175
+    "committees": 176
   },
   {
     "type": "Electioneering Communication",
@@ -67,7 +67,7 @@
   {
     "type": "Single Candidate Independent Expenditure",
     "description": "A super PAC devoted to a single candidate.",
-    "committees": 77
+    "committees": 78
   },
   {
     "type": "Unknown",
