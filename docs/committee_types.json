@@ -1,0 +1,77 @@
+[
+  {
+    "type": "House",
+    "description": "A candidate's principal campaign committee for the U.S. House.",
+    "committees": 5780
+  },
+  {
+    "type": "PAC Nonqualified",
+    "description": "A PAC that has not yet met the FEC's requirements to qualify.",
+    "committees": 3736
+  },
+  {
+    "type": "PAC Qualified",
+    "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
+    "committees": 3301
+  },
+  {
+    "type": "Super PAC",
+    "description": "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly.",
+    "committees": 2688
+  },
+  {
+    "type": "Presidential",
+    "description": "A candidate's principal campaign committee for President.",
+    "committees": 1500
+  },
+  {
+    "type": "Senate",
+    "description": "A candidate's principal campaign committee for the U.S. Senate.",
+    "committees": 1119
+  },
+  {
+    "type": "Hybrid PAC Nonqualified",
+    "description": "A hybrid (Carey) PAC, not yet qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
+    "committees": 955
+  },
+  {
+    "type": "Independent Expenditure Filer",
+    "description": "A person or group reporting independent expenditures, not itself a registered committee.",
+    "committees": 929
+  },
+  {
+    "type": "Party Nonqualified",
+    "description": "A political party committee that has not yet qualified.",
+    "committees": 395
+  },
+  {
+    "type": "Party Qualified",
+    "description": "A political party committee that has qualified.",
+    "committees": 234
+  },
+  {
+    "type": "Hybrid PAC Qualified",
+    "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
+    "committees": 175
+  },
+  {
+    "type": "Electioneering Communication",
+    "description": "A filer reporting electioneering communications: broadcast ads naming a candidate near an election.",
+    "committees": 128
+  },
+  {
+    "type": "Communication Cost",
+    "description": "A corporation or union reporting what it spent communicating with its own members.",
+    "committees": 114
+  },
+  {
+    "type": "Single Candidate Independent Expenditure",
+    "description": "A super PAC devoted to a single candidate.",
+    "committees": 77
+  },
+  {
+    "type": "Unknown",
+    "description": "The file does not state a type for this committee.",
+    "committees": 11
+  }
+]
