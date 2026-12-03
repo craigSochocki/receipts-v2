@@ -84,7 +84,14 @@ fetch("money.json")
       longDate(data.through + "T00:00:00");
     document.querySelector(".freshness").hidden = false;
   })
-  .catch(() => showUnavailable("money"));
+  .catch(() => {
+    showUnavailable("money");
+    const lede = document.querySelector(".lede");
+    lede.textContent = "The money behind every 2026 candidate, "
+      + "traced to the filings. See the candidates page for the "
+      + "latest figures.";
+    lede.hidden = false;
+  });
 
 fetch("spotlights.json")
   .then(response => {
