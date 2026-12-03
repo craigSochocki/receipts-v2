@@ -172,6 +172,15 @@ table {
   #roster th:nth-child(9), #roster td:nth-child(9) {
     display: none;
   }
+  #roster td:first-child,
+  #contributions td:first-child,
+  #ie-for td:first-child,
+  #ie-against td:first-child,
+  #aipac td:first-child,
+  #udp td:first-child,
+  #top-against td:first-child {
+    max-width: 11rem;
+  }
 }
 footer {
   margin-top: 3rem;
@@ -212,6 +221,18 @@ tbody tr:nth-child(even) {
 #roster :is(th, td):nth-child(10),
 #roster :is(th, td):nth-child(11) {
   text-align: right;
+}
+#roster td:first-child,
+#contributions td:first-child,
+#ie-for td:first-child,
+#ie-against td:first-child,
+#aipac td:first-child,
+#udp td:first-child,
+#top-against td:first-child {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #roster td:nth-child(5) {
   max-width: 15rem;

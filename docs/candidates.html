@@ -9,7 +9,7 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/candidates.html">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="wide">
 <p><a href="index.html">← The Receipts</a></p>
@@ -148,7 +148,7 @@ time; page through it with the buttons below the table.</p>
 </p>
 </details>
 <footer><a href="index.html#about">About</a> · <a href="data.html">Data sources</a></footer>
-<script src="site.js?v=4"></script>
+<script src="site.js?v=5"></script>
 <script>
 fetch("spotlights.json")
   .then(response => {
@@ -170,6 +170,7 @@ fetch("spotlights.json")
       const body = document.querySelector("#" + tableId + " tbody");
       rows.forEach((item, i) => {
         prependBadge(body.rows[i].cells[0], item.party);
+        body.rows[i].cells[0].title = item.name;
         appendMarks(body.rows[i].cells[1], item);
       });
     };
@@ -286,6 +287,7 @@ fetch("roster.json")
       slice.forEach((item, i) => {
         const row = body.rows[i];
         prependBadge(row.cells[0], item.party);
+        row.cells[0].title = item.name;
         if (item.committee) row.cells[4].title = item.committee;
         appendMarks(row.cells[1], item);
         row.cells[11].append(fecLink(fecCandidateUrl(item.candidate_id)));
