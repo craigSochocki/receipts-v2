@@ -14,15 +14,18 @@ it shows the intro, the data-sources table, and the
 committees-by-type table, which the page fills from JSON files
 in docs/ exported from the pinned data.
 
-The 2026 committee master is pinned under data/fec/2026/cm/. A
-GitHub Actions workflow refreshes it daily; the refresh can also
-be run by hand (python3 -m fec.refresh cm 2026) or from the
-button on the site. The fec package reads the pin into Committee
-objects: every committee has a validated ID, a name, and a type
-with a plain-English description.
+The 2026 committee master is pinned under data/fec/2026/cm/,
+and the 2026 candidate master under data/fec/2026/cn/. A
+GitHub Actions workflow refreshes the committee master daily;
+a refresh can also be run by hand (python3 -m fec.refresh cm
+2026) or from the button on the site. The fec package reads the
+committee pin into Committee objects: every committee has a
+validated ID, a name, and a type with a plain-English
+description.
 
-Next: the candidate master, then the linkage file that connects
-candidates to their committees, then one money class at a time.
+Next: the Candidate class and its reader, then the linkage file
+that connects candidates to their committees, then one money
+class at a time.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
