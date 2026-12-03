@@ -168,6 +168,7 @@ td {
 @media (max-width: 700px) {
   th, td {
     padding-right: 0.5rem;
+    padding-left: 0.5rem;
   }
   #roster th:nth-child(4), #roster td:nth-child(4),
   #roster th:nth-child(5), #roster td:nth-child(5),
@@ -192,11 +193,8 @@ footer {
   color: #555;
 }
 th, td {
-  padding: 0.25rem 1rem 0.25rem 0;
+  padding: 0.3rem 1rem 0.3rem 0.75rem;
   text-align: left;
-}
-th:first-child, td:first-child {
-  padding-left: 0.75rem;
 }
 th {
   border-bottom: 1px solid #999;
