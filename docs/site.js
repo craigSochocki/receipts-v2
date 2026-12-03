@@ -8,6 +8,24 @@ function fillTable(tableId, items, cells) {
   }
 }
 
+function fecCandidateUrl(candidateId) {
+  return "https://www.fec.gov/data/candidate/" + candidateId + "/";
+}
+
+function fecCommitteeUrl(committeeId) {
+  return "https://www.fec.gov/data/committee/" + committeeId + "/";
+}
+
+function linkCell(cell, url) {
+  if (!cell.textContent) return;
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = cell.textContent;
+  cell.replaceChildren(link);
+}
+
 function showUnavailable(tableId) {
   const table = document.getElementById(tableId);
   const row = table.querySelector("tbody").insertRow();

@@ -11,7 +11,10 @@ their party as filed, their principal campaign committee, and
 the committee money around them. Names are shown as the
 candidate presents them (Candidate.display_name); the name as
 filed rides along as filed_name, because the page sorts the
-roster by surname and searches both forms. Contributions, independent
+roster by surname and searches both forms. Each entry also
+carries the candidate's FEC ID and their principal committee's
+ID, so the page can link a name to the FEC's own page for that
+candidate or committee. Contributions, independent
 spending for, and independent spending against are different
 acts and stay in separate columns. Thirteen candidates have two
 principal committees in the 2026 linkage rows, an earlier
@@ -71,10 +74,12 @@ def main() -> None:
         {
             "name": c.display_name,
             "filed_name": c.name,
+            "candidate_id": c.id.value,
             "race": race(c),
             "state": c.state,
             "party": c.party,
             "committee": committees[principal[c.id]].name if c.id in principal and principal[c.id] in committees else "",
+            "committee_id": principal[c.id].value if c.id in principal else "",
             "aipac_own_cents": money[c.id].aipac_own_cents,
             "aipac_earmarked_cents": money[c.id].aipac_earmarked_cents,
             "aipac_cents": money[c.id].aipac_cents,

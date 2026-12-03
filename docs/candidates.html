@@ -129,6 +129,14 @@ fetch("spotlights.json")
       c => [c.name, c.race, money(c.own_cents), money(c.earmarked_cents)]);
     fillTable("udp", spotlights.udp,
       c => [c.name, c.race, money(c.for_cents), money(c.against_cents)]);
+    for (const [tableId, rows] of Object.entries({
+      "contributions": spotlights.contributions, "ie-for": spotlights.ie_for,
+      "ie-against": spotlights.ie_against, "aipac": spotlights.aipac,
+      "udp": spotlights.udp })) {
+      const body = document.querySelector("#" + tableId + " tbody");
+      rows.forEach((row, i) =>
+        linkCell(body.rows[i].cells[0], fecCandidateUrl(row.candidate_id)));
+    }
   })
   .catch(() => {
     for (const id of ["contributions", "ie-for", "ie-against", "aipac", "udp"]) {
@@ -166,6 +174,8 @@ load("roster.json", "roster",
         || item.udp_against_cents > 0 || item.corporate_pac_cents > 0) ? "1" : "";
       row.dataset.text = (item.name + " " + item.filed_name + " " + item.race
         + " " + item.party + " " + item.committee).toLowerCase();
+      linkCell(row.cells[0], fecCandidateUrl(item.candidate_id));
+      if (item.committee) linkCell(row.cells[3], fecCommitteeUrl(item.committee_id));
       if (item.aipac_cents > 0) row.cells[4].classList.add("marked");
       if (item.udp_for_cents > 0 || item.udp_against_cents > 0) {
         row.cells[5].classList.add("marked");

@@ -2,51 +2,61 @@
   "contributions": [
     {
       "name": "Brett Guthrie",
+      "candidate_id": "H8KY02031",
       "race": "KY House 02",
       "total_cents": 329681600
     },
     {
       "name": "Jason T Smith",
+      "candidate_id": "H4MO08162",
       "race": "MO House 08",
       "total_cents": 322027400
     },
     {
       "name": "James Michael Johnson",
+      "candidate_id": "H6LA04138",
       "race": "LA House 04",
       "total_cents": 320031000
     },
     {
       "name": "Colin Allred",
+      "candidate_id": "S4TX00722",
       "race": "TX Senate",
       "total_cents": 313602500
     },
     {
       "name": "Jon Husted",
+      "candidate_id": "S6OH00304",
       "race": "OH Senate",
       "total_cents": 288061100
     },
     {
       "name": "Susan M. Collins",
+      "candidate_id": "S6ME00159",
       "race": "ME Senate",
       "total_cents": 270847900
     },
     {
       "name": "Hakeem Jeffries",
+      "candidate_id": "H2NY10092",
       "race": "NY House 08",
       "total_cents": 263384100
     },
     {
       "name": "Brian Fitzpatrick",
+      "candidate_id": "H6PA08277",
       "race": "PA House 01",
       "total_cents": 260395700
     },
     {
       "name": "Thomas Earl Emmer Jr.",
+      "candidate_id": "H4MN06087",
       "race": "MN House 06",
       "total_cents": 250874400
     },
     {
       "name": "Mariannette Jane Miller-Meeks",
+      "candidate_id": "H8IA02043",
       "race": "IA House 01",
       "total_cents": 248896600
     }
@@ -54,51 +64,61 @@
   "ie_for": [
     {
       "name": "Ken Paxton",
+      "candidate_id": "S6TX00388",
       "race": "TX Senate",
       "total_cents": 7811278100
     },
     {
       "name": "Jon Husted",
+      "candidate_id": "S6OH00304",
       "race": "OH Senate",
       "total_cents": 3804621800
     },
     {
       "name": "Haley Stevens",
+      "candidate_id": "S6MI00426",
       "race": "MI Senate",
       "total_cents": 3400354900
     },
     {
       "name": "Mike Rogers",
+      "candidate_id": "S4MI00595",
       "race": "MI Senate",
       "total_cents": 2953577000
     },
     {
       "name": "Alexander Bores",
+      "candidate_id": "H6NY12214",
       "race": "NY House 12",
       "total_cents": 2344373400
     },
     {
       "name": "Barry Moore",
+      "candidate_id": "S6AL00476",
       "race": "AL Senate",
       "total_cents": 1651400600
     },
     {
       "name": "Adrian Boafo",
+      "candidate_id": "H6MD05321",
       "race": "MD House 05",
       "total_cents": 1209497300
     },
     {
       "name": "Julia Letlow",
+      "candidate_id": "S6LA00664",
       "race": "LA Senate",
       "total_cents": 1208055400
     },
     {
       "name": "Joshua Turek",
+      "candidate_id": "S6IA00298",
       "race": "IA Senate",
       "total_cents": 1202872300
     },
     {
       "name": "Nate Morris",
+      "candidate_id": "S6KY00302",
       "race": "KY Senate",
       "total_cents": 1158999200
     }
@@ -106,51 +126,61 @@
   "ie_against": [
     {
       "name": "James Talarico",
+      "candidate_id": "S6TX00479",
       "race": "TX Senate",
       "total_cents": 9550530100
     },
     {
       "name": "Sherrod Brown",
+      "candidate_id": "S6OH00163",
       "race": "OH Senate",
       "total_cents": 8003236300
     },
     {
       "name": "Abdul El-Sayed",
+      "candidate_id": "S6MI00418",
       "race": "MI Senate",
       "total_cents": 7907473000
     },
     {
       "name": "Ken Paxton",
+      "candidate_id": "S6TX00388",
       "race": "TX Senate",
       "total_cents": 4599293800
     },
     {
       "name": "Roy Cooper",
+      "candidate_id": "S6NC00407",
       "race": "NC Senate",
       "total_cents": 4091763100
     },
     {
       "name": "Troy Dale Jackson",
+      "candidate_id": "S6ME00464",
       "race": "ME Senate",
       "total_cents": 3843373900
     },
     {
       "name": "Jon Husted",
+      "candidate_id": "S6OH00304",
       "race": "OH Senate",
       "total_cents": 3591241000
     },
     {
       "name": "Joshua Turek",
+      "candidate_id": "S6IA00298",
       "race": "IA Senate",
       "total_cents": 3306239200
     },
     {
       "name": "Mike Rogers",
+      "candidate_id": "S4MI00595",
       "race": "MI Senate",
       "total_cents": 2635655500
     },
     {
       "name": "Mary Peltola",
+      "candidate_id": "S6AK00276",
       "race": "AK Senate",
       "total_cents": 2316423900
     }
@@ -158,60 +188,70 @@
   "aipac": [
     {
       "name": "Josh Gottheimer",
+      "candidate_id": "H6NJ05171",
       "race": "NJ House 05",
       "own_cents": 1000000,
       "earmarked_cents": 6573000
     },
     {
       "name": "Josh Riley",
+      "candidate_id": "H8NY22177",
       "race": "NY House 19",
       "own_cents": 0,
       "earmarked_cents": 4018100
     },
     {
       "name": "Hillary Scholten",
+      "candidate_id": "H0MI03316",
       "race": "MI House 03",
       "own_cents": 1000000,
       "earmarked_cents": 2056400
     },
     {
       "name": "Henry R. Cuellar",
+      "candidate_id": "H2TX23082",
       "race": "TX House 28",
       "own_cents": 1000000,
       "earmarked_cents": 1180000
     },
     {
       "name": "Jimmy Patronis Jr.",
+      "candidate_id": "H6FL01390",
       "race": "FL House 01",
       "own_cents": 2000000,
       "earmarked_cents": 0
     },
     {
       "name": "Matthew Robert Van Epps",
+      "candidate_id": "H6TN07161",
       "race": "TN House 07",
       "own_cents": 1500000,
       "earmarked_cents": 350000
     },
     {
       "name": "Ted Lieu",
+      "candidate_id": "H4CA33119",
       "race": "CA House 36",
       "own_cents": 1000000,
       "earmarked_cents": 840200
     },
     {
       "name": "Wesley Bell",
+      "candidate_id": "H4MO01134",
       "race": "MO House 01",
       "own_cents": 1000000,
       "earmarked_cents": 500000
     },
     {
       "name": "Randy Fine",
+      "candidate_id": "H6FL06258",
       "race": "FL House 06",
       "own_cents": 1500000,
       "earmarked_cents": 0
     },
     {
       "name": "Clay Fuller",
+      "candidate_id": "H0GA14030",
       "race": "GA House 14",
       "own_cents": 1500000,
       "earmarked_cents": 0
@@ -220,84 +260,98 @@
   "udp": [
     {
       "name": "Abdul El-Sayed",
+      "candidate_id": "S6MI00418",
       "race": "MI Senate",
       "for_cents": 0,
       "against_cents": 2014090100
     },
     {
       "name": "Haley Stevens",
+      "candidate_id": "S6MI00426",
       "race": "MI Senate",
       "for_cents": 1051781100,
       "against_cents": 0
     },
     {
       "name": "Adrian Boafo",
+      "candidate_id": "H6MD05321",
       "race": "MD House 05",
       "for_cents": 573400800,
       "against_cents": 0
     },
     {
       "name": "Melissa Conyears-Ervin",
+      "candidate_id": "H4IL07177",
       "race": "IL House 07",
       "for_cents": 496849300,
       "against_cents": 0
     },
     {
       "name": "Thomas H. Massie",
+      "candidate_id": "H2KY04121",
       "race": "KY House 04",
       "for_cents": 0,
       "against_cents": 357510600
     },
     {
       "name": "Cori Bush",
+      "candidate_id": "H8MO01143",
       "race": "MO House 01",
       "for_cents": 0,
       "against_cents": 243514500
     },
     {
       "name": "Tom Malinowski",
+      "candidate_id": "H6NJ11245",
       "race": "NJ House 11",
       "for_cents": 0,
       "against_cents": 232691700
     },
     {
       "name": "Aisha Wahab",
+      "candidate_id": "H0CA15213",
       "race": "CA House 14",
       "for_cents": 0,
       "against_cents": 164213800
     },
     {
       "name": "Melissa Hernandez",
+      "candidate_id": "H6CA14163",
       "race": "CA House 14",
       "for_cents": 82529100,
       "against_cents": 0
     },
     {
       "name": "Wesley Bell",
+      "candidate_id": "H4MO01134",
       "race": "MO House 01",
       "for_cents": 68562500,
       "against_cents": 0
     },
     {
       "name": "Ed Gallrein",
+      "candidate_id": "H6KY04171",
       "race": "KY House 04",
       "for_cents": 57931600,
       "against_cents": 0
     },
     {
       "name": "Jason Friedman",
+      "candidate_id": "H6IL07339",
       "race": "IL House 07",
       "for_cents": 0,
       "against_cents": 5974800
     },
     {
       "name": "Brandon Herrera",
+      "candidate_id": "H4TX23120",
       "race": "TX House 23",
       "for_cents": 0,
       "against_cents": -4500
     },
     {
       "name": "Jimmy Gomez",
+      "candidate_id": "H8CA34266",
       "race": "CA House 34",
       "for_cents": -2815900,
       "against_cents": 0

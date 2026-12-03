@@ -47,7 +47,8 @@ def main() -> None:
 
     def money_list(field: str) -> list:
         return [
-            {"name": candidates[cid].display_name, "race": race(candidates[cid]),
+            {"name": candidates[cid].display_name, "candidate_id": cid.value,
+             "race": race(candidates[cid]),
              "total_cents": getattr(money[cid], field)}
             for cid in top(field)
         ]
@@ -70,13 +71,15 @@ def main() -> None:
         "ie_for": money_list("ie_for_cents"),
         "ie_against": money_list("ie_against_cents"),
         "aipac": [
-            {"name": candidates[cid].display_name, "race": race(candidates[cid]),
+            {"name": candidates[cid].display_name, "candidate_id": cid.value,
+             "race": race(candidates[cid]),
              "own_cents": money[cid].aipac_own_cents,
              "earmarked_cents": money[cid].aipac_earmarked_cents}
             for cid in top("aipac_cents")
         ],
         "udp": [
-            {"name": candidates[cid].display_name, "race": race(candidates[cid]),
+            {"name": candidates[cid].display_name, "candidate_id": cid.value,
+             "race": race(candidates[cid]),
              "for_cents": money[cid].udp_for_cents,
              "against_cents": money[cid].udp_against_cents}
             for cid in udp_ranked
