@@ -282,7 +282,6 @@ tbody tr:nth-child(even) {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  font-family: system-ui, sans-serif;
   font-weight: 700;
 }
 .paid-detail {
@@ -290,9 +289,9 @@ tbody tr:nth-child(even) {
 }
 .paid-where {
   margin-left: 1.62rem;
-  font-family: system-ui, sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #555;
+  text-transform: uppercase;
 }
 .receipt-total {
   font-weight: 700;
