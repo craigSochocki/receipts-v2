@@ -16,8 +16,11 @@ columns. The one exception is the paid list, Craig's call on
 December 3: contributions plus independent spending for, the
 money paid to and for a candidate, with both parts kept as
 separate fields on every row so the total never hides its
-makeup. The money itself is totaled by fec.candidate_money,
-where the rules live.
+makeup. Only candidates who took at least one of the three
+tracked kinds are eligible for the paid list: a most paid off
+list does not feature candidates who took none of them. The
+money itself is totaled by fec.candidate_money, where the
+rules live.
 """
 
 import json
@@ -92,8 +95,12 @@ def main() -> None:
         m = money[cid]
         return m.contributions_cents + m.ie_for_cents
 
+    def took_tracked_money(cid: CandidateId) -> bool:
+        m = money[cid]
+        return m.aipac_cents > 0 or m.udp_for_cents > 0 or corporate[cid] > 0
+
     paid_ranked = sorted(
-        (cid for cid in money if paid_total(cid) != 0),
+        (cid for cid in money if paid_total(cid) != 0 and took_tracked_money(cid)),
         key=lambda cid: (-paid_total(cid), candidates[cid].name),
     )
 

@@ -905,28 +905,28 @@
       "paid_cents": 3076174100
     },
     {
-      "name": "Alexander Bores",
-      "candidate_id": "H6NY12214",
-      "party": "DEM",
-      "state": "NY",
-      "seat": "House 12",
+      "name": "Barry Moore",
+      "candidate_id": "S6AL00476",
+      "party": "REP",
+      "state": "AL",
+      "seat": "Senate",
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 0,
-      "contributions_cents": 5750000,
-      "ie_for_cents": 2344373400,
-      "ie_against_cents": 816608100,
-      "paid_cents": 2350123400
+      "corporate_pac_cents": 18300000,
+      "contributions_cents": 77339900,
+      "ie_for_cents": 1651400600,
+      "ie_against_cents": 301800,
+      "paid_cents": 1728740500
     }
   ],
-  "paid_total_cents": 121584405900,
+  "paid_total_cents": 98700224600,
   "counts": {
     "contributions": 1354,
     "ie_for": 805,
     "ie_against": 421,
     "aipac": 295,
     "udp": 14,
-    "paid": 1456
+    "paid": 662
   }
 }
