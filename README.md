@@ -57,6 +57,21 @@ Balanced and Lenient judge corporate money against.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 
+## The model
+
+A Person is the enduring human. Everything else is a role a
+person plays in a context, held by reference, never by
+inheritance: a person can hold two roles at once, and roles
+end. A Candidate, as the FEC files it, is one candidacy: a
+person seeking one office in one cycle. A Race is one contest
+for one seat; a Result is one candidacy's finish in one race.
+Winning a Result begins a term as a Member, whose votes and
+bills are a later layer's data, keyed by Bioguide ID where the
+money is keyed by FEC candidate ID. Person is not built yet:
+nothing joins across roles today, so the name is the bridge.
+It gets built when the first cross-role join lands, the
+member-to-candidate crosswalk.
+
 ## Rules for working here
 
 See [AGENTS.md](AGENTS.md). The short version: one change per commit,
