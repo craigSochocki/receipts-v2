@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageFooter from '../components/PageFooter.astro';
+import Pill from '../components/Pill.astro';
 ---
 
 <Layout
@@ -40,13 +41,13 @@ import PageFooter from '../components/PageFooter.astro';
   committee master codes as a corporation, including corporations
   without capital stock.</p>
   <h2>The marks</h2>
-  <p><span class="pill pill-aipac">AIPAC</span> AIPAC money, or
+  <p><Pill kind="aipac" /> AIPAC money, or
   United Democracy Project spending for the candidate.</p>
-  <p><span class="pill pill-target">UDP TARGET</span> United
+  <p><Pill kind="target" /> United
   Democracy Project spending against the candidate. This site
   counts it in the candidate's favor.</p>
-  <p><span class="pill pill-corp">$$$</span> Corporate PAC money.</p>
-  <p><span class="pill pill-clean">CLEAN</span> None of the three,
+  <p><Pill kind="corp" /> Corporate PAC money.</p>
+  <p><Pill kind="clean" /> None of the three,
   for a candidate with committee money of some kind. A candidate
   with no committee money at all shows a dash.</p>
   <h2>Reading the table</h2>

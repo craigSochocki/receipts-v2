@@ -1,4 +1,5 @@
 ---
+import Pill from './Pill.astro';
 // The marks for one candidate, per the rule in docs/site.js
 // appendMarks: the pills the money earns, or CLEAN when the
 // candidate has committee-money activity and none of the
@@ -27,8 +28,8 @@ const showClean = !showAipac && !showCorp && hasActivity;
 const showDash = !showAipac && !showTarget && !showCorp && !showClean;
 ---
 
-{showAipac && <span class="pill pill-aipac">AIPAC</span>}
-{showTarget && <span class="pill pill-target">UDP TARGET</span>}
-{showCorp && <span class="pill pill-corp">$$$</span>}
-{showClean && <span class="pill pill-clean">CLEAN</span>}
+{showAipac && <Pill kind="aipac" />}
+{showTarget && <Pill kind="target" />}
+{showCorp && <Pill kind="corp" />}
+{showClean && <Pill kind="clean" />}
 {showDash && '—'}

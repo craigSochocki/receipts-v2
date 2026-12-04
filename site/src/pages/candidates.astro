@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageFooter from '../components/PageFooter.astro';
+import Pill from '../components/Pill.astro';
 import SpotlightTable from '../components/SpotlightTable.astro';
 import PartyBadge from '../components/PartyBadge.astro';
 import { longDate, moneyShort, number } from '../lib/format';
@@ -51,10 +52,10 @@ const spotlightTables = [
     <summary><h2>The roster</h2></summary>
     <p>How the columns and marks are counted: <a href="methodology.html">Methodology</a>.</p>
     <p class="marks-legend">
-      <span class="pill pill-aipac">AIPAC</span> = AIPAC money or UDP spending for them ·
-      <span class="pill pill-target">UDP TARGET</span> = UDP spending against them ·
-      <span class="pill pill-corp">$$$</span> = corporate PAC money ·
-      <span class="pill pill-clean">CLEAN</span> = none of the three
+      <Pill kind="aipac" /> = AIPAC money or UDP spending for them ·
+      <Pill kind="target" /> = UDP spending against them ·
+      <Pill kind="corp" /> = corporate PAC money ·
+      <Pill kind="clean" /> = none of the three
     </p>
     <p class="roster-controls">
       <input type="search" id="roster-search" placeholder="Search name, state, party, or committee" />
@@ -96,6 +97,7 @@ const spotlightTables = [
   <script>
     import { money, number } from '../lib/format';
     import { PARTY_BADGES } from '../lib/badges';
+    import { PILLS } from '../lib/pills';
 
     interface RosterRow {
       name: string;
@@ -146,7 +148,8 @@ const spotlightTables = [
       (r.name + ' ' + r.filed_name + ' ' + r.state + ' ' + r.seat + ' ' +
         r.party + ' ' + r.committee).toLowerCase();
 
-    function pill(className: string, text: string): HTMLSpanElement {
+    function pill(kind: string): HTMLSpanElement {
+      const [className, text] = PILLS[kind];
       const span = document.createElement('span');
       span.className = 'pill ' + className;
       span.textContent = text;
@@ -155,15 +158,15 @@ const spotlightTables = [
 
     function appendMarks(cell: HTMLTableCellElement, item: RosterRow): void {
       if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
-        cell.append(pill('pill-aipac', 'AIPAC'));
+        cell.append(pill('aipac'));
       }
-      if (item.udp_against_cents > 0) cell.append(pill('pill-target', 'UDP TARGET'));
-      if (item.corporate_pac_cents > 0) cell.append(pill('pill-corp', '$$$'));
+      if (item.udp_against_cents > 0) cell.append(pill('target'));
+      if (item.corporate_pac_cents > 0) cell.append(pill('corp'));
       const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
         || item.corporate_pac_cents > 0;
       const hasActivity = item.contributions_cents + item.ie_for_cents
         + item.ie_against_cents > 0;
-      if (!tookMoney && hasActivity) cell.append(pill('pill-clean', 'CLEAN'));
+      if (!tookMoney && hasActivity) cell.append(pill('clean'));
       if (!cell.hasChildNodes()) cell.textContent = '—';
     }
 

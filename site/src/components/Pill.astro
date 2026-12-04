@@ -1,0 +1,15 @@
+---
+import { PILLS } from '../lib/pills';
+
+// One pill: a mark or an outcome, styled by its kind. The
+// label defaults to the kind's own; a caller may override it.
+interface Props {
+  kind: string;
+  label?: string;
+}
+
+const { kind, label } = Astro.props;
+const pill = PILLS[kind];
+---
+
+{pill && <span class={`pill ${pill[0]}`}>{label ?? pill[1]}</span>}
