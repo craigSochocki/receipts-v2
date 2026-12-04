@@ -22,3 +22,14 @@ export function longDate(iso: string): string {
     day: 'numeric',
   });
 }
+
+export function moneyShort(cents: number): string {
+  const dollars = cents / 100;
+  if (Math.abs(dollars) >= 1_000_000_000) {
+    return (dollars < 0 ? '-$' : '$') + (Math.abs(dollars) / 1_000_000_000).toFixed(1) + 'B';
+  }
+  if (Math.abs(dollars) >= 1_000_000) {
+    return (dollars < 0 ? '-$' : '$') + (Math.abs(dollars) / 1_000_000).toFixed(1) + 'M';
+  }
+  return money(cents);
+}

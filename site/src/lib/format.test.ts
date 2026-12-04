@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { longDate, money, number } from './format';
+import { longDate, money, moneyShort, number } from './format';
 
 describe('number', () => {
   it('groups thousands', () => {
@@ -42,5 +42,18 @@ describe('longDate', () => {
   it('prints the full month name', () => {
     expect(longDate('2026-11-21')).toBe('November 21, 2026');
     expect(longDate('2026-12-04T08:12:55+00:00')).toBe('December 4, 2026');
+  });
+});
+
+describe('moneyShort', () => {
+  it('abbreviates millions and billions to one decimal', () => {
+    expect(moneyShort(7856387600)).toBe('$78.6M');
+    expect(moneyShort(123456789012)).toBe('$1.2B');
+    expect(moneyShort(-250000000)).toBe('-$2.5M');
+  });
+
+  it('falls back to the full form below a million', () => {
+    expect(moneyShort(99999999)).toBe('$999,999.99');
+    expect(moneyShort(150)).toBe('$1.50');
   });
 });
