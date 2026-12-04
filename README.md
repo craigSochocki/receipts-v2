@@ -43,8 +43,11 @@ readers, the domain rules, and the money rules, and a step that
 reruns every exporter and fails if the committed data files
 differ.
 
-Next: the candidate summary file (weball) or scoping layer 2,
-behavior in session. The tier presets (Strict, Balanced,
+Layer 3, election outcomes, has started: the 2026 general
+election results are pinned under data/results/2026/ from Call
+the Map, read by the results package. Primary results join
+state by state. Also ahead: the candidate summary file
+(weball). The tier presets (Strict, Balanced,
 Lenient) as a display choice over the corporate PAC figures stay
 parked until a pin holds each candidate's total receipts, which
 Balanced and Lenient judge corporate money against.
