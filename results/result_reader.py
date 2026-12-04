@@ -10,6 +10,7 @@ Rows that share a race_id are one race: they share one Race.
 """
 
 import csv
+from decimal import Decimal
 from pathlib import Path
 
 from fec.candidate import Office, Party, State
@@ -52,6 +53,7 @@ def to_race(row: dict[str, str]) -> Race:
         district=district_of(row),
         title=row["title"],
         status=row["status"],
+        total_votes=int(row["total_votes"]) if row["total_votes"] else None,
     )
 
 
@@ -61,6 +63,7 @@ def to_result(race: Race, row: dict[str, str]) -> Result:
         name=row["candidate"],
         party=PARTIES.get(row["party"], Party.UNKNOWN),
         votes=int(row["votes"]) if row["votes"] else None,
+        share_pct=Decimal(row["share_pct"]) if row["share_pct"] else None,
         outcome=Outcome.from_code(row["outcome"]),
         reason=row["reason"],
     )

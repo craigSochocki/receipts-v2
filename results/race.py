@@ -18,6 +18,7 @@ class Race:
     district: str  # as the FEC files it: "02"; Senate and at-large seats are "00"
     title: str  # the file's name for the race: "Louisiana 5th District"
     status: str  # the file's word for the race: called, counting, or final
+    total_votes: int | None  # every candidate's votes together, as published
 
     @property
     def seat(self) -> str:

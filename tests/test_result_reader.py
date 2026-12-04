@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pathlib import Path
 
 from fec.candidate import Office, Party, State
@@ -14,6 +15,8 @@ def row(**values: str) -> dict[str, str]:
         "candidate": "James Talarico",
         "party": "D",
         "votes": "5461440",
+        "share_pct": "55.05",
+        "total_votes": "9920408",
         "outcome": "won",
         "reason": "",
         "status": "called",
@@ -35,6 +38,8 @@ def test_senate_result_takes_the_win_and_files_district_as_zeroes():
     assert result.race.title == "Texas Senate"
     assert result.party is Party.DEMOCRATIC
     assert result.votes == 5461440
+    assert result.share_pct == Decimal("55.05")
+    assert result.race.total_votes == 9920408
     assert result.outcome is Outcome.WON
     assert result.won is True
 
@@ -63,17 +68,19 @@ def test_at_large_house_seat_files_as_zeroes():
 
 
 def test_a_called_race_can_have_no_published_count():
-    result = result_for(votes="")
+    result = result_for(votes="", share_pct="", total_votes="")
     assert result.votes is None
+    assert result.share_pct is None
+    assert result.race.total_votes is None
     assert result.won is True
 
 
 def test_read_results_keeps_only_federal_races(tmp_path: Path):
     path = tmp_path / "races.csv"
     path.write_text(
-        "race_id,state,office,title,candidate,party,votes,outcome,reason,status\n"
-        "SEN-TX,TX,Senate,Texas Senate,James Talarico,D,5461440,won,,called\n"
-        "GOV-TX,TX,Governor,Texas Governor,Jane Doe,D,100,,,final\n",
+        "race_id,state,office,title,candidate,party,votes,share_pct,total_votes,outcome,reason,status\n"
+        "SEN-TX,TX,Senate,Texas Senate,James Talarico,D,5461440,55.05,9920408,won,,called\n"
+        "GOV-TX,TX,Governor,Texas Governor,Jane Doe,D,100,,,,,final\n",
         encoding="utf-8",
     )
     results = read_results(path)
@@ -83,9 +90,9 @@ def test_read_results_keeps_only_federal_races(tmp_path: Path):
 def test_read_results_shares_one_race_across_its_rows(tmp_path: Path):
     path = tmp_path / "races.csv"
     path.write_text(
-        "race_id,state,office,title,candidate,party,votes,outcome,reason,status\n"
-        "SEN-TX,TX,Senate,Texas Senate,James Talarico,D,5461440,won,,called\n"
-        "SEN-TX,TX,Senate,Texas Senate,Ken Paxton,R,4257012,,,called\n",
+        "race_id,state,office,title,candidate,party,votes,share_pct,total_votes,outcome,reason,status\n"
+        "SEN-TX,TX,Senate,Texas Senate,James Talarico,D,5461440,55.05,9920408,won,,called\n"
+        "SEN-TX,TX,Senate,Texas Senate,Ken Paxton,R,4257012,42.92,9920408,,called\n",
         encoding="utf-8",
     )
     results = read_results(path)

@@ -3,10 +3,12 @@
 Votes are the states' published counts, unofficial until each
 state certifies. A count can be missing: a race can be called
 for a candidate before any count is published for them, so
-votes is None rather than a made-up zero.
+votes, the share, and the race's total are None rather than
+made-up zeroes.
 """
 
 from dataclasses import dataclass
+from decimal import Decimal
 
 from fec.candidate import Party
 from fec.coded_enum import CodedEnum
@@ -32,6 +34,7 @@ class Result:
     name: str  # the candidate's name as published on the ballot
     party: Party
     votes: int | None
+    share_pct: Decimal | None  # the candidate's share of the race, as published
     outcome: Outcome
     reason: str  # the file's word for an undecided race: a runoff, a recount
 
