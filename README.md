@@ -93,6 +93,13 @@ The model, drawn. Solid borders are built; dashed borders are
 designed above and not yet built; the Congress boxes are later
 layers.
 
+![The data model](assets/data-model.svg)
+
+<!--
+The diagram above is rendered from the Mermaid source below.
+When the model changes, update the source and re-render:
+mmdc -i diagram.mmd -o assets/data-model.svg -b white
+
 ```mermaid
 flowchart LR
     subgraph FEC["FEC filings"]
@@ -135,6 +142,7 @@ flowchart LR
     classDef future stroke-dasharray: 2 3
     class Member,RollCall,Vote,Bill future
 ```
+-->
 
 ## Keys
 
