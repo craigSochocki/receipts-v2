@@ -24,6 +24,26 @@ the project's repository.</p>
 </tbody>
 </table>
 <details>
+<summary><h2>Candidates by office</h2></summary>
+<table id="candidates">
+<thead>
+<tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</details>
+<details>
+<summary><h2>Committee money by kind</h2></summary>
+<table id="money">
+<thead>
+<tr><th>Kind</th><th>Transactions</th><th>Total</th><th>What it is</th></tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</details>
+<details>
 <summary><h2>Committees by type</h2></summary>
 <table id="committee-types">
 <thead>
@@ -46,6 +66,18 @@ the project's repository.</p>
 <footer>Last updated <span id="updated">unknown</span></footer>
 <script src="site.js?v=16"></script>
 <script>
+load("candidates.json", "candidates",
+  o => [o.office, number(o.in_file), number(o.running_2026)]);
+
+fetch("money.json")
+  .then(response => {
+    if (!response.ok) throw new Error("money.json");
+    return response.json();
+  })
+  .then(data => fillTable("money", data.kinds,
+    k => [k.kind, number(k.transactions), money(k.total_cents), k.description]))
+  .catch(() => showUnavailable("money"));
+
 load("committee_types.json", "committee-types",
   t => [t.type, number(t.committees), t.description]);
 
