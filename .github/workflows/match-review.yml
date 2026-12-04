@@ -1,0 +1,35 @@
+name: Match review queue
+
+on:
+  push:
+    paths:
+      - "data/results/**"
+      - ".github/workflows/match-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: refresh
+
+jobs:
+  match-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the bot's git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Export the results and the match report
+        run: python3 export_results.py
+      - name: Commit the exports if they changed
+        run: |
+          git add docs/results.json data/results/2026/general/match-report.md
+          git diff --cached --quiet || git commit -m "site: refresh the results and the match report"
+          git push
+      - name: Sync the review issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 update_match_issue.py

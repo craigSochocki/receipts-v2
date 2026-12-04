@@ -19,7 +19,7 @@ dev = [
 packages = ["fec"]
 
 [tool.mypy]
-files = "fec,results,export_candidates.py,export_committee_types.py,export_linkages.py,export_money.py,export_results.py,export_roster.py,export_sources.py,export_spotlights.py,export_vocabularies.py"
+files = "fec,results,export_candidates.py,export_committee_types.py,export_linkages.py,export_money.py,export_results.py,export_roster.py,export_sources.py,export_spotlights.py,export_vocabularies.py,update_match_issue.py"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
