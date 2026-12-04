@@ -68,6 +68,20 @@ inheritance: a person can hold two roles at once, and roles
 end. A Candidate, as the FEC files it, is one candidacy: a
 person seeking one office in one cycle. A Race is one contest
 for one seat; a Result is one candidacy's finish in one race.
+An Election is one election event, and a Race belongs to it:
+the Election carries the dimensional facts every race in it
+shares — its cycle, its stage (primary, general, runoff), its
+date, its level (federal, state, or local), and its
+jurisdiction, the state today and a place path below the
+state when local races land, since counties, cities, and
+school districts are open-ended and can never be an enum.
+Stage, date, and jurisdiction are stated once, on the
+Election; party stays on the Race, because one primary event
+holds both parties' contests. On the results side, office
+and district are labels carried from the source, not a
+closed enum: local offices and districts are open-ended too.
+Ballot measures, when they arrive, are a sibling of Result,
+not a Result: a measure has an outcome but no candidacy.
 Winning a Result begins a term as a Member, whose votes and
 bills are a later layer's data, keyed by Bioguide ID where the
 money is keyed by FEC candidate ID. Person is not built yet:
@@ -87,18 +101,24 @@ primary keys across sources, and no join depends on a name.
   meaning, so it can never go stale: names change, districts
   are redrawn, and FEC candidate IDs encode both. All meaning
   lives in the row the ID points to.
-- A candidacy's key is its FEC CandidateId. A candidacy links
-  to its Person through the crosswalk; one person can hold
-  several candidacies, at once and across cycles.
+- A candidacy's key is its FEC CandidateId, within the
+  federal system. A state candidacy's key belongs to its own
+  filing system, or it has none; Person is the only join
+  across systems. A candidacy links to its Person through the
+  crosswalk; one person can hold several candidacies, at once
+  and across cycles.
 - A committee's key is its FEC CommitteeId, already universal
   across the FEC files.
 - A Member is a role a Person plays. The congressional world
   keys members by Bioguide ID, one per person for life, so the
   Bioguide ID lives on the Person's crosswalk entry, and votes
   and bills join through it.
-- A race's key is its race_id, built by the project's own rule
-  (state, office, district, stage, party) for primaries and
-  generals alike. A publisher's race_id column is a checked
+- A race's key is the pair (election, race_id): race_id names
+  the seat within its election, built by the project's own
+  rule (state, office, district, party), and the election
+  supplies the cycle, stage, and jurisdiction that make it
+  unique — MI-09 recurs every two years, and in state races
+  besides. A publisher's race_id column is a checked
   attribute, not the key.
 - A roll call's key, when votes land, is congress, chamber,
   and roll number; a bill's is congress, type, and number.
