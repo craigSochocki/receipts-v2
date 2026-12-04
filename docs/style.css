@@ -283,7 +283,7 @@ tbody tr:nth-child(even) {
   align-items: center;
   gap: 1rem;
   font-weight: 700;
-  font-variant: small-caps;
+  text-transform: uppercase;
 }
 .paid-detail {
   margin-left: 1.62rem;
