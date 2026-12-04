@@ -1,16 +1,7 @@
 ---
 import PartyBadge from './PartyBadge.astro';
 import { money, number } from '../lib/format';
-
-interface PaidItem {
-  name: string;
-  party: string;
-  state: string;
-  seat: string;
-  contributions_cents: number;
-  ie_for_cents: number;
-  paid_cents: number;
-}
+import type { PaidItem } from '../lib/schemas';
 
 interface Props {
   paid: PaidItem[];

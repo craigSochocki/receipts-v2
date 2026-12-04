@@ -1,8 +1,19 @@
 ---
-import money from '../../../docs/money.json';
-import spotlights from '../../../docs/spotlights.json';
-import vocabularies from '../../../docs/vocabularies.json';
-import candidates from '../../../docs/candidates.json';
+import moneyJson from '../../../docs/money.json';
+import spotlightsJson from '../../../docs/spotlights.json';
+import vocabulariesJson from '../../../docs/vocabularies.json';
+import candidatesJson from '../../../docs/candidates.json';
+import {
+  candidatesSchema,
+  moneySchema,
+  spotlightsSchema,
+  vocabulariesSchema,
+} from '../lib/schemas';
+
+const money = moneySchema.parse(moneyJson);
+const spotlights = spotlightsSchema.parse(spotlightsJson);
+const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
+const candidates = candidatesSchema.parse(candidatesJson);
 import Layout from '../layouts/Layout.astro';
 import PaidOffList from '../components/PaidOffList.astro';
 import ReceiptHeader from '../components/ReceiptHeader.astro';
