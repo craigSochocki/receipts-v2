@@ -3,9 +3,10 @@ interface Props {
   title: string;
   description: string;
   url: string;
+  wide?: boolean;
 }
 
-const { title, description, url } = Astro.props;
+const { title, description, url, wide } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,7 +21,7 @@ const { title, description, url } = Astro.props;
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
   </head>
-  <body>
+  <body class={wide ? 'wide' : undefined}>
     <slot />
     <style is:global>
       :root {
@@ -33,8 +34,63 @@ const { title, description, url } = Astro.props;
         margin: 2rem auto;
         padding: 0 1rem;
       }
+      body.wide {
+        max-width: 75rem;
+      }
       details {
         margin-bottom: 1rem;
+      }
+      .scope {
+        font-weight: normal;
+      }
+      .table-scroll {
+        overflow: auto;
+        max-height: 85vh;
+        border: 1px solid #999;
+      }
+      #roster thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 1;
+      }
+      #roster thead th:first-child {
+        z-index: 2;
+      }
+      #roster :is(th, td):first-child {
+        position: sticky;
+        left: 0;
+        background: #fff;
+      }
+      #roster tbody tr:nth-child(even) td:first-child {
+        background: #f5f5f5;
+      }
+      .marks-legend {
+        line-height: 2;
+      }
+      .roster-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .roster-controls input[type="search"] {
+        flex: 1 1 12rem;
+      }
+      #roster th button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        text-align: inherit;
+      }
+      #roster th.sorted-asc::after {
+        content: " ▲";
+      }
+      #roster th.sorted-desc::after {
+        content: " ▼";
       }
       summary {
         cursor: pointer;
@@ -74,6 +130,19 @@ const { title, description, url } = Astro.props;
       tbody tr:nth-child(even) {
         background: #f5f5f5;
       }
+      #contributions :is(th, td):nth-child(5),
+      #ie-for :is(th, td):nth-child(5),
+      #ie-against :is(th, td):nth-child(5),
+      #aipac :is(th, td):nth-child(5),
+      #aipac :is(th, td):nth-child(6),
+      #udp :is(th, td):nth-child(5),
+      #udp :is(th, td):nth-child(6),
+      #roster :is(th, td):nth-child(7),
+      #roster :is(th, td):nth-child(8),
+      #roster :is(th, td):nth-child(9),
+      #roster :is(th, td):nth-child(10),
+      #roster :is(th, td):nth-child(11),
+      #roster :is(th, td):nth-child(12),
       #committee-types :is(th, td):nth-child(2),
       #candidates :is(th, td):nth-child(2),
       #candidates :is(th, td):nth-child(3),
@@ -149,6 +218,23 @@ const { title, description, url } = Astro.props;
         background: #e5e7eb;
         color: #444;
       }
+      #roster td:first-child,
+      #contributions td:first-child,
+      #ie-for td:first-child,
+      #ie-against td:first-child,
+      #aipac td:first-child,
+      #udp td:first-child {
+        max-width: 13rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #roster td:nth-child(6) {
+        max-width: 15rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       footer {
         margin-top: 3rem;
         border-top: 1px solid #999;
@@ -193,6 +279,19 @@ const { title, description, url } = Astro.props;
           padding-right: 0.4rem;
           padding-left: 0.4rem;
         }
+        #roster th:nth-child(5), #roster td:nth-child(5),
+        #roster th:nth-child(6), #roster td:nth-child(6),
+        #roster th:nth-child(10), #roster td:nth-child(10) {
+          display: none;
+        }
+        #roster td:first-child,
+        #contributions td:first-child,
+        #ie-for td:first-child,
+        #ie-against td:first-child,
+        #aipac td:first-child,
+        #udp td:first-child {
+          max-width: 8rem;
+        }
       }
       @media (prefers-color-scheme: dark) {
         body {
@@ -210,6 +309,18 @@ const { title, description, url } = Astro.props;
           border-bottom-color: #888;
         }
         tbody tr:nth-child(even) {
+          background: #1e1e1e;
+        }
+        .table-scroll {
+          border-color: #444;
+        }
+        #roster thead th {
+          background: #121212;
+        }
+        #roster :is(th, td):first-child {
+          background: #121212;
+        }
+        #roster tbody tr:nth-child(even) td:first-child {
           background: #1e1e1e;
         }
         .pill-corp {
