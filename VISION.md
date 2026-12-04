@@ -106,6 +106,13 @@ layer gets built on. The principles tied to the site (no
 build step, static JSON, GitHub Pages) are reassessed when
 their wall arrives, not before.
 
+**Decided Dec 4, 2026:** the third wall is the one we answer
+now, ahead of its arrival, because interactive visualizations
+are part of the destination. The site migrates to Astro with
+React islands on Cloudflare Pages; the plan is MIGRATION.md.
+The no-build-step principle is retired by that decision, on
+this wall, as this section provides.
+
 ## Out of scope for now
 
 New layers, user accounts, a social bot, paid hosting, state and
