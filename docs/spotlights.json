@@ -843,11 +843,90 @@
       "against_cents": 0
     }
   ],
+  "paid": [
+    {
+      "name": "Ken Paxton",
+      "candidate_id": "S6TX00388",
+      "party": "REP",
+      "state": "TX",
+      "seat": "Senate",
+      "aipac_cents": 0,
+      "udp_for_cents": 0,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 12300000,
+      "contributions_cents": 45109500,
+      "ie_for_cents": 7811278100,
+      "ie_against_cents": 4599293800,
+      "paid_cents": 7856387600
+    },
+    {
+      "name": "Jon Husted",
+      "candidate_id": "S6OH00304",
+      "party": "REP",
+      "state": "OH",
+      "seat": "Senate",
+      "aipac_cents": 1000000,
+      "udp_for_cents": 0,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 125382500,
+      "contributions_cents": 288061100,
+      "ie_for_cents": 3804621800,
+      "ie_against_cents": 3591241000,
+      "paid_cents": 4092682900
+    },
+    {
+      "name": "Haley Stevens",
+      "candidate_id": "S6MI00426",
+      "party": "DEM",
+      "state": "MI",
+      "seat": "Senate",
+      "aipac_cents": 0,
+      "udp_for_cents": 1051781100,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 14525000,
+      "contributions_cents": 98273100,
+      "ie_for_cents": 3400354900,
+      "ie_against_cents": 108564400,
+      "paid_cents": 3498628000
+    },
+    {
+      "name": "Mike Rogers",
+      "candidate_id": "S4MI00595",
+      "party": "REP",
+      "state": "MI",
+      "seat": "Senate",
+      "aipac_cents": 0,
+      "udp_for_cents": 0,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 27950000,
+      "contributions_cents": 122597100,
+      "ie_for_cents": 2953577000,
+      "ie_against_cents": 2635655500,
+      "paid_cents": 3076174100
+    },
+    {
+      "name": "Alexander Bores",
+      "candidate_id": "H6NY12214",
+      "party": "DEM",
+      "state": "NY",
+      "seat": "House 12",
+      "aipac_cents": 0,
+      "udp_for_cents": 0,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 0,
+      "contributions_cents": 5750000,
+      "ie_for_cents": 2344373400,
+      "ie_against_cents": 816608100,
+      "paid_cents": 2350123400
+    }
+  ],
+  "paid_total_cents": 121584405900,
   "counts": {
     "contributions": 1354,
     "ie_for": 805,
     "ie_against": 421,
     "aipac": 295,
-    "udp": 14
+    "udp": 14,
+    "paid": 1456
   }
 }

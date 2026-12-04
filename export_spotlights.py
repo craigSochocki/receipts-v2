@@ -9,11 +9,15 @@ readers and writes docs/spotlights.json: the 2026 candidates
 with the most committee money around them, in separate lists
 per kind, plus a counts entry giving the number of candidates
 with money in each list. Contributions, independent spending for, and
-independent spending against are different acts; no list adds
-them together, and the AIPAC list keeps the committee's own
-money and earmarked money in separate columns. The money
-itself is totaled by fec.candidate_money, where the rules
-live.
+independent spending against are different acts; the per-kind
+lists never add them together, and the AIPAC list keeps the
+committee's own money and earmarked money in separate
+columns. The one exception is the paid list, Craig's call on
+December 3: contributions plus independent spending for, the
+money paid to and for a candidate, with both parts kept as
+separate fields on every row so the total never hides its
+makeup. The money itself is totaled by fec.candidate_money,
+where the rules live.
 """
 
 import json
@@ -84,6 +88,15 @@ def main() -> None:
                          candidates[cid].name),
     )
 
+    def paid_total(cid: CandidateId) -> int:
+        m = money[cid]
+        return m.contributions_cents + m.ie_for_cents
+
+    paid_ranked = sorted(
+        (cid for cid in money if paid_total(cid) != 0),
+        key=lambda cid: (-paid_total(cid), candidates[cid].name),
+    )
+
     spotlights = {
         "contributions": money_list("contributions_cents"),
         "ie_for": money_list("ie_for_cents"),
@@ -100,12 +113,17 @@ def main() -> None:
              "against_cents": money[cid].udp_against_cents}
             for cid in udp_ranked
         ],
+        "paid": [
+            {**row(cid), "paid_cents": paid_total(cid)} for cid in paid_ranked[:5]
+        ],
+        "paid_total_cents": sum(paid_total(cid) for cid in paid_ranked),
         "counts": {
             "contributions": sum(1 for m in money.values() if m.contributions_cents > 0),
             "ie_for": sum(1 for m in money.values() if m.ie_for_cents > 0),
             "ie_against": sum(1 for m in money.values() if m.ie_against_cents > 0),
             "aipac": sum(1 for m in money.values() if m.aipac_cents > 0),
             "udp": len(udp_ranked),
+            "paid": len(paid_ranked),
         },
     }
     OUT.write_text(json.dumps(spotlights, indent=2) + "\n")
