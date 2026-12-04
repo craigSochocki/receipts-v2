@@ -9,54 +9,34 @@ how it gets built. Read it first.
 
 ## Status
 
-The site is live at https://craigsochocki.github.io/receipts-v2/ —
-the front page is a receipt: the five most paid off candidates
-of the 2026 cycle, itemized as money given to their campaigns
-plus money spent for them, the total paid across all marked
-candidates, and why the site tracks the three kinds of money
-it does; a candidates page shows
-spotlight tables of the money around the candidates running in
-2026 and the full roster of those candidates, with AIPAC,
-United Democracy Project, and corporate PAC money marked per
-candidate; the roster sorts by any column, pages 100
-candidates at a time, and filters by search, party, state, or
-marked money; the data sources page, docs/data.html, carries the pinned
-sources plus tables of candidates by office, committee money
-by kind, and committees by type and designation, and a
-methodology page defines the columns and marks; a results
-page grades the front page's most paid off five against the
-general election outcomes and the Michigan primary, lists
-the Senate winners, and previews the records behind them. The pages fill their tables from JSON
-files in docs/ exported from the pinned data. Most sections on
-the candidates page collapse from their headings.
-Matching the results to the roster is the matcher's work;
-the design lives in MATCHER.md.
+The site is live at https://craigsochocki.github.io/receipts-v2/ :
+a receipt front page (the five most paid off candidates of the
+2026 cycle, itemized), a candidates page (spotlights and the
+full roster, each candidate marked for AIPAC, United Democracy
+Project, and corporate PAC money), a results page (the paid-off
+five graded against the general election and the Michigan
+primary, and the Senate winners), a data sources page, and a
+methodology page. The pages fill from JSON files in docs/,
+exported from the pinned data.
 
-The 2026 pins live under data/fec/2026/: the committee
-master (cm), the candidate master (cn), the candidate-committee
-linkage (ccl), and pas2, the committee money for and against
-candidates. A GitHub Actions workflow refreshes cm, cn, and
-ccl daily, and a second workflow refreshes pas2 weekly on
-Mondays; a refresh can also be run by hand (python3 -m
-fec.refresh cm 2026). The fec
-package reads the three masters into Committee, Candidate, and
-Linkage objects, each with validated IDs and plain-English
-descriptions of their codes.
+The 2026 pins live under data/fec/2026/ (the committee master,
+the candidate master, the candidate-committee linkage, and
+pas2, the committee money for and against candidates) and
+data/results/2026/ (the general results from Call the Map;
+Michigan's primary from OpenElections). Workflows refresh the
+three masters daily and pas2 weekly on Mondays; a refresh can
+also be run by hand (python3 -m fec.refresh cm 2026). Results
+join to the roster through the matcher; its design lives in
+MATCHER.md.
 
-Checks run on every push: ruff, mypy, a pytest suite over the
-readers, the domain rules, and the money rules, and a step that
-reruns every exporter and fails if the committed data files
-differ.
+Checks run on every push: ruff, mypy, pytest, and a step that
+reruns every exporter and fails if the committed data differs.
 
-Layer 3, election outcomes, has started: the 2026 general
-election results are pinned under data/results/2026/ from Call
-the Map, read by the results package. Primary results join
-state by state: Michigan's are pinned from OpenElections and
-read as primary races, each one party's contest for a seat. Also ahead: the candidate summary file
-(weball). The tier presets (Strict, Balanced,
-Lenient) as a display choice over the corporate PAC figures stay
-parked until a pin holds each candidate's total receipts, which
-Balanced and Lenient judge corporate money against.
+Ahead: primaries state by state, the Election and Person
+builds from the model below, and the candidate summary file
+(weball). The tier presets (Strict, Balanced, Lenient) stay
+parked until a pin holds each candidate's total receipts,
+which Balanced and Lenient judge corporate money against.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 

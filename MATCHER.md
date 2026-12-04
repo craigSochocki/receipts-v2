@@ -2,15 +2,10 @@
 
 The results file names people as they appeared on the ballot;
 the roster names them as they filed with the FEC. Joining the
-two is the matcher. The exact-token join live today matches
-751 of 1,808 federal ballot rows. This design replaces it.
-It is being built on the `matcher` branch as an experiment:
-if the review workflow below proves to be more machinery
-than it is worth, the branch is abandoned and review falls
-back to a digest in chat.
-
-Status: built on the matcher branch and merged to master
-on Dec 4, 2026. The live join is the matcher's.
+two is the matcher. The exact-token join it replaced matched
+751 of 1,808 federal ballot rows. Built on a branch and
+merged to master on Dec 4, 2026; the live join is the
+matcher's.
 
 Audit, Dec 4, 2026: the 60 judgment matches (47 overrides,
 13 scored under 1.0) were checked against witnesses outside
@@ -121,11 +116,3 @@ the workflow and shortens the queue. Phase two, only if the
 format proves stable: the workflow reads the checkboxes
 itself. Parsing them wrong would be silent, so it has to
 earn its place.
-
-## Build order
-
-1. matcher.py with synthetic tests; the exporter untouched.
-2. The calibration run; its numbers reported before step 3.
-3. The exporter swap: results.json gains candidate IDs and
-   the new join counts; the report lands.
-4. match-review.yml and its script.
