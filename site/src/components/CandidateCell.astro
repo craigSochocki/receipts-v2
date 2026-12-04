@@ -1,0 +1,15 @@
+---
+import PartyBadge from './PartyBadge.astro';
+
+// A candidate's name with their party badge, the cell content
+// shared by every table that lists candidates.
+interface Props {
+  name: string;
+  party: string;
+  label?: string;
+}
+
+const { name, party, label } = Astro.props;
+---
+
+<PartyBadge party={party} label={label} />{name}

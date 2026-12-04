@@ -2,10 +2,10 @@
 import resultsJson from '../../../docs/results.json';
 import vocabulariesJson from '../../../docs/vocabularies.json';
 import Layout from '../layouts/Layout.astro';
+import CandidateCell from '../components/CandidateCell.astro';
 import OutcomePill from '../components/OutcomePill.astro';
 import PageFooter from '../components/PageFooter.astro';
 import Section from '../components/Section.astro';
-import PartyBadge from '../components/PartyBadge.astro';
 import { money, number } from '../lib/format';
 import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
 import type { PaidResult } from '../lib/schemas';
@@ -54,7 +54,7 @@ function outcome(item: PaidResult) {
         const result = outcome(item);
         return (
           <tr>
-            <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+            <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
             <td>{money(item.paid_cents)}</td>
             <td>{result
               ? <OutcomePill won={result.won} label={result.text} />
@@ -82,7 +82,7 @@ function outcome(item: PaidResult) {
     <tbody>
       {results.senate_winners.map((item) => (
         <tr>
-          <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+          <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
           <td>{item.state}</td>
           <td>{item.votes === null ? '—' : number(item.votes)}</td>
         </tr>
@@ -98,7 +98,7 @@ function outcome(item: PaidResult) {
     <tbody>
       {results.preview.map((item) => (
         <tr>
-          <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+          <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
           <td>{item.state}</td>
           <td>{item.seat}</td>
           <td>{item.votes === null ? '—' : number(item.votes)}</td>
@@ -135,7 +135,7 @@ function outcome(item: PaidResult) {
             {michigan.races.map((race) => race.results.map((row) => (
               <tr data-race={race.race_id} data-party={race.party}>
                 <td>{race.title}</td>
-                <td><PartyBadge party={race.party} label={partyLabels[race.party]} />{row.name}</td>
+                <td><CandidateCell name={row.name} party={race.party} label={partyLabels[race.party]} /></td>
                 <td>{number(row.votes)}</td>
                 <td><OutcomePill won={row.won} /></td>
               </tr>

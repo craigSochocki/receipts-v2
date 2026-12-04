@@ -1,6 +1,6 @@
 ---
 import Marks from './Marks.astro';
-import PartyBadge from './PartyBadge.astro';
+import CandidateCell from './CandidateCell.astro';
 import { moneyShort } from '../lib/format';
 
 // One spotlight table: a collapsible section whose rows are
@@ -43,7 +43,7 @@ const { id, heading, scope, columns, rows, partyLabels } = Astro.props;
     <tbody>
       {rows.map((row) => (
         <tr>
-          <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+          <td title={row.name}><CandidateCell name={row.name} party={row.party} label={partyLabels[row.party]} /></td>
           <td><Marks item={row} /></td>
           <td>{row.state}</td>
           <td>{row.seat}</td>
