@@ -47,6 +47,16 @@ const partyLabels = Object.fromEntries(
         border-top: 2px dashed #999;
         margin: 0.75rem 0;
       }
+      .receipt-head {
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.85rem;
+        margin: 0;
+      }
+      .receipt-about {
+        font-size: 0.8rem;
+      }
       .receipt-row {
         display: flex;
         justify-content: space-between;
@@ -87,6 +97,14 @@ const partyLabels = Object.fromEntries(
         markedCount={spotlights.counts.paid}
         partyLabels={partyLabels}
       />
+      <div class="receipt-rule"></div>
+      <div id="about">
+        <p class="receipt-head">Why these three?</p>
+        <p class="receipt-about">This site tracks AIPAC, its allied super PAC
+        the United Democracy Project, and corporate PACs, because each moves
+        money at a scale that can move elections. The selection is an
+        editorial choice. It is stated here so you can judge it.</p>
+      </div>
     </div>
   </body>
 </html>
