@@ -1,0 +1,118 @@
+---
+import resultsJson from '../../../docs/results.json';
+import vocabulariesJson from '../../../docs/vocabularies.json';
+import Layout from '../layouts/Layout.astro';
+import PartyBadge from '../components/PartyBadge.astro';
+import { money, number } from '../lib/format';
+import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
+import type { PaidResult } from '../lib/schemas';
+
+const results = resultsSchema.parse(resultsJson);
+const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
+
+const partyLabels = Object.fromEntries(
+  vocabularies.party.map((member) => [member.code, member.label]),
+);
+
+const wonCount = results.paid.filter((item) => item.won).length;
+const noted = results.paid.find((item) => item.primary?.note);
+
+function outcome(item: PaidResult) {
+  if (item.won !== null) {
+    return { text: item.won ? 'Won' : 'Lost', won: item.won };
+  }
+  if (item.primary) {
+    return {
+      text: item.primary.won ? 'Won primary' : 'Lost primary',
+      won: item.primary.won,
+    };
+  }
+  return null;
+}
+---
+
+<Layout
+  title="Results · The Receipts"
+  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
+  url="https://receipts-v2.pages.dev/results.html"
+>
+  <p><a href="index.html">← The Receipts</a></p>
+  <h1>Election results</h1>
+  <p>Who won the 2026 general election, joined to the money
+  behind each candidate.</p>
+  <h2>The receipt, graded</h2>
+  <p>Only {wonCount} of the five most paid off candidates won.</p>
+  <table id="paid">
+    <thead><tr><th>Candidate</th><th>Paid</th><th>Outcome</th></tr></thead>
+    <tbody>
+      {results.paid.map((item) => {
+        const result = outcome(item);
+        return (
+          <tr>
+            <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+            <td>{money(item.paid_cents)}</td>
+            <td>{result
+              ? <span class={`pill ${result.won ? 'pill-won' : 'pill-lost'}`}>{result.text}</span>
+              : 'Not on the ballot'}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  {noted?.primary?.note && <p>{noted.primary.note}</p>}
+  <h2>The early read</h2>
+  <p>Of the {number(results.marked.count)} candidates who took
+  tracked money, {number(results.marked.on_ballot)} reached the
+  general election ballot and {number(results.marked.won)} won.
+  Those counts cover only the candidates the name join has
+  matched so far.</p>
+  <p>The join is being built: {number(results.join.matched)} of
+  {number(results.join.ballot_rows)} ballot rows are matched to the
+  roster. Most rows still unmatched are write-ins the states
+  publish as candidates, and ballot names that differ from the
+  FEC filing.</p>
+  <p>Races with no winner yet: {results.races.open.join(', ')}.</p>
+  <h2>Senate winners</h2>
+  <table id="senate">
+    <thead><tr><th>Candidate</th><th>State</th><th>Votes</th></tr></thead>
+    <tbody>
+      {results.senate_winners.map((item) => (
+        <tr>
+          <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+          <td>{item.state}</td>
+          <td>{item.votes === null ? '—' : number(item.votes)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>The records, as translated</h2>
+  <p>A preview: the first ten federal records in the results
+  file, of {number(results.join.ballot_rows)} in all. The
+  write-in rows are the states' own, printed as published.</p>
+  <table id="preview">
+    <thead><tr><th>Candidate</th><th>State</th><th>Seat</th><th>Votes</th><th>Outcome</th><th>Status</th></tr></thead>
+    <tbody>
+      {results.preview.map((item) => (
+        <tr>
+          <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
+          <td>{item.state}</td>
+          <td>{item.seat}</td>
+          <td>{item.votes === null ? '—' : number(item.votes)}</td>
+          <td><span class={`pill ${item.won ? 'pill-won' : 'pill-lost'}`}>{item.won ? 'Won' : 'Lost'}</span></td>
+          <td>{item.status}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>About these results</h2>
+  <p>The results are Call the Map's compilation of the counts
+  published by each state's election office, pinned with the
+  other <a href="data.html">data sources</a>. They are unofficial
+  until each state certifies. This page covers the general
+  election. Primary results are being added state by state,
+  starting with Michigan, and a candidate whose run ended in a
+  primary that has been added is graded by it here.</p>
+  <footer><a href="candidates.html">Candidates</a> ·
+  <a href="methodology.html">Methodology</a> ·
+  <a href="data.html">Data sources</a></footer>
+</Layout>

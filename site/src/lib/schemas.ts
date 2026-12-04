@@ -146,7 +146,7 @@ const joinCounts = z.object({
 
 const previewRow = z.object({
   name: z.string(),
-  candidate_id: z.string(),
+  candidate_id: z.string().nullable(),
   state: z.string(),
   seat: z.string(),
   party: z.string(),
@@ -157,7 +157,7 @@ const previewRow = z.object({
 
 const senateWinner = z.object({
   name: z.string(),
-  candidate_id: z.string(),
+  candidate_id: z.string().nullable(),
   state: z.string(),
   party: z.string(),
   votes: count.nullable(),
