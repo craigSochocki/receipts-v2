@@ -39,6 +39,14 @@ FEC filing.</p>
 <thead><tr><th>Candidate</th><th>State</th><th>Votes</th></tr></thead>
 <tbody></tbody>
 </table>
+<h2>The records, as translated</h2>
+<p>A preview: the first ten federal records in the results
+file, of <span id="preview-rows">…</span> in all. The
+write-in rows are the states' own, printed as published.</p>
+<table id="preview">
+<thead><tr><th>Candidate</th><th>State</th><th>Seat</th><th>Votes</th><th>Outcome</th><th>Status</th></tr></thead>
+<tbody></tbody>
+</table>
 <h2>About these results</h2>
 <p>The results are Call the Map's compilation of the counts
 published by each state's election office, pinned with the
@@ -63,6 +71,19 @@ function decoratePaid(items) {
       cell.textContent = "";
       cell.appendChild(tag);
     }
+  });
+}
+
+function decoratePreview(items) {
+  const rows = document.querySelectorAll("#preview tbody tr");
+  items.forEach((item, i) => {
+    prependBadge(rows[i].cells[0], item.party);
+    const cell = rows[i].cells[4];
+    const tag = document.createElement("span");
+    tag.className = "pill " + (item.won ? "pill-won" : "pill-lost");
+    tag.textContent = cell.textContent;
+    cell.textContent = "";
+    cell.appendChild(tag);
   });
 }
 
@@ -98,6 +119,16 @@ fetch("results.json")
       item.votes === null ? "—" : number(item.votes),
     ]);
     decorateSenate(data.senate_winners);
+    document.getElementById("preview-rows").textContent = number(data.join.ballot_rows);
+    fillTable("preview", data.preview, item => [
+      item.name,
+      item.state,
+      item.seat,
+      item.votes === null ? "—" : number(item.votes),
+      item.won ? "Won" : "Lost",
+      item.status,
+    ]);
+    decoratePreview(data.preview);
   })
   .catch(() => {
     showUnavailable("paid");

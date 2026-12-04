@@ -158,6 +158,18 @@ def main() -> None:
             "won": sum(1 for cid in marked if cid in matched and matched[cid].won),
         },
         "join": {"ballot_rows": len(results), "matched": matched_rows},
+        "preview": [
+            {
+                "name": result.name,
+                "state": result.state,
+                "seat": seat_label(result),
+                "party": result.party.code,
+                "votes": result.votes,
+                "won": result.won,
+                "status": result.status,
+            }
+            for result in results[:10]
+        ],
         "senate_winners": senate_winners,
         "races": {
             "senate": sum(1 for _, s in races if s == "Senate"),

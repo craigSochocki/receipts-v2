@@ -70,6 +70,98 @@
     "ballot_rows": 1808,
     "matched": 751
   },
+  "preview": [
+    {
+      "name": "Nick Begich III",
+      "state": "AK",
+      "seat": "House 00",
+      "party": "REP",
+      "votes": 136402,
+      "won": true,
+      "status": "final"
+    },
+    {
+      "name": "Bill Hill",
+      "state": "AK",
+      "seat": "House 00",
+      "party": "OTH",
+      "votes": 119899,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "Eric Hafner",
+      "state": "AK",
+      "seat": "House 00",
+      "party": "DEM",
+      "votes": 22734,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "James C. \u201cJim\u201d McDermott",
+      "state": "AK",
+      "seat": "House 00",
+      "party": "LIB",
+      "votes": 7544,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "Jerry Carl",
+      "state": "AL",
+      "seat": "House 01",
+      "party": "REP",
+      "votes": 137578,
+      "won": true,
+      "status": "final"
+    },
+    {
+      "name": "Clyde Jones",
+      "state": "AL",
+      "seat": "House 01",
+      "party": "DEM",
+      "votes": 95812,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "Write-In",
+      "state": "AL",
+      "seat": "House 01",
+      "party": "OTH",
+      "votes": 191,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "Shomari C. Figures",
+      "state": "AL",
+      "seat": "House 02",
+      "party": "DEM",
+      "votes": 124768,
+      "won": true,
+      "status": "final"
+    },
+    {
+      "name": "Rhett Marques",
+      "state": "AL",
+      "seat": "House 02",
+      "party": "REP",
+      "votes": 107193,
+      "won": false,
+      "status": "final"
+    },
+    {
+      "name": "Write-In",
+      "state": "AL",
+      "seat": "House 02",
+      "party": "OTH",
+      "votes": 339,
+      "won": false,
+      "status": "final"
+    }
+  ],
   "senate_winners": [
     {
       "name": "Mary Peltola",

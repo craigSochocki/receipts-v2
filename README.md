@@ -25,7 +25,8 @@ sources plus tables of candidates by office, committee money
 by kind, and committees by type and designation, and a
 methodology page defines the columns and marks; a results
 page grades the front page's most paid off five against the
-general election outcomes and lists the Senate winners. The pages fill their tables from JSON
+general election outcomes, lists the Senate winners, and
+previews the records behind them. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
 the candidates page collapse from their headings.
 
