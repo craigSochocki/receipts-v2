@@ -75,6 +75,43 @@ nothing joins across roles today, so the name is the bridge.
 It gets built when the first cross-role join lands, the
 member-to-candidate crosswalk.
 
+## Keys
+
+Every entity has one canonical key. Where a universal external
+key exists, the project adopts it; where none exists, the
+project mints its own. External IDs are crosswalk data, never
+primary keys across sources, and no join depends on a name.
+
+- A Person's key is a PersonId: an opaque number the project
+  mints (P000001, P000002, ...), never recycled. It carries no
+  meaning, so it can never go stale: names change, districts
+  are redrawn, and FEC candidate IDs encode both. All meaning
+  lives in the row the ID points to.
+- A candidacy's key is its FEC CandidateId. A candidacy links
+  to its Person through the crosswalk; one person can hold
+  several candidacies, at once and across cycles.
+- A committee's key is its FEC CommitteeId, already universal
+  across the FEC files.
+- A Member is a role a Person plays. The congressional world
+  keys members by Bioguide ID, one per person for life, so the
+  Bioguide ID lives on the Person's crosswalk entry, and votes
+  and bills join through it.
+- A race's key is its race_id, built by the project's own rule
+  (state, office, district, stage, party) for primaries and
+  generals alike. A publisher's race_id column is a checked
+  attribute, not the key.
+- A roll call's key, when votes land, is congress, chamber,
+  and roll number; a bill's is congress, type, and number.
+
+The crosswalk is a file family like the others: a pinned
+source, a reader, and a Person holding the surrogate key and
+the external IDs it joins (FEC candidate IDs, Bioguide,
+GovTrack, OpenSecrets). The seed source for members is the
+@unitedstates congress-legislators dataset, which already maps
+Bioguide IDs to FEC candidate IDs. Candidates who never served
+gain a Person entry when a join first needs one, added by hand
+with its source, the same discipline as the match overrides.
+
 ## Rules for working here
 
 See [AGENTS.md](AGENTS.md). The short version: one change per commit,
