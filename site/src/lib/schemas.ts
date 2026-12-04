@@ -227,13 +227,3 @@ const rosterRow = z.object({
 });
 
 export const rosterSchema = z.array(rosterRow);
-
-const vocabularyMember = z.object({
-  code: z.string(),
-  label: z.string(),
-});
-
-export const vocabulariesSchema = z.record(
-  z.string(),
-  z.array(vocabularyMember),
-);
