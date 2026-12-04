@@ -48,8 +48,9 @@ MATCH_OVERRIDES: dict[tuple[str, str], str] = {
     ("NC-08", "Bo Whitehead"): "H6NC08210",
     # North Carolina 8th District: staged for runner-up too close; approved by Craig on the review queue, Dec 4, 2026.
     ("NC-08", "Mark Harris"): "H4NC08066",
-    # New Jersey 1st District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
-    ("NJ-01", "Not A. Norcross"): "H4NJ01084",
+    # New Jersey 1st District: approved by Craig on the review queue, Dec 4, 2026;
+    # moved from the "Not A. Norcross" row so his own ballot row carries the match.
+    ("NJ-01", "Donald Norcross"): "H4NJ01084",
     # New Jersey 2nd District: staged for party disagreement; approved by Craig on the review queue, Dec 4, 2026.
     ("NJ-02", "Tim Alexander"): "H6NJ02244",
     # New Jersey 8th District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
@@ -80,8 +81,9 @@ MATCH_OVERRIDES: dict[tuple[str, str], str] = {
     ("SEN-AK", "Gerald L. Heikes"): "S8AK00140",
     # Minnesota Senate: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
     ("SEN-MN", "Peggy Flanagan"): "S6MN00440",
-    # New Jersey Senate: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
-    ("SEN-NJ", "Murphy"): "S4NJ00532",
+    # New Jersey Senate: approved by Craig on the review queue, Dec 4, 2026;
+    # moved from the surname-only "Murphy" row so the full-name row carries the match.
+    ("SEN-NJ", "Justin Murphy"): "S4NJ00532",
     # Texas Senate: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
     ("SEN-TX", "Ted Brown"): "S4TX00888",
     # Texas 6th District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.

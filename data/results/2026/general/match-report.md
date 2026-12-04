@@ -444,10 +444,10 @@ matches are the easiest to audit.
 The best candidate found for each row below, and why the match
 waits. Approving one adds it to results/match_overrides.py.
 
-- Donald Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 1.000 · margin — · parties agree · the best candidate was claimed by another ballot row
-- Justin Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 1.000 · margin — · parties agree · the best candidate was claimed by another ballot row
+- Not A. Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 0.222 · margin — · parties agree · score below threshold
 - Tessa Tabor → Richard Jerome Tabor Sr. (S6NJ00420, New Jersey Senate) · score 0.167 · margin — · parties agree · score below threshold
 - Mike Kelly → George J Kelly Jr. (H0PA03271, Pennsylvania 16th District) · score 0.154 · margin — · parties agree · score below threshold
+- Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 0.000 · margin — · parties agree · score below threshold
 
 ## Unmatched ballot rows
 
