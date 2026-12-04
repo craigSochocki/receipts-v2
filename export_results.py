@@ -15,7 +15,11 @@ then exact token matches, then scored matches behind a surname
 gate, with uncertain pairs staged for review rather than
 forced. The full state of the join — every scored match, the
 staged queue, the unmatched rows grouped by race — is written
-to the match report beside the results pin.
+to the match report beside each results pin.
+
+The pinned state primaries join the same way, and a paid-off
+candidate the general never seated is graded by their primary
+instead: the results page says how their run actually ended.
 """
 
 import json
@@ -31,9 +35,12 @@ from fec.files import FILES as FEC_FILES
 from fec.labels import seat
 from fec.transaction_reader import read_transactions
 from results.files import FILES as RESULT_FILES
+from results.files import PRIMARY_FILES
 from results.match_overrides import MATCH_OVERRIDES
 from results.matcher import Matching, match_results, parties_agree
+from results.primary_reader import read_primary_results
 from results.race import Race
+from results.result import Result
 from results.result_reader import read_results
 
 REPO_ROOT = Path(__file__).parent
@@ -52,10 +59,10 @@ def race_label(race: Race) -> str:
     return f"{race.state.code}-{district}"
 
 
-def write_report(matching: Matching) -> None:
+def write_report(matching: Matching, path: Path, heading: str) -> None:
     routes = Counter(match.route for match in matching.matches)
     lines = [
-        "# Match report: 2026 general results",
+        f"# Match report: {heading}",
         "",
         "The join between the pinned general results and the roster, as the",
         "matcher currently stands. MATCHER.md is the design.",
@@ -120,7 +127,7 @@ def write_report(matching: Matching) -> None:
         if len(names) > 3:
             examples += f", and {len(names) - 3:,} more"
         lines.append(f"- {race.title}: {len(names):,} · {examples}")
-    REPORT.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n")
 
 
 def main() -> None:
@@ -157,6 +164,86 @@ def main() -> None:
             "votes": result.votes if result else None,
         }
 
+    primary_matched: dict[CandidateId, Result] = {}
+    primary_winners: dict[str, Result] = {}
+    primaries = []
+    for state, primary_file in sorted(
+        PRIMARY_FILES[2026].items(), key=lambda item: item[0].code
+    ):
+        state_results = read_primary_results(
+            REPO_ROOT / primary_file.pinned_path(2026), state
+        )
+        state_matching = match_results(state_results, candidates.values(), MATCH_OVERRIDES)
+        write_report(
+            state_matching,
+            (REPO_ROOT / primary_file.pinned_path(2026)).parent / "match-report.md",
+            f"2026 {primary_file.title}",
+        )
+        for match in state_matching.matches:
+            primary_matched[match.candidate.id] = match.result
+        for result in state_results:
+            if result.won:
+                primary_winners[result.race.race_id] = result
+        state_ids = {id(m.result): m.candidate.id.value for m in state_matching.matches}
+        by_race: dict[Race, list] = {}
+        for result in state_results:
+            by_race.setdefault(result.race, []).append(result)
+        primaries.append(
+            {
+                "state": state.code,
+                "join": {
+                    "ballot_rows": len(state_results),
+                    "matched": len(state_matching.matches),
+                    "staged": len(state_matching.staged),
+                    "unmatched": len(state_matching.unmatched),
+                },
+                "races": [
+                    {
+                        "race_id": race.race_id,
+                        "title": race.title,
+                        "party": race.party.code if race.party else "",
+                        "results": [
+                            {
+                                "name": result.name,
+                                "candidate_id": state_ids.get(id(result)),
+                                "votes": result.votes,
+                                "won": result.won,
+                            }
+                            for result in race_results
+                        ],
+                    }
+                    for race, race_results in sorted(
+                        by_race.items(), key=lambda item: item[0].race_id
+                    )
+                ],
+            }
+        )
+
+    def primary_grade(cid: CandidateId) -> dict | None:
+        result = primary_matched.get(cid)
+        if result is None:
+            return None
+        note = None
+        if cid not in matched:
+            title = result.race.title.replace(", ", " ")
+            if result.won:
+                note = (
+                    f"{candidates[cid].display_name} won the {title} "
+                    "but was not on the general election ballot."
+                )
+            else:
+                winner = primary_winners[result.race.race_id]
+                note = (
+                    f"{candidates[cid].display_name} lost the {title} to "
+                    f"{winner.name}, {winner.votes:,} to {result.votes:,}."
+                )
+        return {
+            "title": result.race.title,
+            "won": result.won,
+            "votes": result.votes,
+            "note": note,
+        }
+
     paid = [
         {
             "name": candidates[cid].display_name,
@@ -168,6 +255,7 @@ def main() -> None:
             "ie_for_cents": money[cid].ie_for_cents,
             "paid_cents": paid_total(cid),
             **outcome(cid),
+            "primary": primary_grade(cid),
         }
         for cid in paid_ranked[:5]
     ]
@@ -220,6 +308,7 @@ def main() -> None:
             for result in results[:10]
         ],
         "senate_winners": senate_winners,
+        "primaries": primaries,
         "races": {
             "senate": sum(1 for race in races if race.office is Office.SENATE),
             "house": sum(1 for race in races if race.office is Office.HOUSE),
@@ -227,7 +316,7 @@ def main() -> None:
         },
     }
     OUT.write_text(json.dumps(export, indent=2) + "\n")
-    write_report(matching)
+    write_report(matching, REPORT, "2026 general results")
     logging.info(
         f"Wrote {OUT.relative_to(REPO_ROOT)} and the match report: "
         f"{len(matching.matches)} of {len(results)} ballot rows matched, "

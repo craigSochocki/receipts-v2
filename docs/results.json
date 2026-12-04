@@ -10,7 +10,8 @@
       "ie_for_cents": 7811278100,
       "paid_cents": 7856387600,
       "won": false,
-      "votes": 4257012
+      "votes": 4257012,
+      "primary": null
     },
     {
       "name": "Jon Husted",
@@ -22,7 +23,8 @@
       "ie_for_cents": 3804621800,
       "paid_cents": 4092682900,
       "won": false,
-      "votes": 2077748
+      "votes": 2077748,
+      "primary": null
     },
     {
       "name": "Haley Stevens",
@@ -34,7 +36,13 @@
       "ie_for_cents": 3400354900,
       "paid_cents": 3498628000,
       "won": null,
-      "votes": null
+      "votes": null,
+      "primary": {
+        "title": "Michigan Senate, Democratic primary",
+        "won": false,
+        "votes": 731160,
+        "note": "Haley Stevens lost the Michigan Senate Democratic primary to Abdul El-Sayed, 744,952 to 731,160."
+      }
     },
     {
       "name": "Mike Rogers",
@@ -46,7 +54,13 @@
       "ie_for_cents": 2953577000,
       "paid_cents": 3076174100,
       "won": false,
-      "votes": 2173412
+      "votes": 2173412,
+      "primary": {
+        "title": "Michigan Senate, Republican primary",
+        "won": true,
+        "votes": 883328,
+        "note": null
+      }
     },
     {
       "name": "Barry Moore",
@@ -58,7 +72,8 @@
       "ie_for_cents": 1651400600,
       "paid_cents": 1728740500,
       "won": true,
-      "votes": 917797
+      "votes": 917797,
+      "primary": null
     }
   ],
   "marked": {
@@ -422,6 +437,551 @@
       "state": "WY",
       "party": "REP",
       "votes": 122174
+    }
+  ],
+  "primaries": [
+    {
+      "state": "MI",
+      "join": {
+        "ballot_rows": 56,
+        "matched": 50,
+        "staged": 3,
+        "unmatched": 3
+      },
+      "races": [
+        {
+          "race_id": "MI-01-DEM",
+          "title": "Michigan 1st District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Callie Barr",
+              "candidate_id": "H4MI01155",
+              "votes": 62197,
+              "won": true
+            },
+            {
+              "name": "Kyle Blomquist",
+              "candidate_id": "H6MI01267",
+              "votes": 37936,
+              "won": false
+            },
+            {
+              "name": "Wayne Stiles",
+              "candidate_id": "H6MI01259",
+              "votes": 6213,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-01-REP",
+          "title": "Michigan 1st District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Jack Bergman",
+              "candidate_id": "H6MI01226",
+              "votes": 80726,
+              "won": true
+            },
+            {
+              "name": "Matthew DenOtter",
+              "candidate_id": "H2MI11232",
+              "votes": 14254,
+              "won": false
+            },
+            {
+              "name": "Justin Michal",
+              "candidate_id": "H6MI01242",
+              "votes": 13627,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-02-DEM",
+          "title": "Michigan 2nd District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Ben Ambrose",
+              "candidate_id": null,
+              "votes": 32445,
+              "won": true
+            },
+            {
+              "name": "Jamie Hill",
+              "candidate_id": "H6MI02208",
+              "votes": 30948,
+              "won": false
+            },
+            {
+              "name": "Clyde Welford",
+              "candidate_id": "H6MI02240",
+              "votes": 9806,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-02-REP",
+          "title": "Michigan 2nd District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "John Moolenaar",
+              "candidate_id": "H4MI04126",
+              "votes": 93751,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-03-DEM",
+          "title": "Michigan 3rd District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Hillary Scholten",
+              "candidate_id": "H0MI03316",
+              "votes": 112189,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-03-REP",
+          "title": "Michigan 3rd District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Terri DeBoer",
+              "candidate_id": "H6MI03198",
+              "votes": 54241,
+              "won": true
+            },
+            {
+              "name": "Ryan Cushman",
+              "candidate_id": "H6MI03206",
+              "votes": 14804,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-04-DEM",
+          "title": "Michigan 4th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Sean McCann",
+              "candidate_id": "H6MI04204",
+              "votes": 65587,
+              "won": true
+            },
+            {
+              "name": "Diop Harris",
+              "candidate_id": "H6MI04196",
+              "votes": 34283,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-04-REP",
+          "title": "Michigan 4th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Bill Huizenga",
+              "candidate_id": "H0MI02094",
+              "votes": 71455,
+              "won": true
+            },
+            {
+              "name": "Philip Tanis",
+              "candidate_id": null,
+              "votes": 12481,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-05-DEM",
+          "title": "Michigan 5th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Christian Vukasovich",
+              "candidate_id": "H6MI05227",
+              "votes": 64425,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-05-REP",
+          "title": "Michigan 5th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Tim Walberg",
+              "candidate_id": "H4MI07103",
+              "votes": 77105,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-06-DEM",
+          "title": "Michigan 6th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Debbie Dingell",
+              "candidate_id": "H4MI12079",
+              "votes": 150919,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-06-REP",
+          "title": "Michigan 6th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Heather Smiley",
+              "candidate_id": "H4MI06154",
+              "votes": 47757,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-07-DEM",
+          "title": "Michigan 7th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "William Lawrence",
+              "candidate_id": "H6MI07298",
+              "votes": 55933,
+              "won": true
+            },
+            {
+              "name": "Bridget Brink",
+              "candidate_id": "H6MI07256",
+              "votes": 36885,
+              "won": false
+            },
+            {
+              "name": "Matt Maasdam",
+              "candidate_id": "H6MI07272",
+              "votes": 35315,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-07-REP",
+          "title": "Michigan 7th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Tom Barrett",
+              "candidate_id": "H2MI07123",
+              "votes": 72468,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-08-DEM",
+          "title": "Michigan 8th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Kristen McDonald Rivet",
+              "candidate_id": "H4MI08218",
+              "votes": 104783,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-08-REP",
+          "title": "Michigan 8th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Thomas Smith",
+              "candidate_id": "H6MI08312",
+              "votes": 31283,
+              "won": true
+            },
+            {
+              "name": "Amir Hassan",
+              "candidate_id": "H6MI08296",
+              "votes": 20579,
+              "won": false
+            },
+            {
+              "name": "Al Lemmo",
+              "candidate_id": null,
+              "votes": 10159,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-09-DEM",
+          "title": "Michigan 9th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Ray Pooley",
+              "candidate_id": null,
+              "votes": 74387,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-09-REP",
+          "title": "Michigan 9th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Lisa McClain",
+              "candidate_id": "H0MI10287",
+              "votes": 103344,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-10-DEM",
+          "title": "Michigan 10th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Christina Hines",
+              "candidate_id": "H6MI10276",
+              "votes": 47005,
+              "won": true
+            },
+            {
+              "name": "Eric Chung",
+              "candidate_id": "H6MI10292",
+              "votes": 29662,
+              "won": false
+            },
+            {
+              "name": "Tim Greimel",
+              "candidate_id": "H6MI10284",
+              "votes": 23315,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-10-REP",
+          "title": "Michigan 10th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Michael Bouchard",
+              "candidate_id": "H6MI10359",
+              "votes": 45482,
+              "won": true
+            },
+            {
+              "name": "Justin Kirk",
+              "candidate_id": "H6MI10334",
+              "votes": 11391,
+              "won": false
+            },
+            {
+              "name": "Robert Lulgjuraj",
+              "candidate_id": "H6MI10326",
+              "votes": 3676,
+              "won": false
+            },
+            {
+              "name": "Steffan Demetropoulos",
+              "candidate_id": "H6MI10367",
+              "votes": 2432,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-11-DEM",
+          "title": "Michigan 11th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Jeremy Moss",
+              "candidate_id": "H6MI11191",
+              "votes": 75449,
+              "won": true
+            },
+            {
+              "name": "Aisha Farooqi",
+              "candidate_id": "H6MI11225",
+              "votes": 47722,
+              "won": false
+            },
+            {
+              "name": "John Torres",
+              "candidate_id": "H6MI11274",
+              "votes": 15627,
+              "won": false
+            },
+            {
+              "name": "Don Ufford",
+              "candidate_id": "H6MI11241",
+              "votes": 12529,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-11-REP",
+          "title": "Michigan 11th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Ethan Baker",
+              "candidate_id": "H6MI11290",
+              "votes": 50179,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-12-DEM",
+          "title": "Michigan 12th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Rashida Tlaib",
+              "candidate_id": "H8MI13250",
+              "votes": 102707,
+              "won": true
+            },
+            {
+              "name": "Shanelle Jackson",
+              "candidate_id": "H2MI13154",
+              "votes": 23419,
+              "won": false
+            },
+            {
+              "name": "Byron Nolen",
+              "candidate_id": "H6MI12306",
+              "votes": 12828,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-12-REP",
+          "title": "Michigan 12th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "James Hooper",
+              "candidate_id": "H2MI12198",
+              "votes": 24610,
+              "won": true
+            }
+          ]
+        },
+        {
+          "race_id": "MI-13-DEM",
+          "title": "Michigan 13th District, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "DONAVAN MCKINNEY",
+              "candidate_id": "H6MI13254",
+              "votes": 57746,
+              "won": true
+            },
+            {
+              "name": "SHRI THANEDAR",
+              "candidate_id": "H2MI13204",
+              "votes": 53522,
+              "won": false
+            },
+            {
+              "name": "Write-In",
+              "candidate_id": null,
+              "votes": 436,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "MI-13-REP",
+          "title": "Michigan 13th District, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "T.P. NYKORIAK",
+              "candidate_id": "H6MI13312",
+              "votes": 18478,
+              "won": true
+            },
+            {
+              "name": "Write-In",
+              "candidate_id": null,
+              "votes": 96,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "SEN-MI-DEM",
+          "title": "Michigan Senate, Democratic primary",
+          "party": "DEM",
+          "results": [
+            {
+              "name": "Abdul El-Sayed",
+              "candidate_id": "S6MI00418",
+              "votes": 744952,
+              "won": true
+            },
+            {
+              "name": "Haley Stevens",
+              "candidate_id": "S6MI00426",
+              "votes": 731160,
+              "won": false
+            },
+            {
+              "name": "Mallory McMorrow",
+              "candidate_id": "S6MI00392",
+              "votes": 61516,
+              "won": false
+            }
+          ]
+        },
+        {
+          "race_id": "SEN-MI-REP",
+          "title": "Michigan Senate, Republican primary",
+          "party": "REP",
+          "results": [
+            {
+              "name": "Mike Rogers",
+              "candidate_id": "S4MI00595",
+              "votes": 883328,
+              "won": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "races": {

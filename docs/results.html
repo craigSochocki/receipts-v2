@@ -22,6 +22,7 @@ behind each candidate.</p>
 <thead><tr><th>Candidate</th><th>Paid</th><th>Outcome</th></tr></thead>
 <tbody></tbody>
 </table>
+<p id="paid-note"></p>
 <h2>The early read</h2>
 <p>Of the <span id="marked-count">…</span> candidates who took
 tracked money, <span id="marked-ballot">…</span> reached the
@@ -52,8 +53,9 @@ write-in rows are the states' own, printed as published.</p>
 published by each state's election office, pinned with the
 other <a href="data.html">data sources</a>. They are unofficial
 until each state certifies. This page covers the general
-election. Primary results are being added state by state, so
-a candidate who lost a primary does not appear here yet.</p>
+election. Primary results are being added state by state,
+starting with Michigan, and a candidate whose run ended in a
+primary that has been added is graded by it here.</p>
 <footer><a href="candidates.html">Candidates</a> ·
 <a href="methodology.html">Methodology</a> ·
 <a href="data.html">Data sources</a></footer>
@@ -63,10 +65,11 @@ function decoratePaid(items) {
   const rows = document.querySelectorAll("#paid tbody tr");
   items.forEach((item, i) => {
     prependBadge(rows[i].cells[0], item.party);
-    if (item.won !== null) {
+    if (item.won !== null || item.primary) {
+      const won = item.won !== null ? item.won : item.primary.won;
       const cell = rows[i].cells[2];
       const tag = document.createElement("span");
-      tag.className = "pill " + (item.won ? "pill-won" : "pill-lost");
+      tag.className = "pill " + (won ? "pill-won" : "pill-lost");
       tag.textContent = cell.textContent;
       cell.textContent = "";
       cell.appendChild(tag);
@@ -102,12 +105,24 @@ fetch("results.json")
     fillTable("paid", data.paid, item => [
       item.name,
       money(item.paid_cents),
-      item.won === null ? "Not on the ballot" : item.won ? "Won" : "Lost",
+      item.won === null
+        ? item.primary
+          ? item.primary.won
+            ? "Won primary"
+            : "Lost primary"
+          : "Not on the ballot"
+        : item.won
+          ? "Won"
+          : "Lost",
     ]);
     decoratePaid(data.paid);
     const won = data.paid.filter(item => item.won).length;
     document.getElementById("graded-line").textContent =
       "Only " + won + " of the five most paid off candidates won.";
+    const noted = data.paid.find(item => item.primary && item.primary.note);
+    if (noted) {
+      document.getElementById("paid-note").textContent = noted.primary.note;
+    }
     document.getElementById("marked-count").textContent = number(data.marked.count);
     document.getElementById("marked-ballot").textContent = number(data.marked.on_ballot);
     document.getElementById("marked-won").textContent = number(data.marked.won);
