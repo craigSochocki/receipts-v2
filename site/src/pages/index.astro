@@ -1,5 +1,7 @@
 ---
 import money from '../../../docs/money.json';
+import spotlights from '../../../docs/spotlights.json';
+import PaidOffList from '../components/PaidOffList.astro';
 
 const [year, month, day] = money.through.split('-');
 const filedThrough = `${month}/${day}/${year}`;
@@ -10,7 +12,7 @@ const filedThrough = `${month}/${day}/${year}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>The Receipts</title>
-    <style>
+    <style is:global>
       body {
         font-family: system-ui, sans-serif;
         line-height: 1.5;
@@ -47,20 +49,6 @@ const filedThrough = `${month}/${day}/${year}`;
         text-transform: uppercase;
         font-size: 0.75rem;
       }
-      .receipt-head {
-        text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-size: 0.85rem;
-        margin: 0;
-      }
-      .receipt-note {
-        text-align: center;
-        font-size: 0.7rem;
-        color: #555;
-        text-transform: uppercase;
-        margin: 0.25rem 0 0;
-      }
       @media (prefers-color-scheme: dark) {
         body {
           background: #121212;
@@ -72,9 +60,6 @@ const filedThrough = `${month}/${day}/${year}`;
         }
         .receipt-rule {
           border-top-color: #666;
-        }
-        .receipt-note {
-          color: #aaa;
         }
       }
     </style>
@@ -91,8 +76,11 @@ const filedThrough = `${month}/${day}/${year}`;
         <span>Filed thru: {filedThrough}</span>
       </div>
       <div class="receipt-rule"></div>
-      <p class="receipt-head">** Most paid off — top 5 **</p>
-      <p class="receipt-note">Given to the campaign + spent for them, as filed</p>
+      <PaidOffList
+        paid={spotlights.paid}
+        totalCents={spotlights.paid_total_cents}
+        markedCount={spotlights.counts.paid}
+      />
     </div>
   </body>
 </html>

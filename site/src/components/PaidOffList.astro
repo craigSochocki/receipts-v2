@@ -1,0 +1,99 @@
+---
+import { money, number } from '../lib/format';
+
+interface PaidItem {
+  name: string;
+  party: string;
+  state: string;
+  seat: string;
+  contributions_cents: number;
+  ie_for_cents: number;
+  paid_cents: number;
+}
+
+interface Props {
+  paid: PaidItem[];
+  totalCents: number;
+  markedCount: number;
+}
+
+const { paid, totalCents, markedCount } = Astro.props;
+
+const parts: [string, 'contributions_cents' | 'ie_for_cents'][] = [
+  ['Given to campaign', 'contributions_cents'],
+  ['Spent for them', 'ie_for_cents'],
+];
+---
+
+<p class="receipt-head">** Most paid off — top 5 **</p>
+<p class="receipt-note">Given to the campaign + spent for them, as filed</p>
+{paid.map((item) => (
+  <div class="paid-item">
+    <div class="paid-name">
+      <span>{item.name}</span>
+      <span>{money(item.paid_cents)}</span>
+    </div>
+    {parts.map(([label, key]) => (
+      <div class="receipt-row paid-detail">
+        <span>{label}</span>
+        <span>{money(item[key])}</span>
+      </div>
+    ))}
+    <div class="paid-where">{item.state} · {item.seat}</div>
+  </div>
+))}
+<div class="receipt-rule"></div>
+<div class="receipt-row receipt-total">
+  <span>Paid, all {number(markedCount)} marked candidates</span>
+  <span>{money(totalCents)}</span>
+</div>
+<p class="receipt-more"><a href="candidates.html">See all candidates</a></p>
+
+<style>
+  .receipt-head {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+  .receipt-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #555;
+    text-transform: uppercase;
+    margin: 0.25rem 0 0;
+  }
+  .paid-item {
+    margin-top: 0.9rem;
+  }
+  .paid-name {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .paid-detail {
+    margin-left: 1.62rem;
+  }
+  .paid-where {
+    margin-left: 1.62rem;
+    font-size: 0.75rem;
+    color: #555;
+    text-transform: uppercase;
+  }
+  .receipt-total {
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .receipt-more {
+    text-align: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    .receipt-note, .paid-where {
+      color: #aaa;
+    }
+  }
+</style>
