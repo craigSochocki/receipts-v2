@@ -93,13 +93,25 @@ function appendMarks(cell, item) {
   if (!cell.hasChildNodes()) cell.textContent = "—";
 }
 
+const partyNames = {};
+const stateNames = {};
+const vocabulariesReady = fetch("vocabularies.json")
+  .then(response => {
+    if (!response.ok) throw new Error("vocabularies.json");
+    return response.json();
+  })
+  .then(vocabularies => {
+    for (const member of vocabularies.party) partyNames[member.code] = member.label;
+    for (const member of vocabularies.state) stateNames[member.code] = member.label;
+  });
+
 const PARTY_BADGES = {
-  DEM: ["D", "badge-d", "Democratic"],
-  DFL: ["D", "badge-d", "Democratic"],
-  REP: ["R", "badge-r", "Republican"],
-  IND: ["I", "badge-i", "Independent"],
-  LIB: ["L", "badge-l", "Libertarian"],
-  GRE: ["G", "badge-g", "Green"],
+  DEM: ["D", "badge-d"],
+  DFL: ["D", "badge-d"],
+  REP: ["R", "badge-r"],
+  IND: ["I", "badge-i"],
+  LIB: ["L", "badge-l"],
+  GRE: ["G", "badge-g"],
 };
 
 function prependBadge(cell, party) {
@@ -108,7 +120,7 @@ function prependBadge(cell, party) {
   const span = document.createElement("span");
   span.className = "party-badge " + badge[1];
   span.textContent = badge[0];
-  span.title = badge[2];
+  span.title = partyNames[party] || "";
   span.setAttribute("aria-hidden", "true");
   cell.prepend(span);
 }

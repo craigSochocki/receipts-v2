@@ -9,7 +9,7 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <div class="receipt">
@@ -52,7 +52,7 @@ The filings are the record — fec.gov</p>
 <a href="data.html">Data sources</a></p>
 </footer>
 </div>
-<script src="site.js?v=21"></script>
+<script src="site.js?v=22"></script>
 <script>
 fetch("money.json")
   .then(response => {
@@ -85,7 +85,8 @@ fetch("spotlights.json")
     if (!response.ok) throw new Error("spotlights.json");
     return response.json();
   })
-  .then(spotlights => {
+  .then(async spotlights => {
+    await vocabulariesReady;
     const box = document.getElementById("paid");
     for (const item of spotlights.paid) {
       const div = document.createElement("div");

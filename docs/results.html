@@ -9,7 +9,7 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/results.html">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <p><a href="index.html">← The Receipts</a></p>
@@ -57,7 +57,7 @@ a candidate who lost a primary does not appear here yet.</p>
 <footer><a href="candidates.html">Candidates</a> ·
 <a href="methodology.html">Methodology</a> ·
 <a href="data.html">Data sources</a></footer>
-<script src="site.js?v=21"></script>
+<script src="site.js?v=22"></script>
 <script>
 function decoratePaid(items) {
   const rows = document.querySelectorAll("#paid tbody tr");
@@ -97,7 +97,8 @@ fetch("results.json")
     if (!response.ok) throw new Error("results.json");
     return response.json();
   })
-  .then(data => {
+  .then(async data => {
+    await vocabulariesReady;
     fillTable("paid", data.paid, item => [
       item.name,
       money(item.paid_cents),
