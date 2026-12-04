@@ -9,8 +9,8 @@ if the review workflow below proves to be more machinery
 than it is worth, the branch is abandoned and review falls
 back to a digest in chat.
 
-Status: the whole build order landed on this branch on
-Dec 4, 2026. What remains is the merge decision.
+Status: built on the matcher branch and merged to master
+on Dec 4, 2026. The live join is the matcher's.
 
 ## Shape
 
