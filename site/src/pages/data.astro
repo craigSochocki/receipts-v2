@@ -1,0 +1,120 @@
+---
+import candidatesJson from '../../../docs/candidates.json';
+import committeeTypesJson from '../../../docs/committee_types.json';
+import linkagesJson from '../../../docs/linkages.json';
+import moneyJson from '../../../docs/money.json';
+import sourcesJson from '../../../docs/sources.json';
+import Layout from '../layouts/Layout.astro';
+import { longDate, money, number } from '../lib/format';
+import {
+  candidatesSchema,
+  committeeTypesSchema,
+  linkagesSchema,
+  moneySchema,
+  sourcesSchema,
+} from '../lib/schemas';
+
+const sources = sourcesSchema.parse(sourcesJson);
+const candidates = candidatesSchema.parse(candidatesJson);
+const moneyData = moneySchema.parse(moneyJson);
+const committeeTypes = committeeTypesSchema.parse(committeeTypesJson);
+const linkages = linkagesSchema.parse(linkagesJson);
+
+const updatedDates = sources.map((source) => source.updated).sort();
+const latest = updatedDates[updatedDates.length - 1];
+---
+
+<Layout
+  title="Data sources · The Receipts"
+  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
+  url="https://receipts-v2.pages.dev/data.html"
+>
+  <p><a href="index.html">← The Receipts</a></p>
+  <h1>Data sources</h1>
+  <p>Every figure on this site traces to an FEC bulk file pinned in
+  the project's repository.</p>
+  <table id="sources">
+    <thead>
+      <tr><th>Source</th><th>Rows</th><th>Updated</th></tr>
+    </thead>
+    <tbody>
+      {sources.map((source) => (
+        <tr>
+          <td><a href={source.url}>{source.source}</a></td>
+          <td>{number(source.rows)}</td>
+          <td>{longDate(source.updated)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <details>
+    <summary><h2>Candidates by office</h2></summary>
+    <table id="candidates">
+      <thead>
+        <tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
+      </thead>
+      <tbody>
+        {candidates.map((row) => (
+          <tr>
+            <td>{row.office}</td>
+            <td>{number(row.in_file)}</td>
+            <td>{number(row.running_2026)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary><h2>Committee money by kind</h2></summary>
+    <table id="money">
+      <thead>
+        <tr><th>Kind</th><th>Transactions</th><th>Total</th><th>What it is</th></tr>
+      </thead>
+      <tbody>
+        {moneyData.kinds.map((kind) => (
+          <tr>
+            <td>{kind.kind}</td>
+            <td>{number(kind.transactions)}</td>
+            <td>{money(kind.total_cents)}</td>
+            <td>{kind.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary><h2>Committees by type</h2></summary>
+    <table id="committee-types">
+      <thead>
+        <tr><th>Type</th><th>Committees</th><th>What it is</th></tr>
+      </thead>
+      <tbody>
+        {committeeTypes.map((row) => (
+          <tr>
+            <td>{row.type}</td>
+            <td>{number(row.committees)}</td>
+            <td>{row.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary><h2>Committees by designation</h2></summary>
+    <table id="linkages">
+      <thead>
+        <tr><th>Designation</th><th>Linkages</th><th>What it is</th></tr>
+      </thead>
+      <tbody>
+        {linkages.map((row) => (
+          <tr>
+            <td>{row.designation}</td>
+            <td>{number(row.linkages)}</td>
+            <td>{row.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <footer>Last updated {longDate(latest)}</footer>
+</Layout>
