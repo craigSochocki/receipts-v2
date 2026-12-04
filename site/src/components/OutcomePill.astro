@@ -1,0 +1,14 @@
+---
+// A candidate's outcome as a pill: green for a win, red for a
+// loss. The label defaults to Won or Lost; callers with a more
+// specific outcome ("Won primary") pass their own.
+interface Props {
+  won: boolean;
+  label?: string;
+}
+
+const { won, label } = Astro.props;
+const text = label ?? (won ? 'Won' : 'Lost');
+---
+
+<span class={`pill ${won ? 'pill-won' : 'pill-lost'}`}>{text}</span>

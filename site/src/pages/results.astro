@@ -2,6 +2,7 @@
 import resultsJson from '../../../docs/results.json';
 import vocabulariesJson from '../../../docs/vocabularies.json';
 import Layout from '../layouts/Layout.astro';
+import OutcomePill from '../components/OutcomePill.astro';
 import PartyBadge from '../components/PartyBadge.astro';
 import { money, number } from '../lib/format';
 import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
@@ -54,7 +55,7 @@ function outcome(item: PaidResult) {
             <td><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</td>
             <td>{money(item.paid_cents)}</td>
             <td>{result
-              ? <span class={`pill ${result.won ? 'pill-won' : 'pill-lost'}`}>{result.text}</span>
+              ? <OutcomePill won={result.won} label={result.text} />
               : 'Not on the ballot'}</td>
           </tr>
         );
@@ -99,7 +100,7 @@ function outcome(item: PaidResult) {
           <td>{item.state}</td>
           <td>{item.seat}</td>
           <td>{item.votes === null ? '—' : number(item.votes)}</td>
-          <td><span class={`pill ${item.won ? 'pill-won' : 'pill-lost'}`}>{item.won ? 'Won' : 'Lost'}</span></td>
+          <td><OutcomePill won={item.won} /></td>
           <td>{item.status}</td>
         </tr>
       ))}
@@ -135,7 +136,7 @@ function outcome(item: PaidResult) {
                 <td>{race.title}</td>
                 <td><PartyBadge party={race.party} label={partyLabels[race.party]} />{row.name}</td>
                 <td>{number(row.votes)}</td>
-                <td><span class={`pill ${row.won ? 'pill-won' : 'pill-lost'}`}>{row.won ? 'Won' : 'Lost'}</span></td>
+                <td><OutcomePill won={row.won} /></td>
               </tr>
             )))}
           </tbody>
