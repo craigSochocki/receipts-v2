@@ -1,0 +1,34 @@
+---
+// The marks for one candidate, per the rule in docs/site.js
+// appendMarks: the pills the money earns, or CLEAN when the
+// candidate has committee-money activity and none of the
+// three kinds, or a dash when there is nothing at all.
+interface MoneyRow {
+  aipac_cents: number;
+  udp_for_cents: number;
+  udp_against_cents: number;
+  corporate_pac_cents: number;
+  contributions_cents: number;
+  ie_for_cents: number;
+  ie_against_cents: number;
+}
+
+interface Props {
+  item: MoneyRow;
+}
+
+const { item } = Astro.props;
+const showAipac = item.aipac_cents > 0 || item.udp_for_cents > 0;
+const showTarget = item.udp_against_cents > 0;
+const showCorp = item.corporate_pac_cents > 0;
+const hasActivity =
+  item.contributions_cents + item.ie_for_cents + item.ie_against_cents > 0;
+const showClean = !showAipac && !showCorp && hasActivity;
+const showDash = !showAipac && !showTarget && !showCorp && !showClean;
+---
+
+{showAipac && <span class="pill pill-aipac">AIPAC</span>}
+{showTarget && <span class="pill pill-target">UDP TARGET</span>}
+{showCorp && <span class="pill pill-corp">$$$</span>}
+{showClean && <span class="pill pill-clean">CLEAN</span>}
+{showDash && '—'}

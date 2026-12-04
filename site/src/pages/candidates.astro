@@ -1,0 +1,413 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Marks from '../components/Marks.astro';
+import PartyBadge from '../components/PartyBadge.astro';
+import { longDate, moneyShort, number } from '../lib/format';
+import { moneySchema, spotlightsSchema, vocabulariesSchema } from '../lib/schemas';
+import moneyJson from '../../../docs/money.json';
+import spotlightsJson from '../../../docs/spotlights.json';
+import vocabulariesJson from '../../../docs/vocabularies.json';
+
+const moneyData = moneySchema.parse(moneyJson);
+const spotlights = spotlightsSchema.parse(spotlightsJson);
+const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
+const partyLabels: Record<string, string> = Object.fromEntries(
+  vocabularies.party.map((member) => [member.code, member.label]),
+);
+
+const scopeText = (shown: number, total: number) =>
+  shown < total
+    ? `— top ${number(shown)} of ${number(total)} candidates`
+    : `— all ${number(total)} candidates`;
+
+const totalTables = [
+  { id: 'ie-for', heading: 'Most independent spending for', rows: spotlights.ie_for, total: spotlights.counts.ie_for },
+  { id: 'ie-against', heading: 'Most independent spending against', rows: spotlights.ie_against, total: spotlights.counts.ie_against },
+];
+---
+
+<Layout
+  title="Candidates · The Receipts"
+  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
+  url="https://receipts-v2.pages.dev/candidates.html"
+  wide
+>
+  <p><a href="index.html">← The Receipts</a></p>
+  <h1>Candidates</h1>
+  <p>The money around every candidate running in 2026, from the
+  FEC's committee-money file.</p>
+  <p>2026 cycle. Committee money as filed
+  through {longDate(moneyData.through)}.</p>
+  <details open>
+    <summary><h2>The roster</h2></summary>
+    <p>How the columns and marks are counted: <a href="methodology.html">Methodology</a>.</p>
+    <p class="marks-legend">
+      <span class="pill pill-aipac">AIPAC</span> = AIPAC money or UDP spending for them ·
+      <span class="pill pill-target">UDP TARGET</span> = UDP spending against them ·
+      <span class="pill pill-corp">$$$</span> = corporate PAC money ·
+      <span class="pill pill-clean">CLEAN</span> = none of the three
+    </p>
+    <p class="roster-controls">
+      <input type="search" id="roster-search" placeholder="Search name, state, party, or committee" />
+      <select id="roster-party"><option value="">All parties</option></select>
+      <select id="roster-state"><option value="">All states</option></select>
+      <label><input type="checkbox" id="roster-marked" /> Marked money only</label>
+    </p>
+    <p id="roster-count"></p>
+    <div class="table-scroll">
+      <table id="roster">
+        <thead>
+          <tr><th><button type="button">Candidate</button></th><th>Marks</th><th><button type="button">State</button></th><th><button type="button">Seat</button></th><th><button type="button">Party</button></th><th><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th><button type="button">Contributions</button></th><th><button type="button">Spending for</button></th><th><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="roster-controls">
+      <button id="page-prev" type="button">← Previous</button>
+      <span id="page-status"></span>
+      <button id="page-next" type="button">Next →</button>
+    </p>
+  </details>
+  {totalTables.map((table) => (
+    <details>
+      <summary><h2>{table.heading} <span class="scope">{scopeText(table.rows.length, table.total)}</span></h2></summary>
+      <table id={table.id}>
+        <thead>
+          <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr>
+              <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+              <td><Marks item={row} /></td>
+              <td>{row.state}</td>
+              <td>{row.seat}</td>
+              <td>{moneyShort(row.total_cents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  ))}
+  <details>
+    <summary><h2>AIPAC <span class="scope">{scopeText(spotlights.aipac.length, spotlights.counts.aipac)}</span></h2></summary>
+    <table id="aipac">
+      <thead>
+        <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>AIPAC's own</th><th>Earmarked through AIPAC</th></tr>
+      </thead>
+      <tbody>
+        {spotlights.aipac.map((row) => (
+          <tr>
+            <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+            <td><Marks item={row} /></td>
+            <td>{row.state}</td>
+            <td>{row.seat}</td>
+            <td>{moneyShort(row.own_cents)}</td>
+            <td>{moneyShort(row.earmarked_cents)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary><h2>United Democracy Project <span class="scope">{scopeText(spotlights.udp.length, spotlights.counts.udp)}</span></h2></summary>
+    <table id="udp">
+      <thead>
+        <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>For</th><th>Against</th></tr>
+      </thead>
+      <tbody>
+        {spotlights.udp.map((row) => (
+          <tr>
+            <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+            <td><Marks item={row} /></td>
+            <td>{row.state}</td>
+            <td>{row.seat}</td>
+            <td>{moneyShort(row.for_cents)}</td>
+            <td>{moneyShort(row.against_cents)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary><h2>Most PAC and committee money <span class="scope">{scopeText(spotlights.contributions.length, spotlights.counts.contributions)}</span></h2></summary>
+    <table id="contributions">
+      <thead>
+        <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        {spotlights.contributions.map((row) => (
+          <tr>
+            <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+            <td><Marks item={row} /></td>
+            <td>{row.state}</td>
+            <td>{row.seat}</td>
+            <td>{moneyShort(row.total_cents)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <footer><a href="index.html#about">About</a> ·
+  <a href="results.html">Results</a> ·
+  <a href="data.html">Data sources</a></footer>
+
+  <script>
+    import { money, number } from '../lib/format';
+    import { PARTY_BADGES } from '../lib/badges';
+
+    interface RosterRow {
+      name: string;
+      filed_name: string;
+      candidate_id: string;
+      state: string;
+      seat: string;
+      party: string;
+      committee: string | null;
+      aipac_cents: number;
+      udp_for_cents: number;
+      udp_against_cents: number;
+      corporate_pac_cents: number;
+      contributions_cents: number;
+      ie_for_cents: number;
+      ie_against_cents: number;
+    }
+
+    const udpText = (r: RosterRow): string => {
+      const parts: string[] = [];
+      if (r.udp_for_cents !== 0) parts.push('For ' + money(r.udp_for_cents));
+      if (r.udp_against_cents !== 0) parts.push('Against ' + money(r.udp_against_cents));
+      return parts.length ? parts.join(' · ') : '—';
+    };
+    const PAGE_SIZE = 100;
+    const rosterCells: ((r: RosterRow) => string)[] = [
+      (r) => r.name, () => '', (r) => r.state, (r) => r.seat, (r) => r.party,
+      (r) => r.committee || '—',
+      (r) => (r.aipac_cents !== 0 ? money(r.aipac_cents) : '—'), udpText,
+      (r) => (r.corporate_pac_cents !== 0 ? money(r.corporate_pac_cents) : '—'),
+      (r) => money(r.contributions_cents), (r) => money(r.ie_for_cents),
+      (r) => money(r.ie_against_cents), () => '',
+    ];
+    const textKeys: (((r: RosterRow) => string) | null)[] = [
+      (r) => r.filed_name, null, (r) => r.state, (r) => r.seat, (r) => r.party,
+      (r) => r.committee ?? '', null, null, null, null, null, null,
+      (r) => r.candidate_id,
+    ];
+    const numKeys: (((r: RosterRow) => number) | null)[] = [
+      null, null, null, null, null, null,
+      (r) => r.aipac_cents, (r) => r.udp_for_cents + r.udp_against_cents,
+      (r) => r.corporate_pac_cents, (r) => r.contributions_cents,
+      (r) => r.ie_for_cents, (r) => r.ie_against_cents, null,
+    ];
+    const isMarked = (r: RosterRow) =>
+      r.aipac_cents > 0 || r.udp_for_cents > 0 || r.corporate_pac_cents > 0;
+    const haystack = (r: RosterRow) =>
+      (r.name + ' ' + r.filed_name + ' ' + r.state + ' ' + r.seat + ' ' +
+        r.party + ' ' + r.committee).toLowerCase();
+
+    function pill(className: string, text: string): HTMLSpanElement {
+      const span = document.createElement('span');
+      span.className = 'pill ' + className;
+      span.textContent = text;
+      return span;
+    }
+
+    function appendMarks(cell: HTMLTableCellElement, item: RosterRow): void {
+      if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
+        cell.append(pill('pill-aipac', 'AIPAC'));
+      }
+      if (item.udp_against_cents > 0) cell.append(pill('pill-target', 'UDP TARGET'));
+      if (item.corporate_pac_cents > 0) cell.append(pill('pill-corp', '$$$'));
+      const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
+        || item.corporate_pac_cents > 0;
+      const hasActivity = item.contributions_cents + item.ie_for_cents
+        + item.ie_against_cents > 0;
+      if (!tookMoney && hasActivity) cell.append(pill('pill-clean', 'CLEAN'));
+      if (!cell.hasChildNodes()) cell.textContent = '—';
+    }
+
+    function prependBadge(
+      cell: HTMLTableCellElement,
+      party: string,
+      partyNames: Record<string, string>,
+    ): void {
+      const badge = PARTY_BADGES[party];
+      if (!badge) return;
+      const span = document.createElement('span');
+      span.className = 'party-badge ' + badge[1];
+      span.textContent = badge[0];
+      span.title = partyNames[party] || '';
+      span.setAttribute('aria-hidden', 'true');
+      cell.prepend(span);
+    }
+
+    function showUnavailable(): void {
+      const table = document.querySelector<HTMLTableElement>('#roster')!;
+      const row = table.querySelector('tbody')!.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = table.querySelectorAll('th').length;
+      cell.textContent = 'This data could not be loaded.';
+    }
+
+    async function main(): Promise<void> {
+      const vocabulariesResponse = await fetch('vocabularies.json');
+      if (!vocabulariesResponse.ok) throw new Error('vocabularies.json');
+      const vocabularies = await vocabulariesResponse.json();
+      const partyNames: Record<string, string> = {};
+      const stateNames: Record<string, string> = {};
+      for (const member of vocabularies.party) partyNames[member.code] = member.label;
+      for (const member of vocabularies.state) stateNames[member.code] = member.label;
+
+      const rosterResponse = await fetch('roster.json');
+      if (!rosterResponse.ok) throw new Error('roster.json');
+      const items: RosterRow[] = await rosterResponse.json();
+
+      const body = document.querySelector<HTMLTableSectionElement>('#roster tbody')!;
+      const scroller = document.querySelector('.table-scroll')!;
+      let view = items;
+      let page = 0;
+      let sortedBy = -1;
+      let ascending = true;
+
+      const PARTY_GROUPS: Record<string, string[]> = {
+        DEM: ['DEM', 'DFL'],
+        REP: ['REP'],
+        IND: ['IND'],
+        LIB: ['LIB'],
+        GRE: ['GRE'],
+      };
+      const PARTY_LABELS: [string, string][] = [
+        ['DEM', partyNames.DEM], ['REP', partyNames.REP],
+        ['IND', partyNames.IND], ['LIB', partyNames.LIB],
+        ['GRE', partyNames.GRE], ['OTHER', 'All other parties'],
+      ];
+      const partySelect = document.querySelector<HTMLSelectElement>('#roster-party')!;
+      for (const [value, label] of PARTY_LABELS) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        partySelect.appendChild(option);
+      }
+      const partyMatches = (code: string, filter: string): boolean => {
+        if (!filter) return true;
+        if (filter === 'OTHER') {
+          return code !== ''
+            && !Object.values(PARTY_GROUPS).flat().includes(code);
+        }
+        return PARTY_GROUPS[filter].includes(code);
+      };
+      const stateSelect = document.querySelector<HTMLSelectElement>('#roster-state')!;
+      const stateCodes = [...new Set(items.map((item) => item.state))].filter(Boolean);
+      stateCodes.sort((a, b) => (stateNames[a] || a).localeCompare(stateNames[b] || b));
+      for (const code of stateCodes) {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = stateNames[code] || code;
+        stateSelect.appendChild(option);
+      }
+
+      const sortView = (): void => {
+        const numeric = numKeys[sortedBy] !== null;
+        view.sort((a, b) => {
+          const order = numeric
+            ? numKeys[sortedBy]!(a) - numKeys[sortedBy]!(b)
+            : textKeys[sortedBy]!(a).localeCompare(textKeys[sortedBy]!(b));
+          return ascending ? order : -order;
+        });
+      };
+
+      const renderPage = (): void => {
+        const pages = Math.max(1, Math.ceil(view.length / PAGE_SIZE));
+        page = Math.min(page, pages - 1);
+        body.replaceChildren();
+        const slice = view.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+        for (const item of slice) {
+          const row = body.insertRow();
+          rosterCells.forEach((cellText, j) => {
+            const cell = row.insertCell();
+            cell.textContent = cellText(item);
+            if (j === 0) {
+              prependBadge(cell, item.party, partyNames);
+              cell.title = item.name;
+            }
+            if (j === 1) appendMarks(cell, item);
+            if (j === 5 && item.committee) cell.title = item.committee;
+            if (j === 12) {
+              const link = document.createElement('a');
+              link.href = 'https://www.fec.gov/data/candidate/' + item.candidate_id + '/';
+              link.target = '_blank';
+              link.rel = 'noopener';
+              link.textContent = 'FEC';
+              cell.append(link);
+            }
+          });
+        }
+        document.querySelector('#roster-count')!.textContent =
+          'Showing ' + number(view.length) + ' of ' + number(items.length) + ' candidates.';
+        document.querySelector('#page-status')!.textContent =
+          'Page ' + number(page + 1) + ' of ' + number(pages);
+        document.querySelector<HTMLButtonElement>('#page-prev')!.disabled = page === 0;
+        document.querySelector<HTMLButtonElement>('#page-next')!.disabled = page >= pages - 1;
+        scroller.scrollTop = 0;
+      };
+
+      const applyFilters = (): void => {
+        const query = document.querySelector<HTMLInputElement>('#roster-search')!.value.toLowerCase();
+        const party = partySelect.value;
+        const state = stateSelect.value;
+        const markedOnly = document.querySelector<HTMLInputElement>('#roster-marked')!.checked;
+        view = items.filter((item) => haystack(item).includes(query)
+          && partyMatches(item.party, party)
+          && (!state || item.state === state)
+          && (!markedOnly || isMarked(item)));
+        if (sortedBy >= 0) sortView();
+        page = 0;
+        renderPage();
+      };
+
+      const headers = document.querySelectorAll('#roster thead th');
+      headers.forEach((header, j) => {
+        const button = header.querySelector('button');
+        if (!button) return;
+        button.addEventListener('click', () => {
+          ascending = j === sortedBy ? !ascending : numKeys[j] === null;
+          sortedBy = j;
+          page = 0;
+          sortView();
+          headers.forEach((h) => {
+            h.classList.remove('sorted-asc', 'sorted-desc');
+            h.removeAttribute('aria-sort');
+          });
+          header.classList.add(ascending ? 'sorted-asc' : 'sorted-desc');
+          header.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+          renderPage();
+        });
+      });
+
+      document.querySelector('#roster-search')!.addEventListener('input', applyFilters);
+      for (const select of [partySelect, stateSelect]) {
+        select.addEventListener('change', applyFilters);
+      }
+      document.querySelector('#roster-marked')!.addEventListener('change', applyFilters);
+      document.querySelector('#page-prev')!.addEventListener('click', () => {
+        page--;
+        renderPage();
+      });
+      document.querySelector('#page-next')!.addEventListener('click', () => {
+        page++;
+        renderPage();
+      });
+
+      const incoming = new URLSearchParams(location.search).get('q');
+      if (incoming) {
+        document.querySelector<HTMLInputElement>('#roster-search')!.value = incoming;
+        applyFilters();
+        document.querySelector('#roster')!.scrollIntoView();
+      } else {
+        applyFilters();
+      }
+    }
+
+    main().catch(() => showUnavailable());
+  </script>
+</Layout>
