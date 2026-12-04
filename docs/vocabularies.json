@@ -559,5 +559,17 @@
       "label": "Not Final",
       "description": "The race has no winner yet."
     }
+  ],
+  "stage": [
+    {
+      "code": "general",
+      "label": "General",
+      "description": "The general election."
+    },
+    {
+      "code": "primary",
+      "label": "Primary",
+      "description": "A party primary: its winner advances to the general election."
+    }
   ]
 }

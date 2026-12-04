@@ -21,6 +21,7 @@ from fec.committee import CommitteeType, OrganizationType
 from fec.labels import label
 from fec.linkage import Designation
 from fec.transaction import TransactionKind
+from results.race import Stage
 from results.result import Outcome
 
 REPO_ROOT = Path(__file__).parent
@@ -35,6 +36,7 @@ VOCABULARIES: dict[str, type[CodedEnum]] = {
     "designation": Designation,
     "transaction_kind": TransactionKind,
     "outcome": Outcome,
+    "stage": Stage,
 }
 
 

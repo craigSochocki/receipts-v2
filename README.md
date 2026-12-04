@@ -29,8 +29,8 @@ general election outcomes, lists the Senate winners, and
 previews the records behind them. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
 the candidates page collapse from their headings.
-Matching the results to the roster is being rebuilt on
-the matcher branch; the design lives in MATCHER.md.
+Matching the results to the roster is the matcher's work;
+the design lives in MATCHER.md.
 
 The 2026 pins live under data/fec/2026/: the committee
 master (cm), the candidate master (cn), the candidate-committee
@@ -51,7 +51,8 @@ differ.
 Layer 3, election outcomes, has started: the 2026 general
 election results are pinned under data/results/2026/ from Call
 the Map, read by the results package. Primary results join
-state by state. Also ahead: the candidate summary file
+state by state: Michigan's are pinned from OpenElections and
+read as primary races, each one party's contest for a seat. Also ahead: the candidate summary file
 (weball). The tier presets (Strict, Balanced,
 Lenient) as a display choice over the corporate PAC figures stay
 parked until a pin holds each candidate's total receipts, which

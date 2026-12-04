@@ -9,6 +9,8 @@ here, not as a new script.
 from dataclasses import dataclass
 from pathlib import Path
 
+from fec.candidate import State
+
 
 @dataclass(frozen=True)
 class ResultFile:
@@ -27,4 +29,35 @@ class ResultFile:
 
 FILES = {
     "general": ResultFile(key="general", file_name="races.csv", title="General election results"),
+}
+
+
+@dataclass(frozen=True)
+class PrimaryFile:
+    """One state's primary results file, published by OpenElections.
+
+    OpenElections collects the state's own published county
+    results; one file carries the state's whole primary.
+    """
+
+    state: State
+    file_name: str  # the published file: "20260804__mi__primary__county.csv"
+    title: str  # plain words: "Michigan primary results"
+
+    def url(self, cycle: int) -> str:
+        repo = f"openelections-data-{self.state.code.lower()}"
+        return f"https://raw.githubusercontent.com/openelections/{repo}/master/{cycle}/{self.file_name}"
+
+    def pinned_path(self, cycle: int) -> Path:
+        return Path("data/results") / str(cycle) / "primary" / self.state.code.lower() / self.file_name
+
+
+PRIMARY_FILES = {
+    2026: {
+        State.MICHIGAN: PrimaryFile(
+            state=State.MICHIGAN,
+            file_name="20260804__mi__primary__county.csv",
+            title="Michigan primary results",
+        ),
+    },
 }
