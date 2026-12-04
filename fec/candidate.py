@@ -7,6 +7,7 @@ Candidates is the only place raw FEC strings appear.
 
 import re
 from dataclasses import dataclass
+from typing import Self
 
 from fec.coded_enum import CodedEnum
 from fec.name_overrides import DISPLAY_NAME_OVERRIDES
@@ -36,6 +37,30 @@ class Office(CodedEnum):
     HOUSE = ("H", "The U.S. House of Representatives.")
     SENATE = ("S", "The U.S. Senate.")
     PRESIDENT = ("P", "President of the United States.")
+
+
+class Party(CodedEnum):
+    """The party a candidate files under, as the party column states it."""
+
+    DEMOCRATIC = ("DEM", "The Democratic Party.")
+    REPUBLICAN = ("REP", "The Republican Party.")
+    INDEPENDENT = ("IND", "Filed as an independent.")
+    LIBERTARIAN = ("LIB", "The Libertarian Party.")
+    GREEN = ("GRE", "The Green Party.")
+    DEMOCRATIC_FARMER_LABOR = ("DFL", "The Democratic-Farmer-Labor Party, Minnesota's Democratic party.")
+    OTHER = ("OTH", "Another party, as filed.")
+    UNKNOWN = ("", "No party stated.")
+
+    @classmethod
+    def from_filing(cls, code: str) -> Self:
+        # The party column is typed by each filer, so alongside
+        # the parties above it carries dozens of one-off codes.
+        # A code with no member here is another party as filed,
+        # not an error; a blank is no party stated.
+        for member in cls:
+            if member.code == code:
+                return member
+        return cls.OTHER
 
 
 # Courtesy titles, degrees, and ranks as filed (HON, MR, SEN,
@@ -132,7 +157,7 @@ class Candidate:
     office: Office
     state: str
     district: str
-    party: str
+    party: Party
     election_year: int
 
     @property

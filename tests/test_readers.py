@@ -1,6 +1,6 @@
 from datetime import date
 
-from fec.candidate import Office
+from fec.candidate import Office, Party
 from fec.candidate_reader import to_candidate
 from fec.committee import CommitteeType, OrganizationType
 from fec.committee_reader import read_committees, to_committee
@@ -38,7 +38,15 @@ def test_candidate_reader_takes_office_from_its_own_column():
     )
     assert candidate.office is Office.SENATE
     assert candidate.district == "00"
+    assert candidate.party is Party.DEMOCRATIC
     assert candidate.election_year == 2026
+
+
+def test_candidate_reader_folds_an_unlisted_party_code_to_other():
+    candidate = to_candidate(
+        row(7, {0: "H0AL01055", 1: "DOE, JANE", 2: "NPA", 3: "2026", 4: "AL", 5: "H", 6: "01"})
+    )
+    assert candidate.party is Party.OTHER
 
 
 def test_linkage_reader_turns_a_committee_id_in_the_candidate_column_into_none():

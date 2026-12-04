@@ -1,6 +1,6 @@
 import pytest
 
-from fec.candidate import Candidate, CandidateId, Office
+from fec.candidate import Candidate, CandidateId, Office, Party
 
 
 def candidate_named(name: str) -> Candidate:
@@ -10,7 +10,7 @@ def candidate_named(name: str) -> Candidate:
         office=Office.HOUSE,
         state="AL",
         district="01",
-        party="REP",
+        party=Party.REPUBLICAN,
         election_year=2026,
     )
 

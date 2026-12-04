@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fec.candidate import Office
+from fec.candidate import Office, Party
 from results.result_reader import read_results, to_result
 
 
@@ -21,6 +21,7 @@ def row(**values: str) -> dict[str, str]:
 def test_senate_result_takes_the_win_and_files_district_as_zeroes():
     result = to_result(row())
     assert result.office is Office.SENATE
+    assert result.party is Party.DEMOCRATIC
     assert result.district == "00"
     assert result.votes == 5461440
     assert result.won is True

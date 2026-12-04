@@ -1,4 +1,4 @@
-from fec.candidate import Candidate, CandidateId, Office
+from fec.candidate import Candidate, CandidateId, Office, Party
 from fec.labels import seat
 
 
@@ -9,7 +9,7 @@ def candidate(office: Office, district: str = "") -> Candidate:
         office=office,
         state="MI",
         district=district,
-        party="DEM",
+        party=Party.DEMOCRATIC,
         election_year=2026,
     )
 

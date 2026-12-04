@@ -42,9 +42,6 @@ PAS2_PIN = REPO_ROOT / FEC_FILES["pas2"].pinned_path(2026)
 RESULTS_PIN = REPO_ROOT / RESULT_FILES["general"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "results.json"
 
-PARTY_CODES = {"D": "DEM", "R": "REP", "L": "LIB", "G": "GRE", "I": "IND"}
-
-
 def name_tokens(name: str) -> frozenset[str]:
     return frozenset(name.lower().replace(".", "").replace(",", "").split())
 
@@ -123,7 +120,7 @@ def main() -> None:
         {
             "name": candidates[cid].display_name,
             "candidate_id": cid.value,
-            "party": candidates[cid].party,
+            "party": candidates[cid].party.code,
             "state": candidates[cid].state,
             "seat": seat(candidates[cid]),
             "contributions_cents": money[cid].contributions_cents,
@@ -138,7 +135,7 @@ def main() -> None:
         {
             "name": result.name,
             "state": result.state,
-            "party": PARTY_CODES.get(result.party, ""),
+            "party": result.party.code,
             "votes": result.votes,
         }
         for result in sorted(

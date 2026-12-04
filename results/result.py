@@ -8,7 +8,7 @@ votes is None rather than a made-up zero.
 
 from dataclasses import dataclass
 
-from fec.candidate import Office
+from fec.candidate import Office, Party
 
 
 @dataclass(frozen=True)
@@ -17,7 +17,7 @@ class Result:
     office: Office
     district: str  # as the FEC files it: "02"; Senate and at-large seats are "00"
     name: str
-    party: str  # the file's one-letter code, as published
+    party: Party
     votes: int | None
     won: bool
     status: str  # the file's word for the race: called, counting, or final

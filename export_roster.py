@@ -7,7 +7,7 @@ Run from the repo root:
 Reads the pinned candidate master, committee master, linkage
 file, and pas2 file through their readers and writes
 docs/roster.json: one entry per candidate running in 2026, with
-their party as filed, their principal campaign committee, and
+their party, their principal campaign committee, and
 the committee money around them. Names are shown as the
 candidate presents them (Candidate.display_name); the name as
 filed rides along as filed_name, because the page sorts the
@@ -76,7 +76,7 @@ def main() -> None:
             "candidate_id": c.id.value,
             "state": c.state,
             "seat": seat(c),
-            "party": c.party,
+            "party": c.party.code,
             "committee": committees[principal[c.id]].name if c.id in principal and principal[c.id] in committees else "",
             "aipac_own_cents": money[c.id].aipac_own_cents,
             "aipac_earmarked_cents": money[c.id].aipac_earmarked_cents,

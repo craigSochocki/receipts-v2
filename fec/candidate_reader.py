@@ -7,7 +7,7 @@ file that changes.
 
 from pathlib import Path
 
-from fec.candidate import Candidate, CandidateId, Office
+from fec.candidate import Candidate, CandidateId, Office, Party
 from fec.rows import read_rows
 
 ID, NAME, PARTY, ELECTION_YEAR, STATE, OFFICE, DISTRICT = 0, 1, 2, 3, 4, 5, 6
@@ -24,6 +24,6 @@ def to_candidate(fields: list[str]) -> Candidate:
         office=Office.from_code(fields[OFFICE]),
         state=fields[STATE],
         district=fields[DISTRICT],
-        party=fields[PARTY],
+        party=Party.from_filing(fields[PARTY]),
         election_year=int(fields[ELECTION_YEAR]),
     )

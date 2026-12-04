@@ -11,10 +11,22 @@ carries state offices, which this project does not track.
 import csv
 from pathlib import Path
 
-from fec.candidate import Office
+from fec.candidate import Office, Party
 from results.result import Result
 
 OFFICES = {"Senate": Office.SENATE, "House": Office.HOUSE}
+
+# The file codes party in one letter; the domain speaks the
+# FEC's codes, so the letters translate here. A letter with no
+# entry is a party this project has not met yet: UNKNOWN.
+PARTIES = {
+    "D": Party.DEMOCRATIC,
+    "R": Party.REPUBLICAN,
+    "I": Party.INDEPENDENT,
+    "L": Party.LIBERTARIAN,
+    "G": Party.GREEN,
+    "O": Party.OTHER,
+}
 
 
 def read_results(path: Path) -> list[Result]:
@@ -29,7 +41,7 @@ def to_result(row: dict[str, str]) -> Result:
         office=OFFICES[row["office"]],
         district=district_of(row),
         name=row["candidate"],
-        party=row["party"],
+        party=PARTIES.get(row["party"], Party.UNKNOWN),
         votes=int(row["votes"]) if row["votes"] else None,
         won=row["outcome"] == "won",
         status=row["status"],
