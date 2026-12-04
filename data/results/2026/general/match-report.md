@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,179 of 1,808 ballot rows: 750 exact, 429 scored, 0 by override.
-Staged for review: 48. Unmatched: 581.
+Matched 1,223 of 1,808 ballot rows: 750 exact, 427 scored, 46 by override.
+Staged for review: 4. Unmatched: 581.
 
 ## Scored matches
 
@@ -144,7 +144,6 @@ matches are the easiest to audit.
 - 1.000 · Derrick Van Orden → Derrick F. Van Orden (H0WI03175, Wisconsin 3rd District)
 - 1.000 · Dione Sims → Dione Michelle Sims (H6TX25237, Texas 25th District)
 - 1.000 · Don Leonard → Don Ralph Leonard (H6OH15112, Ohio 15th District)
-- 1.000 · Donald Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District)
 - 1.000 · Donald S. Beyer, Jr. → Donald Sternoff Beyer Jr. (H4VA08224, Virginia 8th District)
 - 1.000 · Doug A. Ollivant → Douglas Ollivant (H6VA07205, Virginia 7th District)
 - 1.000 · Doug Basler → Douglas Michael Basler (H4WA09061, Washington 9th District)
@@ -244,7 +243,6 @@ matches are the easiest to audit.
 - 1.000 · Joshua E. Ertle → Joshua Ertle (H6VA07346, Virginia 7th District)
 - 1.000 · Joy A. Powers → Joy Powers (H6VA09136, Virginia 9th District)
 - 1.000 · Juan Vargas → Juan C. Vargas (H2CA50026, California 52nd District)
-- 1.000 · Justin Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate)
 - 1.000 · Justin Pearson → Justin J. Pearson (H6TN09449, Tennessee 9th District)
 - 1.000 · Katherine M. Clark → Katherine Clark (H4MA05084, Massachusetts 5th District)
 - 1.000 · Kaylee Peterson → Kaylee Jade Peterson (H2ID01192, Idaho 1st District)
@@ -446,54 +444,10 @@ matches are the easiest to audit.
 The best candidate found for each row below, and why the match
 waits. Approving one adds it to results/match_overrides.py.
 
-- Blay Tarnoff → Blay Tarnoff (H6NY04237, New York 4th District) · score 1.000 · margin — · parties disagree · party disagreement
-- Bob Onder → Robert For Onder Jr. (H4MO03221, Missouri 3rd District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Jeremy Todd → Jeremy Ryan Todd (H6KY04205, Kentucky 4th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Jose Vega → Jose David Vega (H4NY15147, New York 15th District) · score 1.000 · margin — · parties disagree · party disagreement
-- Mahesh (Max) Ganorkar → Mahesh Ganorkar (H2NC06106, North Carolina 4th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Mark Harris → Mark E Harris (H4NC08066, North Carolina 8th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Michael R. Stoddard → Michael Stoddard (H2UT03355, Utah 3rd District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Mitch Clemmons → Mitchell Clemmons (H2CA38260, California 41st District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Tim Alexander → Timothy C Alexander (H6NJ02244, New Jersey 2nd District) · score 1.000 · margin — · parties disagree · party disagreement
-- Zyon Khalifa → Zyon Deshon Khalifa (H6SC02159, South Carolina 2nd District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
-- Martin O'Donnell → Marty O'Donnell (H4NV03225, Nevada 3rd District) · score 0.727 · margin 0.000 · parties agree · runner-up too close
-- Critter Milton → Christopher Milton (H0CO03173, Colorado 1st District) · score 0.667 · margin — · parties agree · score below threshold
-- Fred Clark → Frederic Clark (H6WI07207, Wisconsin 7th District) · score 0.667 · margin — · parties agree · score below threshold
-- Hal Rogers → Harold Dallas Rogers (H0KY05015, Kentucky 5th District) · score 0.667 · margin — · parties agree · score below threshold
-- Lucy McBath → Lucia Kay McBath (H8GA06393, Georgia 6th District) · score 0.667 · margin — · parties agree · score below threshold
-- Nellie Pou → Nelida Pou (H4NJ09194, New Jersey 9th District) · score 0.667 · margin — · parties agree · score below threshold
-- Rob Menendez → Robert J. Menendez (H2NJ08232, New Jersey 8th District) · score 0.667 · margin 0.000 · parties agree · score below threshold
-- Suzie Byrd → Suzanne Byrd (H6OK03272, Oklahoma 3rd District) · score 0.667 · margin — · parties agree · score below threshold
-- Alex Mealer → Alexandra Mealer (H6TX09140, Texas 9th District) · score 0.615 · margin — · parties agree · score below threshold
-- Berney Flowers → Bernard Flowers (H4MD03149, Maryland 3rd District) · score 0.615 · margin — · parties agree · score below threshold
-- Fred Wellman → Frederick Paul Wellman (H6MO02343, Missouri 2nd District) · score 0.615 · margin — · parties agree · score below threshold
-- Rosie Pino → Rosemary Pino (H6NJ09264, New Jersey 9th District) · score 0.615 · margin — · parties agree · score below threshold
-- Andy Harris → Andrew P Harris (H8MD01094, Maryland 1st District) · score 0.600 · margin — · parties agree · score below threshold
-- Ray Bilger → Raymond Allen Bilger (H6PA15181, Pennsylvania 15th District) · score 0.600 · margin — · parties agree · score below threshold
-- Val Hoyle → Valerie Hoyle (H2OR04095, Oregon 4th District) · score 0.600 · margin — · parties agree · score below threshold
-- Didi Okpareke → Ndidiamaka Okpareke (H6NM01129, New Mexico 1st District) · score 0.571 · margin — · parties agree · score below threshold
-- Ben L. Cline → Benjamin Lee Cline (H8VA06104, Virginia 6th District) · score 0.545 · margin — · parties agree · score below threshold
-- Ellie Gilbreath → Elinor Gilbreath (H6ID02274, Idaho 2nd District) · score 0.545 · margin — · parties agree · score below threshold
-- Jen A. Kiggans → Jennifer Kiggans (H2VA02064, Virginia 2nd District) · score 0.545 · margin — · parties agree · score below threshold
-- Ted Brown → Theodore E. Brown Jr. (S4TX00888, Texas Senate) · score 0.545 · margin — · parties agree · score below threshold
-- Drew Williams → John Andrew Williams (H6KY01169, Kentucky 1st District) · score 0.533 · margin — · parties agree · score below threshold
-- Lizzie Pannill Fletcher → Elizabeth Fletcher (H8TX07140, Texas 7th District) · score 0.533 · margin — · parties agree · score below threshold
-- Jacqueline Auringer → Jackie Mary Auringer (H6NY18252, New York 18th District) · score 0.500 · margin — · parties agree · score below threshold
-- Jake Johnson → Jacob Johnson (H6MN01190, Minnesota 1st District) · score 0.444 · margin — · parties agree · score below threshold
-- Jake Ellzey → John Kevin Ellzey Sr. (H8TX06266, Texas 6th District) · score 0.429 · margin — · parties agree · score below threshold
-- Gabe Firment → Michael Gabriel Firment (H6LA05317, Louisiana 5th District) · score 0.421 · margin — · parties agree · score below threshold
-- Gerald L. Heikes → Jerry Heikes (S8AK00140, Alaska Senate) · score 0.364 · margin — · parties agree · score below threshold
-- Ray Pooley → Steven Raymond Pooley (H6MI09245, Michigan 9th District) · score 0.353 · margin — · parties agree · score below threshold
-- Gabe Evans → Timothy Gabriel Joseph Evans (H4CO08034, Colorado 8th District) · score 0.308 · margin — · parties agree · score below threshold
-- Ace Parsi → Ahsan Parsi (H6WV02150, West Virginia 2nd District) · score 0.250 · margin — · parties agree · score below threshold
-- Bo Whitehead → Robert W Whitehead (H6NC08210, North Carolina 8th District) · score 0.250 · margin — · parties agree · score below threshold
-- Doc Kovaly → Robert Kovaly (H6MI02257, Michigan 1st District) · score 0.222 · margin — · parties agree · score below threshold
-- Not A. Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 0.222 · margin — · parties agree · score below threshold
+- Donald Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 1.000 · margin — · parties agree · the best candidate was claimed by another ballot row
+- Justin Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 1.000 · margin — · parties agree · the best candidate was claimed by another ballot row
 - Tessa Tabor → Richard Jerome Tabor Sr. (S6NJ00420, New Jersey Senate) · score 0.167 · margin — · parties agree · score below threshold
 - Mike Kelly → George J Kelly Jr. (H0PA03271, Pennsylvania 16th District) · score 0.154 · margin — · parties agree · score below threshold
-- Peggy Flanagan → Margaret Flanagan (S6MN00440, Minnesota Senate) · score 0.154 · margin — · parties agree · score below threshold
-- J.D. Ford → James David Ford (H6IN05307, Indiana 5th District) · score 0.000 · margin — · parties agree · score below threshold
-- Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 0.000 · margin — · parties agree · score below threshold
 
 ## Unmatched ballot rows
 

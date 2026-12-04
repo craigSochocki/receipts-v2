@@ -63,16 +63,16 @@
   ],
   "marked": {
     "count": 662,
-    "on_ballot": 468,
-    "won": 372
+    "on_ballot": 484,
+    "won": 383
   },
   "join": {
     "ballot_rows": 1808,
-    "matched": 1179,
-    "override": 0,
+    "matched": 1223,
+    "override": 46,
     "exact": 750,
-    "scored": 429,
-    "staged": 48,
+    "scored": 427,
+    "staged": 4,
     "unmatched": 581
   },
   "preview": [
@@ -292,7 +292,7 @@
     },
     {
       "name": "Peggy Flanagan",
-      "candidate_id": null,
+      "candidate_id": "S6MN00440",
       "state": "MN",
       "party": "DEM",
       "votes": 1521835
