@@ -31,7 +31,7 @@ linkage (ccl), and pas2, the committee money for and against
 candidates. A GitHub Actions workflow refreshes cm, cn, and
 ccl daily, and a second workflow refreshes pas2 weekly on
 Mondays; a refresh can also be run by hand (python3 -m
-fec.refresh cm 2026) or from the button on the site. The fec
+fec.refresh cm 2026). The fec
 package reads the three masters into Committee, Candidate, and
 Linkage objects, each with validated IDs and plain-English
 descriptions of their codes.
