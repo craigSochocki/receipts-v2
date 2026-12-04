@@ -53,8 +53,35 @@ test('the results page renders the graded receipt and the counts', async ({ page
     results.preview.length,
   );
 
-  const scriptCount = await page.evaluate(
-    () => document.querySelectorAll('script').length,
+  const michigan = results.primaries.find(
+    (entry: { state: string }) => entry.state === 'MI',
   );
-  expect(scriptCount).toBe(0);
+  const primaryRowCount = michigan.races.reduce(
+    (sum: number, race: { results: unknown[] }) => sum + race.results.length,
+    0,
+  );
+  await expect(page.locator('#primaries tbody tr')).toHaveCount(primaryRowCount);
+  await expect(page.locator('#primary-count')).toHaveText(
+    `${primaryRowCount} of ${primaryRowCount} candidates`,
+  );
+
+  await page.getByText('Every candidate').click();
+
+  const senateDem = michigan.races.find(
+    (race: { race_id: string }) => race.race_id === 'SEN-MI-DEM',
+  );
+  await page.selectOption('#primary-race', 'SEN-MI-DEM');
+  await expect(page.locator('#primaries tbody tr:visible')).toHaveCount(
+    senateDem.results.length,
+  );
+  await expect(page.locator('#primary-count')).toHaveText(
+    `${senateDem.results.length} of ${primaryRowCount} candidates`,
+  );
+
+  await page.selectOption('#primary-race', '');
+  await page.selectOption('#primary-party', 'REP');
+  const republicanCount = michigan.races
+    .filter((race: { party: string }) => race.party === 'REP')
+    .reduce((sum: number, race: { results: unknown[] }) => sum + race.results.length, 0);
+  await expect(page.locator('#primaries tbody tr:visible')).toHaveCount(republicanCount);
 });

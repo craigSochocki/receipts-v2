@@ -15,6 +15,8 @@ const partyLabels = Object.fromEntries(
 );
 
 const wonCount = results.paid.filter((item) => item.won).length;
+
+const michigan = results.primaries.find((entry) => entry.state === 'MI');
 const noted = results.paid.find((item) => item.primary?.note);
 
 function outcome(item: PaidResult) {
@@ -103,6 +105,63 @@ function outcome(item: PaidResult) {
       ))}
     </tbody>
   </table>
+  {michigan && (
+    <>
+      <h2>Michigan primaries</h2>
+      <p>Michigan's August 4 primary, from OpenElections' county
+      files, joined to the roster: {number(michigan.join.matched)} of {number(michigan.join.ballot_rows)} ballot
+      rows matched.</p>
+      <details>
+        <summary><h3>Every candidate</h3></summary>
+        <div class="primary-filters">
+          <label>Race <select id="primary-race">
+            <option value="">All races</option>
+            {michigan.races.map((race) => (
+              <option value={race.race_id}>{race.title}</option>
+            ))}
+          </select></label>
+          <label>Party <select id="primary-party">
+            <option value="">All parties</option>
+            <option value="DEM">Democratic</option>
+            <option value="REP">Republican</option>
+          </select></label>
+          <span id="primary-count"></span>
+        </div>
+        <table id="primaries">
+          <thead><tr><th>Race</th><th>Candidate</th><th>Votes</th><th>Outcome</th></tr></thead>
+          <tbody>
+            {michigan.races.map((race) => race.results.map((row) => (
+              <tr data-race={race.race_id} data-party={race.party}>
+                <td>{race.title}</td>
+                <td><PartyBadge party={race.party} label={partyLabels[race.party]} />{row.name}</td>
+                <td>{number(row.votes)}</td>
+                <td><span class={`pill ${row.won ? 'pill-won' : 'pill-lost'}`}>{row.won ? 'Won' : 'Lost'}</span></td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </details>
+      <script>
+        const raceSelect = document.querySelector<HTMLSelectElement>('#primary-race')!;
+        const partySelect = document.querySelector<HTMLSelectElement>('#primary-party')!;
+        const count = document.querySelector('#primary-count')!;
+        const rows = document.querySelectorAll<HTMLTableRowElement>('#primaries tbody tr');
+        function applyFilters() {
+          let shown = 0;
+          rows.forEach((row) => {
+            const matches = (!raceSelect.value || row.dataset.race === raceSelect.value)
+              && (!partySelect.value || row.dataset.party === partySelect.value);
+            row.hidden = !matches;
+            if (matches) shown += 1;
+          });
+          count.textContent = `${shown} of ${rows.length} candidates`;
+        }
+        raceSelect.addEventListener('change', applyFilters);
+        partySelect.addEventListener('change', applyFilters);
+        applyFilters();
+      </script>
+    </>
+  )}
   <h2>About these results</h2>
   <p>The results are Call the Map's compilation of the counts
   published by each state's election office, pinned with the
@@ -115,3 +174,13 @@ function outcome(item: PaidResult) {
   <a href="methodology.html">Methodology</a> ·
   <a href="data.html">Data sources</a></footer>
 </Layout>
+
+<style>
+  .primary-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+</style>
