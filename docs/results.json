@@ -444,8 +444,8 @@
       "state": "MI",
       "join": {
         "ballot_rows": 56,
-        "matched": 50,
-        "staged": 3,
+        "matched": 53,
+        "staged": 0,
         "unmatched": 3
       },
       "races": [
@@ -506,7 +506,7 @@
           "results": [
             {
               "name": "Ben Ambrose",
-              "candidate_id": null,
+              "candidate_id": "H6MI02216",
               "votes": 32445,
               "won": true
             },
@@ -729,7 +729,7 @@
             },
             {
               "name": "Al Lemmo",
-              "candidate_id": null,
+              "candidate_id": "H0MI13463",
               "votes": 10159,
               "won": false
             }
@@ -742,7 +742,7 @@
           "results": [
             {
               "name": "Ray Pooley",
-              "candidate_id": null,
+              "candidate_id": "H6MI09245",
               "votes": 74387,
               "won": true
             }

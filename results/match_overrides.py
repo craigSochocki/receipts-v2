@@ -34,8 +34,17 @@ MATCH_OVERRIDES: dict[tuple[str, str], str] = {
     ("MD-03", "Berney Flowers"): "H4MD03149",
     # Michigan 1st District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
     ("MI-01", "Doc Kovaly"): "H6MI02257",
+    # Michigan 2nd District, Democratic primary: staged for score below threshold;
+    # approved by Craig in chat, Dec 4, 2026.
+    ("MI-02-DEM", "Ben Ambrose"): "H6MI02216",
     # Michigan 9th District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
     ("MI-09", "Ray Pooley"): "H6MI09245",
+    # Michigan 9th District, Democratic primary: staged for score below threshold;
+    # approved by Craig in chat, Dec 4, 2026.
+    ("MI-09-DEM", "Ray Pooley"): "H6MI09245",
+    # Michigan 8th District, Republican primary: staged for score below threshold;
+    # approved by Craig in chat, Dec 4, 2026.
+    ("MI-08-REP", "Al Lemmo"): "H0MI13463",
     # Minnesota 1st District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.
     ("MN-01", "Jake Johnson"): "H6MN01190",
     # Missouri 2nd District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.

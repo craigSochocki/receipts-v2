@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 50 of 56 ballot rows: 36 exact, 14 scored, 0 by override.
-Staged for review: 3. Unmatched: 3.
+Matched 53 of 56 ballot rows: 36 exact, 14 scored, 3 by override.
+Staged for review: 0. Unmatched: 3.
 
 ## Scored matches
 
@@ -31,9 +31,6 @@ matches are the easiest to audit.
 The best candidate found for each row below, and why the match
 waits. Approving one adds it to results/match_overrides.py.
 
-- Ben Ambrose → Benjamin Ambrose (H6MI02216, Michigan 2nd District, Democratic primary) · score 0.545 · margin — · parties agree · score below threshold
-- Al Lemmo → Alfred Lemmo (H0MI13463, Michigan 8th District, Republican primary) · score 0.500 · margin — · parties agree · score below threshold
-- Ray Pooley → Steven Raymond Pooley (H6MI09245, Michigan 9th District, Democratic primary) · score 0.353 · margin — · parties agree · score below threshold
 
 ## Unmatched ballot rows
 
