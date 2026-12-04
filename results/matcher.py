@@ -20,15 +20,61 @@ from results.race import Race
 from results.result import Result
 
 # Calibrated Dec 4, 2026 against the 2026 general pin: the
-# pairs the exact join proves score 1.0 in 739 of 744 cases,
-# the scored matches at the line sampled as the same people,
-# and one too-close case exists in the whole file at this
-# margin. The misses below the line were scorer gaps, not a
-# mis-set threshold.
+# pairs the exact join proves score 1.0 in 739 of 744 cases.
+# Craig's review of the first staged queue then found nearly
+# all of it was matches the scorer undervalued — diminutives,
+# middle names one side omits, and clear winners scored under
+# the line — so the floor below matches a decent score when
+# no rival is close, and the scorer canonicalizes diminutives
+# and treats a subset of given names as a full match.
 MATCH_THRESHOLD = 0.85
 MATCH_MARGIN = 0.05
+MATCH_FLOOR = 0.70
+CLEAR_MARGIN = 0.15
 
 SUFFIXES = {"JR", "SR", "II", "III", "IV"}
+
+# Diminutives, canonicalized to the formal name before scoring:
+# filings carry the formal name, ballots the nickname, so the
+# nickname is what gets rewritten.
+# Every entry is attested by a real pair in the 2026 data —
+# the staged queue the table was mined from — and an entry is
+# added only when a new case in the data demands it.
+DIMINUTIVES = {
+    "AMI": "AMERISH",
+    "BETH": "ELIZABETH",
+    "BILL": "WILLIAM",
+    "BOB": "ROBERT",
+    "BRAD": "BRADLEY",
+    "CHUCK": "CHARLES",
+    "CHRIS": "CHRISTOPHER",
+    "DAN": "DANIEL",
+    "DAVE": "DAVID",
+    "DOUG": "DOUGLAS",
+    "ED": "EDWARD",
+    "GIL": "GILBERT",
+    "GREG": "GREGORY",
+    "JACK": "JOHN",
+    "JEFF": "JEFFREY",
+    "JIM": "JAMES",
+    "JOE": "JOSEPH",
+    "JOSH": "JOSHUA",
+    "MATT": "MATTHEW",
+    "MIKE": "MICHAEL",
+    "MITCH": "MITCHELL",
+    "NICK": "NICHOLAS",
+    "PAT": "PATRICK",
+    "RICK": "RICHARD",
+    "RO": "ROHIT",
+    "SAM": "SAMUEL",
+    "STEVE": "STEPHEN",
+    "TIM": "TIMOTHY",
+    "TOM": "THOMAS",
+}
+
+
+def canonical(token: str) -> str:
+    return DIMINUTIVES.get(token, token)
 
 
 @dataclass(frozen=True)
@@ -85,14 +131,20 @@ def given_forms(name: str) -> list[list[str]]:
         nicknames = [token for span in quoted for token in scored_tokens(span)]
         forms.append([token for token in given if token not in nicknames])
         forms.append(nicknames)
-    return forms
+    return [[canonical(token) for token in form] for form in forms]
 
 
 def given_score(ballot_name: str, candidate: Candidate) -> float:
     given, _ = split_name(scored_tokens(candidate.display_name))
-    theirs_tokens = [t for t in given if len(t) > 1 and t not in SUFFIXES]
+    theirs_tokens = [
+        canonical(t) for t in given if len(t) > 1 and t not in SUFFIXES
+    ]
     theirs = " ".join(theirs_tokens)
     forms = given_forms(ballot_name)
+    if forms[0] and theirs_tokens and (
+        set(forms[0]) <= set(theirs_tokens) or set(theirs_tokens) <= set(forms[0])
+    ):
+        return 1.0  # one side simply omits a middle name the other carries
     scores = [SequenceMatcher(None, " ".join(form), theirs).ratio() for form in forms]
     if forms[0] and theirs_tokens:
         scores.append(SequenceMatcher(None, forms[0][0], theirs_tokens[0]).ratio())
@@ -201,7 +253,11 @@ def match_race(
             continue
         if not parties_agree(result.party, pool[index].party):
             continue
-        if score < MATCH_THRESHOLD or (margin is not None and margin < MATCH_MARGIN):
+        if score >= MATCH_THRESHOLD:
+            clear = margin is None or margin >= MATCH_MARGIN
+        else:
+            clear = score >= MATCH_FLOOR and (margin is None or margin >= CLEAR_MARGIN)
+        if not clear:
             continue
         claim(result, index, "scored", score)
     matched_ids = {id(match.result) for match in matches}
@@ -216,11 +272,12 @@ def match_race(
             continue
         score, index, margin = ranked[0]
         candidate = pool[index]
+        needed = MATCH_MARGIN if score >= MATCH_THRESHOLD else CLEAR_MARGIN
         if not parties_agree(result.party, candidate.party):
             reason = "party disagreement"
-        elif score < MATCH_THRESHOLD:
+        elif score < MATCH_FLOOR:
             reason = "score below threshold"
-        elif margin is not None and margin < MATCH_MARGIN:
+        elif margin is not None and margin < needed:
             reason = "runner-up too close"
         else:
             reason = "the best candidate was claimed by another ballot row"

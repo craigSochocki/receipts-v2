@@ -63,22 +63,22 @@
   ],
   "marked": {
     "count": 662,
-    "on_ballot": 414,
-    "won": 327
+    "on_ballot": 468,
+    "won": 372
   },
   "join": {
     "ballot_rows": 1808,
-    "matched": 1065,
+    "matched": 1179,
     "override": 0,
     "exact": 750,
-    "scored": 315,
-    "staged": 162,
+    "scored": 429,
+    "staged": 48,
     "unmatched": 581
   },
   "preview": [
     {
       "name": "Nick Begich III",
-      "candidate_id": null,
+      "candidate_id": "H2AK01083",
       "state": "AK",
       "seat": "House 00",
       "party": "REP",
@@ -194,7 +194,7 @@
     },
     {
       "name": "Tom Cotton",
-      "candidate_id": null,
+      "candidate_id": "S4AR00103",
       "state": "AR",
       "party": "REP",
       "votes": 481495
@@ -208,7 +208,7 @@
     },
     {
       "name": "Chris Coons",
-      "candidate_id": null,
+      "candidate_id": "S0DE00092",
       "state": "DE",
       "party": "DEM",
       "votes": 240587
@@ -229,14 +229,14 @@
     },
     {
       "name": "Josh Turek",
-      "candidate_id": null,
+      "candidate_id": "S6IA00298",
       "state": "IA",
       "party": "DEM",
       "votes": 688613
     },
     {
       "name": "Jim Risch",
-      "candidate_id": null,
+      "candidate_id": "S8ID00092",
       "state": "ID",
       "party": "REP",
       "votes": 402983
@@ -362,7 +362,7 @@
     },
     {
       "name": "Jeff Merkley",
-      "candidate_id": null,
+      "candidate_id": "S8OR00207",
       "state": "OR",
       "party": "DEM",
       "votes": 1151954

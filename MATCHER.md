@@ -51,11 +51,15 @@ same state, office, and district.
    threshold, or when the runner-up for the same ballot row
    is within the margin.
 
-Deliberately absent: a diminutive table. Tom-versus-Thomas
-pairs land wherever the ratio puts them, likely in the
-staged queue. If the first report shows that class is large,
-the table becomes its own decision, with the report as
-evidence.
+A diminutive table was deliberately absent from the first
+build. The first staged queue was the evidence against that
+call: Craig's review found nearly all of it was matches, and
+the queue's differing first names were a textbook list of
+diminutives. The matcher now canonicalizes them — a small
+table in matcher.py, every entry attested by a real pair in
+the data — treats one side's given names containing the
+other's as a full match, and lets a score at the floor match
+when no rival is close.
 
 ## Calibration
 

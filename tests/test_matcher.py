@@ -38,11 +38,31 @@ def test_a_scored_match():
     assert matching.matches[0].score == pytest.approx(6 / 7)
 
 
-def test_a_diminutive_is_staged_not_matched():
+def test_a_diminutive_matches():
     matching = match_results([result("Tom Cotton")], [candidate("COTTON, THOMAS")])
+    assert [m.route for m in matching.matches] == ["scored"]
+    assert matching.matches[0].score == 1.0
+
+
+def test_a_subset_of_given_names_matches():
+    rows = [result("Robert Wilson")]
+    matching = match_results(rows, [candidate("WILSON, JAMES ROBERT")])
+    assert [m.route for m in matching.matches] == ["scored"]
+    assert matching.matches[0].score == 1.0
+
+
+def test_the_floor_matches_a_clear_winner():
+    matching = match_results([result("Will Wilson")], [candidate("WILSON, WILLIAM")])
+    assert [m.route for m in matching.matches] == ["scored"]
+    assert matching.matches[0].score == pytest.approx(8 / 11)
+
+
+def test_the_floor_needs_daylight():
+    rows = [result("Will Wilson")]
+    pool = [candidate("WILSON, WILLIAM", number=1), candidate("WILSON, WILLIE", number=2)]
+    matching = match_results(rows, pool)
     assert matching.matches == []
-    assert [p.reason for p in matching.staged] == ["score below threshold"]
-    assert matching.staged[0].candidate.name == "COTTON, THOMAS"
+    assert [p.reason for p in matching.staged] == ["runner-up too close"]
 
 
 def test_a_party_disagreement_is_staged():
