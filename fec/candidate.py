@@ -63,6 +63,80 @@ class Party(CodedEnum):
         return cls.OTHER
 
 
+class State(CodedEnum):
+    """The state a race is in, as the files' state column states it."""
+
+    ALABAMA = ("AL", "Alabama.")
+    ALASKA = ("AK", "Alaska.")
+    ARIZONA = ("AZ", "Arizona.")
+    ARKANSAS = ("AR", "Arkansas.")
+    CALIFORNIA = ("CA", "California.")
+    COLORADO = ("CO", "Colorado.")
+    CONNECTICUT = ("CT", "Connecticut.")
+    DELAWARE = ("DE", "Delaware.")
+    DISTRICT_OF_COLUMBIA = ("DC", "District of Columbia.")
+    FLORIDA = ("FL", "Florida.")
+    GEORGIA = ("GA", "Georgia.")
+    HAWAII = ("HI", "Hawaii.")
+    IDAHO = ("ID", "Idaho.")
+    ILLINOIS = ("IL", "Illinois.")
+    INDIANA = ("IN", "Indiana.")
+    IOWA = ("IA", "Iowa.")
+    KANSAS = ("KS", "Kansas.")
+    KENTUCKY = ("KY", "Kentucky.")
+    LOUISIANA = ("LA", "Louisiana.")
+    MAINE = ("ME", "Maine.")
+    MARYLAND = ("MD", "Maryland.")
+    MASSACHUSETTS = ("MA", "Massachusetts.")
+    MICHIGAN = ("MI", "Michigan.")
+    MINNESOTA = ("MN", "Minnesota.")
+    MISSISSIPPI = ("MS", "Mississippi.")
+    MISSOURI = ("MO", "Missouri.")
+    MONTANA = ("MT", "Montana.")
+    NEBRASKA = ("NE", "Nebraska.")
+    NEVADA = ("NV", "Nevada.")
+    NEW_HAMPSHIRE = ("NH", "New Hampshire.")
+    NEW_JERSEY = ("NJ", "New Jersey.")
+    NEW_MEXICO = ("NM", "New Mexico.")
+    NEW_YORK = ("NY", "New York.")
+    NORTH_CAROLINA = ("NC", "North Carolina.")
+    NORTH_DAKOTA = ("ND", "North Dakota.")
+    OHIO = ("OH", "Ohio.")
+    OKLAHOMA = ("OK", "Oklahoma.")
+    OREGON = ("OR", "Oregon.")
+    PENNSYLVANIA = ("PA", "Pennsylvania.")
+    RHODE_ISLAND = ("RI", "Rhode Island.")
+    SOUTH_CAROLINA = ("SC", "South Carolina.")
+    SOUTH_DAKOTA = ("SD", "South Dakota.")
+    TENNESSEE = ("TN", "Tennessee.")
+    TEXAS = ("TX", "Texas.")
+    UTAH = ("UT", "Utah.")
+    VERMONT = ("VT", "Vermont.")
+    VIRGINIA = ("VA", "Virginia.")
+    WASHINGTON = ("WA", "Washington.")
+    WEST_VIRGINIA = ("WV", "West Virginia.")
+    WISCONSIN = ("WI", "Wisconsin.")
+    WYOMING = ("WY", "Wyoming.")
+    AMERICAN_SAMOA = ("AS", "American Samoa.")
+    GUAM = ("GU", "Guam.")
+    NORTHERN_MARIANA_ISLANDS = ("MP", "Northern Mariana Islands.")
+    PUERTO_RICO = ("PR", "Puerto Rico.")
+    US_VIRGIN_ISLANDS = ("VI", "U.S. Virgin Islands.")
+    UNITED_STATES = ("US", "A nationwide race, such as the presidency.")
+    UNKNOWN = ("", "No state stated.")
+
+    @classmethod
+    def from_filing(cls, code: str) -> Self:
+        # The state column is typed by each filer. The set of
+        # states is closed, so a code with no member here is not
+        # another state; it is a state this project cannot name,
+        # and folds into UNKNOWN rather than failing the read.
+        for member in cls:
+            if member.code == code:
+                return member
+        return cls.UNKNOWN
+
+
 # Courtesy titles, degrees, and ranks as filed (HON, MR, SEN,
 # REP, MD, COMMANDER USN), compared in the plain form _plain
 # produces. They ride along in the name field but are not part
@@ -155,7 +229,7 @@ class Candidate:
     id: CandidateId
     name: str
     office: Office
-    state: str
+    state: State
     district: str
     party: Party
     election_year: int

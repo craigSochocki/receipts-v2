@@ -24,7 +24,7 @@ import json
 import logging
 from pathlib import Path
 
-from fec.candidate import Candidate, CandidateId, Office
+from fec.candidate import Candidate, CandidateId, Office, State
 from fec.candidate_money import corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
 from fec.committee_reader import read_committees
@@ -48,8 +48,8 @@ def name_tokens(name: str) -> frozenset[str]:
 
 def candidate_index(
     candidates: dict[CandidateId, Candidate],
-) -> dict[tuple[str, str, frozenset[str]], CandidateId]:
-    index: dict[tuple[str, str, frozenset[str]], CandidateId] = {}
+) -> dict[tuple[State, str, frozenset[str]], CandidateId]:
+    index: dict[tuple[State, str, frozenset[str]], CandidateId] = {}
     for candidate in candidates.values():
         for name in (candidate.display_name, candidate.name):
             if name:
@@ -60,7 +60,7 @@ def candidate_index(
 
 def match_results(
     results: list[Result],
-    index: dict[tuple[str, str, frozenset[str]], CandidateId],
+    index: dict[tuple[State, str, frozenset[str]], CandidateId],
 ) -> tuple[dict[CandidateId, Result], int]:
     matched: dict[CandidateId, Result] = {}
     matched_rows = 0
@@ -80,9 +80,9 @@ def seat_label(result: Result) -> str:
 
 def race_label(result: Result) -> str:
     if result.office is Office.SENATE:
-        return f"{result.state} Senate"
+        return f"{result.state.code} Senate"
     district = "AL" if result.district == "00" else result.district
-    return f"{result.state}-{district}"
+    return f"{result.state.code}-{district}"
 
 
 def main() -> None:
@@ -121,7 +121,7 @@ def main() -> None:
             "name": candidates[cid].display_name,
             "candidate_id": cid.value,
             "party": candidates[cid].party.code,
-            "state": candidates[cid].state,
+            "state": candidates[cid].state.code,
             "seat": seat(candidates[cid]),
             "contributions_cents": money[cid].contributions_cents,
             "ie_for_cents": money[cid].ie_for_cents,
@@ -134,13 +134,13 @@ def main() -> None:
     senate_winners = [
         {
             "name": result.name,
-            "state": result.state,
+            "state": result.state.code,
             "party": result.party.code,
             "votes": result.votes,
         }
         for result in sorted(
             (r for r in results if r.office is Office.SENATE and r.won),
-            key=lambda r: r.state,
+            key=lambda r: r.state.code,
         )
     ]
 
@@ -161,7 +161,7 @@ def main() -> None:
         "preview": [
             {
                 "name": result.name,
-                "state": result.state,
+                "state": result.state.code,
                 "seat": seat_label(result),
                 "party": result.party.code,
                 "votes": result.votes,

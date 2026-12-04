@@ -11,7 +11,7 @@ carries state offices, which this project does not track.
 import csv
 from pathlib import Path
 
-from fec.candidate import Office, Party
+from fec.candidate import Office, Party, State
 from results.result import Outcome, Result
 
 OFFICES = {"Senate": Office.SENATE, "House": Office.HOUSE}
@@ -37,7 +37,7 @@ def read_results(path: Path) -> list[Result]:
 
 def to_result(row: dict[str, str]) -> Result:
     return Result(
-        state=row["state"],
+        state=State.from_code(row["state"]),
         office=OFFICES[row["office"]],
         district=district_of(row),
         name=row["candidate"],

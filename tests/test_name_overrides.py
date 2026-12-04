@@ -1,6 +1,6 @@
 import pytest
 
-from fec.candidate import Candidate, CandidateId, Office, Party
+from fec.candidate import Candidate, CandidateId, Office, Party, State
 from fec.name_overrides import DISPLAY_NAME_OVERRIDES
 
 
@@ -9,7 +9,7 @@ def candidate_with_id(candidate_id: str, name: str) -> Candidate:
         id=CandidateId(candidate_id),
         name=name,
         office=Office.SENATE,
-        state="TX",
+        state=State.TEXAS,
         district="",
         party=Party.REPUBLICAN,
         election_year=2026,

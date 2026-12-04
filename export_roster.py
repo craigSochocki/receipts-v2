@@ -74,7 +74,7 @@ def main() -> None:
             "name": c.display_name,
             "filed_name": c.name,
             "candidate_id": c.id.value,
-            "state": c.state,
+            "state": c.state.code,
             "seat": seat(c),
             "party": c.party.code,
             "committee": committees[principal[c.id]].name if c.id in principal and principal[c.id] in committees else "",

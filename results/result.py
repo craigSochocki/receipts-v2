@@ -8,7 +8,7 @@ votes is None rather than a made-up zero.
 
 from dataclasses import dataclass
 
-from fec.candidate import Office, Party
+from fec.candidate import Office, Party, State
 from fec.coded_enum import CodedEnum
 
 
@@ -27,7 +27,7 @@ class Outcome(CodedEnum):
 
 @dataclass(frozen=True)
 class Result:
-    state: str
+    state: State
     office: Office
     district: str  # as the FEC files it: "02"; Senate and at-large seats are "00"
     name: str
