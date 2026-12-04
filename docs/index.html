@@ -9,88 +9,80 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
-<h1>The Receipts</h1>
-<p>Every candidate for Congress, and the money behind them, traced
-to the filings. Candidate and committee money is live now. Voting
-records come next.</p>
-<p class="lede" hidden>Independent spending against 2026 candidates
-totals <strong id="lede-against"></strong>, more than the
-<strong id="lede-for"></strong> spent for them.</p>
+<div class="receipt">
+<h1 class="receipt-name">The Receipts</h1>
+<p class="receipt-intro">Every candidate for Congress, and the money
+behind them, traced to the filings. Candidate and committee money
+is live now. Voting records come next.</p>
+<div class="receipt-rule"></div>
+<div class="receipt-row">
+<span>Cycle: 2026</span>
+<span id="dateline" hidden>Filed thru: <span id="filed-through"></span></span>
+</div>
 <form class="find-candidate" action="candidates.html" method="get">
 <label for="candidate-q">Find a candidate</label>
 <input type="search" id="candidate-q" name="q" placeholder="Candidate name">
 <button type="submit">Search</button>
 </form>
-<p class="freshness" hidden>2026 cycle. Committee money as filed
-through <span id="filed-through"></span>.</p>
-<p id="about">Why these three? This site tracks AIPAC, its allied
-super PAC the United Democracy Project, and corporate PACs, because
-each moves money at a scale that can move elections. The selection
-is an editorial choice. It is stated here so you can judge it.</p>
-<h2>Most independent spending against <span class="scope" id="scope-top-against"></span></h2>
-<table id="top-against">
-<thead>
-<tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th><th>Spending against</th></tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-<p><a href="candidates.html">See all candidates</a></p>
-<details open>
-<summary><h2>Candidates by office</h2></summary>
-<table id="candidates">
-<thead>
-<tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-</details>
-<details open>
-<summary><h2>Committee money by kind</h2></summary>
-<table id="money">
-<thead>
-<tr><th>Kind</th><th>Transactions</th><th>Total</th><th>What it is</th></tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-</details>
-<footer><a href="candidates.html">Candidates</a> · <a href="data.html">Data sources</a></footer>
-<script src="site.js?v=15"></script>
+<div class="receipt-rule"></div>
+<p class="receipt-head">** Most paid off — top 5 **</p>
+<p class="receipt-note">Given to the campaign + spent for them, as filed</p>
+<div id="paid"></div>
+<div class="receipt-rule"></div>
+<div class="receipt-row receipt-total" id="paid-total-row" hidden>
+<span id="paid-total-label"></span>
+<span id="paid-total"></span>
+</div>
+<p class="receipt-more"><a href="candidates.html">See all candidates</a></p>
+<div class="receipt-rule"></div>
+<div id="about">
+<p class="receipt-head">Why these three?</p>
+<p class="receipt-about">This site tracks AIPAC, its allied super PAC
+the United Democracy Project, and corporate PACs, because each moves
+money at a scale that can move elections. The selection is an
+editorial choice. It is stated here so you can judge it.</p>
+</div>
+<div class="receipt-rule"></div>
+<footer>
+<p class="receipt-foot">*** No refunds ***<br>
+The filings are the record — fec.gov</p>
+<div class="barcode"></div>
+<p class="receipt-count" id="candidate-count" hidden></p>
+<p class="receipt-nav"><a href="candidates.html">Candidates</a> ·
+<a href="methodology.html">Methodology</a> ·
+<a href="data.html">Data sources</a></p>
+</footer>
+</div>
+<script src="site.js?v=16"></script>
 <script>
-load("candidates.json", "candidates",
-  o => [o.office, number(o.in_file), number(o.running_2026)]);
-
 fetch("money.json")
   .then(response => {
     if (!response.ok) throw new Error("money.json");
     return response.json();
   })
   .then(data => {
-    fillTable("money", data.kinds,
-      k => [k.kind, number(k.transactions), money(k.total_cents), k.description]);
-    const total = label => data.kinds.find(k => k.kind === label).total_cents;
-    document.getElementById("lede-against").textContent =
-      money(total("Independent Expenditure Against"));
-    document.getElementById("lede-for").textContent =
-      money(total("Independent Expenditure For"));
-    document.querySelector(".lede").hidden = false;
+    const [year, month, day] = data.through.split("-");
     document.getElementById("filed-through").textContent =
-      longDate(data.through + "T00:00:00");
-    document.querySelector(".freshness").hidden = false;
+      month + "/" + day + "/" + year;
+    document.getElementById("dateline").hidden = false;
   })
-  .catch(() => {
-    showUnavailable("money");
-    const lede = document.querySelector(".lede");
-    lede.textContent = "The money behind every 2026 candidate, "
-      + "traced to the filings. See the candidates page for the "
-      + "latest figures.";
-    lede.hidden = false;
-  });
+  .catch(() => {});
+
+fetch("candidates.json")
+  .then(response => {
+    if (!response.ok) throw new Error("candidates.json");
+    return response.json();
+  })
+  .then(rows => {
+    const total = rows.reduce((sum, o) => sum + o.running_2026, 0);
+    const count = document.getElementById("candidate-count");
+    count.textContent = number(total) + " candidates";
+    count.hidden = false;
+  })
+  .catch(() => {});
 
 fetch("spotlights.json")
   .then(response => {
@@ -98,20 +90,47 @@ fetch("spotlights.json")
     return response.json();
   })
   .then(spotlights => {
-    const rows = spotlights.ie_against.slice(0, 5);
-    fillTable("top-against", rows,
-      c => [c.name, "", c.state, c.seat, moneyShort(c.total_cents)]);
-    const body = document.querySelector("#top-against tbody");
-    rows.forEach((item, i) => {
-      prependBadge(body.rows[i].cells[0], item.party);
-      body.rows[i].cells[0].title = item.name;
-      appendMarks(body.rows[i].cells[1], item);
-    });
-    document.getElementById("scope-top-against").textContent =
-      "— top " + number(rows.length) + " of "
-      + number(spotlights.counts.ie_against) + " candidates";
+    const box = document.getElementById("paid");
+    for (const item of spotlights.paid) {
+      const div = document.createElement("div");
+      div.className = "paid-item";
+      const nameRow = document.createElement("div");
+      nameRow.className = "paid-name";
+      const name = document.createElement("span");
+      name.textContent = item.name;
+      prependBadge(name, item.party);
+      const total = document.createElement("span");
+      total.textContent = money(item.paid_cents);
+      nameRow.append(name, total);
+      div.append(nameRow);
+      const parts = [["Given to campaign", item.contributions_cents],
+                     ["Spent for them", item.ie_for_cents]];
+      for (const [label, cents] of parts) {
+        const row = document.createElement("div");
+        row.className = "receipt-row paid-detail";
+        const text = document.createElement("span");
+        text.textContent = label;
+        const value = document.createElement("span");
+        value.textContent = money(cents);
+        row.append(text, value);
+        div.append(row);
+      }
+      const where = document.createElement("div");
+      where.className = "paid-where";
+      where.textContent = item.state + " · " + item.seat;
+      div.append(where);
+      box.append(div);
+    }
+    document.getElementById("paid-total-label").textContent =
+      "Paid, all " + number(spotlights.counts.paid) + " marked candidates";
+    document.getElementById("paid-total").textContent =
+      money(spotlights.paid_total_cents);
+    document.getElementById("paid-total-row").hidden = false;
   })
-  .catch(() => showUnavailable("top-against"));
+  .catch(() => {
+    document.getElementById("paid").textContent =
+      "This data could not be loaded.";
+  });
 </script>
 </body>
 </html>

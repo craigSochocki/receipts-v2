@@ -10,10 +10,11 @@ how it gets built. Read it first.
 ## Status
 
 The site is live at https://craigsochocki.github.io/receipts-v2/ —
-the front page shows the intro, why the site tracks the three
-kinds of money it does, the five candidates with the most
-independent spending against them, and two tables (candidates
-by office, committee money by kind); a candidates page shows
+the front page is a receipt: the five most paid off candidates
+of the 2026 cycle, itemized as money given to their campaigns
+plus money spent for them, the total paid across all marked
+candidates, and why the site tracks the three kinds of money
+it does; a candidates page shows
 spotlight tables of the money around the candidates running in
 2026 and the full roster of those candidates, with AIPAC,
 United Democracy Project, and corporate PAC money marked per
@@ -23,7 +24,7 @@ marked money; the data sources and the committee type and
 designation tables live on their own page, docs/data.html, and
 a methodology page defines the columns and marks. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
-the front and candidates pages collapse from their headings.
+the candidates page collapse from their headings.
 
 The 2026 pins live under data/fec/2026/: the committee
 master (cm), the candidate master (cn), the candidate-committee

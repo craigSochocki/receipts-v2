@@ -11,9 +11,6 @@ body {
 body.wide {
   max-width: 75rem;
 }
-.lede {
-  font-size: 1.2rem;
-}
 .find-candidate {
   display: flex;
   flex-wrap: wrap;
@@ -183,8 +180,7 @@ td {
   #ie-for td:first-child,
   #ie-against td:first-child,
   #aipac td:first-child,
-  #udp td:first-child,
-  #top-against td:first-child {
+  #udp td:first-child {
     max-width: 8rem;
   }
 }
@@ -215,7 +211,6 @@ tbody tr:nth-child(even) {
 #contributions :is(th, td):nth-child(5),
 #ie-for :is(th, td):nth-child(5),
 #ie-against :is(th, td):nth-child(5),
-#top-against :is(th, td):nth-child(5),
 #aipac :is(th, td):nth-child(5),
 #aipac :is(th, td):nth-child(6),
 #udp :is(th, td):nth-child(5),
@@ -233,8 +228,7 @@ tbody tr:nth-child(even) {
 #ie-for td:first-child,
 #ie-against td:first-child,
 #aipac td:first-child,
-#udp td:first-child,
-#top-against td:first-child {
+#udp td:first-child {
   max-width: 13rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -245,6 +239,107 @@ tbody tr:nth-child(even) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.receipt {
+  font-family: ui-monospace, Menlo, "Courier New", monospace;
+  max-width: 22rem;
+  margin: 0 auto;
+  border: 1px solid #999;
+  background: #fff;
+  padding: 1.25rem 1.25rem 1rem;
+}
+.receipt-name {
+  font-size: 1.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+}
+.receipt-intro {
+  text-align: center;
+  font-size: 0.8rem;
+}
+.receipt-rule {
+  border-top: 2px dashed #999;
+  margin: 0.75rem 0;
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.receipt-head {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.receipt-note {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #555;
+  text-transform: uppercase;
+  margin: 0.25rem 0 0;
+}
+.paid-item {
+  margin-top: 0.9rem;
+}
+.paid-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+}
+.paid-detail {
+  margin-left: 1.62rem;
+}
+.paid-where {
+  margin-left: 1.62rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  color: #555;
+}
+.receipt-total {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.receipt-more {
+  text-align: center;
+}
+.receipt-about {
+  font-size: 0.8rem;
+}
+.barcode {
+  height: 2.2rem;
+  margin: 0.75rem 0.5rem 0.25rem;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 13px, transparent 13px 15px);
+}
+.receipt-foot {
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.receipt-count {
+  text-align: center;
+  letter-spacing: 0.3em;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+.receipt-nav {
+  text-align: center;
+  font-size: 0.8rem;
+}
+.receipt footer {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+  color: inherit;
+  font-size: inherit;
 }
 @media (prefers-color-scheme: dark) {
   body {
@@ -284,5 +379,15 @@ tbody tr:nth-child(even) {
   }
   a {
     color: #8ab4f8;
+  }
+  .receipt {
+    background: #1e1e1e;
+    border-color: #444;
+  }
+  .receipt-rule {
+    border-top-color: #666;
+  }
+  .receipt-note, .paid-where {
+    color: #aaa;
   }
 }
