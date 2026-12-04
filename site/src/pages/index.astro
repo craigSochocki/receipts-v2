@@ -2,10 +2,17 @@
 import money from '../../../docs/money.json';
 import spotlights from '../../../docs/spotlights.json';
 import vocabularies from '../../../docs/vocabularies.json';
+import candidates from '../../../docs/candidates.json';
+import { number } from '../lib/format';
 import PaidOffList from '../components/PaidOffList.astro';
 
 const [year, month, day] = money.through.split('-');
 const filedThrough = `${month}/${day}/${year}`;
+
+const candidateTotal = candidates.reduce(
+  (sum, row) => sum + row.running_2026,
+  0,
+);
 
 const partyLabels = Object.fromEntries(
   vocabularies.party.map((member) => [member.code, member.label]),
@@ -57,6 +64,40 @@ const partyLabels = Object.fromEntries(
       .receipt-about {
         font-size: 0.8rem;
       }
+      footer {
+        margin-top: 3rem;
+        border-top: 1px solid #999;
+        padding-top: 0.5rem;
+        font-size: 0.875rem;
+        color: #555;
+      }
+      .receipt footer {
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+        color: inherit;
+        font-size: inherit;
+      }
+      .barcode {
+        height: 2.2rem;
+        margin: 0.75rem 0.5rem 0.25rem;
+        background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 13px, transparent 13px 15px);
+      }
+      .receipt-foot {
+        text-align: center;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+      }
+      .receipt-count {
+        text-align: center;
+        letter-spacing: 0.3em;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+      }
+      .receipt-nav {
+        text-align: center;
+        font-size: 0.8rem;
+      }
       .receipt-row {
         display: flex;
         justify-content: space-between;
@@ -105,6 +146,17 @@ const partyLabels = Object.fromEntries(
         money at a scale that can move elections. The selection is an
         editorial choice. It is stated here so you can judge it.</p>
       </div>
+      <div class="receipt-rule"></div>
+      <footer>
+        <p class="receipt-foot">*** No refunds ***<br />
+        The filings are the record — fec.gov</p>
+        <div class="barcode"></div>
+        <p class="receipt-count">{number(candidateTotal)} candidates</p>
+        <p class="receipt-nav"><a href="candidates.html">Candidates</a> ·
+        <a href="results.html">Results</a> ·
+        <a href="methodology.html">Methodology</a> ·
+        <a href="data.html">Data sources</a></p>
+      </footer>
     </div>
   </body>
 </html>
