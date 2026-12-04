@@ -39,7 +39,10 @@ same state, office, and district.
 6. Party is a veto, not a key: a pair whose parties disagree
    is staged whatever its score. Democratic and Democratic
    Farmer Labor count as agreeing; the file prints D for
-   both.
+   both. Other and blank state no party at all, so they
+   cannot disagree — calibration showed nearly every
+   "disagreement" was one side's Other against the other
+   side's named party.
 7. Assignment is greedy by score and one-to-one. A pair is
    staged instead of matched when it falls below the
    threshold, or when the runner-up for the same ballot row
@@ -54,10 +57,14 @@ evidence.
 ## Calibration
 
 The threshold and margin are measured, not guessed, before
-the exporter swap: score the 751 pairs the exact join proved
+the exporter swap: score the pairs the exact join proved
 and every wrong pairing inside the same pools, and set both
 constants in the gap. The numbers are recorded in a comment
-beside the constants in matcher.py.
+beside the constants in matcher.py. Calibrated Dec 4, 2026:
+the constants stand at 0.85 and 0.05; the calibration's real
+yield was four fixes (Senate pools ignore district, curly
+quotes carry nicknames too, a first-given-name scoring form,
+and the Other rule above).
 
 ## Overrides
 

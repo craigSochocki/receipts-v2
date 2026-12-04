@@ -95,6 +95,34 @@ def test_the_ballots_nickname_form_scores():
     assert matching.matches[0].score == 1.0
 
 
+def test_a_blank_senate_district_still_pools():
+    blank = candidate("TESTER, JOHN", district="")
+    matching = match_results([result("John Tester")], [blank])
+    assert len(matching.matches) == 1
+
+
+def test_other_never_disagrees():
+    rows = [result("John Tester", party=Party.OTHER)]
+    matching = match_results(rows, [candidate("TESTER, JOHN", party=Party.DEMOCRATIC)])
+    assert len(matching.matches) == 1
+    rows = [result("John Tester", party=Party.INDEPENDENT)]
+    matching = match_results(rows, [candidate("TESTER, JOHN", party=Party.OTHER)])
+    assert len(matching.matches) == 1
+
+
+def test_a_curly_quoted_nickname_scores():
+    rows = [result("Abraham \u201cAbe\u201d Hamadeh")]
+    matching = match_results(rows, [candidate("HAMADEH, ABRAHAM")])
+    assert [m.route for m in matching.matches] == ["scored"]
+    assert matching.matches[0].score == 1.0
+
+
+def test_a_middle_name_on_the_filing_scores():
+    matching = match_results([result("Virginia Foxx")], [candidate("FOXX, VIRGINIA ANN")])
+    assert [m.route for m in matching.matches] == ["scored"]
+    assert matching.matches[0].score == 1.0
+
+
 def test_the_pool_is_the_seat():
     house = candidate("TESTER, JOHN", office=Office.HOUSE, district="01")
     matching = match_results([result("John Tester")], [house])

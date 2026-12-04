@@ -15,13 +15,16 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
-from fec.candidate import Candidate, Party
+from fec.candidate import Candidate, Office, Party
 from results.race import Race
 from results.result import Result
 
-# Placeholder values, set by eye. MATCHER.md's calibration
-# step measures them against the proven matches before the
-# exporter relies on this module.
+# Calibrated Dec 4, 2026 against the 2026 general pin: the
+# pairs the exact join proves score 1.0 in 739 of 744 cases,
+# the scored matches at the line sampled as the same people,
+# and one too-close case exists in the whole file at this
+# margin. The misses below the line were scorer gaps, not a
+# mis-set threshold.
 MATCH_THRESHOLD = 0.85
 MATCH_MARGIN = 0.05
 
@@ -77,7 +80,7 @@ def given_forms(name: str) -> list[list[str]]:
     given, _ = split_name(scored_tokens(name))
     given = [token for token in given if len(token) > 1 and token not in SUFFIXES]
     forms = [given]
-    quoted = re.findall(r'"([^"]+)"', name)
+    quoted = re.findall(r'["\u201c]([^"\u201d]+)["\u201d]', name)
     if quoted:
         nicknames = [token for span in quoted for token in scored_tokens(span)]
         forms.append([token for token in given if token not in nicknames])
@@ -87,10 +90,13 @@ def given_forms(name: str) -> list[list[str]]:
 
 def given_score(ballot_name: str, candidate: Candidate) -> float:
     given, _ = split_name(scored_tokens(candidate.display_name))
-    theirs = " ".join(token for token in given if len(token) > 1 and token not in SUFFIXES)
-    return max(
-        SequenceMatcher(None, " ".join(form), theirs).ratio() for form in given_forms(ballot_name)
-    )
+    theirs_tokens = [t for t in given if len(t) > 1 and t not in SUFFIXES]
+    theirs = " ".join(theirs_tokens)
+    forms = given_forms(ballot_name)
+    scores = [SequenceMatcher(None, " ".join(form), theirs).ratio() for form in forms]
+    if forms[0] and theirs_tokens:
+        scores.append(SequenceMatcher(None, forms[0][0], theirs_tokens[0]).ratio())
+    return max(scores)
 
 
 def surname(name: str) -> str:
@@ -98,13 +104,21 @@ def surname(name: str) -> str:
 
 
 def parties_agree(ballot: Party, filed: Party) -> bool:
-    if ballot is filed:
+    """A disagreement needs two different named parties. Other
+    and Unknown state no party at all, so they cannot disagree:
+    the results file prints Other for independents and minor
+    parties whose filings name one, and the filing's tail codes
+    fold to Other on the other side."""
+    if ballot is filed or Party.OTHER in (ballot, filed) or Party.UNKNOWN in (ballot, filed):
         return True
     return {ballot, filed} == {Party.DEMOCRATIC, Party.DEMOCRATIC_FARMER_LABOR}
 
 
 def pool_key(state, office, district) -> tuple:
-    return (state, office, district)
+    # A Senate race is statewide: the candidate file leaves its
+    # district blank as often as it files 00, so the seat's
+    # district cannot key a Senate pool.
+    return (state, office, "00" if office is Office.SENATE else district)
 
 
 def match_results(
