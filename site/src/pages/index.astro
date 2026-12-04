@@ -5,6 +5,7 @@ import vocabularies from '../../../docs/vocabularies.json';
 import candidates from '../../../docs/candidates.json';
 import Layout from '../layouts/Layout.astro';
 import PaidOffList from '../components/PaidOffList.astro';
+import ReceiptHeader from '../components/ReceiptHeader.astro';
 import { number } from '../lib/format';
 
 const [year, month, day] = money.through.split('-');
@@ -26,16 +27,7 @@ const partyLabels = Object.fromEntries(
   url="https://receipts-v2.pages.dev/"
 >
   <div class="receipt">
-    <h1 class="receipt-name">The Receipts</h1>
-    <p class="receipt-intro">Every candidate for Congress, and the money
-    behind them, traced to the filings. Candidate and committee money
-    is live now. Voting records come next.</p>
-    <div class="receipt-rule"></div>
-    <div class="receipt-row">
-      <span>Cycle: 2026</span>
-      <span>Filed thru: {filedThrough}</span>
-    </div>
-    <div class="receipt-rule"></div>
+    <ReceiptHeader filedThrough={filedThrough} />
     <PaidOffList
       paid={spotlights.paid}
       totalCents={spotlights.paid_total_cents}

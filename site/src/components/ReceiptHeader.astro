@@ -1,0 +1,32 @@
+---
+interface Props {
+  filedThrough: string;
+}
+
+const { filedThrough } = Astro.props;
+---
+
+<h1 class="receipt-name">The Receipts</h1>
+<p class="receipt-intro">Every candidate for Congress, and the money
+behind them, traced to the filings. Candidate and committee money
+is live now. Voting records come next.</p>
+<div class="receipt-rule"></div>
+<div class="receipt-row">
+  <span>Cycle: 2026</span>
+  <span>Filed thru: {filedThrough}</span>
+</div>
+<div class="receipt-rule"></div>
+
+<style>
+  .receipt-name {
+    font-size: 1.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 0;
+  }
+  .receipt-intro {
+    text-align: center;
+    font-size: 0.8rem;
+  }
+</style>
