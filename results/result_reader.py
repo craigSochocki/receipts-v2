@@ -12,7 +12,7 @@ import csv
 from pathlib import Path
 
 from fec.candidate import Office, Party
-from results.result import Result
+from results.result import Outcome, Result
 
 OFFICES = {"Senate": Office.SENATE, "House": Office.HOUSE}
 
@@ -43,7 +43,8 @@ def to_result(row: dict[str, str]) -> Result:
         name=row["candidate"],
         party=PARTIES.get(row["party"], Party.UNKNOWN),
         votes=int(row["votes"]) if row["votes"] else None,
-        won=row["outcome"] == "won",
+        outcome=Outcome.from_code(row["outcome"]),
+        reason=row["reason"],
         status=row["status"],
     )
 
