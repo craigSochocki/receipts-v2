@@ -83,6 +83,34 @@ const { title, description, url } = Astro.props;
       #money :is(th, td):nth-child(3) {
         text-align: right;
       }
+      .pill {
+        display: inline-block;
+        padding: 0.12rem 0.55rem;
+        border: 1.5px solid transparent;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        margin: 0 0.3rem 0.2rem 0;
+      }
+      .pill-aipac {
+        background: #0038b8;
+        color: #fff;
+      }
+      .pill-target {
+        background: #d3e0fb;
+        border-color: #0038b8;
+        color: #0038b8;
+      }
+      .pill-corp {
+        background: #111;
+        color: #fff;
+      }
+      .pill-clean {
+        background: #1a7f37;
+        color: #fff;
+      }
       footer {
         margin-top: 3rem;
         border-top: 1px solid #999;
@@ -145,6 +173,15 @@ const { title, description, url } = Astro.props;
         }
         tbody tr:nth-child(even) {
           background: #1e1e1e;
+        }
+        .pill-corp {
+          background: #e8e8e8;
+          color: #111;
+        }
+        .pill-target {
+          background: #31497a;
+          border-color: #8ab4f8;
+          color: #c9dbff;
         }
         .receipt {
           background: #1e1e1e;
