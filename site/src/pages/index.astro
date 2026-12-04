@@ -3,8 +3,9 @@ import money from '../../../docs/money.json';
 import spotlights from '../../../docs/spotlights.json';
 import vocabularies from '../../../docs/vocabularies.json';
 import candidates from '../../../docs/candidates.json';
-import { number } from '../lib/format';
+import Layout from '../layouts/Layout.astro';
 import PaidOffList from '../components/PaidOffList.astro';
+import { number } from '../lib/format';
 
 const [year, month, day] = money.through.split('-');
 const filedThrough = `${month}/${day}/${year}`;
@@ -18,150 +19,47 @@ const partyLabels = Object.fromEntries(
   vocabularies.party.map((member) => [member.code, member.label]),
 );
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Receipts</title>
-    <meta name="description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate." />
-    <meta property="og:title" content="The Receipts" />
-    <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://receipts-v2.pages.dev/" />
-    <style is:global>
-      body {
-        font-family: system-ui, sans-serif;
-        line-height: 1.5;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      .receipt {
-        font-family: ui-monospace, Menlo, "Courier New", monospace;
-        max-width: 22rem;
-        margin: 0 auto;
-        border: 1px solid #999;
-        background: #fff;
-        padding: 1.25rem 1.25rem 1rem;
-      }
-      .receipt-name {
-        font-size: 1.6rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        text-align: center;
-        margin: 0;
-      }
-      .receipt-intro {
-        text-align: center;
-        font-size: 0.8rem;
-      }
-      .receipt-rule {
-        border-top: 2px dashed #999;
-        margin: 0.75rem 0;
-      }
-      .receipt-head {
-        text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-size: 0.85rem;
-        margin: 0;
-      }
-      .receipt-about {
-        font-size: 0.8rem;
-      }
-      footer {
-        margin-top: 3rem;
-        border-top: 1px solid #999;
-        padding-top: 0.5rem;
-        font-size: 0.875rem;
-        color: #555;
-      }
-      .receipt footer {
-        border-top: none;
-        margin-top: 0;
-        padding-top: 0;
-        color: inherit;
-        font-size: inherit;
-      }
-      .barcode {
-        height: 2.2rem;
-        margin: 0.75rem 0.5rem 0.25rem;
-        background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 13px, transparent 13px 15px);
-      }
-      .receipt-foot {
-        text-align: center;
-        text-transform: uppercase;
-        font-size: 0.75rem;
-      }
-      .receipt-count {
-        text-align: center;
-        letter-spacing: 0.3em;
-        font-size: 0.7rem;
-        text-transform: uppercase;
-      }
-      .receipt-nav {
-        text-align: center;
-        font-size: 0.8rem;
-      }
-      .receipt-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        text-transform: uppercase;
-        font-size: 0.75rem;
-      }
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #121212;
-          color: #ddd;
-        }
-        .receipt {
-          background: #1e1e1e;
-          border-color: #444;
-        }
-        .receipt-rule {
-          border-top-color: #666;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="receipt">
-      <h1 class="receipt-name">The Receipts</h1>
-      <p class="receipt-intro">Every candidate for Congress, and the money
-      behind them, traced to the filings. Candidate and committee money
-      is live now. Voting records come next.</p>
-      <div class="receipt-rule"></div>
-      <div class="receipt-row">
-        <span>Cycle: 2026</span>
-        <span>Filed thru: {filedThrough}</span>
-      </div>
-      <div class="receipt-rule"></div>
-      <PaidOffList
-        paid={spotlights.paid}
-        totalCents={spotlights.paid_total_cents}
-        markedCount={spotlights.counts.paid}
-        partyLabels={partyLabels}
-      />
-      <div class="receipt-rule"></div>
-      <div id="about">
-        <p class="receipt-head">Why these three?</p>
-        <p class="receipt-about">This site tracks AIPAC, its allied super PAC
-        the United Democracy Project, and corporate PACs, because each moves
-        money at a scale that can move elections. The selection is an
-        editorial choice. It is stated here so you can judge it.</p>
-      </div>
-      <div class="receipt-rule"></div>
-      <footer>
-        <p class="receipt-foot">*** No refunds ***<br />
-        The filings are the record — fec.gov</p>
-        <div class="barcode"></div>
-        <p class="receipt-count">{number(candidateTotal)} candidates</p>
-        <p class="receipt-nav"><a href="candidates.html">Candidates</a> ·
-        <a href="results.html">Results</a> ·
-        <a href="methodology.html">Methodology</a> ·
-        <a href="data.html">Data sources</a></p>
-      </footer>
+
+<Layout
+  title="The Receipts"
+  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
+  url="https://receipts-v2.pages.dev/"
+>
+  <div class="receipt">
+    <h1 class="receipt-name">The Receipts</h1>
+    <p class="receipt-intro">Every candidate for Congress, and the money
+    behind them, traced to the filings. Candidate and committee money
+    is live now. Voting records come next.</p>
+    <div class="receipt-rule"></div>
+    <div class="receipt-row">
+      <span>Cycle: 2026</span>
+      <span>Filed thru: {filedThrough}</span>
     </div>
-  </body>
-</html>
+    <div class="receipt-rule"></div>
+    <PaidOffList
+      paid={spotlights.paid}
+      totalCents={spotlights.paid_total_cents}
+      markedCount={spotlights.counts.paid}
+      partyLabels={partyLabels}
+    />
+    <div class="receipt-rule"></div>
+    <div id="about">
+      <p class="receipt-head">Why these three?</p>
+      <p class="receipt-about">This site tracks AIPAC, its allied super PAC
+      the United Democracy Project, and corporate PACs, because each moves
+      money at a scale that can move elections. The selection is an
+      editorial choice. It is stated here so you can judge it.</p>
+    </div>
+    <div class="receipt-rule"></div>
+    <footer>
+      <p class="receipt-foot">*** No refunds ***<br />
+      The filings are the record — fec.gov</p>
+      <div class="barcode"></div>
+      <p class="receipt-count">{number(candidateTotal)} candidates</p>
+      <p class="receipt-nav"><a href="candidates.html">Candidates</a> ·
+      <a href="results.html">Results</a> ·
+      <a href="methodology.html">Methodology</a> ·
+      <a href="data.html">Data sources</a></p>
+    </footer>
+  </div>
+</Layout>
