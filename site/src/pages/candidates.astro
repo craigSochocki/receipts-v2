@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PageFooter from '../components/PageFooter.astro';
 import Pill from '../components/Pill.astro';
+import Section from '../components/Section.astro';
 import SpotlightTable from '../components/SpotlightTable.astro';
 import PartyBadge from '../components/PartyBadge.astro';
 import { longDate, moneyShort, number } from '../lib/format';
@@ -48,8 +49,7 @@ const spotlightTables = [
   FEC's committee-money file.</p>
   <p>2026 cycle. Committee money as filed
   through {longDate(moneyData.through)}.</p>
-  <details open>
-    <summary><h2>The roster</h2></summary>
+  <Section title="The roster" open>
     <p>How the columns and marks are counted: <a href="methodology.html">Methodology</a>.</p>
     <p class="marks-legend">
       <Pill kind="aipac" /> = AIPAC money or UDP spending for them ·
@@ -77,7 +77,7 @@ const spotlightTables = [
       <span id="page-status"></span>
       <button id="page-next" type="button">Next →</button>
     </p>
-  </details>
+  </Section>
   {spotlightTables.map((table) => (
     <SpotlightTable
       id={table.id}

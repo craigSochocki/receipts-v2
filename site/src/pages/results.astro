@@ -4,6 +4,7 @@ import vocabulariesJson from '../../../docs/vocabularies.json';
 import Layout from '../layouts/Layout.astro';
 import OutcomePill from '../components/OutcomePill.astro';
 import PageFooter from '../components/PageFooter.astro';
+import Section from '../components/Section.astro';
 import PartyBadge from '../components/PartyBadge.astro';
 import { money, number } from '../lib/format';
 import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
@@ -113,8 +114,7 @@ function outcome(item: PaidResult) {
       <p>Michigan's August 4 primary, from OpenElections' county
       files, joined to the roster: {number(michigan.join.matched)} of {number(michigan.join.ballot_rows)} ballot
       rows matched.</p>
-      <details>
-        <summary><h3>Every candidate</h3></summary>
+      <Section title="Every candidate" level={3}>
         <div class="primary-filters">
           <label>Race <select id="primary-race">
             <option value="">All races</option>
@@ -142,7 +142,7 @@ function outcome(item: PaidResult) {
             )))}
           </tbody>
         </table>
-      </details>
+      </Section>
       <script>
         const raceSelect = document.querySelector<HTMLSelectElement>('#primary-race')!;
         const partySelect = document.querySelector<HTMLSelectElement>('#primary-party')!;

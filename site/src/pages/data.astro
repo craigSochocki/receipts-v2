@@ -5,6 +5,7 @@ import linkagesJson from '../../../docs/linkages.json';
 import moneyJson from '../../../docs/money.json';
 import sourcesJson from '../../../docs/sources.json';
 import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
 import { longDate, money, number } from '../lib/format';
 import {
   candidatesSchema,
@@ -47,8 +48,7 @@ const latest = updatedDates[updatedDates.length - 1];
       ))}
     </tbody>
   </table>
-  <details>
-    <summary><h2>Candidates by office</h2></summary>
+  <Section title="Candidates by office">
     <table id="candidates">
       <thead>
         <tr><th>Office</th><th>In the file</th><th>Running in 2026</th></tr>
@@ -63,9 +63,8 @@ const latest = updatedDates[updatedDates.length - 1];
         ))}
       </tbody>
     </table>
-  </details>
-  <details>
-    <summary><h2>Committee money by kind</h2></summary>
+  </Section>
+  <Section title="Committee money by kind">
     <table id="money">
       <thead>
         <tr><th>Kind</th><th>Transactions</th><th>Total</th><th>What it is</th></tr>
@@ -81,9 +80,8 @@ const latest = updatedDates[updatedDates.length - 1];
         ))}
       </tbody>
     </table>
-  </details>
-  <details>
-    <summary><h2>Committees by type</h2></summary>
+  </Section>
+  <Section title="Committees by type">
     <table id="committee-types">
       <thead>
         <tr><th>Type</th><th>Committees</th><th>What it is</th></tr>
@@ -98,9 +96,8 @@ const latest = updatedDates[updatedDates.length - 1];
         ))}
       </tbody>
     </table>
-  </details>
-  <details>
-    <summary><h2>Committees by designation</h2></summary>
+  </Section>
+  <Section title="Committees by designation">
     <table id="linkages">
       <thead>
         <tr><th>Designation</th><th>Linkages</th><th>What it is</th></tr>
@@ -115,6 +112,6 @@ const latest = updatedDates[updatedDates.length - 1];
         ))}
       </tbody>
     </table>
-  </details>
+  </Section>
   <footer>Last updated {longDate(latest)}</footer>
 </Layout>

@@ -1,0 +1,16 @@
+---
+// A collapsible section: a details block whose summary is a
+// heading. The contents go in the slot.
+interface Props {
+  title: string;
+  level?: 2 | 3;
+  open?: boolean;
+}
+
+const { title, level = 2, open = false } = Astro.props;
+---
+
+<details open={open}>
+  <summary>{level === 3 ? <h3>{title}</h3> : <h2>{title}</h2>}</summary>
+  <slot />
+</details>
