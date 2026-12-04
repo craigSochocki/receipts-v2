@@ -115,3 +115,94 @@ export const linkagesSchema = z.array(
   }),
 );
 export type Linkages = z.infer<typeof linkagesSchema>;
+
+const primaryOutcome = z.object({
+  title: z.string(),
+  won: z.boolean(),
+  votes: count,
+  note: z.string().nullable(),
+});
+
+const paidResult = z.object({
+  name: z.string(),
+  candidate_id: z.string(),
+  party: z.string(),
+  state: z.string(),
+  seat: z.string(),
+  contributions_cents: cents,
+  ie_for_cents: cents,
+  paid_cents: cents,
+  won: z.boolean().nullable(),
+  votes: count.nullable(),
+  primary: primaryOutcome.nullable(),
+});
+
+const joinCounts = z.object({
+  ballot_rows: count,
+  matched: count,
+  staged: count,
+  unmatched: count,
+});
+
+const previewRow = z.object({
+  name: z.string(),
+  candidate_id: z.string(),
+  state: z.string(),
+  seat: z.string(),
+  party: z.string(),
+  votes: count.nullable(),
+  won: z.boolean(),
+  status: z.string(),
+});
+
+const senateWinner = z.object({
+  name: z.string(),
+  candidate_id: z.string(),
+  state: z.string(),
+  party: z.string(),
+  votes: count.nullable(),
+});
+
+const primaryRace = z.object({
+  race_id: z.string(),
+  title: z.string(),
+  party: z.string(),
+  results: z.array(
+    z.object({
+      name: z.string(),
+      candidate_id: z.string().nullable(),
+      votes: count,
+      won: z.boolean(),
+    }),
+  ),
+});
+
+export const resultsSchema = z.object({
+  paid: z.array(paidResult),
+  marked: z.object({
+    count: count,
+    on_ballot: count,
+    won: count,
+  }),
+  join: joinCounts.extend({
+    override: count,
+    exact: count,
+    scored: count,
+  }),
+  preview: z.array(previewRow),
+  senate_winners: z.array(senateWinner),
+  primaries: z.array(
+    z.object({
+      state: z.string(),
+      join: joinCounts,
+      races: z.array(primaryRace),
+    }),
+  ),
+  races: z.object({
+    senate: count,
+    house: count,
+    open: z.array(z.string()),
+  }),
+});
+export type Results = z.infer<typeof resultsSchema>;
+export type PaidResult = Results['paid'][number];
