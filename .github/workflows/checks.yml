@@ -47,3 +47,7 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Install the smoke test browser
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test
+        run: npm run smoke
