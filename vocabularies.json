@@ -1,0 +1,563 @@
+{
+  "committee_type": [
+    {
+      "code": "",
+      "label": "Unknown",
+      "description": "The file does not state a type for this committee."
+    },
+    {
+      "code": "C",
+      "label": "Communication Cost",
+      "description": "A corporation or union reporting what it spent communicating with its own members."
+    },
+    {
+      "code": "E",
+      "label": "Electioneering Communication",
+      "description": "A filer reporting electioneering communications: broadcast ads naming a candidate near an election."
+    },
+    {
+      "code": "H",
+      "label": "House",
+      "description": "A candidate's principal campaign committee for the U.S. House."
+    },
+    {
+      "code": "I",
+      "label": "Independent Expenditure Filer",
+      "description": "A person or group reporting independent expenditures, not itself a registered committee."
+    },
+    {
+      "code": "N",
+      "label": "PAC Nonqualified",
+      "description": "A PAC that has not yet met the FEC's requirements to qualify."
+    },
+    {
+      "code": "O",
+      "label": "Super PAC",
+      "description": "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly."
+    },
+    {
+      "code": "P",
+      "label": "Presidential",
+      "description": "A candidate's principal campaign committee for President."
+    },
+    {
+      "code": "Q",
+      "label": "PAC Qualified",
+      "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates."
+    },
+    {
+      "code": "S",
+      "label": "Senate",
+      "description": "A candidate's principal campaign committee for the U.S. Senate."
+    },
+    {
+      "code": "U",
+      "label": "Single Candidate Independent Expenditure",
+      "description": "A super PAC devoted to a single candidate."
+    },
+    {
+      "code": "V",
+      "label": "Hybrid PAC Nonqualified",
+      "description": "A hybrid (Carey) PAC, not yet qualified: a regular PAC account plus a separate account taking unlimited money for independent ads."
+    },
+    {
+      "code": "W",
+      "label": "Hybrid PAC Qualified",
+      "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads."
+    },
+    {
+      "code": "X",
+      "label": "Party Nonqualified",
+      "description": "A political party committee that has not yet qualified."
+    },
+    {
+      "code": "Y",
+      "label": "Party Qualified",
+      "description": "A political party committee that has qualified."
+    }
+  ],
+  "organization_type": [
+    {
+      "code": "",
+      "label": "Unknown",
+      "description": "The file does not state an organization type for this committee."
+    },
+    {
+      "code": "C",
+      "label": "Corporation",
+      "description": "A corporation."
+    },
+    {
+      "code": "I",
+      "label": "Inaugural",
+      "description": "The file uses this code once, for an inaugural committee."
+    },
+    {
+      "code": "L",
+      "label": "Labor Organization",
+      "description": "A labor organization."
+    },
+    {
+      "code": "M",
+      "label": "Membership Organization",
+      "description": "A membership organization."
+    },
+    {
+      "code": "T",
+      "label": "Trade Association",
+      "description": "A trade association."
+    },
+    {
+      "code": "V",
+      "label": "Cooperative",
+      "description": "A cooperative."
+    },
+    {
+      "code": "W",
+      "label": "Corporation Without Capital Stock",
+      "description": "A corporation without capital stock, such as a mutual insurer."
+    }
+  ],
+  "office": [
+    {
+      "code": "H",
+      "label": "House",
+      "description": "The U.S. House of Representatives."
+    },
+    {
+      "code": "S",
+      "label": "Senate",
+      "description": "The U.S. Senate."
+    },
+    {
+      "code": "P",
+      "label": "President",
+      "description": "President of the United States."
+    }
+  ],
+  "party": [
+    {
+      "code": "DEM",
+      "label": "Democratic",
+      "description": "The Democratic Party."
+    },
+    {
+      "code": "REP",
+      "label": "Republican",
+      "description": "The Republican Party."
+    },
+    {
+      "code": "IND",
+      "label": "Independent",
+      "description": "Filed as an independent."
+    },
+    {
+      "code": "LIB",
+      "label": "Libertarian",
+      "description": "The Libertarian Party."
+    },
+    {
+      "code": "GRE",
+      "label": "Green",
+      "description": "The Green Party."
+    },
+    {
+      "code": "DFL",
+      "label": "Democratic Farmer Labor",
+      "description": "The Democratic-Farmer-Labor Party, Minnesota's Democratic party."
+    },
+    {
+      "code": "OTH",
+      "label": "Other",
+      "description": "Another party, as filed."
+    },
+    {
+      "code": "",
+      "label": "Unknown",
+      "description": "No party stated."
+    }
+  ],
+  "state": [
+    {
+      "code": "AL",
+      "label": "Alabama",
+      "description": "Alabama."
+    },
+    {
+      "code": "AK",
+      "label": "Alaska",
+      "description": "Alaska."
+    },
+    {
+      "code": "AZ",
+      "label": "Arizona",
+      "description": "Arizona."
+    },
+    {
+      "code": "AR",
+      "label": "Arkansas",
+      "description": "Arkansas."
+    },
+    {
+      "code": "CA",
+      "label": "California",
+      "description": "California."
+    },
+    {
+      "code": "CO",
+      "label": "Colorado",
+      "description": "Colorado."
+    },
+    {
+      "code": "CT",
+      "label": "Connecticut",
+      "description": "Connecticut."
+    },
+    {
+      "code": "DE",
+      "label": "Delaware",
+      "description": "Delaware."
+    },
+    {
+      "code": "DC",
+      "label": "District Of Columbia",
+      "description": "District of Columbia."
+    },
+    {
+      "code": "FL",
+      "label": "Florida",
+      "description": "Florida."
+    },
+    {
+      "code": "GA",
+      "label": "Georgia",
+      "description": "Georgia."
+    },
+    {
+      "code": "HI",
+      "label": "Hawaii",
+      "description": "Hawaii."
+    },
+    {
+      "code": "ID",
+      "label": "Idaho",
+      "description": "Idaho."
+    },
+    {
+      "code": "IL",
+      "label": "Illinois",
+      "description": "Illinois."
+    },
+    {
+      "code": "IN",
+      "label": "Indiana",
+      "description": "Indiana."
+    },
+    {
+      "code": "IA",
+      "label": "Iowa",
+      "description": "Iowa."
+    },
+    {
+      "code": "KS",
+      "label": "Kansas",
+      "description": "Kansas."
+    },
+    {
+      "code": "KY",
+      "label": "Kentucky",
+      "description": "Kentucky."
+    },
+    {
+      "code": "LA",
+      "label": "Louisiana",
+      "description": "Louisiana."
+    },
+    {
+      "code": "ME",
+      "label": "Maine",
+      "description": "Maine."
+    },
+    {
+      "code": "MD",
+      "label": "Maryland",
+      "description": "Maryland."
+    },
+    {
+      "code": "MA",
+      "label": "Massachusetts",
+      "description": "Massachusetts."
+    },
+    {
+      "code": "MI",
+      "label": "Michigan",
+      "description": "Michigan."
+    },
+    {
+      "code": "MN",
+      "label": "Minnesota",
+      "description": "Minnesota."
+    },
+    {
+      "code": "MS",
+      "label": "Mississippi",
+      "description": "Mississippi."
+    },
+    {
+      "code": "MO",
+      "label": "Missouri",
+      "description": "Missouri."
+    },
+    {
+      "code": "MT",
+      "label": "Montana",
+      "description": "Montana."
+    },
+    {
+      "code": "NE",
+      "label": "Nebraska",
+      "description": "Nebraska."
+    },
+    {
+      "code": "NV",
+      "label": "Nevada",
+      "description": "Nevada."
+    },
+    {
+      "code": "NH",
+      "label": "New Hampshire",
+      "description": "New Hampshire."
+    },
+    {
+      "code": "NJ",
+      "label": "New Jersey",
+      "description": "New Jersey."
+    },
+    {
+      "code": "NM",
+      "label": "New Mexico",
+      "description": "New Mexico."
+    },
+    {
+      "code": "NY",
+      "label": "New York",
+      "description": "New York."
+    },
+    {
+      "code": "NC",
+      "label": "North Carolina",
+      "description": "North Carolina."
+    },
+    {
+      "code": "ND",
+      "label": "North Dakota",
+      "description": "North Dakota."
+    },
+    {
+      "code": "OH",
+      "label": "Ohio",
+      "description": "Ohio."
+    },
+    {
+      "code": "OK",
+      "label": "Oklahoma",
+      "description": "Oklahoma."
+    },
+    {
+      "code": "OR",
+      "label": "Oregon",
+      "description": "Oregon."
+    },
+    {
+      "code": "PA",
+      "label": "Pennsylvania",
+      "description": "Pennsylvania."
+    },
+    {
+      "code": "RI",
+      "label": "Rhode Island",
+      "description": "Rhode Island."
+    },
+    {
+      "code": "SC",
+      "label": "South Carolina",
+      "description": "South Carolina."
+    },
+    {
+      "code": "SD",
+      "label": "South Dakota",
+      "description": "South Dakota."
+    },
+    {
+      "code": "TN",
+      "label": "Tennessee",
+      "description": "Tennessee."
+    },
+    {
+      "code": "TX",
+      "label": "Texas",
+      "description": "Texas."
+    },
+    {
+      "code": "UT",
+      "label": "Utah",
+      "description": "Utah."
+    },
+    {
+      "code": "VT",
+      "label": "Vermont",
+      "description": "Vermont."
+    },
+    {
+      "code": "VA",
+      "label": "Virginia",
+      "description": "Virginia."
+    },
+    {
+      "code": "WA",
+      "label": "Washington",
+      "description": "Washington."
+    },
+    {
+      "code": "WV",
+      "label": "West Virginia",
+      "description": "West Virginia."
+    },
+    {
+      "code": "WI",
+      "label": "Wisconsin",
+      "description": "Wisconsin."
+    },
+    {
+      "code": "WY",
+      "label": "Wyoming",
+      "description": "Wyoming."
+    },
+    {
+      "code": "AS",
+      "label": "American Samoa",
+      "description": "American Samoa."
+    },
+    {
+      "code": "GU",
+      "label": "Guam",
+      "description": "Guam."
+    },
+    {
+      "code": "MP",
+      "label": "Northern Mariana Islands",
+      "description": "Northern Mariana Islands."
+    },
+    {
+      "code": "PR",
+      "label": "Puerto Rico",
+      "description": "Puerto Rico."
+    },
+    {
+      "code": "VI",
+      "label": "Us Virgin Islands",
+      "description": "U.S. Virgin Islands."
+    },
+    {
+      "code": "US",
+      "label": "United States",
+      "description": "A nationwide race, such as the presidency."
+    },
+    {
+      "code": "",
+      "label": "Unknown",
+      "description": "No state stated."
+    }
+  ],
+  "designation": [
+    {
+      "code": "",
+      "label": "Unknown",
+      "description": "The file does not state a designation for this linkage."
+    },
+    {
+      "code": "A",
+      "label": "Authorized",
+      "description": "Authorized by a candidate to raise and spend money on their behalf."
+    },
+    {
+      "code": "B",
+      "label": "Lobbyist Registrant PAC",
+      "description": "A PAC of a registered lobbyist or lobbying organization."
+    },
+    {
+      "code": "D",
+      "label": "Leadership PAC",
+      "description": "A leadership PAC: sponsored by a candidate or officeholder, it raises money to support others."
+    },
+    {
+      "code": "J",
+      "label": "Joint Fundraiser",
+      "description": "A joint fundraising committee, raising money for a candidate together with other committees."
+    },
+    {
+      "code": "P",
+      "label": "Principal Campaign Committee",
+      "description": "The candidate's own principal campaign committee."
+    },
+    {
+      "code": "U",
+      "label": "Unauthorized",
+      "description": "Not authorized by any candidate."
+    }
+  ],
+  "transaction_kind": [
+    {
+      "code": "24K",
+      "label": "Contribution",
+      "description": "A contribution made to a candidate's committee."
+    },
+    {
+      "code": "24E",
+      "label": "Independent Expenditure For",
+      "description": "An independent expenditure supporting a candidate."
+    },
+    {
+      "code": "24A",
+      "label": "Independent Expenditure Against",
+      "description": "An independent expenditure opposing a candidate."
+    },
+    {
+      "code": "24C",
+      "label": "Coordinated Party Expenditure",
+      "description": "A coordinated party expenditure: spent by a party committee in coordination with a candidate."
+    },
+    {
+      "code": "24Z",
+      "label": "In Kind Contribution",
+      "description": "An in-kind contribution made to a registered filer."
+    },
+    {
+      "code": "24F",
+      "label": "Communication Cost For",
+      "description": "A communication cost for a candidate, reported by a Form 7 filer."
+    },
+    {
+      "code": "24N",
+      "label": "Communication Cost Against",
+      "description": "A communication cost against a candidate, reported by a Form 7 filer."
+    }
+  ],
+  "outcome": [
+    {
+      "code": "won",
+      "label": "Won",
+      "description": "The candidate won the race."
+    },
+    {
+      "code": "",
+      "label": "Lost",
+      "description": "The candidate did not win the race."
+    },
+    {
+      "code": "not_final",
+      "label": "Not Final",
+      "description": "The race has no winner yet."
+    }
+  ]
+}

@@ -22,7 +22,7 @@ jobs:
         run: pytest
       - name: Exporters reproduce the committed data
         run: |
-          for exporter in export_sources export_committee_types export_candidates export_linkages export_money export_spotlights export_roster export_results; do
+          for exporter in export_sources export_committee_types export_candidates export_linkages export_money export_spotlights export_roster export_results export_vocabularies; do
             python3 "$exporter.py"
           done
           git diff --exit-code docs/
