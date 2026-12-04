@@ -1,4 +1,5 @@
 ---
+import PartyBadge from './PartyBadge.astro';
 import { money, number } from '../lib/format';
 
 interface PaidItem {
@@ -15,9 +16,10 @@ interface Props {
   paid: PaidItem[];
   totalCents: number;
   markedCount: number;
+  partyLabels: Record<string, string>;
 }
 
-const { paid, totalCents, markedCount } = Astro.props;
+const { paid, totalCents, markedCount, partyLabels } = Astro.props;
 
 const parts: [string, 'contributions_cents' | 'ie_for_cents'][] = [
   ['Given to campaign', 'contributions_cents'],
@@ -30,7 +32,7 @@ const parts: [string, 'contributions_cents' | 'ie_for_cents'][] = [
 {paid.map((item) => (
   <div class="paid-item">
     <div class="paid-name">
-      <span>{item.name}</span>
+      <span><PartyBadge party={item.party} label={partyLabels[item.party]} />{item.name}</span>
       <span>{money(item.paid_cents)}</span>
     </div>
     {parts.map(([label, key]) => (

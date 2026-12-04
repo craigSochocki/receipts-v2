@@ -1,0 +1,57 @@
+---
+// The party badge, as in docs/site.js PARTY_BADGES: a letter in
+// a coloured circle. Parties outside the map get no badge.
+const BADGES: Record<string, [string, string]> = {
+  DEM: ['D', 'badge-d'],
+  DFL: ['D', 'badge-d'],
+  REP: ['R', 'badge-r'],
+  IND: ['I', 'badge-i'],
+  LIB: ['L', 'badge-l'],
+  GRE: ['G', 'badge-g'],
+};
+
+interface Props {
+  party: string;
+  label?: string;
+}
+
+const { party, label } = Astro.props;
+const badge = BADGES[party];
+---
+
+{badge && (
+  <span class={`party-badge ${badge[1]}`} title={label ?? ''} aria-hidden="true">{badge[0]}</span>
+)}
+
+<style>
+  .party-badge {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 0.32rem;
+    transform: translateY(-1px);
+  }
+  .badge-d {
+    background: #3d5a80;
+  }
+  .badge-r {
+    background: #b23a48;
+  }
+  .badge-i {
+    background: #6b7280;
+  }
+  .badge-l {
+    background: #e3b505;
+    color: #1a1a1a;
+  }
+  .badge-g {
+    background: #2e8540;
+  }
+</style>
