@@ -83,6 +83,36 @@ const { title, description, url } = Astro.props;
       #money :is(th, td):nth-child(3) {
         text-align: right;
       }
+      .party-badge {
+        display: inline-flex;
+        vertical-align: middle;
+        align-items: center;
+        justify-content: center;
+        width: 1.3rem;
+        height: 1.3rem;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-right: 0.32rem;
+        transform: translateY(-1px);
+      }
+      .badge-d {
+        background: #3d5a80;
+      }
+      .badge-r {
+        background: #b23a48;
+      }
+      .badge-i {
+        background: #6b7280;
+      }
+      .badge-l {
+        background: #e3b505;
+        color: #1a1a1a;
+      }
+      .badge-g {
+        background: #2e8540;
+      }
       .pill {
         display: inline-block;
         padding: 0.12rem 0.55rem;
