@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { money, number } from './format';
+
+describe('number', () => {
+  it('groups thousands', () => {
+    expect(number(4466)).toBe('4,466');
+    expect(number(252775)).toBe('252,775');
+  });
+
+  it('leaves small counts plain', () => {
+    expect(number(662)).toBe('662');
+    expect(number(0)).toBe('0');
+  });
+});
+
+describe('money', () => {
+  it('prints whole dollars with no cents', () => {
+    expect(money(0)).toBe('$0');
+    expect(money(100)).toBe('$1');
+    expect(money(7856387600)).toBe('$78,563,876');
+    expect(money(98700224600)).toBe('$987,002,246');
+  });
+
+  it('prints fractional dollars with two decimals', () => {
+    expect(money(150)).toBe('$1.50');
+    expect(money(99)).toBe('$0.99');
+    expect(money(5)).toBe('$0.05');
+    expect(money(123456789)).toBe('$1,234,567.89');
+  });
+
+  it('puts the minus sign before the dollar sign', () => {
+    expect(money(-100)).toBe('-$1');
+    expect(money(-250)).toBe('-$2.50');
+  });
+
+  it('never abbreviates, however large', () => {
+    expect(money(100000000000)).toBe('$1,000,000,000');
+  });
+});
