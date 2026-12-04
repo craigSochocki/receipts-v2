@@ -12,6 +12,15 @@ back to a digest in chat.
 Status: built on the matcher branch and merged to master
 on Dec 4, 2026. The live join is the matcher's.
 
+Audit, Dec 4, 2026: the 60 judgment matches (47 overrides,
+13 scored under 1.0) were checked against witnesses outside
+the two name lists. 56 are attested by the candidate's own
+principal committee name, an FEC field the matcher never
+reads; the other 4 are listed in their races by Wikipedia,
+two with vote counts identical to the pin. None was
+contradicted. The certified reconciliation remains the
+FEC's Federal Elections 2026, expected summer 2027.
+
 ## Shape
 
 `results/matcher.py` holds pure functions: Results grouped by
