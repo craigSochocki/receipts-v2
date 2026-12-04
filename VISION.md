@@ -77,6 +77,35 @@ really well before doing more.
   Only then does the site move to v2, and only then does layer 2
   start.
 
+## When we reassess
+
+The site is a walking skeleton: hand-written pages, no build
+step, data as JSON files the pages fetch. That holds until a
+named wall, not until it feels old. The walls, in the order
+they arrive:
+
+- **A second cycle.** 2028 candidates file during 2027, and
+  the exporters and pages assume one cycle throughout. A
+  second cycle forces cycle-scoped data and a way to move
+  between cycles.
+- **Layer 2's volume.** Roll-call votes run to roughly half a
+  million positions per Congress. No fetch-and-render table
+  survives that; layer 2's site side chooses pre-rendered
+  pages or an API before it is built.
+- **Pages per thing.** A voter guide means a page per person
+  and per race. Hand-written pages cannot produce thousands;
+  that wall ends the no-build-step principle.
+- **Per-visitor or live features.** Ballot lookup, saved
+  candidates, alerts, election-night updates. Each needs a
+  server or a service; the export-and-commit pipeline is the
+  wrong shape for live data.
+
+The data layer does not fall at any of these walls: pins,
+translation, and the key map are what the next presentation
+layer gets built on. The principles tied to the site (no
+build step, static JSON, GitHub Pages) are reassessed when
+their wall arrives, not before.
+
 ## Out of scope for now
 
 New layers, user accounts, a social bot, paid hosting, state and
