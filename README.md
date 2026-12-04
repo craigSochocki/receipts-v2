@@ -20,7 +20,8 @@ United Democracy Project, and corporate PAC money marked per
 candidate; the roster sorts by any column, pages 100
 candidates at a time, and filters by search, party, state, or
 marked money; the data sources and the committee type and
-designation tables live on their own page, docs/data.html. The pages fill their tables from JSON
+designation tables live on their own page, docs/data.html, and
+a methodology page defines the columns and marks. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
 the front and candidates pages collapse from their headings.
 
