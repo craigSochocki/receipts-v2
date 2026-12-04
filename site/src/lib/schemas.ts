@@ -87,3 +87,31 @@ const officeCount = z.object({
 
 export const candidatesSchema = z.array(officeCount);
 export type Candidates = z.infer<typeof candidatesSchema>;
+
+export const sourcesSchema = z.array(
+  z.object({
+    source: z.string(),
+    url: z.string(),
+    rows: count,
+    updated: z.string(),
+  }),
+);
+export type Sources = z.infer<typeof sourcesSchema>;
+
+export const committeeTypesSchema = z.array(
+  z.object({
+    type: z.string(),
+    description: z.string(),
+    committees: count,
+  }),
+);
+export type CommitteeTypes = z.infer<typeof committeeTypesSchema>;
+
+export const linkagesSchema = z.array(
+  z.object({
+    designation: z.string(),
+    description: z.string(),
+    linkages: count,
+  }),
+);
+export type Linkages = z.infer<typeof linkagesSchema>;
