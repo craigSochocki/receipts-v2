@@ -51,6 +51,9 @@ MATCH_OVERRIDES: dict[tuple[str, str], str] = {
     # New Jersey 1st District: approved by Craig on the review queue, Dec 4, 2026;
     # moved from the "Not A. Norcross" row so his own ballot row carries the match.
     ("NJ-01", "Donald Norcross"): "H4NJ01084",
+    # Pennsylvania 16th District: staged for score below threshold; the filing is under
+    # his legal name, George J Kelly Jr. Approved by Craig on the review queue, Dec 4, 2026.
+    ("PA-16", "Mike Kelly"): "H0PA03271",
     # New Jersey 2nd District: staged for party disagreement; approved by Craig on the review queue, Dec 4, 2026.
     ("NJ-02", "Tim Alexander"): "H6NJ02244",
     # New Jersey 8th District: staged for score below threshold; approved by Craig on the review queue, Dec 4, 2026.

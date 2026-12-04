@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,223 of 1,808 ballot rows: 750 exact, 427 scored, 46 by override.
-Staged for review: 4. Unmatched: 581.
+Matched 1,224 of 1,808 ballot rows: 750 exact, 427 scored, 47 by override.
+Staged for review: 3. Unmatched: 581.
 
 ## Scored matches
 
@@ -446,7 +446,6 @@ waits. Approving one adds it to results/match_overrides.py.
 
 - Not A. Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 0.222 · margin — · parties agree · score below threshold
 - Tessa Tabor → Richard Jerome Tabor Sr. (S6NJ00420, New Jersey Senate) · score 0.167 · margin — · parties agree · score below threshold
-- Mike Kelly → George J Kelly Jr. (H0PA03271, Pennsylvania 16th District) · score 0.154 · margin — · parties agree · score below threshold
 - Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 0.000 · margin — · parties agree · score below threshold
 
 ## Unmatched ballot rows

@@ -63,16 +63,16 @@
   ],
   "marked": {
     "count": 662,
-    "on_ballot": 484,
-    "won": 384
+    "on_ballot": 485,
+    "won": 385
   },
   "join": {
     "ballot_rows": 1808,
-    "matched": 1223,
-    "override": 46,
+    "matched": 1224,
+    "override": 47,
     "exact": 750,
     "scored": 427,
-    "staged": 4,
+    "staged": 3,
     "unmatched": 581
   },
   "preview": [
