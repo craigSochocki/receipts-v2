@@ -95,54 +95,9 @@ layers.
 
 ![The data model](assets/data-model.svg)
 
-<!--
-The diagram above is rendered from the Mermaid source below.
-When the model changes, update the source and re-render:
-mmdc -i diagram.mmd -o assets/data-model.svg -b white
-
-```mermaid
-flowchart LR
-    subgraph FEC["FEC filings"]
-        Committee["Committee<br/>key: CommitteeId"]
-        Candidacy["Candidacy<br/>key: CandidateId<br/>person_id points to Person"]
-        Linkage["Linkage<br/>CandidateId + CommitteeId"]
-        Transaction["Transaction<br/>key: sub_id"]
-        Money["CandidateMoney<br/>derived at export"]
-    end
-    subgraph ELX["Elections"]
-        Election["Election<br/>cycle, stage, date,<br/>level, jurisdiction"]
-        Race["Race<br/>key: (election, race_id)"]
-        Result["Result<br/>a candidacy's finish in a race"]
-    end
-    subgraph PPL["People and Congress"]
-        Person["Person<br/>key: PersonId, opaque<br/>Bioguide, GovTrack, OpenSecrets"]
-        Member["Member<br/>a Person's term in office"]
-        RollCall["Roll call<br/>key: congress + chamber + number"]
-        Vote["Vote<br/>a Member's position on a roll call"]
-        Bill["Bill<br/>key: congress + type + number"]
-    end
-
-    Committee --- Linkage
-    Candidacy --- Linkage
-    Committee -->|files| Transaction
-    Transaction -->|names| Candidacy
-    Transaction -->|sums into| Money
-    Money -->|about| Candidacy
-    Candidacy -->|person_id| Person
-    Election -->|contains| Race
-    Race -->|finishes in| Result
-    Candidacy -.->|the matcher joins| Result
-    Person -->|serves as| Member
-    Member --> Vote
-    RollCall --> Vote
-    Bill -->|sponsor, by Bioguide| Person
-
-    classDef designed stroke-dasharray: 6 4
-    class Election,Person designed
-    classDef future stroke-dasharray: 2 3
-    class Member,RollCall,Vote,Bill future
-```
--->
+The diagram is rendered from [assets/data-model.mmd](assets/data-model.mmd).
+When the model changes, update that source and re-render:
+`mmdc -i assets/data-model.mmd -o assets/data-model.svg -b white`
 
 ## Keys
 
