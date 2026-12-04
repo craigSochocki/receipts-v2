@@ -9,21 +9,16 @@ how it gets built. Read it first.
 
 ## Status
 
-The site is live at https://craigsochocki.github.io/receipts-v2/ :
+The site is live at https://receipts-v2.pages.dev :
 a receipt front page (the five most paid off candidates of the
 2026 cycle, itemized), a candidates page (spotlights and the
 full roster, each candidate marked for AIPAC, United Democracy
 Project, and corporate PAC money), a results page (the paid-off
 five graded against the general election and the Michigan
 primary, and the Senate winners), a data sources page, and a
-methodology page. The pages fill from JSON files in docs/,
-exported from the pinned data.
-
-A second build of the whole site, in Astro under site/,
-deploys to https://receipts-v2.pages.dev on every push to
-master: all five pages are ported, per MIGRATION.md. The
-GitHub Pages site above stays canonical until cutover, the
-migration's remaining phase.
+methodology page. The site is built with Astro under site/
+from JSON files in docs/, exported from the pinned data, and
+deploys on every push to master.
 
 The 2026 pins live under data/fec/2026/ (the committee master,
 the candidate master, the candidate-committee linkage, and

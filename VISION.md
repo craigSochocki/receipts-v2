@@ -111,7 +111,9 @@ now, ahead of its arrival, because interactive visualizations
 are part of the destination. The site migrates to Astro with
 React islands on Cloudflare Pages; the plan is MIGRATION.md.
 The no-build-step principle is retired by that decision, on
-this wall, as this section provides.
+this wall, as this section provides. Cutover completed the
+same day: receipts-v2.pages.dev is the site, and the vanilla
+pages it replaced are retired.
 
 ## Out of scope for now
 

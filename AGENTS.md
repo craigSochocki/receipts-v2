@@ -5,11 +5,6 @@ principles, and how it gets built. These are the working rules.
 
 - **One change per commit**, named for what it does. A pull request
   is small enough to review in minutes. If it grows, split it.
-- **Asset stamps.** The pages load style.css and site.js through a
-  `?v=` stamp, because the host caches each file separately and a
-  new page paired with a cached old script breaks. When a commit
-  changes either file, bump the stamp in all five pages in the
-  same commit.
 - **Docs move with the code.** If a commit changes what exists or
   what the project can do, the same commit updates the docs that
   describe it, README status first. A commit that leaves the docs

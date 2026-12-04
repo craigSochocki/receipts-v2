@@ -52,7 +52,7 @@ untouched by every phase below.
    pages and the asset-stamp rule retire, README and VISION
    update in the same commit. Until this phase the live site is
    untouched, and cutover is a hosting switch that can flip
-   back.
+   back. (Done Dec 4, 2026.)
 
 ## Rules for the migration itself
 
