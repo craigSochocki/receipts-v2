@@ -9,6 +9,9 @@ if the review workflow below proves to be more machinery
 than it is worth, the branch is abandoned and review falls
 back to a digest in chat.
 
+Status: steps 1 to 3 of the build order landed on this
+branch on Dec 4, 2026. Step 4, the review workflow, remains.
+
 ## Shape
 
 `results/matcher.py` holds pure functions: Results grouped by

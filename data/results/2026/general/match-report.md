@@ -1,0 +1,714 @@
+# Match report: 2026 general results
+
+The join between the pinned general results and the roster, as the
+matcher currently stands. MATCHER.md is the design.
+
+Matched 1,065 of 1,808 ballot rows: 750 exact, 315 scored, 0 by override.
+Staged for review: 162. Unmatched: 581.
+
+## Scored matches
+
+Every match the scorer made, weakest first, so the least certain
+matches are the easiest to audit.
+
+- 0.889 · André Carson → Andre Carson (H8IN07184, Indiana 7th District)
+- 0.889 · Pete Lynch → Peter Shaw Keller Lynch (H6KY06242, Kentucky 6th District)
+- 0.889 · Pete Stauber → Peter Allen Stauber (H8MN08043, Minnesota 8th District)
+- 1.000 · Aaron Bean → Aaron P. Bean (H2FL04211, Florida 4th District)
+- 1.000 · Abraham “Abe” Hamadeh → Abraham Hamadeh (H4AZ08108, Arizona 8th District)
+- 1.000 · Adam Gray → Adam C. Gray (H2CA13115, California 13th District)
+- 1.000 · Afzal “Bobby” Khan → Afzal Khan (H6NV01315, Nevada 1st District)
+- 1.000 · Alan B. Bond → Alan Bond (H6NJ11328, New Jersey 11th District)
+- 1.000 · Alani Bankhead → Alani Ines Bankhead (S6MT00253, Montana Senate)
+- 1.000 · Alexander Cooke → Alexander R Cooke (H6FL21109, Florida 21st District)
+- 1.000 · Alma S. Adams → Alma Shealey Adams (H4NC12100, North Carolina 12th District)
+- 1.000 · Amanda Green → Amanda Marie Green (H6FL02299, Florida 2nd District)
+- 1.000 · Amanda N. Pusczek → Amanda Noelle Pusczek (H6AL05228, Alabama 4th District)
+- 1.000 · Amy Chai → Amy Fogelstrom Chai (H2CT03102, Connecticut 1st District)
+- 1.000 · Andre Easton → Andre Clement Easton (H6NY15167, New York 15th District)
+- 1.000 · Andrea L. Kirby → Andrea Kirby (H8MI09142, Michigan 10th District)
+- 1.000 · Andrea Townsend → Andrea Thom Townsend (H4OR05379, Oregon 5th District)
+- 1.000 · Andrew J. Koontz → Andrew Koontz (H6TN06288, Tennessee 7th District)
+- 1.000 · Andrew Rice → Andrew James Rice (H6CT03194, Connecticut 3rd District)
+- 1.000 · Andrew Sneed → Andrew Rankin Guyton Sneed (H6AL05244, Alabama 5th District)
+- 1.000 · Angela “heli” Rodriguez Prilliman → Angela Rodriguez Prilliman (H6TX12169, Texas 12th District)
+- 1.000 · Ann Wagner → Ann L. Wagner (H2MO02102, Missouri 2nd District)
+- 1.000 · Anthony Constantino → Anthony Thomas Constantino (H6NY21157, New York 21st District)
+- 1.000 · Anthony Holliman → Anthony John Holliman (S6OH00437, Ohio Senate)
+- 1.000 · Arthur G. Purves → Arthur Grahame Purves (H6VA11249, Virginia 11th District)
+- 1.000 · Ashley A. Banks → Ashley Banks (H6IL02371, Illinois 2nd District)
+- 1.000 · August Pfluger → August Lee Pfluger II (H0TX11230, Texas 11th District)
+- 1.000 · Avery Ayers → Avery L Ayers (S4TX00441, Texas Senate)
+- 1.000 · Ayanna S. Pressley → Ayanna Pressley (H8MA07032, Massachusetts 7th District)
+- 1.000 · Ayden Scott → Ayden Tate Scott (H6UT03216, Utah 3rd District)
+- 1.000 · Barbara J Kahl → Barbara J Dvm Kahl (H6OR01308, Oregon 1st District)
+- 1.000 · Becky Kelly Stille → Becky Lynn Stille (H6NE03180, Nebraska 3rd District)
+- 1.000 · Bennie Thompson → Bennie G. Thompson (H4MS02068, Mississippi 2nd District)
+- 1.000 · Bernadette Greene-Placentia → Bernadette Greene Placentia (H4AZ08082, Arizona 8th District)
+- 1.000 · Bert Mizusawa → Bert K Mizusawa (S8VA00321, Virginia Senate)
+- 1.000 · Beth A. Macy → Beth Macy (H6VA06173, Virginia 6th District)
+- 1.000 · Blake D. Moore → Blake Moore (H0UT01205, Utah 2nd District)
+- 1.000 · Bradford “brad” Hall → Bradford Winston Hall (S6TX00636, Texas Senate)
+- 1.000 · Brendan Boyle → Brendan F Boyle (H4PA13199, Pennsylvania 2nd District)
+- 1.000 · Brendan J. Gomez → Brendan Joseph Gomez (H4ID01149, Idaho 1st District)
+- 1.000 · Brian A. Shaver → Brian Alan Shaver (H6OH05154, Ohio 5th District)
+- 1.000 · Brian Burley → Brian J Burley (H0CA48172, California 42nd District)
+- 1.000 · Brian J Miller → Brian James Miller (H6MT02150, Montana 2nd District)
+- 1.000 · Brian L Bengs → Brian Bengs (S6SD01117, South Dakota Senate)
+- 1.000 · Brian Lambert → Brian Keith Lambert (H6FL14245, Florida 14th District)
+- 1.000 · Brittany Pettersen → Brittany Louise Pettersen (H8CO07045, Colorado 7th District)
+- 1.000 · Bryan Steil → Bryan George Steil (H8WI01156, Wisconsin 1st District)
+- 1.000 · Caitlin Rourk → Caitlin McClay Rourk (H6TX31102, Texas 10th District)
+- 1.000 · Carlos De La Cruz → Carlos De La Cruz Jr. (H6TX35087, Texas 35th District)
+- 1.000 · Carol Miller → Carol Devine Miller (H8WV03097, West Virginia 1st District)
+- 1.000 · Catherine Barcel “Barcy” Whitson → Catherine Barcel Barcy Whitson (S6TN00414, Tennessee Senate)
+- 1.000 · Charlotte Magoon → Charlotte Irene Magoon (H6MI02265, Michigan 2nd District)
+- 1.000 · Chellie Pingree → Chellie M Pingree (H8ME01120, Maine 1st District)
+- 1.000 · Chelsey Hockett → Chelsey Alexandra Hockett (H6TX05189, Texas 5th District)
+- 1.000 · Chris Royal → Chris B. Royal (H0TX34059, Texas 34th District)
+- 1.000 · Christian Dashaun Menefee → Christian Menefee (H6TX18232, Texas 18th District)
+- 1.000 · Christian Vukasovich → Christian A Vukasovich (H6MI05227, Michigan 5th District)
+- 1.000 · Christopher B. Monday → Christopher Brian Monday (H6TN06189, Tennessee 6th District)
+- 1.000 · Christopher Campbell → Christopher Todd Campbell (S6KY00377, Kentucky Senate)
+- 1.000 · Christopher Dennison → Christopher Allen Dennison (H6FL07249, Florida 7th District)
+- 1.000 · Christopher Lancia → Christopher John Lancia (H6CT03178, Connecticut 3rd District)
+- 1.000 · Christopher Mitchell → Christopher Douglas Mitchell (H4CO05071, Colorado 5th District)
+- 1.000 · Claire Reynolds → Claire Anne Reynolds (H6TX11112, Texas 11th District)
+- 1.000 · Clay Higgins → Clay Captain Higgins (H6LA03148, Louisiana 3rd District)
+- 1.000 · Clyde Jones → Clyde W Jones Jr. (H6AL01094, Alabama 1st District)
+- 1.000 · Clyde Shabazz → Clyde K Shabazz (H8MI14084, Michigan 6th District)
+- 1.000 · Cody Whipple → Cody K Whipple (H6NV04111, Nevada 4th District)
+- 1.000 · Conrad Cable → Conrad Roberts Cable (H6LA04187, Louisiana 4th District)
+- 1.000 · Cooke C. Harvey → Cooke Costa Harvey (H6VA05241, Virginia 5th District)
+- 1.000 · Cory Booker → Cory A. Booker (S4NJ00185, New Jersey Senate)
+- 1.000 · Dale W. Strong → Dale Whitney Strong (H2AL05102, Alabama 5th District)
+- 1.000 · Dan Barrios → Dan F. Barrios (H6TX32217, Texas 32nd District)
+- 1.000 · Daniel Cottam → Daniel R. Cottam (H4UT01165, Utah 2nd District)
+- 1.000 · Daniel Francis Butierez Sr. → Daniel Butierez (H4AZ07134, Arizona 7th District)
+- 1.000 · Daniel J. Sullivan Jr. → Daniel J Sullivan (S6AK00326, Alaska Senate)
+- 1.000 · Daniel K. Biss → Daniel Biss (H6IL09228, Illinois 9th District)
+- 1.000 · Danielle “Dani” Sterbinsky → Danielle Sterbinsky (H6AZ09085, Arizona 9th District)
+- 1.000 · Darden Copeland → Darden Hunter Copeland (H6TN07286, Tennessee 7th District)
+- 1.000 · Darin LaHood → Darin McKay Lahood (H6IL18088, Illinois 16th District)
+- 1.000 · David J. Else → David Else (H0NE03217, Nebraska 3rd District)
+- 1.000 · David J. Taylor → David Taylor (H4OH02248, Ohio 2nd District)
+- 1.000 · David Redkey → David Wayne Redkey (H6AZ01322, Arizona 3rd District)
+- 1.000 · David Russ → David Honorable Russ (H2OR01240, Oregon 6th District)
+- 1.000 · DeVelle L. Jackson → Develle Lavaughn Jackson (H6MN05373, Minnesota 5th District)
+- 1.000 · Deborah K. Ross → Deborah Ross (H0NC02125, North Carolina 2nd District)
+- 1.000 · Dennis Clark → Dennis Jeffrey Clark (H0TN09111, Tennessee 9th District)
+- 1.000 · Dennis Mahoney → Dennis Joseph Mahoney (H6PA03369, Pennsylvania 3rd District)
+- 1.000 · Derrick Van Orden → Derrick F. Van Orden (H0WI03175, Wisconsin 3rd District)
+- 1.000 · Dione Sims → Dione Michelle Sims (H6TX25237, Texas 25th District)
+- 1.000 · Don Leonard → Don Ralph Leonard (H6OH15112, Ohio 15th District)
+- 1.000 · Donald Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District)
+- 1.000 · Donald S. Beyer, Jr. → Donald Sternoff Beyer Jr. (H4VA08224, Virginia 8th District)
+- 1.000 · Douglas P. Marsh → Douglas Philip Marsh (S4MI00512, Michigan Senate)
+- 1.000 · Dwayne L. Romero → Dwayne Romero (H6CO03253, Colorado 3rd District)
+- 1.000 · Edward J. Markey → Edward Markey (S4MA00028, Massachusetts Senate)
+- 1.000 · Edwin H. Feller → Edwin Harold Feller (H6WA02228, Washington 2nd District)
+- 1.000 · Elaine G. Luria → Elaine Luria (H6VA02198, Virginia 2nd District)
+- 1.000 · Elizabeth Anne Fitzgibbon → Elizabeth Fitzgibbon (H6WI06241, Wisconsin 6th District)
+- 1.000 · Elizabeth Kirtley → Elizabeth Ann Kirtley (H6OH06244, Ohio 6th District)
+- 1.000 · Emanuel Cleaver → Emanuel Cleaver II (H4MO05234, Missouri 5th District)
+- 1.000 · Eric Ching → Eric J Ching (H2CA39151, California 31st District)
+- 1.000 · Ethan Baker → Ethan D Baker (H6MI11290, Michigan 11th District)
+- 1.000 · Eugene F. Douglass → Eugene Farley Douglass (H4NC02135, North Carolina 2nd District)
+- 1.000 · Everett Jackson → Everett Honorable Jackson (H6TX30211, Texas 30th District)
+- 1.000 · Everett Wess → Everett W Wess (S6AL00518, Alabama Senate)
+- 1.000 · Frank Lucas → Frank D. Lucas (H4OK06056, Oklahoma 3rd District)
+- 1.000 · Frank Pallone → Frank Pallone Jr. (H8NJ03073, New Jersey 6th District)
+- 1.000 · Frederick D. Haynes III → Frederick Haynes III (H6TX30245, Texas 30th District)
+- 1.000 · Gabriel Amo → Gabriel F Amo (H4RI01265, Rhode Island 1st District)
+- 1.000 · Gary Lyndon Dye → Gary Dye (S0OR00378, Oregon Senate)
+- 1.000 · Geral D. “Bishop” Staten → Geral Defrance Staten (H6VA02222, Virginia 2nd District)
+- 1.000 · Glenn F. Ivey → Glenn Frederick Ivey (H2MD04232, Maryland 4th District)
+- 1.000 · Glenn Grothman → Glenn S. Grothman (H4WI06048, Wisconsin 6th District)
+- 1.000 · Gordon Heslop → Gordon Brian Heslop (H6LA04229, Louisiana 4th District)
+- 1.000 · Gregory Meeks → Gregory W. Meeks (H8NY06048, New York 5th District)
+- 1.000 · Gus Bilirakis → Gus M Bilirakis (H6FL09070, Florida 12th District)
+- 1.000 · Gwen Moore → Gwen S Moore (H4WI04183, Wisconsin 4th District)
+- 1.000 · Henry Cuellar → Henry R. Cuellar (H2TX23082, Texas 28th District)
+- 1.000 · Henry “Hank” Johnson Jr. → Henry C. 'Hank' Johnson (H6GA04129, Georgia 4th District)
+- 1.000 · Jacqui Irwin → Jacqui V Irwin (H6CA26266, California 26th District)
+- 1.000 · James A. Johnson → James Andrew Johnson (H6TN05447, Tennessee 5th District)
+- 1.000 · James Byrd → James Willard Byrd (S6WY00217, Wyoming Senate)
+- 1.000 · James C. “Jim” McDermott → Jim C McDermott (H2AK00143, Alaska at-large District)
+- 1.000 · James E Jim Clyburn → James E Clyburn (H2SC02042, South Carolina 6th District)
+- 1.000 · James Hooper → James D Hooper (H2MI12198, Michigan 12th District)
+- 1.000 · James M Sceniak → James Michael Sceniak (H4IN06219, Indiana 7th District)
+- 1.000 · James Marter → James Thomas Marter (H8IL16153, Illinois 14th District)
+- 1.000 · James R. Walkinshaw → James Walkinshaw (H6VA11066, Virginia 11th District)
+- 1.000 · James “Jim” Kingston → James Morris Kingston (H6GA01109, Georgia 1st District)
+- 1.000 · James “Rus” Russell, III → James Richard Russell III (H6AR04084, Arkansas 4th District)
+- 1.000 · Janelle S Bynum → Janelle Bynum (H4OR05304, Oregon 5th District)
+- 1.000 · Jason Smith → Jason T Smith (H4MO08162, Missouri 8th District)
+- 1.000 · Jeffrey Hulum → Jeffrey Hulum III (H6MS04242, Mississippi 4th District)
+- 1.000 · Jeffrey Walter → Jeffrey D Walter (H6IL11166, Illinois 11th District)
+- 1.000 · Jennifer Capps Balkcom → Jennifer Balkcom (H6NC11321, North Carolina 11th District)
+- 1.000 · Jennifer L. McClellan → Jennifer McClellan (H4VA04066, Virginia 4th District)
+- 1.000 · Jennifer Moore → Jennifer E Moore (H6NY10218, New York 10th District)
+- 1.000 · Jennifer Todd → Jennifer Ann Todd (H6IL15092, Illinois 15th District)
+- 1.000 · Jenny Le Roux → Jenny Rae Le Roux (H6CA47114, California 47th District)
+- 1.000 · Jerrad Christian → Jerrad Shane Christian (H4OH12080, Ohio 12th District)
+- 1.000 · Jerry Carl → Jerry Lee Carl Jr. (H0AL01055, Alabama 1st District)
+- 1.000 · Jesse West → Jesse Keegan West (H6UT01251, Utah 1st District)
+- 1.000 · Jessica Killin → Jessica Willow Killin (H6CO05324, Colorado 5th District)
+- 1.000 · Jill N. Tokuda → Jill Naomi Tokuda (H2HI02581, Hawaii 2nd District)
+- 1.000 · Jimmy Patronis → Jimmy Patronis Jr. (H6FL01390, Florida 1st District)
+- 1.000 · Joan E. “Andrews” Bell → Joan E. Bell (H6VA04137, Virginia 4th District)
+- 1.000 · Joe Wilson → Joe The Wilson (H2SC02059, South Carolina 2nd District)
+- 1.000 · John Carter → John R Carter (H2TX31044, Texas 31st District)
+- 1.000 · John Croisant → John Thomas Croisant (H6OK01201, Oklahoma 1st District)
+- 1.000 · John Day → John David Day (H6LA03205, Louisiana 3rd District)
+- 1.000 · John Hickenlooper → John W. Hickenlooper (S0CO00575, Colorado Senate)
+- 1.000 · John Mannion → John W Mannion (H4NY22085, New York 22nd District)
+- 1.000 · John “Bongo” Salvesen → John O Salvesen (H4GA05063, Georgia 5th District)
+- 1.000 · John “Johnny O” Olszewski, Jr. → John Anthony Olszewski Jr. (H4MD02232, Maryland 2nd District)
+- 1.000 · Johnny C. Garcia → Johnny Garcia (H6TX35095, Texas 35th District)
+- 1.000 · Jonathan Nez → Jonathan Michael Nez (H4AZ02184, Arizona 2nd District)
+- 1.000 · Jordan S. Conley → Jordan Conley (H6HI01394, Hawaii 1st District)
+- 1.000 · Joseph Morelle → Joseph D Morelle (H8NY25105, New York 25th District)
+- 1.000 · Joseph “dr. Joe” Arminio → Joseph Joe Arminio (H6DE01121, Delaware at-large District)
+- 1.000 · Joshua D. Kolasinski → Joshua Kolasinski (H6OH04181, Ohio 4th District)
+- 1.000 · Joshua E. Ertle → Joshua Ertle (H6VA07346, Virginia 7th District)
+- 1.000 · Joy A. Powers → Joy Powers (H6VA09136, Virginia 9th District)
+- 1.000 · Juan Vargas → Juan C. Vargas (H2CA50026, California 52nd District)
+- 1.000 · Justin Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate)
+- 1.000 · Justin Pearson → Justin J. Pearson (H6TN09449, Tennessee 9th District)
+- 1.000 · Katherine M. Clark → Katherine Clark (H4MA05084, Massachusetts 5th District)
+- 1.000 · Kaylee Peterson → Kaylee Jade Peterson (H2ID01192, Idaho 1st District)
+- 1.000 · Keith Self → Keith Alan Self (H2TX00064, Texas 3rd District)
+- 1.000 · Kellie Keenan → Kellie Eleanor Keenan (H6RI01153, Rhode Island 1st District)
+- 1.000 · Kelly Morrison → Kelly Louise Morrison (H4MN03118, Minnesota 3rd District)
+- 1.000 · Kelly Thompson → Kelly Elizabeth Thompson (H6IN03294, Indiana 3rd District)
+- 1.000 · Kent S. Udell → Kent Udell (H6UT03182, Utah 3rd District)
+- 1.000 · Kevin Burge → Kevin Beryl Burge (H6TX24172, Texas 24th District)
+- 1.000 · Kevin E. Martin → Kevin Eugene Martin (H6GA06181, Georgia 6th District)
+- 1.000 · Kevin Lincoln → Kevin J Lincoln II (H4CA09093, California 13th District)
+- 1.000 · Kristin Hook → Kristin A Hook (H4TX21108, Texas 21st District)
+- 1.000 · La Shawn Ford → La Shawn K Ford (H6IL07354, Illinois 7th District)
+- 1.000 · LaShonda Holloway → Lashonda J Holloway (H6FL05193, Florida 4th District)
+- 1.000 · Larry Marker → Larry E Marker (S6NM01186, New Mexico Senate)
+- 1.000 · Leela Gray → Leela J Gray (H6FL13312, Florida 13th District)
+- 1.000 · Lindsay “Rubia” Garcia → Lindsay Garcia (H6LA05309, Louisiana 6th District)
+- 1.000 · Lloyd Smucker → Lloyd K. Smucker (H6PA16320, Pennsylvania 11th District)
+- 1.000 · Lois Frankel → Lois J. Frankel (H2FL14053, Florida 23rd District)
+- 1.000 · Lori Loureiro Trahan → Lori Trahan (H8MA03106, Massachusetts 3rd District)
+- 1.000 · Lydia Christensen → Lydia Lynn Christensen (S6MI00442, Michigan Senate)
+- 1.000 · Makiba A. Gaines → Makiba Gaines (H6VA02248, Virginia 3rd District)
+- 1.000 · Manual “Jomo” Williams → Jomo Williams (H6NY13303, New York 13th District)
+- 1.000 · Marc Joseph Sosnowski → Marc Sosnowski (H0MI14214, Michigan 12th District)
+- 1.000 · Marcy Kaptur → Marcy M.c. Kaptur (H2OH09031, Ohio 9th District)
+- 1.000 · Mariannette Miller-Meeks → Mariannette Jane Miller-Meeks (H8IA02043, Iowa 1st District)
+- 1.000 · Mark R. Warner → Mark Robert Warner (S6VA00093, Virginia Senate)
+- 1.000 · Mark Teixeira → Mark Charles Teixeira (H6TX21301, Texas 21st District)
+- 1.000 · Mark “Marky Jr” Elworth → Mark Elworth (H4CO03340, Colorado 5th District)
+- 1.000 · Martha Fierro → Martha Elena Fierro (H6TX29122, Texas 29th District)
+- 1.000 · Martin Zamora → Martin R Zamora (H6NM03083, New Mexico 3rd District)
+- 1.000 · Mary Allen → Mary Theresa Allen (H6IN08293, Indiana 8th District)
+- 1.000 · Matthew Arndt → Matthew John Arndt (H6WI06274, Wisconsin 6th District)
+- 1.000 · Maxine E Dexter → Maxine Dexter (H4OR03192, Oregon 3rd District)
+- 1.000 · Maxwell Frost → Maxwell Alejandro Frost (H2FL10259, Florida 10th District)
+- 1.000 · Melissa Bean → Melissa Luburich Bean (H6IL08329, Illinois 8th District)
+- 1.000 · Melissa McDonough → Melissa A McDonough (H4TX38011, Texas 38th District)
+- 1.000 · Melissa Strange → Melissa Claire Strange (H6KY04189, Kentucky 4th District)
+- 1.000 · Micah Lasher → Micah Charles Lasher (H6NY12172, New York 12th District)
+- 1.000 · Micah Quinney Jones → Micah Q. Jones (H6MA06202, Massachusetts 6th District)
+- 1.000 · Michael A. Rulli → Michael Rulli (H4OH06165, Ohio 6th District)
+- 1.000 · Michael Baumgartner → Michael James Baumgartner (H4WA05234, Washington 5th District)
+- 1.000 · Michael Bouchard Jr. → Michael Bouchard (H6MI10359, Michigan 10th District)
+- 1.000 · Michael Chiaradio → Michael Alexis Chiaradio (H6MS03228, Mississippi 3rd District)
+- 1.000 · Michael Dublin → Michael Louis Dublin Jr. (S6NC00563, North Carolina Senate)
+- 1.000 · Michael Echols → Michael Charles Echols (H6LA05242, Louisiana 5th District)
+- 1.000 · Michael Guest → Michael Patrick Guest (H8MS03125, Mississippi 3rd District)
+- 1.000 · Michael J. Quirk → Michael Quirk (H6FL17081, Florida 17th District)
+- 1.000 · Michael McGuire → Michael Patrick McGuire (H6NJ03184, New Jersey 3rd District)
+- 1.000 · Michael Mebruer → Michael Edward Mebruer (H6LA05259, Louisiana 6th District)
+- 1.000 · Michael Ted Goldstein → Michael Goldstein (H6CT04143, Connecticut 4th District)
+- 1.000 · Michael “dr. Mike” Katz → Michael S Katz (S6DE00206, Delaware Senate)
+- 1.000 · Misti Cordell → Misti Smith Cordell (H6LA05200, Louisiana 5th District)
+- 1.000 · Mitchell Jacob → Mitchell Leigh Jacob (H6OK04155, Oklahoma 4th District)
+- 1.000 · Monica Alponte → Monica Maria Alponte (H6AZ01488, Arizona 1st District)
+- 1.000 · N'Kiyla Jasmine Thomas → N'Kiyla Jasmine Ann Thomas (S6OK04163, Oklahoma Senate)
+- 1.000 · Nadia Donya Milleron → Nadia D Milleron (H4MA01091, Massachusetts 1st District)
+- 1.000 · Nathaniel Moran → Nathaniel Quentin Moran (H2TX01112, Texas 1st District)
+- 1.000 · Nicholas Manganaro → Nicholas Waln Morris Manganaro (H6PA05216, Pennsylvania 5th District)
+- 1.000 · Nicole “Nikki” Gronli → Nicole Gronli (H6SD01141, South Dakota at-large District)
+- 1.000 · Nikema Williams → Nikema N. Williams (H0GA05301, Georgia 5th District)
+- 1.000 · Oliver Gilbert → Oliver G. Gilbert III (H6FL24095, Florida 24th District)
+- 1.000 · Oscar “Omar” Dantzler → Omar Dantzler (H2LA05282, Louisiana 5th District)
+- 1.000 · Pamela “Pam” Delancy → Pamela Delancy (H6GA10183, Georgia 10th District)
+- 1.000 · Patricia “Pat” Moore → Patricia Ann Moore (H6LA05341, Louisiana 5th District)
+- 1.000 · Patrick McCracken → Patrick Neal McCracken (H6MT02176, Montana 2nd District)
+- 1.000 · Patrick “Pat” Forbes → Patrick Wayne Forbes (H6LA06190, Louisiana 6th District)
+- 1.000 · Patty McMahon → Patty M McMahon (H6CO06173, Colorado 6th District)
+- 1.000 · Paul Tonko → Paul David Tonko (H8NY21203, New York 20th District)
+- 1.000 · Peter Oberacker → Peter Karl Oberacker Jr. (H6NY19268, New York 19th District)
+- 1.000 · Peter Verbica → Peter Coe Verbica (H6CA19154, California 19th District)
+- 1.000 · Rachel Fetty Anderson → Rachel Lee Fetty Anderson (S6WV00188, West Virginia Senate)
+- 1.000 · Ralph Alvarado → Ralph A Alvarado (H6KY06192, Kentucky 6th District)
+- 1.000 · Randall A. Terry → Randall Terry (H6VA07312, Virginia 7th District)
+- 1.000 · Raymond Smith → Raymond Edward Smith Jr. (H6NC03229, North Carolina 3rd District)
+- 1.000 · Raymond T. McKay → Raymond Tyler McKay (S4RI00051, Rhode Island Senate)
+- 1.000 · Rhonda Hart → Rhonda J Hart (H4TX14111, Texas 36th District)
+- 1.000 · Richard G. Baker → Richard Baker (H0TN01191, Tennessee 1st District)
+- 1.000 · Richard Hudson → Richard L. Hudson Jr. (H2NC08185, North Carolina 9th District)
+- 1.000 · Richard N. Ojeda II → Richard N. Ojeda (H6NC09218, North Carolina 9th District)
+- 1.000 · Richard tabor → Richard Jerome Tabor Sr. (S6NJ00420, New Jersey Senate)
+- 1.000 · Riley Owen → Riley Montgomery Owen (H6UT01244, Utah 1st District)
+- 1.000 · Ritchie Torres → Ritchie John Torres (H0NY15160, New York 15th District)
+- 1.000 · Robbie Mahrou → Robbie S Mahrou (H6NH02303, New Hampshire 2nd District)
+- 1.000 · Robert C. “Bobby” Scott → Robert C Scott (H6VA01117, Virginia 3rd District)
+- 1.000 · Robert J. “Rob” Wittman → Robert J. Wittman (H8VA01147, Virginia 1st District)
+- 1.000 · Robert Jones → Robert Thomas Jones (S6TN00372, Tennessee Senate)
+- 1.000 · Robert M. Moesinger → Robert Michael Moesinger (H6UT02531, Utah 2nd District)
+- 1.000 · Robert P. Henri → Robert Patrick Henri (H6OK05301, Oklahoma 5th District)
+- 1.000 · Robert P. “Family Man” Murray, Jr. → Robert P. Murray (H6VA04129, Virginia 4th District)
+- 1.000 · Roger Marshall → Roger W Marshall (S0KS00315, Kansas Senate)
+- 1.000 · Ronald Russell → Ronald Charles Russell (H4ME01160, Maine 1st District)
+- 1.000 · Ronny Jackson → Ronny Lynn Jackson (H0TX13228, Texas 13th District)
+- 1.000 · Rudy Yakym → Rudy C. Yakym III (H2IN02295, Indiana 2nd District)
+- 1.000 · Rufus Craig → Rufus H Craig Jr. (H4LA06047, Louisiana 6th District)
+- 1.000 · Rustin Provance → Rustin Levem Provance (H2WI03163, Wisconsin 3rd District)
+- 1.000 · Ryan Mackenzie → Ryan Edward Mackenzie (H8PA15195, Pennsylvania 7th District)
+- 1.000 · Ryan P. Walton → Ryan Patrick Walton (H6VT01093, Vermont at-large District)
+- 1.000 · Salud Carbajal → Salud O. Carbajal (H6CA24303, California 24th District)
+- 1.000 · Sam Liccardo → Sam T. Liccardo (H4CA16197, California 16th District)
+- 1.000 · Samir Witta → Samir Ezzeldin Witta (H6CO06116, Colorado 6th District)
+- 1.000 · Sandeep Dixit → Sandeep S Dixit (H6OH13273, Ohio 13th District)
+- 1.000 · Sarah Elfreth → Sarah Kelly Elfreth (H4MD03156, Maryland 3rd District)
+- 1.000 · Sarah McBride → Sarah Elizabeth McBride (H4DE00045, Delaware at-large District)
+- 1.000 · Scott Meyers → Scott Alan Meyers (H6CA30250, California 30th District)
+- 1.000 · Scott Singer → Scott M. Singer (H6FL23188, Florida 25th District)
+- 1.000 · Sean Kirrane → Sean Joseph Kirrane (H6NJ05221, New Jersey 5th District)
+- 1.000 · Seth Harp → Seth Allan Harp (H6FL03099, Florida 3rd District)
+- 1.000 · Shannon L. Taylor → Shannon Leigh Taylor (H6VA01299, Virginia 1st District)
+- 1.000 · Shannon W. Bray → Shannon Bray (S0NC00335, North Carolina Senate)
+- 1.000 · Spencer Meline → Spencer Harrison Meline (H6WA08167, Washington 8th District)
+- 1.000 · Stephanie Vargas → Stephanie M. Vargas (H6CA33114, California 33rd District)
+- 1.000 · Stephen F. Lynch → Stephen Lynch (H2MA09072, Massachusetts 8th District)
+- 1.000 · Stephen Faris → Stephen I Faris (S8OH00144, Ohio Senate)
+- 1.000 · Steven A Hohe → Steven Adam Hohe (H0KS03269, Kansas 3rd District)
+- 1.000 · Steven Horsford → Steven Alexzander Horsford (H2NV04011, Nevada 4th District)
+- 1.000 · Steven Jacob → Steven Robert Jacob (H6KS01229, Kansas 1st District)
+- 1.000 · Steven Shook → Steven James Shook (H6TX26144, Texas 26th District)
+- 1.000 · Stylo Sapaskis → Stylo Adonis Sapaskis (H6NY16140, New York 15th District)
+- 1.000 · Susan Collins → Susan M. Collins (S6ME00159, Maine Senate)
+- 1.000 · Suzan DelBene → Suzan K Delbene (H0WA08046, Washington 1st District)
+- 1.000 · Suzanne “suz” Seymour → Suzanne Seymour (H6VT00269, Vermont at-large District)
+- 1.000 · Sylvia Garcia → Sylvia R Garcia (H8TX29052, Texas 29th District)
+- 1.000 · Tano E. Tijerina → Tano Tijerina (H6TX28124, Texas 28th District)
+- 1.000 · Tanya Lloyd → Tanya W Lloyd (H4TX27089, Texas 27th District)
+- 1.000 · Terri Sewell → Terri A. Sewell (H0AL07086, Alabama 7th District)
+- 1.000 · Thahbia Asad → Thahbia I Asad (H6OH07192, Ohio 7th District)
+- 1.000 · Thomas F. McMasters → Thomas McMasters (H6OH10113, Ohio 10th District)
+- 1.000 · Thomas Kean Jr. → Thomas H. Kean Jr. (H0NJ07261, New Jersey 7th District)
+- 1.000 · Thomas Laehn → Thomas Raymond Laehn (S6IA00181, Iowa Senate)
+- 1.000 · Thomas “Jay” Feely IV → Thomas James Feely (H6AZ05190, Arizona 1st District)
+- 1.000 · Tia LeBrun → Tia Marie Lebrun (H2LA03105, Louisiana 3rd District)
+- 1.000 · Tim S. Sharman → Tim Sharman (H6VA08336, Virginia 8th District)
+- 1.000 · Todd Achilles → Todd Baker Achilles (S6ID00146, Idaho Senate)
+- 1.000 · Tony A. Sabio → Tony Sabio (H6VA08252, Virginia 8th District)
+- 1.000 · Tony D'Arrigo → Tony C D'Arrigo (H4FL13234, Florida 13th District)
+- 1.000 · Tracey Mann → Tracey Robert Mann (H0KS01123, Kansas 1st District)
+- 1.000 · Troy Jackson → Troy Dale Jackson (S6ME00464, Maine Senate)
+- 1.000 · Tyler Bass → Tyler Michael Bass (H6MN03170, Minnesota 3rd District)
+- 1.000 · Tyler L. Davis → Tyler Leeana Davis (H6FL01549, Florida 1st District)
+- 1.000 · Valerie P. Foushee → Valerie Foushee (H2NC06114, North Carolina 4th District)
+- 1.000 · Vanessa Enoch → Vanessa L. Enoch (H8OH08097, Ohio 8th District)
+- 1.000 · Victor Arias → Victor M. Arias (H6FL19277, Florida 19th District)
+- 1.000 · Victor Mellor → Victor G. Mellor (H6RI02318, Rhode Island 2nd District)
+- 1.000 · Virginia Foxx → Virginia Ann Foxx (H4NC05146, North Carolina 5th District)
+- 1.000 · William B. Redpath → William Redpath (S6OH00429, Ohio Senate)
+- 1.000 · William Timmons → William R Timmons IV (H8SC04250, South Carolina 4th District)
+- 1.000 · Yolanda R. Prince → Yolanda Rena Prince (H6TX01352, Texas 1st District)
+- 1.000 · Yvette Clarke → Yvette D Clarke (H4NY11138, New York 9th District)
+- 1.000 · Zebulon Featherly → Zebulon Hart Featherly (H6MI01275, Michigan 1st District)
+- 1.000 · Zul Mohamed → Zul Mirza Mohamed (S6TX00651, Texas Senate)
+
+## Staged for review
+
+The best candidate found for each row below, and why the match
+waits. Approving one adds it to results/match_overrides.py.
+
+- Blay Tarnoff → Blay Tarnoff (H6NY04237, New York 4th District) · score 1.000 · margin — · parties disagree · party disagreement
+- Jeremy Todd → Jeremy Ryan Todd (H6KY04205, Kentucky 4th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
+- Jose Vega → Jose David Vega (H4NY15147, New York 15th District) · score 1.000 · margin — · parties disagree · party disagreement
+- Mahesh (Max) Ganorkar → Mahesh Ganorkar (H2NC06106, North Carolina 4th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
+- Mark Harris → Mark E Harris (H4NC08066, North Carolina 8th District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
+- Michael R. Stoddard → Michael Stoddard (H2UT03355, Utah 3rd District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
+- Zyon Khalifa → Zyon Deshon Khalifa (H6SC02159, South Carolina 2nd District) · score 1.000 · margin 0.000 · parties agree · runner-up too close
+- Becca Balint → Rebecca 'Becca' Balint (H2VT01076, Vermont at-large District) · score 0.833 · margin — · parties agree · score below threshold
+- Micheál O'Leary → Micheal O'Leary (H6TN05462, Tennessee 5th District) · score 0.833 · margin — · parties agree · score below threshold
+- Vince George → Vincent Raymond George (H6WV01160, West Virginia 1st District) · score 0.833 · margin — · parties agree · score below threshold
+- Drew Cranmer → Andrew Ira Cranmer (H6KS04280, Kansas 4th District) · score 0.800 · margin — · parties agree · score below threshold
+- Josh Turek → Joshua Turek (S6IA00298, Iowa Senate) · score 0.800 · margin — · parties agree · score below threshold
+- Mitch Clemmons → Mitchell Clemmons (H2CA38260, California 41st District) · score 0.769 · margin 0.000 · parties agree · score below threshold
+- Rick Crawford → Eric Alan Rick Crawford (H0AR01083, Arkansas 1st District) · score 0.750 · margin — · parties agree · score below threshold
+- Angie Nixon → Angela Nixon (S6FL00830, Florida Senate) · score 0.727 · margin — · parties agree · score below threshold
+- Brad A. Meyer → Bradley Allen Meyer (H6IN09242, Indiana 9th District) · score 0.727 · margin — · parties agree · score below threshold
+- Brad Schneider → Bradley S. Schneider (H2IL10068, Illinois 10th District) · score 0.727 · margin — · parties agree · score below threshold
+- Brad Smith → Bradley Smith (H6WI06191, Wisconsin 6th District) · score 0.727 · margin — · parties agree · score below threshold
+- Doug A. Ollivant → Douglas Ollivant (H6VA07205, Virginia 7th District) · score 0.727 · margin — · parties agree · score below threshold
+- Doug Basler → Douglas Michael Basler (H4WA09061, Washington 9th District) · score 0.727 · margin — · parties agree · score below threshold
+- Gabe Vasquez → Gabriel Vasquez (H2NM02191, New Mexico 2nd District) · score 0.727 · margin — · parties agree · score below threshold
+- Greg Levy → Gregory Lee Levy (S6OH00395, Ohio Senate) · score 0.727 · margin — · parties agree · score below threshold
+- Greg Murphy → Gregory Francis Murphy (H0NC03172, North Carolina 3rd District) · score 0.727 · margin — · parties agree · score below threshold
+- Greg Stoker → Gregory James Stoker (H6TX31169, Texas 31st District) · score 0.727 · margin — · parties agree · score below threshold
+- J. Matt Baker → Matthew Baker (H6VA02263, Virginia 2nd District) · score 0.727 · margin — · parties agree · score below threshold
+- Jeff Belle → Jeffery Belle (H6CA52163, California 52nd District) · score 0.727 · margin — · parties agree · score below threshold
+- Jeff Frese → Jeffrey Frese (H6CA10187, California 10th District) · score 0.727 · margin — · parties agree · score below threshold
+- Jeff Hurd → Jeffrey Hurd (H4CO03357, Colorado 3rd District) · score 0.727 · margin — · parties agree · score below threshold
+- Jeff Merkley → Jeffrey Alan Merkley (S8OR00207, Oregon Senate) · score 0.727 · margin — · parties agree · score below threshold
+- Jeff Wadlin → Jeffrey Francis Wadlin (S6AR00223, Arkansas Senate) · score 0.727 · margin — · parties agree · score below threshold
+- Martin O'Donnell → Marty O'Donnell (H4NV03225, Nevada 3rd District) · score 0.727 · margin 0.000 · parties agree · score below threshold
+- Marty Young → Martin Young (H6PA06156, Pennsylvania 6th District) · score 0.727 · margin — · parties agree · score below threshold
+- Matt Gromlich → Matthew Gromlich (H6LA04195, Louisiana 4th District) · score 0.727 · margin — · parties agree · score below threshold
+- Matt Van Epps → Matthew Robert Van Epps (H6TN07161, Tennessee 7th District) · score 0.727 · margin — · parties agree · score below threshold
+- Matthew Dunlap → Matt Dunlap (H6ME02171, Maine 2nd District) · score 0.727 · margin — · parties agree · score below threshold
+- Rich McCormick → Richard Dean McCormick (H0GA07273, Georgia 7th District) · score 0.727 · margin — · parties agree · score below threshold
+- Russ Fulcher → Russell Fulcher (H8ID01124, Idaho 1st District) · score 0.727 · margin — · parties agree · score below threshold
+- Tony Kozycki → Anthony Lawrence Kozycki (H6GA07221, Georgia 7th District) · score 0.727 · margin — · parties agree · score below threshold
+- Austin Scott → James Austin Scott (H0GA08099, Georgia 8th District) · score 0.667 · margin — · parties agree · score below threshold
+- Critter Milton → Christopher Milton (H0CO03173, Colorado 1st District) · score 0.667 · margin — · parties agree · score below threshold
+- Dan Koh → Daniel Arrigg Koh (H8MA03072, Massachusetts 6th District) · score 0.667 · margin — · parties agree · score below threshold
+- Dan Meuser → Daniel Meuser (H8PA10147, Pennsylvania 9th District) · score 0.667 · margin — · parties agree · score below threshold
+- Dan Schwartz → Daniel Schwartz (H6MD01320, Maryland 1st District) · score 0.667 · margin — · parties agree · score below threshold
+- Dave Flippo → David Flippo (H4NV04108, Nevada 2nd District) · score 0.667 · margin — · parties agree · score below threshold
+- Dave T. Beckwith → David Beckwith (H2VA10273, Virginia 10th District) · score 0.667 · margin — · parties agree · score below threshold
+- Dave Wallace → David Drain Wallace II (H2MD06138, Maryland 2nd District) · score 0.667 · margin — · parties agree · score below threshold
+- Fred Clark → Frederic Clark (H6WI07207, Wisconsin 7th District) · score 0.667 · margin — · parties agree · score below threshold
+- French Hill → James French Hill (H4AR02141, Arkansas 2nd District) · score 0.667 · margin — · parties agree · score below threshold
+- Hal Rogers → Harold Dallas Rogers (H0KY05015, Kentucky 5th District) · score 0.667 · margin — · parties agree · score below threshold
+- Joe Courtney → Joseph Courtney (H2CT02112, Connecticut 2nd District) · score 0.667 · margin — · parties agree · score below threshold
+- Joe Neguse → Joseph Neguse (H8CO02160, Colorado 2nd District) · score 0.667 · margin — · parties agree · score below threshold
+- Joe Tache → Joseph Tache (S6MA00288, Massachusetts Senate) · score 0.667 · margin — · parties agree · score below threshold
+- Lucy McBath → Lucia Kay McBath (H8GA06393, Georgia 6th District) · score 0.667 · margin — · parties agree · score below threshold
+- Nellie Pou → Nelida Pou (H4NJ09194, New Jersey 9th District) · score 0.667 · margin — · parties agree · score below threshold
+- Randall (Randy) Langkraehr → Randy Langkraehr (H6MO05197, Missouri 5th District) · score 0.667 · margin — · parties agree · score below threshold
+- Rob Menendez → Robert J. Menendez (H2NJ08232, New Jersey 8th District) · score 0.667 · margin 0.000 · parties agree · score below threshold
+- Sam Forstag → Samuel Kelley Forstag (H6MT01137, Montana 1st District) · score 0.667 · margin — · parties agree · score below threshold
+- Sam Gallucci → Samuel Gallucci (H6CA26241, California 26th District) · score 0.667 · margin — · parties agree · score below threshold
+- Steve Cohen → Stephen Jay Cohen (H6CA50324, California 50th District) · score 0.667 · margin — · parties agree · score below threshold
+- Steve Womack → Stephen A The Womack (H0AR03055, Arkansas 3rd District) · score 0.667 · margin — · parties agree · score below threshold
+- Suzie Byrd → Suzanne Byrd (H6OK03272, Oklahoma 3rd District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom Barrett → Thomas More Barrett (H2MI07123, Michigan 7th District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom Cotton → Thomas Cotton (S4AR00103, Arkansas Senate) · score 0.667 · margin — · parties agree · score below threshold
+- Tom Emmer → Thomas Earl Emmer Jr. (H4MN06087, Minnesota 6th District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom McClintock → Thomas McClintock (H8CA04152, California 5th District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom S. P. Perriello → Thomas Perriello (H8VA05106, Virginia 5th District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom Smith → Thomas James Smith (H6MI08312, Michigan 8th District) · score 0.667 · margin — · parties agree · score below threshold
+- Tom Suozzi → Thomas Suozzi (H6NY03247, New York 3rd District) · score 0.667 · margin — · parties agree · score below threshold
+- Trent Kelly → John Trent Kelly (H6MS01131, Mississippi 1st District) · score 0.667 · margin — · parties agree · score below threshold
+- Beth Van Duyne → Elizabeth Ann Van Duyne (H0TX24209, Texas 24th District) · score 0.640 · margin — · parties agree · score below threshold
+- Chris Backemeyer → Christopher Backemeyer (H6NE01143, Nebraska 1st District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Chaffee → Christopher Parry Chaffee (H4MD05169, Maryland 5th District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Coons → Christopher A. Coons (S0DE00092, Delaware Senate) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Dardzinski → Christopher Dardzinski (H2MI13337, Michigan 13th District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Deluzio → Christopher Deluzio (H2PA17103, Pennsylvania 17th District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Gallant → Christopher Gallant (H6NY01159, New York 1st District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Getty → Christopher Roman Getty (H6IL04195, Illinois 4th District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Harden → Christopher Matthew Harden (H6GA11116, Georgia 11th District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Rabb → Christopher M. Rabb (H6PA03203, Pennsylvania 3rd District) · score 0.625 · margin — · parties agree · score below threshold
+- Chris Smith → Christopher H Smith (H8NJ04014, New Jersey 4th District) · score 0.625 · margin — · parties agree · score below threshold
+- Alex Mealer → Alexandra Mealer (H6TX09140, Texas 9th District) · score 0.615 · margin — · parties agree · score below threshold
+- Berney Flowers → Bernard Flowers (H4MD03149, Maryland 3rd District) · score 0.615 · margin — · parties agree · score below threshold
+- Beth Farnham → Elizabeth Rhoads Farnham (H4PA13298, Pennsylvania 13th District) · score 0.615 · margin — · parties agree · score below threshold
+- Eugene S. Vindman → Yevgeny 'Eugene' Vindman (H4VA07234, Virginia 7th District) · score 0.615 · margin — · parties agree · score below threshold
+- Fred Wellman → Frederick Paul Wellman (H6MO02343, Missouri 2nd District) · score 0.615 · margin — · parties agree · score below threshold
+- Jack Codiga → John Jack Codiga (H6NC12113, North Carolina 12th District) · score 0.615 · margin — · parties agree · score below threshold
+- Rosie Pino → Rosemary Pino (H6NJ09264, New Jersey 9th District) · score 0.615 · margin — · parties agree · score below threshold
+- Monique Appeaning → Anjanita Monique Appeaning (H6LA06158, Louisiana 6th District) · score 0.609 · margin — · parties agree · score below threshold
+- Ami Bera → Amerish Bera (H0CA03078, California 3rd District) · score 0.600 · margin — · parties agree · score below threshold
+- Andy Harris → Andrew P Harris (H8MD01094, Maryland 1st District) · score 0.600 · margin — · parties agree · score below threshold
+- Gil Cisneros → Gilbert Cisneros (H8CA39174, California 31st District) · score 0.600 · margin — · parties agree · score below threshold
+- Pat Fallon → Patrick Fallon (H0TX04219, Texas 4th District) · score 0.600 · margin — · parties agree · score below threshold
+- Pat Ryan → Patrick Ryan (H8NY19223, New York 18th District) · score 0.600 · margin — · parties agree · score below threshold
+- Ray Bilger → Raymond Allen Bilger (H6PA15181, Pennsylvania 15th District) · score 0.600 · margin — · parties agree · score below threshold
+- Tim Alexander → Timothy C Alexander (H6NJ02244, New Jersey 2nd District) · score 0.600 · margin — · parties disagree · party disagreement
+- Tim Bennett → Timothy Bennett (H6CO07122, Colorado 7th District) · score 0.600 · margin — · parties agree · score below threshold
+- Tim Kennedy → Timothy Kennedy (H4NY26078, New York 26th District) · score 0.600 · margin — · parties agree · score below threshold
+- Tim Long → Timothy E Long (S6MI00566, Michigan Senate) · score 0.600 · margin — · parties agree · score below threshold
+- Tim Walberg → Timothy L Walberg (H4MI07103, Michigan 5th District) · score 0.600 · margin — · parties agree · score below threshold
+- Val Hoyle → Valerie Hoyle (H2OR04095, Oregon 4th District) · score 0.600 · margin — · parties agree · score below threshold
+- R. Tyler Macallister → Robert Tyler Macallister (H6MA09206, Massachusetts 9th District) · score 0.588 · margin — · parties agree · score below threshold
+- Alan Bradstock → David Alan Bradstock (H6PA14200, Pennsylvania 14th District) · score 0.571 · margin — · parties agree · score below threshold
+- Didi Okpareke → Ndidiamaka Okpareke (H6NM01129, New Mexico 1st District) · score 0.571 · margin — · parties agree · score below threshold
+- Ro Khanna → Rohit Khanna (H4CA12055, California 17th District) · score 0.571 · margin — · parties agree · score below threshold
+- Ben L. Cline → Benjamin Lee Cline (H8VA06104, Virginia 6th District) · score 0.545 · margin — · parties agree · score below threshold
+- Bill Huizenga → William P Huizenga (H0MI02094, Michigan 4th District) · score 0.545 · margin — · parties agree · score below threshold
+- Bill Keating → William R Keating (H0MA10082, Massachusetts 9th District) · score 0.545 · margin — · parties agree · score below threshold
+- Bill Reeside → William Oliver Reeside Jr. (H6SC01342, South Carolina 1st District) · score 0.545 · margin — · parties agree · score below threshold
+- Ellie Gilbreath → Elinor Gilbreath (H6ID02274, Idaho 2nd District) · score 0.545 · margin — · parties agree · score below threshold
+- Jen A. Kiggans → Jennifer Kiggans (H2VA02064, Virginia 2nd District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Bost → Michael Bost (H4IL12060, Illinois 12th District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Collins → Michael A Collins Jr. (S6GA00390, Georgia Senate) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Lawler → Michael Vincent Lawler (H2NY17162, New York 17th District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Mickevicius → Michael Raymond Mickevicius (H6MI06241, Michigan 6th District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Nichols → Michael Nichols (H6LA04203, Louisiana 4th District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Noack → Michael Scott Noack (H6IL02389, Illinois 2nd District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Rogers → Michael Rogers (H2AL03032, Alabama 3rd District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Simpson → Michael Simpson (H8ID02064, Idaho 2nd District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Thurow → Michael Thurow (H6WI06233, Wisconsin 6th District) · score 0.545 · margin — · parties agree · score below threshold
+- Mike Turner → Michael R Turner (H2OH03067, Ohio 10th District) · score 0.545 · margin — · parties agree · score below threshold
+- Rick Brattin → Richard Brattin (H2MO04199, Missouri 5th District) · score 0.545 · margin — · parties agree · score below threshold
+- Rick W. Allen → Richard W Allen (H2GA12121, Georgia 12th District) · score 0.545 · margin — · parties agree · score below threshold
+- Ted Brown → Theodore E. Brown Jr. (S4TX00888, Texas Senate) · score 0.545 · margin — · parties agree · score below threshold
+- Drew Williams → John Andrew Williams (H6KY01169, Kentucky 1st District) · score 0.533 · margin — · parties agree · score below threshold
+- Lizzie Pannill Fletcher → Elizabeth Fletcher (H8TX07140, Texas 7th District) · score 0.533 · margin — · parties agree · score below threshold
+- Ed Case → Edward Case (H2HI02128, Hawaii 1st District) · score 0.500 · margin — · parties agree · score below threshold
+- Ed Hershey → Edward Hershey (H2IL04178, Illinois 4th District) · score 0.500 · margin — · parties agree · score below threshold
+- Jacqueline Auringer → Jackie Mary Auringer (H6NY18252, New York 18th District) · score 0.500 · margin — · parties agree · score below threshold
+- Jim Baird → James R Baird (H8IN04199, Indiana 4th District) · score 0.500 · margin — · parties agree · score below threshold
+- Jim Bronke → James Bronke (H4MI05172, Michigan 5th District) · score 0.500 · margin — · parties agree · score below threshold
+- Jim Higgins → James Higgins (H2MO02078, Missouri 3rd District) · score 0.500 · margin — · parties agree · score below threshold
+- Jim Jordan → James D. Jordan (H6OH04082, Ohio 4th District) · score 0.500 · margin — · parties agree · score below threshold
+- Jim Risch → James E Risch (S8ID00092, Idaho Senate) · score 0.500 · margin — · parties agree · score below threshold
+- Nick Begich III → Nicholas Begich III (H2AK01083, Alaska at-large District) · score 0.500 · margin — · parties agree · score below threshold
+- Troy Balderson → William Troy Balderson (H8OH12180, Ohio 12th District) · score 0.500 · margin — · parties agree · score below threshold
+- Bob Smith → Robert Bob J Smith (H6CA24345, California 24th District) · score 0.462 · margin — · parties agree · score below threshold
+- Lee McInnis → Victor Lee McInnis (H6AL03199, Alabama 3rd District) · score 0.462 · margin — · parties agree · score below threshold
+- Bob Harvie → Robert J Harvie (H6PA01181, Pennsylvania 1st District) · score 0.444 · margin — · parties agree · score below threshold
+- Bob Latta → Robert Edward Latta (H8OH05036, Ohio 5th District) · score 0.444 · margin — · parties agree · score below threshold
+- Bob Onder → Robert For Onder Jr. (H4MO03221, Missouri 3rd District) · score 0.444 · margin 0.000 · parties agree · score below threshold
+- Jake Johnson → Jacob Johnson (H6MN01190, Minnesota 1st District) · score 0.444 · margin — · parties agree · score below threshold
+- Mike Johnson → James Michael Johnson (H6LA04138, Louisiana 4th District) · score 0.444 · margin — · parties agree · score below threshold
+- Jake Ellzey → John Kevin Ellzey Sr. (H8TX06266, Texas 6th District) · score 0.429 · margin — · parties agree · score below threshold
+- Gabe Firment → Michael Gabriel Firment (H6LA05317, Louisiana 5th District) · score 0.421 · margin — · parties agree · score below threshold
+- Gay Valimont → Jennifer Gay Valimont (H4FL01197, Florida 1st District) · score 0.400 · margin — · parties agree · score below threshold
+- Gerald L. Heikes → Jerry Heikes (S8AK00140, Alaska Senate) · score 0.364 · margin — · parties agree · score below threshold
+- Ray Pooley → Steven Raymond Pooley (H6MI09245, Michigan 9th District) · score 0.353 · margin — · parties agree · score below threshold
+- Chuck Conboy → Charles Conboy (S6NE00202, Nebraska Senate) · score 0.333 · margin — · parties agree · score below threshold
+- Chuck Fleischmann → Charles J Fleischmann (H0TN03254, Tennessee 3rd District) · score 0.333 · margin — · parties agree · score below threshold
+- Mayonna Te Brown → Te Brown (H6FL14203, Florida 24th District) · score 0.333 · margin — · parties agree · score below threshold
+- Mike Ezell → Walter Michael Ezell (H2MS04258, Mississippi 4th District) · score 0.333 · margin — · parties agree · score below threshold
+- Gabe Evans → Timothy Gabriel Joseph Evans (H4CO08034, Colorado 8th District) · score 0.308 · margin — · parties agree · score below threshold
+- Ace Parsi → Ahsan Parsi (H6WV02150, West Virginia 2nd District) · score 0.250 · margin — · parties agree · score below threshold
+- Bo Whitehead → Robert W Whitehead (H6NC08210, North Carolina 8th District) · score 0.250 · margin — · parties agree · score below threshold
+- Jack Bergman → John Bergman (H6MI01226, Michigan 1st District) · score 0.250 · margin — · parties agree · score below threshold
+- Doc Kovaly → Robert Kovaly (H6MI02257, Michigan 1st District) · score 0.222 · margin — · parties agree · score below threshold
+- Not A. Norcross → Donald W Norcross (H4NJ01084, New Jersey 1st District) · score 0.222 · margin — · parties agree · score below threshold
+- Mike Kelly → George J Kelly Jr. (H0PA03271, Pennsylvania 16th District) · score 0.200 · margin — · parties agree · score below threshold
+- Tessa Tabor → Richard Jerome Tabor Sr. (S6NJ00420, New Jersey Senate) · score 0.167 · margin — · parties agree · score below threshold
+- Peggy Flanagan → Margaret Flanagan (S6MN00440, Minnesota Senate) · score 0.154 · margin — · parties agree · score below threshold
+- J.D. Ford → James David Ford (H6IN05307, Indiana 5th District) · score 0.000 · margin — · parties agree · score below threshold
+- Murphy → Justin Michael Ll.m. Murphy (S4NJ00532, New Jersey Senate) · score 0.000 · margin — · parties agree · score below threshold
+
+## Unmatched ballot rows
+
+Rows that matched no filed candidate, grouped by race: the states'
+published write-ins, and ballot candidates who filed no 2026 FEC
+candidacy the matcher can see.
+
+- New Jersey Senate: 144 · Write-in, Edwardo Castillo, Eduardo Castillo, and 141 more
+- New Jersey 3rd District: 79 · Write-in, Thomas Massie, Aaron Mitchell, and 76 more
+- Vermont at-large District: 54 · Phoenix K. Altair, Other Write-In, Blank, and 51 more
+- New Jersey 1st District: 18 · Write-in, Robin Brownfield, Carole Roskoph, and 15 more
+- New Jersey 2nd District: 17 · Write-in, Andres Jinete, Layla Narzikulov, and 14 more
+- Michigan Senate: 6 · Write-in, George Earnest Huffman, Craig HenleyJohnson, and 3 more
+- Arizona 1st District: 4 · Unofficial Write-in, Gage Dylan Thunder, Dev Gupta, and 1 more
+- Arizona 4th District: 4 · Tisha Benoit, Unofficial Write-in, Steven Sanders, and 1 more
+- Arizona 9th District: 4 · Unofficial Write-in, William Perry, G. Seville Hatch, and 1 more
+- Tennessee 1st District: 4 · Joshua Ray Ashburn, Billy Cody, Chris Campbell, and 1 more
+- Arizona 2nd District: 3 · Curtis Goodwin, Unassigned Write-in, Unofficial Write-in
+- Arizona 3rd District: 3 · Jacob Parkman, Unofficial Write-in, Unassigned Write-in
+- Arizona 6th District: 3 · Unofficial Write-in, Michael Dorland, Unassigned Write-in
+- Colorado 7th District: 3 · Dan ''Kilo'' Sallis, Susan Hall, Lawrence Kyle Clark
+- Maryland 4th District: 3 · George E. McDermott, Sam Husseini, Other Write-Ins
+- New Jersey 8th District: 3 · Craig Honts, Aristotle Eliopoulos, Write-in
+- North Carolina 2nd District: 3 · Matthew Laszacs, Brian McGinnis (Write-In), Write-In (Miscellaneous)
+- Tennessee 8th District: 3 · Pamela Jeanine “P.” Moses, Wendell “Wells” Blankenship, Henry J. Ward, III
+- Tennessee Senate: 3 · Andrew Gerena, Jeremy Dean Hearn, James William Macon III
+- Arizona 5th District: 2 · Unofficial Write-in, Unassigned Write-in
+- Arizona 7th District: 2 · Unassigned Write-in, Unofficial Write-in
+- Arizona 8th District: 2 · Unofficial Write-in, Unassigned Write-in
+- Colorado 3rd District: 2 · Cory Robertson, Clifton Brown
+- Colorado Senate: 2 · Blake Huber, Christopher Baum
+- Florida 6th District: 2 · Andrew Parrott, Write-in
+- Indiana 1st District: 2 · Alexander R (Alex) Degman (W/I), Prescription Dope Deaths Johnson, (W/I) Jr
+- Iowa 2nd District: 2 · Rick Stewart, Write-in
+- Louisiana 2nd District: 2 · Renada “Honey” Collins, Walter “Rocky” Beach
+- Louisiana 3rd District: 2 · Caleb “With a C” Walker, Kate Cotten
+- Maryland 1st District: 2 · Other Write-Ins, Edward Shlikas (Write-In)
+- Maryland 3rd District: 2 · Other Write-Ins, Robert L. Coffman (Write-In)
+- Maryland 5th District: 2 · Other Write-Ins, Mildred Marie Hall (Write-In)
+- Michigan 10th District: 2 · Kwabena Nkromo, Write-in
+- Michigan 13th District: 2 · Simone R. Coleman, Write-in
+- Michigan 6th District: 2 · Write-in, Bree Arlene Taylor
+- Nebraska 1st District: 2 · Nik Sandman, Dan Hartong
+- New Jersey 12th District: 2 · Winston Jordan, Write-in
+- New Jersey 7th District: 2 · Seamus Patrick O'Toole, Write-in
+- Oklahoma Senate: 2 · Curtis Stinnett, Sevier White
+- South Carolina 2nd District: 2 · Dayna Alane Smith, Write-In
+- South Carolina 3rd District: 2 · Brian Corriea, Write-In
+- South Carolina Senate: 2 · Mark Hackett, Write-In
+- Texas 33rd District: 2 · Write-in, Michelle Craig
+- Utah 1st District: 2 · Elias Henry Montgomery, Babak “bobby” Darvish
+- Virginia 7th District: 2 · Taner E. Demirci Lopez, Write-In
+- Virginia 8th District: 2 · Shelly M. Arnoldi, Write-In
+- Wyoming at-large District: 2 · Shawn Johnson, Write-in
+- Alabama 1st District: 1 · Write-In
+- Alabama 2nd District: 1 · Write-In
+- Alabama 3rd District: 1 · Write-In
+- Alabama 4th District: 1 · Write-In
+- Alabama 5th District: 1 · Write-In
+- Alabama 7th District: 1 · Write-In
+- Alabama Senate: 1 · Write-In
+- California 16th District: 1 · Peter Sundin Soulé
+- California 29th District: 1 · Angélica María Dueñas
+- California 41st District: 1 · Linda Sánchez
+- California 44th District: 1 · Nanette Barragán
+- Colorado 1st District: 1 · Chad Humphrey
+- Colorado 6th District: 1 · Meredith Ryan
+- Colorado 8th District: 1 · Dave Wood
+- Connecticut 3rd District: 1 · Thomas Egan
+- Connecticut 4th District: 1 · Benjamin Wesley
+- Connecticut 5th District: 1 · Jonathan DeBarros
+- Florida 14th District: 1 · Write-in
+- Florida 15th District: 1 · Write-in
+- Florida 19th District: 1 · Write-in
+- Florida 21st District: 1 · Write-in
+- Florida 24th District: 1 · Write-in
+- Florida 25th District: 1 · Write-in
+- Florida 28th District: 1 · Carlos Giménez
+- Florida 5th District: 1 · Write-in
+- Florida Senate: 1 · Neil J. Gillespie
+- Illinois 17th District: 1 · Brad Ahrens
+- Indiana 3rd District: 1 · Phillip D. Beachy (Phil) (W/I)
+- Indiana 4th District: 1 · David E. Bokash (W/I)
+- Indiana 9th District: 1 · Floyd Michael Taylor (W/I)
+- Iowa 1st District: 1 · Write-in
+- Iowa 3rd District: 1 · Write-in
+- Iowa 4th District: 1 · Write-in
+- Iowa Senate: 1 · Write-in
+- Kentucky 1st District: 1 · Write-in
+- Kentucky 2nd District: 1 · Write-in
+- Kentucky 3rd District: 1 · Write-in
+- Kentucky 4th District: 1 · Write-in
+- Kentucky 5th District: 1 · Write-in
+- Kentucky 6th District: 1 · Write-in
+- Kentucky Senate: 1 · Write-in
+- Louisiana 1st District: 1 · E. “Liddy” Glass
+- Maine 2nd District: 1 · Write-in
+- Maine Senate: 1 · Write-in
+- Maryland 2nd District: 1 · Other Write-Ins
+- Maryland 6th District: 1 · Other Write-Ins
+- Maryland 7th District: 1 · Other Write-Ins
+- Maryland 8th District: 1 · Other Write-Ins
+- Massachusetts 3rd District: 1 · Dennis R. Conlon
+- Michigan 12th District: 1 · Write-in
+- Michigan 1st District: 1 · Write-in
+- Michigan 2nd District: 1 · Write-in
+- Michigan 3rd District: 1 · Write-in
+- Michigan 4th District: 1 · Write-in
+- Michigan 5th District: 1 · Write-in
+- Michigan 7th District: 1 · Write-in
+- Michigan 8th District: 1 · Write-in
+- Michigan 9th District: 1 · Write-in
+- Minnesota 1st District: 1 · Write-In
+- Minnesota 2nd District: 1 · Write-In
+- Minnesota 3rd District: 1 · Write-In
+- Minnesota 4th District: 1 · Write-In
+- Minnesota 5th District: 1 · Write-In
+- Minnesota 6th District: 1 · Write-In
+- Minnesota 7th District: 1 · Write-In
+- Minnesota 8th District: 1 · Write-In
+- Minnesota Senate: 1 · Write-In
+- Mississippi 1st District: 1 · Johnny Baucom
+- Missouri 2nd District: 1 · Brandon Coulter Daugherty
+- Missouri 8th District: 1 · Rebecca Sharpe Lombard
+- Montana 1st District: 1 · Nick Sheedy
+- Nevada 1st District: 1 · Steven “Chap” St John
+- Nevada 4th District: 1 · William Johnson
+- New Hampshire 1st District: 1 · Write-ins
+- New Hampshire 2nd District: 1 · Write-ins
+- New Hampshire Senate: 1 · Write-ins
+- New Jersey 10th District: 1 · Write-in
+- New Jersey 11th District: 1 · Write-in
+- New Jersey 4th District: 1 · Write-in
+- New Jersey 5th District: 1 · Write-in
+- New Jersey 6th District: 1 · Write-in
+- New Jersey 9th District: 1 · Write-in
+- New Mexico Senate: 1 · Ben Ray Luján
+- New York 10th District: 1 · Write-in
+- New York 11th District: 1 · Write-in
+- New York 12th District: 1 · Write-in
+- New York 13th District: 1 · Write-in
+- New York 14th District: 1 · Write-in
+- New York 15th District: 1 · Write-in
+- New York 16th District: 1 · Write-in
+- New York 17th District: 1 · Write-in
+- New York 18th District: 1 · Write-in
+- New York 19th District: 1 · Write-in
+- New York 1st District: 1 · Write-in
+- New York 20th District: 1 · Write-in
+- New York 21st District: 1 · Write-in
+- New York 22nd District: 1 · Write-in
+- New York 23rd District: 1 · Write-in
+- New York 24th District: 1 · Write-in
+- New York 25th District: 1 · Write-in
+- New York 26th District: 1 · Write-in
+- New York 2nd District: 1 · Write-in
+- New York 3rd District: 1 · Write-in
+- New York 4th District: 1 · Write-in
+- New York 5th District: 1 · Write-in
+- New York 6th District: 1 · Write-in
+- New York 7th District: 1 · Write-in
+- New York 8th District: 1 · Write-in
+- New York 9th District: 1 · Write-in
+- North Dakota at-large District: 1 · write-in
+- Ohio 15th District: 1 · Gary Josephson
+- Ohio 4th District: 1 · Tracey L. Tackett
+- Ohio 5th District: 1 · Michael J. Veloff
+- Ohio 7th District: 1 · Andrey Joseph Martinichin
+- Ohio Senate: 1 · Timothy Telymonde
+- Oklahoma 4th District: 1 · Rocco Bonacci
+- Oregon 1st District: 1 · Write-in
+- Oregon 2nd District: 1 · Write-in
+- Oregon 3rd District: 1 · Write-in
+- Oregon 4th District: 1 · Write-in
+- Oregon 5th District: 1 · Write-in
+- Oregon 6th District: 1 · Write-in
+- Oregon Senate: 1 · Write-in
+- Rhode Island 1st District: 1 · Write-in
+- Rhode Island 2nd District: 1 · Write-in
+- Rhode Island Senate: 1 · Write-in
+- South Carolina 1st District: 1 · Write-In
+- South Carolina 4th District: 1 · Write-In
+- South Carolina 5th District: 1 · Write-In
+- South Carolina 6th District: 1 · Write-In
+- South Carolina 7th District: 1 · Write-In
+- Tennessee 2nd District: 1 · Bruce Fine
+- Tennessee 3rd District: 1 · Dean Arnold
+- Tennessee 6th District: 1 · Angus Purdy
+- Tennessee 9th District: 1 · Michelle Davis Head
+- Texas 27th District: 1 · Write-in
+- Texas 28th District: 1 · Marlón Durán
+- Texas 37th District: 1 · Lauren B. Peña
+- Texas Senate: 1 · Write-in
+- Virginia 10th District: 1 · Write-In
+- Virginia 11th District: 1 · Write-In
+- Virginia 1st District: 1 · Write-In
+- Virginia 2nd District: 1 · Write-In
+- Virginia 3rd District: 1 · Write-In
+- Virginia 4th District: 1 · Write-In
+- Virginia 5th District: 1 · Write-In
+- Virginia 6th District: 1 · Write-In
+- Virginia 9th District: 1 · Write-In
+- Virginia Senate: 1 · Write-In
+- Washington 10th District: 1 · Write-in
+- Washington 1st District: 1 · Write-in
+- Washington 2nd District: 1 · Write-in
+- Washington 3rd District: 1 · Write-in
+- Washington 4th District: 1 · Write-in
+- Washington 5th District: 1 · Write-in
+- Washington 6th District: 1 · Write-in
+- Washington 7th District: 1 · Write-in
+- Washington 8th District: 1 · Write-in
+- Washington 9th District: 1 · Write-in
+- Wisconsin 3rd District: 1 · Write-in
+- Wisconsin 4th District: 1 · Arthur Burks
+- Wisconsin 6th District: 1 · Write-in
+- Wisconsin 7th District: 1 · Write-in
+- Wyoming Senate: 1 · Write-in

@@ -7,24 +7,23 @@ Run from the repo root:
 Reads the pinned candidate master and pas2 file and the pinned
 general results file through their readers, and writes
 docs/results.json: the five most paid off candidates with their
-outcomes, the Senate winners, and the state of the name join
-between the results file and the roster.
+outcomes, the Senate winners, and the state of the join between
+the results file and the roster.
 
-The join matches a ballot row to a candidate on state, seat,
-and the name's word set, against both the display name and the
-name as filed. It is exact, so it understates: ballot rows that
-carry a middle initial, a quoted nickname, or a short form of a
-name (Tom for Thomas) do not match yet, and the export reports
-how many rows matched rather than hiding the gap. Write-in rows
-published by the states match nothing, by design: they are not
-candidates.
+The join is the matcher (MATCHER.md): hand-approved overrides,
+then exact token matches, then scored matches behind a surname
+gate, with uncertain pairs staged for review rather than
+forced. The full state of the join — every scored match, the
+staged queue, the unmatched rows grouped by race — is written
+to the match report beside the results pin.
 """
 
 import json
 import logging
+from collections import Counter
 from pathlib import Path
 
-from fec.candidate import Candidate, CandidateId, Office, State
+from fec.candidate import CandidateId, Office
 from fec.candidate_money import corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
 from fec.committee_reader import read_committees
@@ -32,8 +31,9 @@ from fec.files import FILES as FEC_FILES
 from fec.labels import seat
 from fec.transaction_reader import read_transactions
 from results.files import FILES as RESULT_FILES
+from results.match_overrides import MATCH_OVERRIDES
+from results.matcher import Matching, match_results, parties_agree
 from results.race import Race
-from results.result import Result
 from results.result_reader import read_results
 
 REPO_ROOT = Path(__file__).parent
@@ -42,35 +42,7 @@ COMMITTEES_PIN = REPO_ROOT / FEC_FILES["cm"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FEC_FILES["pas2"].pinned_path(2026)
 RESULTS_PIN = REPO_ROOT / RESULT_FILES["general"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "results.json"
-
-def name_tokens(name: str) -> frozenset[str]:
-    return frozenset(name.lower().replace(".", "").replace(",", "").split())
-
-
-def candidate_index(
-    candidates: dict[CandidateId, Candidate],
-) -> dict[tuple[State, str, frozenset[str]], CandidateId]:
-    index: dict[tuple[State, str, frozenset[str]], CandidateId] = {}
-    for candidate in candidates.values():
-        for name in (candidate.display_name, candidate.name):
-            if name:
-                key = (candidate.state, seat(candidate), name_tokens(name))
-                index.setdefault(key, candidate.id)
-    return index
-
-
-def match_results(
-    results: list[Result],
-    index: dict[tuple[State, str, frozenset[str]], CandidateId],
-) -> tuple[dict[CandidateId, Result], int]:
-    matched: dict[CandidateId, Result] = {}
-    matched_rows = 0
-    for result in results:
-        key = (result.race.state, result.race.seat, name_tokens(result.name))
-        if key in index:
-            matched[index[key]] = result
-            matched_rows += 1
-    return matched, matched_rows
+REPORT = RESULTS_PIN.parent / "match-report.md"
 
 
 def race_label(race: Race) -> str:
@@ -78,6 +50,77 @@ def race_label(race: Race) -> str:
         return f"{race.state.code} Senate"
     district = "AL" if race.district == "00" else race.district
     return f"{race.state.code}-{district}"
+
+
+def write_report(matching: Matching) -> None:
+    routes = Counter(match.route for match in matching.matches)
+    lines = [
+        "# Match report: 2026 general results",
+        "",
+        "The join between the pinned general results and the roster, as the",
+        "matcher currently stands. MATCHER.md is the design.",
+        "",
+        (
+            f"Matched {len(matching.matches):,} of "
+            f"{len(matching.matches) + len(matching.staged) + len(matching.unmatched):,} "
+            f"ballot rows: {routes['exact']:,} exact, {routes['scored']:,} scored, "
+            f"{routes['override']:,} by override."
+        ),
+        (
+            f"Staged for review: {len(matching.staged):,}. "
+            f"Unmatched: {len(matching.unmatched):,}."
+        ),
+        "",
+        "## Scored matches",
+        "",
+        "Every match the scorer made, weakest first, so the least certain",
+        "matches are the easiest to audit.",
+        "",
+    ]
+    scored = sorted(
+        (m for m in matching.matches if m.route == "scored"),
+        key=lambda m: (m.score, m.result.name),
+    )
+    lines += [
+        f"- {m.score:.3f} · {m.result.name} → {m.candidate.display_name} "
+        f"({m.candidate.id.value}, {m.result.race.title})"
+        for m in scored
+    ]
+    lines += [
+        "",
+        "## Staged for review",
+        "",
+        "The best candidate found for each row below, and why the match",
+        "waits. Approving one adds it to results/match_overrides.py.",
+        "",
+    ]
+    staged = sorted(matching.staged, key=lambda p: (-p.score, p.result.name))
+    for p in staged:
+        margin = f"{p.margin:.3f}" if p.margin is not None else "—"
+        agreement = "parties agree" if parties_agree(p.result.party, p.candidate.party) else "parties disagree"
+        lines.append(
+            f"- {p.result.name} → {p.candidate.display_name} ({p.candidate.id.value}, "
+            f"{p.result.race.title}) · score {p.score:.3f} · margin {margin} · "
+            f"{agreement} · {p.reason}"
+        )
+    lines += [
+        "",
+        "## Unmatched ballot rows",
+        "",
+        "Rows that matched no filed candidate, grouped by race: the states'",
+        "published write-ins, and ballot candidates who filed no 2026 FEC",
+        "candidacy the matcher can see.",
+        "",
+    ]
+    by_race: dict[Race, list[str]] = {}
+    for result in matching.unmatched:
+        by_race.setdefault(result.race, []).append(result.name)
+    for race, names in sorted(by_race.items(), key=lambda kv: (-len(kv[1]), kv[0].title)):
+        examples = ", ".join(names[:3])
+        if len(names) > 3:
+            examples += f", and {len(names) - 3:,} more"
+        lines.append(f"- {race.title}: {len(names):,} · {examples}")
+    REPORT.write_text("\n".join(lines) + "\n")
 
 
 def main() -> None:
@@ -88,7 +131,10 @@ def main() -> None:
     money = money_by_candidate(transactions)
     corporate = corporate_pac_totals(transactions, committees)
     results = read_results(RESULTS_PIN)
-    matched, matched_rows = match_results(results, candidate_index(candidates))
+    matching = match_results(results, candidates.values(), MATCH_OVERRIDES)
+    matched = {m.candidate.id: m.result for m in matching.matches}
+    matched_ids = {id(m.result): m.candidate.id.value for m in matching.matches}
+    routes = Counter(match.route for match in matching.matches)
 
     def paid_total(cid: CandidateId) -> int:
         m = money[cid]
@@ -129,6 +175,7 @@ def main() -> None:
     senate_winners = [
         {
             "name": result.name,
+            "candidate_id": matched_ids.get(id(result)),
             "state": result.race.state.code,
             "party": result.party.code,
             "votes": result.votes,
@@ -150,10 +197,19 @@ def main() -> None:
             "on_ballot": sum(1 for cid in marked if cid in matched),
             "won": sum(1 for cid in marked if cid in matched and matched[cid].won),
         },
-        "join": {"ballot_rows": len(results), "matched": matched_rows},
+        "join": {
+            "ballot_rows": len(results),
+            "matched": len(matching.matches),
+            "override": routes["override"],
+            "exact": routes["exact"],
+            "scored": routes["scored"],
+            "staged": len(matching.staged),
+            "unmatched": len(matching.unmatched),
+        },
         "preview": [
             {
                 "name": result.name,
+                "candidate_id": matched_ids.get(id(result)),
                 "state": result.race.state.code,
                 "seat": result.race.seat,
                 "party": result.party.code,
@@ -171,9 +227,11 @@ def main() -> None:
         },
     }
     OUT.write_text(json.dumps(export, indent=2) + "\n")
+    write_report(matching)
     logging.info(
-        f"Wrote {OUT.relative_to(REPO_ROOT)}: {matched_rows} of {len(results)} "
-        "ballot rows matched to the roster."
+        f"Wrote {OUT.relative_to(REPO_ROOT)} and the match report: "
+        f"{len(matching.matches)} of {len(results)} ballot rows matched, "
+        f"{len(matching.staged)} staged, {len(matching.unmatched)} unmatched."
     )
 
 

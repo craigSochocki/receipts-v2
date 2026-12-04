@@ -25,4 +25,4 @@ jobs:
           for exporter in export_sources export_committee_types export_candidates export_linkages export_money export_spotlights export_roster export_results export_vocabularies; do
             python3 "$exporter.py"
           done
-          git diff --exit-code docs/
+          git diff --exit-code docs/ data/results/2026/general/match-report.md

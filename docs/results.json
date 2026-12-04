@@ -63,16 +63,22 @@
   ],
   "marked": {
     "count": 662,
-    "on_ballot": 299,
-    "won": 237
+    "on_ballot": 414,
+    "won": 327
   },
   "join": {
     "ballot_rows": 1808,
-    "matched": 751
+    "matched": 1065,
+    "override": 0,
+    "exact": 750,
+    "scored": 315,
+    "staged": 162,
+    "unmatched": 581
   },
   "preview": [
     {
       "name": "Nick Begich III",
+      "candidate_id": null,
       "state": "AK",
       "seat": "House 00",
       "party": "REP",
@@ -82,6 +88,7 @@
     },
     {
       "name": "Bill Hill",
+      "candidate_id": "H6AK01092",
       "state": "AK",
       "seat": "House 00",
       "party": "OTH",
@@ -91,6 +98,7 @@
     },
     {
       "name": "Eric Hafner",
+      "candidate_id": "H4AK00164",
       "state": "AK",
       "seat": "House 00",
       "party": "DEM",
@@ -100,6 +108,7 @@
     },
     {
       "name": "James C. \u201cJim\u201d McDermott",
+      "candidate_id": "H2AK00143",
       "state": "AK",
       "seat": "House 00",
       "party": "LIB",
@@ -109,6 +118,7 @@
     },
     {
       "name": "Jerry Carl",
+      "candidate_id": "H0AL01055",
       "state": "AL",
       "seat": "House 01",
       "party": "REP",
@@ -118,6 +128,7 @@
     },
     {
       "name": "Clyde Jones",
+      "candidate_id": "H6AL01094",
       "state": "AL",
       "seat": "House 01",
       "party": "DEM",
@@ -127,6 +138,7 @@
     },
     {
       "name": "Write-In",
+      "candidate_id": null,
       "state": "AL",
       "seat": "House 01",
       "party": "OTH",
@@ -136,6 +148,7 @@
     },
     {
       "name": "Shomari C. Figures",
+      "candidate_id": "H4AL02170",
       "state": "AL",
       "seat": "House 02",
       "party": "DEM",
@@ -145,6 +158,7 @@
     },
     {
       "name": "Rhett Marques",
+      "candidate_id": "H6AL01086",
       "state": "AL",
       "seat": "House 02",
       "party": "REP",
@@ -154,6 +168,7 @@
     },
     {
       "name": "Write-In",
+      "candidate_id": null,
       "state": "AL",
       "seat": "House 02",
       "party": "OTH",
@@ -165,210 +180,245 @@
   "senate_winners": [
     {
       "name": "Mary Peltola",
+      "candidate_id": "S6AK00276",
       "state": "AK",
       "party": "DEM",
       "votes": 144583
     },
     {
       "name": "Barry Moore",
+      "candidate_id": "S6AL00476",
       "state": "AL",
       "party": "REP",
       "votes": 917797
     },
     {
       "name": "Tom Cotton",
+      "candidate_id": null,
       "state": "AR",
       "party": "REP",
       "votes": 481495
     },
     {
       "name": "John Hickenlooper",
+      "candidate_id": "S0CO00575",
       "state": "CO",
       "party": "DEM",
       "votes": 1629604
     },
     {
       "name": "Chris Coons",
+      "candidate_id": null,
       "state": "DE",
       "party": "DEM",
       "votes": 240587
     },
     {
       "name": "Ashley Moody",
+      "candidate_id": "S6FL00640",
       "state": "FL",
       "party": "REP",
       "votes": 4211684
     },
     {
       "name": "Jon Ossoff",
+      "candidate_id": "S8GA00180",
       "state": "GA",
       "party": "DEM",
       "votes": 2469059
     },
     {
       "name": "Josh Turek",
+      "candidate_id": null,
       "state": "IA",
       "party": "DEM",
       "votes": 688613
     },
     {
       "name": "Jim Risch",
+      "candidate_id": null,
       "state": "ID",
       "party": "REP",
       "votes": 402983
     },
     {
       "name": "Juliana Stratton",
+      "candidate_id": "S6IL00458",
       "state": "IL",
       "party": "DEM",
       "votes": 2617077
     },
     {
       "name": "Adam Hamilton",
+      "candidate_id": "S6KS00312",
       "state": "KS",
       "party": "DEM",
       "votes": 561143
     },
     {
       "name": "Andy Barr",
+      "candidate_id": "S6KY00286",
       "state": "KY",
       "party": "REP",
       "votes": 784002
     },
     {
       "name": "Julia Letlow",
+      "candidate_id": "S6LA00664",
       "state": "LA",
       "party": "REP",
       "votes": 746466
     },
     {
       "name": "Edward J. Markey",
+      "candidate_id": "S4MA00028",
       "state": "MA",
       "party": "DEM",
       "votes": 1718276
     },
     {
       "name": "Troy Jackson",
+      "candidate_id": "S6ME00464",
       "state": "ME",
       "party": "DEM",
       "votes": 376070
     },
     {
       "name": "Abdul El-Sayed",
+      "candidate_id": "S6MI00418",
       "state": "MI",
       "party": "DEM",
       "votes": 2508410
     },
     {
       "name": "Peggy Flanagan",
+      "candidate_id": null,
       "state": "MN",
       "party": "DEM",
       "votes": 1521835
     },
     {
       "name": "Scott Colom",
+      "candidate_id": "S6MS00133",
       "state": "MS",
       "party": "DEM",
       "votes": 480153
     },
     {
       "name": "Kurt Alme",
+      "candidate_id": "S6MT00295",
       "state": "MT",
       "party": "REP",
       "votes": 235693
     },
     {
       "name": "Roy Cooper",
+      "candidate_id": "S6NC00407",
       "state": "NC",
       "party": "DEM",
       "votes": 2480649
     },
     {
       "name": "Pete Ricketts",
+      "candidate_id": "S6NE00129",
       "state": "NE",
       "party": "REP",
       "votes": 382401
     },
     {
       "name": "Chris Pappas",
+      "candidate_id": "S6NH00141",
       "state": "NH",
       "party": "DEM",
       "votes": 356425
     },
     {
       "name": "Cory Booker",
+      "candidate_id": "S4NJ00185",
       "state": "NJ",
       "party": "DEM",
       "votes": 1873468
     },
     {
       "name": "Ben Ray Luj\u00e1n",
+      "candidate_id": null,
       "state": "NM",
       "party": "DEM",
       "votes": 459052
     },
     {
       "name": "Sherrod Brown",
+      "candidate_id": "S6OH00163",
       "state": "OH",
       "party": "DEM",
       "votes": 2301042
     },
     {
       "name": "Kevin Hern",
+      "candidate_id": "S6OK04247",
       "state": "OK",
       "party": "REP",
       "votes": 639860
     },
     {
       "name": "Jeff Merkley",
+      "candidate_id": null,
       "state": "OR",
       "party": "DEM",
       "votes": 1151954
     },
     {
       "name": "John F. Reed",
+      "candidate_id": "S6RI00163",
       "state": "RI",
       "party": "DEM",
       "votes": 240707
     },
     {
       "name": "Annie Andrews",
+      "candidate_id": "S6SC04239",
       "state": "SC",
       "party": "DEM",
       "votes": 1044001
     },
     {
       "name": "Mike Rounds",
+      "candidate_id": "S4SD00049",
       "state": "SD",
       "party": "REP",
       "votes": 184590
     },
     {
       "name": "Bill Hagerty",
+      "candidate_id": "S0TN00169",
       "state": "TN",
       "party": "REP",
       "votes": 1138462
     },
     {
       "name": "James Talarico",
+      "candidate_id": "S6TX00479",
       "state": "TX",
       "party": "DEM",
       "votes": 5461440
     },
     {
       "name": "Mark R. Warner",
+      "candidate_id": "S6VA00093",
       "state": "VA",
       "party": "DEM",
       "votes": 2251718
     },
     {
       "name": "Shelley Moore Capito",
+      "candidate_id": "S4WV00159",
       "state": "WV",
       "party": "REP",
       "votes": 266772
     },
     {
       "name": "Harriet Hageman",
+      "candidate_id": "S6WY00209",
       "state": "WY",
       "party": "REP",
       "votes": 122174
