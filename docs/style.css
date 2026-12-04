@@ -94,6 +94,14 @@ td {
   background: #1a7f37;
   color: #fff;
 }
+.pill-won {
+  background: #1a7f37;
+  color: #fff;
+}
+.pill-lost {
+  background: #e5e7eb;
+  color: #444;
+}
 .party-badge {
   display: inline-flex;
   vertical-align: middle;
@@ -366,6 +374,10 @@ tbody tr:nth-child(even) {
     background: #31497a;
     border-color: #8ab4f8;
     color: #c9dbff;
+  }
+  .pill-lost {
+    background: #3a3f46;
+    color: #ddd;
   }
   a {
     color: #8ab4f8;

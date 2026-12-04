@@ -23,7 +23,9 @@ candidates at a time, and filters by search, party, state, or
 marked money; the data sources page, docs/data.html, carries the pinned
 sources plus tables of candidates by office, committee money
 by kind, and committees by type and designation, and a
-methodology page defines the columns and marks. The pages fill their tables from JSON
+methodology page defines the columns and marks; a results
+page grades the front page's most paid off five against the
+general election outcomes and lists the Senate winners. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
 the candidates page collapse from their headings.
 
