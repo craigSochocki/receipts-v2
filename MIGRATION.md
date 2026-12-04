@@ -40,9 +40,14 @@ untouched by every phase below.
    Playwright smoke test over the built pages. Content-hashed
    asset names replace the `?v=` stamps.
 4. **Page by page**, easiest first: data and methodology, then
-   results, then generated candidate pages, the roster last as
-   the first real React island. Copy ports word for word; any
+   results, then the roster. Copy ports word for word; any
    wording change is its own step with Craig's approval.
+   Amended Dec 4: the roster ports as an Astro page with a
+   vanilla script, not a React island (the Michigan primaries
+   filter proved the pattern; React is reserved for the
+   visualizations, where its ecosystem matters), and generated
+   candidate pages are deferred until a per-candidate address
+   is actually needed for linking or the voter guide.
 5. **Cutover.** Cloudflare Pages becomes production, the old
    pages and the asset-stamp rule retire, README and VISION
    update in the same commit. Until this phase the live site is
