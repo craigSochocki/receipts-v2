@@ -1,0 +1,294 @@
+{
+  "paid": [
+    {
+      "name": "Ken Paxton",
+      "candidate_id": "S6TX00388",
+      "party": "REP",
+      "state": "TX",
+      "seat": "Senate",
+      "contributions_cents": 45109500,
+      "ie_for_cents": 7811278100,
+      "paid_cents": 7856387600,
+      "won": false,
+      "votes": 4257012
+    },
+    {
+      "name": "Jon Husted",
+      "candidate_id": "S6OH00304",
+      "party": "REP",
+      "state": "OH",
+      "seat": "Senate",
+      "contributions_cents": 288061100,
+      "ie_for_cents": 3804621800,
+      "paid_cents": 4092682900,
+      "won": false,
+      "votes": 2077748
+    },
+    {
+      "name": "Haley Stevens",
+      "candidate_id": "S6MI00426",
+      "party": "DEM",
+      "state": "MI",
+      "seat": "Senate",
+      "contributions_cents": 98273100,
+      "ie_for_cents": 3400354900,
+      "paid_cents": 3498628000,
+      "won": null,
+      "votes": null
+    },
+    {
+      "name": "Mike Rogers",
+      "candidate_id": "S4MI00595",
+      "party": "REP",
+      "state": "MI",
+      "seat": "Senate",
+      "contributions_cents": 122597100,
+      "ie_for_cents": 2953577000,
+      "paid_cents": 3076174100,
+      "won": false,
+      "votes": 2173412
+    },
+    {
+      "name": "Barry Moore",
+      "candidate_id": "S6AL00476",
+      "party": "REP",
+      "state": "AL",
+      "seat": "Senate",
+      "contributions_cents": 77339900,
+      "ie_for_cents": 1651400600,
+      "paid_cents": 1728740500,
+      "won": true,
+      "votes": 917797
+    }
+  ],
+  "marked": {
+    "count": 662,
+    "on_ballot": 299,
+    "won": 237
+  },
+  "join": {
+    "ballot_rows": 1808,
+    "matched": 751
+  },
+  "senate_winners": [
+    {
+      "name": "Mary Peltola",
+      "state": "AK",
+      "party": "DEM",
+      "votes": 144583
+    },
+    {
+      "name": "Barry Moore",
+      "state": "AL",
+      "party": "REP",
+      "votes": 917797
+    },
+    {
+      "name": "Tom Cotton",
+      "state": "AR",
+      "party": "REP",
+      "votes": 481495
+    },
+    {
+      "name": "John Hickenlooper",
+      "state": "CO",
+      "party": "DEM",
+      "votes": 1629604
+    },
+    {
+      "name": "Chris Coons",
+      "state": "DE",
+      "party": "DEM",
+      "votes": 240587
+    },
+    {
+      "name": "Ashley Moody",
+      "state": "FL",
+      "party": "REP",
+      "votes": 4211684
+    },
+    {
+      "name": "Jon Ossoff",
+      "state": "GA",
+      "party": "DEM",
+      "votes": 2469059
+    },
+    {
+      "name": "Josh Turek",
+      "state": "IA",
+      "party": "DEM",
+      "votes": 688613
+    },
+    {
+      "name": "Jim Risch",
+      "state": "ID",
+      "party": "REP",
+      "votes": 402983
+    },
+    {
+      "name": "Juliana Stratton",
+      "state": "IL",
+      "party": "DEM",
+      "votes": 2617077
+    },
+    {
+      "name": "Adam Hamilton",
+      "state": "KS",
+      "party": "DEM",
+      "votes": 561143
+    },
+    {
+      "name": "Andy Barr",
+      "state": "KY",
+      "party": "REP",
+      "votes": 784002
+    },
+    {
+      "name": "Julia Letlow",
+      "state": "LA",
+      "party": "REP",
+      "votes": 746466
+    },
+    {
+      "name": "Edward J. Markey",
+      "state": "MA",
+      "party": "DEM",
+      "votes": 1718276
+    },
+    {
+      "name": "Troy Jackson",
+      "state": "ME",
+      "party": "DEM",
+      "votes": 376070
+    },
+    {
+      "name": "Abdul El-Sayed",
+      "state": "MI",
+      "party": "DEM",
+      "votes": 2508410
+    },
+    {
+      "name": "Peggy Flanagan",
+      "state": "MN",
+      "party": "DEM",
+      "votes": 1521835
+    },
+    {
+      "name": "Scott Colom",
+      "state": "MS",
+      "party": "DEM",
+      "votes": 480153
+    },
+    {
+      "name": "Kurt Alme",
+      "state": "MT",
+      "party": "REP",
+      "votes": 235693
+    },
+    {
+      "name": "Roy Cooper",
+      "state": "NC",
+      "party": "DEM",
+      "votes": 2480649
+    },
+    {
+      "name": "Pete Ricketts",
+      "state": "NE",
+      "party": "REP",
+      "votes": 382401
+    },
+    {
+      "name": "Chris Pappas",
+      "state": "NH",
+      "party": "DEM",
+      "votes": 356425
+    },
+    {
+      "name": "Cory Booker",
+      "state": "NJ",
+      "party": "DEM",
+      "votes": 1873468
+    },
+    {
+      "name": "Ben Ray Luj\u00e1n",
+      "state": "NM",
+      "party": "DEM",
+      "votes": 459052
+    },
+    {
+      "name": "Sherrod Brown",
+      "state": "OH",
+      "party": "DEM",
+      "votes": 2301042
+    },
+    {
+      "name": "Kevin Hern",
+      "state": "OK",
+      "party": "REP",
+      "votes": 639860
+    },
+    {
+      "name": "Jeff Merkley",
+      "state": "OR",
+      "party": "DEM",
+      "votes": 1151954
+    },
+    {
+      "name": "John F. Reed",
+      "state": "RI",
+      "party": "DEM",
+      "votes": 240707
+    },
+    {
+      "name": "Annie Andrews",
+      "state": "SC",
+      "party": "DEM",
+      "votes": 1044001
+    },
+    {
+      "name": "Mike Rounds",
+      "state": "SD",
+      "party": "REP",
+      "votes": 184590
+    },
+    {
+      "name": "Bill Hagerty",
+      "state": "TN",
+      "party": "REP",
+      "votes": 1138462
+    },
+    {
+      "name": "James Talarico",
+      "state": "TX",
+      "party": "DEM",
+      "votes": 5461440
+    },
+    {
+      "name": "Mark R. Warner",
+      "state": "VA",
+      "party": "DEM",
+      "votes": 2251718
+    },
+    {
+      "name": "Shelley Moore Capito",
+      "state": "WV",
+      "party": "REP",
+      "votes": 266772
+    },
+    {
+      "name": "Harriet Hageman",
+      "state": "WY",
+      "party": "REP",
+      "votes": 122174
+    }
+  ],
+  "races": {
+    "senate": 35,
+    "house": 435,
+    "open": [
+      "LA-05",
+      "LA-06",
+      "MN-01"
+    ]
+  }
+}
