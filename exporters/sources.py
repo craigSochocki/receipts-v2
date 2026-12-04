@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_sources.py
+    python3 -m exporters.sources
 
 Reads every SOURCE.md note under data/fec/ and data/results/
 and writes docs/sources.json, which the site's page reads to
@@ -14,7 +14,7 @@ import json
 import logging
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 NOTES = sorted((REPO_ROOT / "data/fec").glob("*/*/SOURCE.md")) + sorted(
     (REPO_ROOT / "data/results").glob("*/*/SOURCE.md")
 )

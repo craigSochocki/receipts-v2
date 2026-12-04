@@ -25,7 +25,7 @@ FEC's Federal Elections 2026, expected summer 2027.
 
 `results/matcher.py` holds pure functions: Results grouped by
 race, plus the roster Candidates, in; matches and staged
-proposals out. `export_results.py` calls it and does the
+proposals out. `exporters/results.py` calls it and does the
 writing. The model does not change: a match is derived data,
 produced at export time. The pin is never written to.
 

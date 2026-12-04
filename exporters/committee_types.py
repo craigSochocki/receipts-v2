@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_committee_types.py
+    python3 -m exporters.committee_types
 
 Reads the pinned committee master through the committee reader
 and writes docs/committee_types.json: one entry per committee
@@ -19,7 +19,7 @@ from fec.committee_reader import read_committees
 from fec.files import FILES
 from fec.labels import label
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "committee_types.json"
 

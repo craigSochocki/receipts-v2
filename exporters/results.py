@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_results.py
+    python3 -m exporters.results
 
 Reads the pinned candidate master and pas2 file and the pinned
 general results file through their readers, and writes
@@ -43,7 +43,7 @@ from results.race import Race
 from results.result import Result
 from results.result_reader import read_results
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 CANDIDATES_PIN = REPO_ROOT / FEC_FILES["cn"].pinned_path(2026)
 COMMITTEES_PIN = REPO_ROOT / FEC_FILES["cm"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FEC_FILES["pas2"].pinned_path(2026)

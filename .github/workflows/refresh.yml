@@ -27,13 +27,13 @@ jobs:
         run: python3 -m fec.refresh ccl 2026
       - name: Export the site's data files
         run: |
-          python3 export_sources.py
-          python3 export_committee_types.py
-          python3 export_candidates.py
-          python3 export_linkages.py
-          python3 export_money.py
-          python3 export_spotlights.py
-          python3 export_roster.py
+          python3 -m exporters.sources
+          python3 -m exporters.committee_types
+          python3 -m exporters.candidates
+          python3 -m exporters.linkages
+          python3 -m exporters.money
+          python3 -m exporters.spotlights
+          python3 -m exporters.roster
       - name: Commit the exports if they changed
         run: |
           git add docs/

@@ -23,7 +23,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Export the results and the match report
-        run: python3 export_results.py
+        run: python3 -m exporters.results
       - name: Commit the exports if they changed
         run: |
           git add docs/results.json data/results/2026/general/match-report.md
@@ -32,4 +32,4 @@ jobs:
       - name: Sync the review issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 update_match_issue.py
+        run: python3 -m exporters.update_match_issue

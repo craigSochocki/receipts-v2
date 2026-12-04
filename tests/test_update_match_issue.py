@@ -1,8 +1,8 @@
+from exporters.update_match_issue import build_body, checked_prefixes, proposal_prefix
 from fec.candidate import Candidate, CandidateId, Office, Party, State
 from results.matcher import Proposal
 from results.race import Race
 from results.result import Outcome, Result
-from update_match_issue import build_body, checked_prefixes, proposal_prefix
 
 RACE = Race("SEN-TX", State.TEXAS, Office.SENATE, "00", "Texas Senate", "final", None)
 

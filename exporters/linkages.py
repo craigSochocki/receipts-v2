@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_linkages.py
+    python3 -m exporters.linkages
 
 Reads the pinned candidate-committee linkage file through the
 linkage reader and writes docs/linkages.json: one entry per
@@ -19,7 +19,7 @@ from fec.files import FILES
 from fec.labels import label
 from fec.linkage_reader import read_linkages
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 PIN = REPO_ROOT / FILES["ccl"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "linkages.json"
 

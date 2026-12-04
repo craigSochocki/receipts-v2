@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_candidates.py
+    python3 -m exporters.candidates
 
 Reads the pinned candidate master through the candidate reader
 and writes docs/candidates.json: one entry per office, with how
@@ -20,7 +20,7 @@ from fec.candidate_reader import read_candidates
 from fec.files import FILES
 from fec.labels import label
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "candidates.json"
 

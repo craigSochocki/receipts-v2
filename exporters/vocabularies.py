@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_vocabularies.py
+    python3 -m exporters.vocabularies
 
 Writes docs/vocabularies.json: every coded enum in the domain,
 each member with its code, its display label, and its
@@ -24,7 +24,7 @@ from fec.transaction import TransactionKind
 from results.race import Stage
 from results.result import Outcome
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 OUT = REPO_ROOT / "docs" / "vocabularies.json"
 
 VOCABULARIES: dict[str, type[CodedEnum]] = {

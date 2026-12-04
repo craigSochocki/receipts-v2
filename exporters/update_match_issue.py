@@ -2,7 +2,7 @@
 
 Run by the match-review workflow (and by hand with --dry-run):
 
-    python3 update_match_issue.py [--dry-run]
+    python3 -m exporters.update_match_issue [--dry-run]
 
 Reads the pinned general results and candidate master, runs
 the matcher, and makes the repo's standing "Match review
@@ -24,8 +24,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-
 from fec.candidate_reader import read_candidates
 from fec.files import FILES as FEC_FILES
 from results.files import FILES as RESULT_FILES
@@ -33,7 +31,7 @@ from results.match_overrides import MATCH_OVERRIDES
 from results.matcher import Proposal, match_results, parties_agree
 from results.result_reader import read_results
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 CANDIDATES_PIN = REPO_ROOT / FEC_FILES["cn"].pinned_path(2026)
 RESULTS_PIN = REPO_ROOT / RESULT_FILES["general"].pinned_path(2026)
 TITLE = "Match review queue"

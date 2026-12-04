@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_roster.py
+    python3 -m exporters.roster
 
 Reads the pinned candidate master, committee master, linkage
 file, and pas2 file through their readers and writes
@@ -44,7 +44,7 @@ from fec.linkage import principal_committees
 from fec.linkage_reader import read_linkages
 from fec.transaction_reader import read_transactions
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 CANDIDATES_PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
 COMMITTEES_PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 LINKAGES_PIN = REPO_ROOT / FILES["ccl"].pinned_path(2026)

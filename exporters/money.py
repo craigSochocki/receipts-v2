@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 export_money.py
+    python3 -m exporters.money
 
 Reads the pinned pas2 file through the transaction reader and
 writes docs/money.json: the last transaction date in the file,
@@ -23,7 +23,7 @@ from fec.labels import label
 from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
 
-REPO_ROOT = Path(__file__).parent
+REPO_ROOT = Path(__file__).parent.parent
 PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "money.json"
 
