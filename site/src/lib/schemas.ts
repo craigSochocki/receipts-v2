@@ -206,3 +206,34 @@ export const resultsSchema = z.object({
 });
 export type Results = z.infer<typeof resultsSchema>;
 export type PaidResult = Results['paid'][number];
+
+const rosterRow = z.object({
+  name: z.string(),
+  filed_name: z.string(),
+  candidate_id: z.string(),
+  state: z.string(),
+  seat: z.string(),
+  party: z.string(),
+  committee: z.string().nullable(),
+  aipac_own_cents: z.number(),
+  aipac_earmarked_cents: z.number(),
+  aipac_cents: z.number(),
+  udp_for_cents: z.number(),
+  udp_against_cents: z.number(),
+  corporate_pac_cents: z.number(),
+  contributions_cents: z.number(),
+  ie_for_cents: z.number(),
+  ie_against_cents: z.number(),
+});
+
+export const rosterSchema = z.array(rosterRow);
+
+const vocabularyMember = z.object({
+  code: z.string(),
+  label: z.string(),
+});
+
+export const vocabulariesSchema = z.record(
+  z.string(),
+  z.array(vocabularyMember),
+);
