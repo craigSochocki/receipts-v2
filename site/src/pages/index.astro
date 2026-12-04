@@ -6,7 +6,7 @@ import candidates from '../../../docs/candidates.json';
 import Layout from '../layouts/Layout.astro';
 import PaidOffList from '../components/PaidOffList.astro';
 import ReceiptHeader from '../components/ReceiptHeader.astro';
-import { number } from '../lib/format';
+import ReceiptFooter from '../components/ReceiptFooter.astro';
 
 const [year, month, day] = money.through.split('-');
 const filedThrough = `${month}/${day}/${year}`;
@@ -42,16 +42,6 @@ const partyLabels = Object.fromEntries(
       money at a scale that can move elections. The selection is an
       editorial choice. It is stated here so you can judge it.</p>
     </div>
-    <div class="receipt-rule"></div>
-    <footer>
-      <p class="receipt-foot">*** No refunds ***<br />
-      The filings are the record — fec.gov</p>
-      <div class="barcode"></div>
-      <p class="receipt-count">{number(candidateTotal)} candidates</p>
-      <p class="receipt-nav"><a href="candidates.html">Candidates</a> ·
-      <a href="results.html">Results</a> ·
-      <a href="methodology.html">Methodology</a> ·
-      <a href="data.html">Data sources</a></p>
-    </footer>
+    <ReceiptFooter count={candidateTotal} />
   </div>
 </Layout>
