@@ -28,6 +28,14 @@
         text-align: center;
         margin: 0;
       }
+      .receipt-intro {
+        text-align: center;
+        font-size: 0.8rem;
+      }
+      .receipt-rule {
+        border-top: 2px dashed #999;
+        margin: 0.75rem 0;
+      }
       @media (prefers-color-scheme: dark) {
         body {
           background: #121212;
@@ -37,12 +45,19 @@
           background: #1e1e1e;
           border-color: #444;
         }
+        .receipt-rule {
+          border-top-color: #666;
+        }
       }
     </style>
   </head>
   <body>
     <div class="receipt">
       <h1 class="receipt-name">The Receipts</h1>
+      <p class="receipt-intro">Every candidate for Congress, and the money
+      behind them, traced to the filings. Candidate and committee money
+      is live now. Voting records come next.</p>
+      <div class="receipt-rule"></div>
     </div>
   </body>
 </html>
