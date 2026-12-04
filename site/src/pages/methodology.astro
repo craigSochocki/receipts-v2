@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageFooter from '../components/PageFooter.astro';
 ---
 
 <Layout
@@ -56,5 +57,9 @@ import Layout from '../layouts/Layout.astro';
   figure means refunds and voided transactions in the filings
   add up to more than the money in. Spotlight figures are
   rounded; the roster shows exact dollars as filed.</p>
-  <footer><a href="candidates.html">Candidates</a> · <a href="results.html">Results</a> · <a href="data.html">Data sources</a></footer>
+  <PageFooter links={[
+    { href: 'candidates.html', label: 'Candidates' },
+    { href: 'results.html', label: 'Results' },
+    { href: 'data.html', label: 'Data sources' },
+  ]} />
 </Layout>

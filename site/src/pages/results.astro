@@ -3,6 +3,7 @@ import resultsJson from '../../../docs/results.json';
 import vocabulariesJson from '../../../docs/vocabularies.json';
 import Layout from '../layouts/Layout.astro';
 import OutcomePill from '../components/OutcomePill.astro';
+import PageFooter from '../components/PageFooter.astro';
 import PartyBadge from '../components/PartyBadge.astro';
 import { money, number } from '../lib/format';
 import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
@@ -171,9 +172,11 @@ function outcome(item: PaidResult) {
   election. Primary results are being added state by state,
   starting with Michigan, and a candidate whose run ended in a
   primary that has been added is graded by it here.</p>
-  <footer><a href="candidates.html">Candidates</a> ·
-  <a href="methodology.html">Methodology</a> ·
-  <a href="data.html">Data sources</a></footer>
+  <PageFooter links={[
+    { href: 'candidates.html', label: 'Candidates' },
+    { href: 'methodology.html', label: 'Methodology' },
+    { href: 'data.html', label: 'Data sources' },
+  ]} />
 </Layout>
 
 <style>

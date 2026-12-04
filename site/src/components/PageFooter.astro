@@ -1,0 +1,18 @@
+---
+// The closing nav line of a page: links separated by middots.
+// Each page passes its own set; a page never links to itself.
+interface NavLink {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  links: NavLink[];
+}
+
+const { links } = Astro.props;
+---
+
+<footer>{links.map((link, i) => (
+  <>{i > 0 && ' · '}<a href={link.href}>{link.label}</a></>
+))}</footer>
