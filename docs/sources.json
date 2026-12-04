@@ -28,5 +28,11 @@
     "url": "https://www.callthemap.com/results/data/2026/races.csv",
     "rows": 2844,
     "updated": "2026-12-04T01:57:30+00:00"
+  },
+  {
+    "source": "Michigan primary results, 2026 cycle",
+    "url": "https://raw.githubusercontent.com/openelections/openelections-data-mi/master/2026/20260804__mi__primary__county.csv",
+    "rows": 2533,
+    "updated": "2026-12-04T07:45:15+00:00"
   }
 ]
