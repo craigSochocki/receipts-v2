@@ -3,16 +3,16 @@ import { z } from 'astro/zod';
 const cents = z.number().int();
 const count = z.number().int();
 
+const moneyKind = z.object({
+  kind: z.string(),
+  description: z.string(),
+  transactions: count,
+  total_cents: cents,
+});
+
 export const moneySchema = z.object({
   through: z.string(),
-  kinds: z.array(
-    z.object({
-      kind: z.string(),
-      description: z.string(),
-      transactions: count,
-      total_cents: cents,
-    }),
-  ),
+  kinds: z.array(moneyKind),
 });
 export type Money = z.infer<typeof moneySchema>;
 
@@ -31,26 +31,38 @@ const spotlightRow = z.object({
   ie_against_cents: cents,
 });
 
+const totalRow = spotlightRow.extend({ total_cents: cents });
+
+const aipacRow = spotlightRow.extend({
+  own_cents: cents,
+  earmarked_cents: cents,
+});
+
+const udpRow = spotlightRow.extend({
+  for_cents: cents,
+  against_cents: cents,
+});
+
+const paidRow = spotlightRow.extend({ paid_cents: cents });
+
+const spotlightCounts = z.object({
+  contributions: count,
+  ie_for: count,
+  ie_against: count,
+  aipac: count,
+  udp: count,
+  paid: count,
+});
+
 export const spotlightsSchema = z.object({
-  contributions: z.array(spotlightRow.extend({ total_cents: cents })),
-  ie_for: z.array(spotlightRow.extend({ total_cents: cents })),
-  ie_against: z.array(spotlightRow.extend({ total_cents: cents })),
-  aipac: z.array(
-    spotlightRow.extend({ own_cents: cents, earmarked_cents: cents }),
-  ),
-  udp: z.array(
-    spotlightRow.extend({ for_cents: cents, against_cents: cents }),
-  ),
-  paid: z.array(spotlightRow.extend({ paid_cents: cents })),
+  contributions: z.array(totalRow),
+  ie_for: z.array(totalRow),
+  ie_against: z.array(totalRow),
+  aipac: z.array(aipacRow),
+  udp: z.array(udpRow),
+  paid: z.array(paidRow),
   paid_total_cents: cents,
-  counts: z.object({
-    contributions: count,
-    ie_for: count,
-    ie_against: count,
-    aipac: count,
-    udp: count,
-    paid: count,
-  }),
+  counts: spotlightCounts,
 });
 export type Spotlights = z.infer<typeof spotlightsSchema>;
 export type PaidItem = Spotlights['paid'][number];
@@ -67,11 +79,11 @@ export const vocabulariesSchema = z.record(
 );
 export type Vocabularies = z.infer<typeof vocabulariesSchema>;
 
-export const candidatesSchema = z.array(
-  z.object({
-    office: z.string(),
-    in_file: count,
-    running_2026: count,
-  }),
-);
+const officeCount = z.object({
+  office: z.string(),
+  in_file: count,
+  running_2026: count,
+});
+
+export const candidatesSchema = z.array(officeCount);
 export type Candidates = z.infer<typeof candidatesSchema>;
