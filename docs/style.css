@@ -11,16 +11,6 @@ body {
 body.wide {
   max-width: 75rem;
 }
-.find-candidate {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 1rem 0;
-}
-.find-candidate input[type="search"] {
-  flex: 1 1 12rem;
-}
 details {
   margin-bottom: 1rem;
 }

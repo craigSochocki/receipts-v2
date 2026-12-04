@@ -9,7 +9,7 @@
 <meta property="og:description" content="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://craigsochocki.github.io/receipts-v2/">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div class="receipt">
@@ -22,11 +22,6 @@ is live now. Voting records come next.</p>
 <span>Cycle: 2026</span>
 <span id="dateline" hidden>Filed thru: <span id="filed-through"></span></span>
 </div>
-<form class="find-candidate" action="candidates.html" method="get">
-<label for="candidate-q">Find a candidate</label>
-<input type="search" id="candidate-q" name="q" placeholder="Candidate name">
-<button type="submit">Search</button>
-</form>
 <div class="receipt-rule"></div>
 <p class="receipt-head">** Most paid off — top 5 **</p>
 <p class="receipt-note">Given to the campaign + spent for them, as filed</p>
@@ -56,7 +51,7 @@ The filings are the record — fec.gov</p>
 <a href="data.html">Data sources</a></p>
 </footer>
 </div>
-<script src="site.js?v=16"></script>
+<script src="site.js?v=17"></script>
 <script>
 fetch("money.json")
   .then(response => {
