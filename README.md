@@ -19,11 +19,11 @@ primary, and the Senate winners), a data sources page, and a
 methodology page. The pages fill from JSON files in docs/,
 exported from the pinned data.
 
-A second build of the front page, in Astro under site/, is
-merged and deploys to https://receipts-v2.pages.dev on every
-push to master. It is the spike for the site migration in
-MIGRATION.md; the GitHub Pages site above stays canonical
-until cutover.
+A second build of the whole site, in Astro under site/,
+deploys to https://receipts-v2.pages.dev on every push to
+master: all five pages are ported, per MIGRATION.md. The
+GitHub Pages site above stays canonical until cutover, the
+migration's remaining phase.
 
 The 2026 pins live under data/fec/2026/ (the committee master,
 the candidate master, the candidate-committee linkage, and
