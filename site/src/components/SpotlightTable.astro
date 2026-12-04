@@ -1,0 +1,55 @@
+---
+import Marks from './Marks.astro';
+import PartyBadge from './PartyBadge.astro';
+import { moneyShort } from '../lib/format';
+
+// One spotlight table: a collapsible section whose rows are
+// candidates ranked by one kind of money. The page supplies
+// each row's money amounts in column order; the columns are
+// the caller's labels for them.
+interface SpotlightRow {
+  name: string;
+  party: string;
+  state: string;
+  seat: string;
+  amounts: number[];
+  aipac_cents: number;
+  udp_for_cents: number;
+  udp_against_cents: number;
+  corporate_pac_cents: number;
+  contributions_cents: number;
+  ie_for_cents: number;
+  ie_against_cents: number;
+}
+
+interface Props {
+  id: string;
+  heading: string;
+  scope: string;
+  columns: string[];
+  rows: SpotlightRow[];
+  partyLabels: Record<string, string>;
+}
+
+const { id, heading, scope, columns, rows, partyLabels } = Astro.props;
+---
+
+<details>
+  <summary><h2>{heading} <span class="scope">{scope}</span></h2></summary>
+  <table id={id}>
+    <thead>
+      <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th>{columns.map((column) => <th>{column}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <td title={row.name}><PartyBadge party={row.party} label={partyLabels[row.party]} />{row.name}</td>
+          <td><Marks item={row} /></td>
+          <td>{row.state}</td>
+          <td>{row.seat}</td>
+          {row.amounts.map((amount) => <td>{moneyShort(amount)}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</details>
