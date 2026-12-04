@@ -4,10 +4,10 @@ Run from the repo root:
 
     python3 export_sources.py
 
-Reads every SOURCE.md note under data/fec/ and writes
-docs/sources.json, which the site's page reads to fill its
-data-sources table. The notes stay the one home of the facts;
-this file is only their copy for the browser.
+Reads every SOURCE.md note under data/fec/ and data/results/
+and writes docs/sources.json, which the site's page reads to
+fill its data-sources table. The notes stay the one home of
+the facts; this file is only their copy for the browser.
 """
 
 import json
@@ -15,7 +15,9 @@ import logging
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent
-NOTES = sorted((REPO_ROOT / "data/fec").glob("*/*/SOURCE.md"))
+NOTES = sorted((REPO_ROOT / "data/fec").glob("*/*/SOURCE.md")) + sorted(
+    (REPO_ROOT / "data/results").glob("*/*/SOURCE.md")
+)
 OUT = REPO_ROOT / "docs" / "sources.json"
 
 

@@ -22,5 +22,11 @@
     "url": "https://www.fec.gov/files/bulk-downloads/2026/pas226.zip",
     "rows": 252775,
     "updated": "2026-12-03T01:01:44-05:00"
+  },
+  {
+    "source": "General election results, 2026 cycle",
+    "url": "https://www.callthemap.com/results/data/2026/races.csv",
+    "rows": 2844,
+    "updated": "2026-12-04T01:57:30+00:00"
   }
 ]
