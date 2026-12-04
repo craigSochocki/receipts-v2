@@ -29,6 +29,8 @@ general election outcomes, lists the Senate winners, and
 previews the records behind them. The pages fill their tables from JSON
 files in docs/ exported from the pinned data. Most sections on
 the candidates page collapse from their headings.
+Matching the results to the roster is being rebuilt on
+the matcher branch; the design lives in MATCHER.md.
 
 The 2026 pins live under data/fec/2026/: the committee
 master (cm), the candidate master (cn), the candidate-committee
