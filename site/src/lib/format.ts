@@ -13,3 +13,12 @@ export function money(cents: number): string {
   });
   return sign + '$' + text;
 }
+
+export function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}

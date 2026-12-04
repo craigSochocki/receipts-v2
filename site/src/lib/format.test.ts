@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { money, number } from './format';
+import { longDate, money, number } from './format';
 
 describe('number', () => {
   it('groups thousands', () => {
@@ -35,5 +35,12 @@ describe('money', () => {
 
   it('never abbreviates, however large', () => {
     expect(money(100000000000)).toBe('$1,000,000,000');
+  });
+});
+
+describe('longDate', () => {
+  it('prints the full month name', () => {
+    expect(longDate('2026-11-21')).toBe('November 21, 2026');
+    expect(longDate('2026-12-04T08:12:55+00:00')).toBe('December 4, 2026');
   });
 });
