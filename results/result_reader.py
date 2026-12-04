@@ -6,12 +6,14 @@ files, so it is read with the csv module, not fec.rows.
 
 Only Senate and House rows become Results: the file also
 carries state offices, which this project does not track.
+Rows that share a race_id are one race: they share one Race.
 """
 
 import csv
 from pathlib import Path
 
 from fec.candidate import Office, Party, State
+from results.race import Race
 from results.result import Outcome, Result
 
 OFFICES = {"Senate": Office.SENATE, "House": Office.HOUSE}
@@ -32,20 +34,35 @@ PARTIES = {
 def read_results(path: Path) -> list[Result]:
     with path.open(encoding="utf-8", newline="") as file:
         rows = [row for row in csv.DictReader(file) if row["office"] in OFFICES]
-    return [to_result(row) for row in rows]
+    races: dict[str, Race] = {}
+    results = []
+    for row in rows:
+        race_id = row["race_id"]
+        if race_id not in races:
+            races[race_id] = to_race(row)
+        results.append(to_result(races[race_id], row))
+    return results
 
 
-def to_result(row: dict[str, str]) -> Result:
-    return Result(
+def to_race(row: dict[str, str]) -> Race:
+    return Race(
+        race_id=row["race_id"],
         state=State.from_code(row["state"]),
         office=OFFICES[row["office"]],
         district=district_of(row),
+        title=row["title"],
+        status=row["status"],
+    )
+
+
+def to_result(race: Race, row: dict[str, str]) -> Result:
+    return Result(
+        race=race,
         name=row["candidate"],
         party=PARTIES.get(row["party"], Party.UNKNOWN),
         votes=int(row["votes"]) if row["votes"] else None,
         outcome=Outcome.from_code(row["outcome"]),
         reason=row["reason"],
-        status=row["status"],
     )
 
 
@@ -55,5 +72,5 @@ def district_of(row: dict[str, str]) -> str:
     # files Senate seats and at-large districts as "00".
     if row["office"] == "Senate":
         return "00"
-    token = row["race_id"].rsplit("-", 1)[1]
+    token = row["race_id"].split("-", 1)[1]
     return "00" if token == "AL" else token.zfill(2)

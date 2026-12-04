@@ -8,8 +8,9 @@ votes is None rather than a made-up zero.
 
 from dataclasses import dataclass
 
-from fec.candidate import Office, Party, State
+from fec.candidate import Party
 from fec.coded_enum import CodedEnum
+from results.race import Race
 
 
 class Outcome(CodedEnum):
@@ -27,15 +28,12 @@ class Outcome(CodedEnum):
 
 @dataclass(frozen=True)
 class Result:
-    state: State
-    office: Office
-    district: str  # as the FEC files it: "02"; Senate and at-large seats are "00"
-    name: str
+    race: Race
+    name: str  # the candidate's name as published on the ballot
     party: Party
     votes: int | None
     outcome: Outcome
     reason: str  # the file's word for an undecided race: a runoff, a recount
-    status: str  # the file's word for the race: called, counting, or final
 
     @property
     def won(self) -> bool:

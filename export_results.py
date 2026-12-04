@@ -32,6 +32,7 @@ from fec.files import FILES as FEC_FILES
 from fec.labels import seat
 from fec.transaction_reader import read_transactions
 from results.files import FILES as RESULT_FILES
+from results.race import Race
 from results.result import Result
 from results.result_reader import read_results
 
@@ -65,24 +66,18 @@ def match_results(
     matched: dict[CandidateId, Result] = {}
     matched_rows = 0
     for result in results:
-        key = (result.state, seat_label(result), name_tokens(result.name))
+        key = (result.race.state, result.race.seat, name_tokens(result.name))
         if key in index:
             matched[index[key]] = result
             matched_rows += 1
     return matched, matched_rows
 
 
-def seat_label(result: Result) -> str:
-    if result.office is Office.SENATE:
-        return "Senate"
-    return f"House {result.district}"
-
-
-def race_label(result: Result) -> str:
-    if result.office is Office.SENATE:
-        return f"{result.state.code} Senate"
-    district = "AL" if result.district == "00" else result.district
-    return f"{result.state.code}-{district}"
+def race_label(race: Race) -> str:
+    if race.office is Office.SENATE:
+        return f"{race.state.code} Senate"
+    district = "AL" if race.district == "00" else race.district
+    return f"{race.state.code}-{district}"
 
 
 def main() -> None:
@@ -134,21 +129,19 @@ def main() -> None:
     senate_winners = [
         {
             "name": result.name,
-            "state": result.state.code,
+            "state": result.race.state.code,
             "party": result.party.code,
             "votes": result.votes,
         }
         for result in sorted(
-            (r for r in results if r.office is Office.SENATE and r.won),
-            key=lambda r: r.state.code,
+            (r for r in results if r.race.office is Office.SENATE and r.won),
+            key=lambda r: r.race.state.code,
         )
     ]
 
-    races = {(r.state, seat_label(r)) for r in results}
-    decided = {(r.state, seat_label(r)) for r in results if r.won}
-    open_races = sorted(
-        {race_label(r) for r in results if (r.state, seat_label(r)) not in decided}
-    )
+    races = {r.race for r in results}
+    decided = {r.race for r in results if r.won}
+    open_races = sorted({race_label(race) for race in races - decided})
 
     export = {
         "paid": paid,
@@ -161,19 +154,19 @@ def main() -> None:
         "preview": [
             {
                 "name": result.name,
-                "state": result.state.code,
-                "seat": seat_label(result),
+                "state": result.race.state.code,
+                "seat": result.race.seat,
                 "party": result.party.code,
                 "votes": result.votes,
                 "won": result.won,
-                "status": result.status,
+                "status": result.race.status,
             }
             for result in results[:10]
         ],
         "senate_winners": senate_winners,
         "races": {
-            "senate": sum(1 for _, s in races if s == "Senate"),
-            "house": sum(1 for _, s in races if s != "Senate"),
+            "senate": sum(1 for race in races if race.office is Office.SENATE),
+            "house": sum(1 for race in races if race.office is Office.HOUSE),
             "open": open_races,
         },
     }
