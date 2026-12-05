@@ -33,6 +33,10 @@ FILES = {
     "ccl": FecFile(key="ccl", inner_name="ccl.txt", title="Candidate-committee linkage"),
     "pas2": FecFile(key="pas2", inner_name="itpas2.txt", title="Committee money for and against candidates"),
     "webl": FecFile(key="webl", inner_name="webl26.txt", title="Candidate summary"),
+    "weball": FecFile(key="weball", inner_name="weball26.txt", title="Candidate summary, all offices"),
+    "oth": FecFile(key="oth", inner_name="itoth.txt", title="Committee to committee transactions"),
+    "oppexp": FecFile(key="oppexp", inner_name="oppexp.txt", title="Operating expenditures"),
+    "indiv": FecFile(key="indiv", inner_name="itcont.txt", title="Individual contributions"),
 }
 
 
@@ -61,5 +65,10 @@ DIRECT_FILES = {
         key="ie",
         file_name="independent_expenditure_2026.csv",
         title="Independent expenditures, itemized",
+    ),
+    "ec": DirectFecFile(
+        key="ec",
+        file_name="ElectioneeringComm_2026.csv",
+        title="Electioneering communications",
     ),
 }

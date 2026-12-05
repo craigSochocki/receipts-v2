@@ -4,3 +4,9 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+
+# FEC pins too large for git; their SOURCE.md notes are committed.
+data/fec/2026/indiv/*.txt
+data/fec/2026/indiv/by_date/
+data/fec/2026/oth/*.txt
+data/fec/2026/oppexp/*.txt

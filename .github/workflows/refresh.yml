@@ -27,6 +27,8 @@ jobs:
         run: python3 -m fec.refresh ccl 2026
       - name: Refresh the candidate summary
         run: python3 -m fec.refresh webl 2026
+      - name: Refresh the candidate summary, all offices
+        run: python3 -m fec.refresh weball 2026
       - name: Export the site's data files
         run: |
           python3 -m exporters.sources
