@@ -1,0 +1,38 @@
+.receipt {
+  font-family: ui-monospace, Menlo, "Courier New", monospace;
+  max-width: 22rem;
+  margin: 0 auto;
+  border: 1px solid #999;
+  background: #fff;
+  padding: 1.25rem 1.25rem 1rem;
+}
+.receipt-rule {
+  border-top: 2px dashed #999;
+  margin: 0.75rem 0;
+}
+.receipt-head {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.receipt-about {
+  font-size: 0.8rem;
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  .receipt {
+    background: #1e1e1e;
+    border-color: #444;
+  }
+  .receipt-rule {
+    border-top-color: #666;
+  }
+}

@@ -42,3 +42,14 @@ test('the data page renders every table from the exported data', async ({ page }
   );
   expect(scriptCount).toBe(0);
 });
+
+test('the data page keeps its dark-mode colours', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/data.html');
+  const body = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(body).toBe('rgb(18, 18, 18)');
+  const evenRow = await page.evaluate(
+    () => getComputedStyle(document.querySelector('#sources tbody tr:nth-child(even)')!).backgroundColor,
+  );
+  expect(evenRow).toBe('rgb(30, 30, 30)');
+});

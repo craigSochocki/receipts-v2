@@ -1,0 +1,80 @@
+table {
+  font-variant-numeric: tabular-nums;
+}
+td {
+  vertical-align: middle;
+}
+th, td {
+  padding: 0.3rem 1rem 0.3rem 0.75rem;
+  text-align: left;
+}
+th {
+  border-bottom: 1px solid #999;
+}
+tbody tr:nth-child(even) {
+  background: #f5f5f5;
+}
+#contributions :is(th, td):nth-child(5),
+#ie-for :is(th, td):nth-child(5),
+#ie-against :is(th, td):nth-child(5),
+#aipac :is(th, td):nth-child(5),
+#aipac :is(th, td):nth-child(6),
+#udp :is(th, td):nth-child(5),
+#udp :is(th, td):nth-child(6),
+#roster :is(th, td):nth-child(7),
+#roster :is(th, td):nth-child(8),
+#roster :is(th, td):nth-child(9),
+#roster :is(th, td):nth-child(10),
+#roster :is(th, td):nth-child(11),
+#roster :is(th, td):nth-child(12),
+#committee-types :is(th, td):nth-child(2),
+#candidates :is(th, td):nth-child(2),
+#candidates :is(th, td):nth-child(3),
+#linkages :is(th, td):nth-child(2),
+#sources :is(th, td):nth-child(2),
+#money :is(th, td):nth-child(2),
+#money :is(th, td):nth-child(3) {
+  text-align: right;
+}
+#roster td:first-child,
+#contributions td:first-child,
+#ie-for td:first-child,
+#ie-against td:first-child,
+#aipac td:first-child,
+#udp td:first-child {
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#roster td:nth-child(6) {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  table {
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding-right: 0.4rem;
+    padding-left: 0.4rem;
+  }
+  #roster td:first-child,
+  #contributions td:first-child,
+  #ie-for td:first-child,
+  #ie-against td:first-child,
+  #aipac td:first-child,
+  #udp td:first-child {
+    max-width: 8rem;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  th {
+    border-bottom-color: #888;
+  }
+  tbody tr:nth-child(even) {
+    background: #1e1e1e;
+  }
+}
