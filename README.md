@@ -13,19 +13,22 @@ The site is live at https://receipts-v2.pages.dev :
 a receipt front page (the five most paid off candidates of the
 2026 cycle, itemized), a candidates page (spotlights and the
 full roster, each candidate marked for AIPAC, United Democracy
-Project, and corporate PAC money), a results page (the paid-off
-five graded against the general election and the Michigan
-primary, and the Senate winners), a data sources page, and a
-methodology page. The site is built with Astro under site/
+Project, and corporate PAC money), a results page (every
+candidate who took tracked money or benefited from tracked
+spending against an opponent, ranked by total benefit and
+graded against the general election and the loaded primaries),
+a data sources page, and a methodology page. The site is built with Astro under site/
 from JSON files in docs/, exported from the pinned data, and
 deploys on every push to master.
 
 The 2026 pins live under data/fec/2026/ (the committee master,
-the candidate master, the candidate-committee linkage, and
-pas2, the committee money for and against candidates) and
+the candidate master, the candidate-committee linkage, pas2,
+the committee money for and against candidates, the itemized
+independent expenditures, and the candidate summary) and
 data/results/2026/ (the general results from Call the Map;
 Michigan's primary from OpenElections). Workflows refresh the
-three masters daily and pas2 weekly on Mondays; a refresh can
+masters and the candidate summary daily and pas2 weekly on
+Mondays; a refresh can
 also be run by hand (python3 -m fec.refresh cm 2026). Results
 join to the roster through the matcher; its design lives in
 MATCHER.md.
@@ -33,11 +36,11 @@ MATCHER.md.
 Checks run on every push: ruff, mypy, pytest, and a step that
 reruns every exporter and fails if the committed data differs.
 
-Ahead: primaries state by state, the Election and Person
-builds from the model below, and the candidate summary file
-(weball). The tier presets (Strict, Balanced, Lenient) stay
-parked until a pin holds each candidate's total receipts,
-which Balanced and Lenient judge corporate money against.
+Ahead: primaries state by state, and the Election and Person
+builds from the model below. The tier presets (Strict,
+Balanced, Lenient) stay parked until the candidate summary's
+totals are read in; Balanced and Lenient judge corporate
+money against each candidate's total receipts.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 

@@ -16,15 +16,18 @@ interface MoneyRow {
 
 interface Props {
   item: MoneyRow;
+  // A candidate who is on a page because of benefit, not
+  // because of money they took, is not marked CLEAN.
+  suppressClean?: boolean;
 }
 
-const { item } = Astro.props;
+const { item, suppressClean = false } = Astro.props;
 const showAipac = item.aipac_cents > 0 || item.udp_for_cents > 0;
 const showTarget = item.udp_against_cents > 0;
 const showCorp = item.corporate_pac_cents > 0;
 const hasActivity =
   item.contributions_cents + item.ie_for_cents + item.ie_against_cents > 0;
-const showClean = !showAipac && !showCorp && hasActivity;
+const showClean = !suppressClean && !showAipac && !showCorp && hasActivity;
 const showDash = !showAipac && !showTarget && !showCorp && !showClean;
 ---
 

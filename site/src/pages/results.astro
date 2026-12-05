@@ -3,12 +3,12 @@ import resultsJson from '../../../docs/results.json';
 import vocabulariesJson from '../../../docs/vocabularies.json';
 import Layout from '../layouts/Layout.astro';
 import CandidateCell from '../components/CandidateCell.astro';
+import Marks from '../components/Marks.astro';
 import OutcomePill from '../components/OutcomePill.astro';
 import PageFooter from '../components/PageFooter.astro';
 import Section from '../components/Section.astro';
-import { money, number } from '../lib/format';
+import { money, moneyShort, number } from '../lib/format';
 import { resultsSchema, vocabulariesSchema } from '../lib/schemas';
-import type { PaidResult } from '../lib/schemas';
 
 const results = resultsSchema.parse(resultsJson);
 const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
@@ -17,22 +17,20 @@ const partyLabels = Object.fromEntries(
   vocabularies.party.map((member) => [member.code, member.label]),
 );
 
-const wonCount = results.paid.filter((item) => item.won).length;
+const table = results.table;
+const states = [...new Set(table.map((row) => row.state))].sort();
+const topFiveWinners = table.slice(0, 5).filter((row) => row.won).length;
+const verdict =
+  topFiveWinners === 0
+    ? 'Not one of the five most benefited candidates won.'
+    : `Only ${topFiveWinners} of the five most benefited candidates won.`;
+const anyInferred = table.some((row) => row.inferred);
+const anyRunoff = table.some((row) => row.runoff);
 
 const michigan = results.primaries.find((entry) => entry.state === 'MI');
-const noted = results.paid.find((item) => item.primary?.note);
 
-function outcome(item: PaidResult) {
-  if (item.won !== null) {
-    return { text: item.won ? 'Won' : 'Lost', won: item.won };
-  }
-  if (item.primary) {
-    return {
-      text: item.primary.won ? 'Won primary' : 'Lost primary',
-      won: item.primary.won,
-    };
-  }
-  return null;
+function outcomeOf(row: (typeof table)[number]) {
+  return row.runoff ? 'runoff' : row.won ? 'won' : 'lost';
 }
 ---
 
@@ -43,71 +41,85 @@ function outcome(item: PaidResult) {
 >
   <p><a href="index.html">← The Receipts</a></p>
   <h1>Election results</h1>
-  <p>Who won the 2026 general election, joined to the money
-  behind each candidate.</p>
-  <h2>The receipt, graded</h2>
-  <p>Only {wonCount} of the five most paid off candidates won.</p>
-  <table id="paid">
-    <thead><tr><th>Candidate</th><th>Paid</th><th>Outcome</th></tr></thead>
+  <p>Who won, who lost, and how much money stood behind each
+  of them.</p>
+  <h2>Did the money win?</h2>
+  <p>{verdict}</p>
+  <div class="filters">
+    <label>State <select id="benefit-state">
+      <option value="">All states</option>
+      {states.map((state) => (
+        <option value={state}>{state}</option>
+      ))}
+    </select></label>
+    <label>Outcome <select id="benefit-outcome">
+      <option value="">All outcomes</option>
+      <option value="won">Won</option>
+      <option value="lost">Lost</option>
+    </select></label>
+    <span id="benefit-count"></span>
+  </div>
+  <table id="benefit">
+    <thead><tr>
+      <th>Candidate</th><th>Outcome</th><th>Vote share</th><th>Tags</th>
+      <th>State</th><th>Seat</th><th>Total benefit</th><th>Top contributor</th>
+    </tr></thead>
     <tbody>
-      {results.paid.map((item) => {
-        const result = outcome(item);
-        return (
-          <tr>
-            <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
-            <td>{money(item.paid_cents)}</td>
-            <td>{result
-              ? <OutcomePill won={result.won} label={result.text} />
-              : 'Not on the ballot'}</td>
-          </tr>
-        );
-      })}
-    </tbody>
-  </table>
-  {noted?.primary?.note && <p>{noted.primary.note}</p>}
-  <h2>The early read</h2>
-  <p>Of the {number(results.marked.count)} candidates who took
-  tracked money, {number(results.marked.on_ballot)} reached the
-  general election ballot and {number(results.marked.won)} won.
-  Those counts cover only the candidates the name join has
-  matched so far.</p>
-  <p>The join is being built: {number(results.join.matched)} of {number(results.join.ballot_rows)} ballot rows are matched to the
-  roster. Most rows still unmatched are write-ins the states
-  publish as candidates, and ballot names that differ from the
-  FEC filing.</p>
-  <p>Races with no winner yet: {results.races.open.join(', ')}.</p>
-  <h2>Senate winners</h2>
-  <table id="senate">
-    <thead><tr><th>Candidate</th><th>State</th><th>Votes</th></tr></thead>
-    <tbody>
-      {results.senate_winners.map((item) => (
-        <tr>
-          <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
-          <td>{item.state}</td>
-          <td>{item.votes === null ? '—' : number(item.votes)}</td>
+      {table.map((row) => (
+        <tr data-state={row.state} data-outcome={outcomeOf(row)}>
+          <td><CandidateCell name={row.name} party={row.party} label={partyLabels[row.party]} /></td>
+          <td>{row.runoff
+            ? 'In a runoff'
+            : <><OutcomePill won={row.won!} />{row.inferred && '*'}</>}</td>
+          <td>{row.share_pct === null ? '—' : `${row.share_pct}%`}</td>
+          <td><Marks item={row} suppressClean={row.benefit_only} /></td>
+          <td>{row.state}</td>
+          <td>{row.seat}</td>
+          <td>{money(row.total_cents)}
+            {row.benefit_cents > 0 && (
+              <div class="sub">incl. {moneyShort(row.benefit_cents)} against {row.benefit_opponents.join(', ')}</div>
+            )}
+          </td>
+          <td>{row.top_contributor === null
+            ? '—'
+            : <>{row.top_contributor.name}<div class="sub">{moneyShort(row.top_contributor.cents)}</div></>}</td>
         </tr>
       ))}
     </tbody>
   </table>
-  <h2>The records, as translated</h2>
-  <p>A preview: the first ten federal records in the results
-  file, of {number(results.join.ballot_rows)} in all. The
-  write-in rows are the states' own, printed as published.</p>
-  <table id="preview">
-    <thead><tr><th>Candidate</th><th>State</th><th>Seat</th><th>Votes</th><th>Outcome</th><th>Status</th></tr></thead>
-    <tbody>
-      {results.preview.map((item) => (
-        <tr>
-          <td><CandidateCell name={item.name} party={item.party} label={partyLabels[item.party]} /></td>
-          <td>{item.state}</td>
-          <td>{item.seat}</td>
-          <td>{item.votes === null ? '—' : number(item.votes)}</td>
-          <td><OutcomePill won={item.won} /></td>
-          <td>{item.status}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  {anyInferred && (
+    <p class="footnote">* Inferred from the data we have: no result
+    for this candidate in the general election or in any primary
+    we have loaded. With every race called, their run ended before
+    the general election. Inferred outcomes clear as state
+    primaries are loaded.</p>
+  )}
+  {anyRunoff && (
+    <p class="footnote">Louisiana's 5th and 6th districts are
+    decided in runoffs on December 12, 2026: no candidate cleared
+    50% in the first round. The finalists are marked In a runoff;
+    the other candidates in those races are graded on the first
+    round.</p>
+  )}
+  <script>
+    const stateSelect = document.querySelector<HTMLSelectElement>('#benefit-state')!;
+    const outcomeSelect = document.querySelector<HTMLSelectElement>('#benefit-outcome')!;
+    const benefitCount = document.querySelector('#benefit-count')!;
+    const benefitRows = document.querySelectorAll<HTMLTableRowElement>('#benefit tbody tr');
+    function applyBenefitFilters() {
+      let shown = 0;
+      benefitRows.forEach((row) => {
+        const matches = (!stateSelect.value || row.dataset.state === stateSelect.value)
+          && (!outcomeSelect.value || row.dataset.outcome === outcomeSelect.value);
+        row.hidden = !matches;
+        if (matches) shown += 1;
+      });
+      benefitCount.textContent = `${shown} of ${benefitRows.length} candidates`;
+    }
+    stateSelect.addEventListener('change', applyBenefitFilters);
+    outcomeSelect.addEventListener('change', applyBenefitFilters);
+    applyBenefitFilters();
+  </script>
   {michigan && (
     <>
       <h2>Michigan primaries</h2>
@@ -115,7 +127,7 @@ function outcome(item: PaidResult) {
       files, joined to the roster: {number(michigan.join.matched)} of {number(michigan.join.ballot_rows)} ballot
       rows matched.</p>
       <Section title="Every candidate" level={3}>
-        <div class="primary-filters">
+        <div class="filters">
           <label>Race <select id="primary-race">
             <option value="">All races</option>
             {michigan.races.map((race) => (
@@ -165,13 +177,26 @@ function outcome(item: PaidResult) {
     </>
   )}
   <h2>About these results</h2>
-  <p>The results are Call the Map's compilation of the counts
-  published by each state's election office, pinned with the
-  other <a href="data.html">data sources</a>. They are unofficial
-  until each state certifies. This page covers the general
-  election. Primary results are being added state by state,
-  starting with Michigan, and a candidate whose run ended in a
-  primary that has been added is graded by it here.</p>
+  <p>The table ranks every candidate who took tracked money
+  (AIPAC, the United Democracy Project, or a corporate PAC), and
+  every candidate who benefited from tracked spending against an
+  opponent, by total benefit: the contributions and independent
+  spending for them, plus the United Democracy Project's
+  independent spending against the opponents they faced. That
+  spending is staged by the election the spender filed it under,
+  primary or general, in the FEC's itemized independent
+  expenditure file. One attack can benefit more than one opponent
+  in a multi-candidate race, so the same dollar can appear in
+  more than one candidate's total.</p>
+  <p>Outcomes are Call the Map's compilation of the counts
+  published by each state's election office, unofficial until
+  each state certifies, joined with the primaries loaded so far.
+  A candidate whose run ended in a loaded primary is graded by
+  it. Vote share is the share published with the deciding
+  result; for a primary it is computed from the votes in that
+  race. Top contributor is the committee whose contributions
+  and independent spending for the candidate add up to the
+  most.</p>
   <PageFooter links={[
     { href: 'candidates.html', label: 'Candidates' },
     { href: 'methodology.html', label: 'Methodology' },
@@ -180,11 +205,18 @@ function outcome(item: PaidResult) {
 </Layout>
 
 <style>
-  .primary-filters {
+  .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     align-items: center;
     margin-bottom: 0.5rem;
+  }
+  .sub {
+    font-size: 0.85em;
+    opacity: 0.75;
+  }
+  .footnote {
+    font-size: 0.9em;
   }
 </style>

@@ -1,57 +1,77 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { money, number } from '../src/lib/format';
+import { money, moneyShort, number } from '../src/lib/format';
 
 function readJson(path: string) {
   return JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 }
 
 const results = readJson('../../docs/results.json');
+const table = results.table as {
+  name: string;
+  total_cents: number;
+  benefit_cents: number;
+  benefit_opponents: string[];
+  benefit_only: boolean;
+  won: boolean | null;
+  runoff: boolean;
+  inferred: boolean;
+}[];
 
-const wonCount = results.paid.filter(
-  (item: { won: boolean | null }) => item.won,
-).length;
-const noted = results.paid.find(
-  (item: { primary: { note: string | null } | null }) => item.primary?.note,
-);
+const topFiveWinners = table.slice(0, 5).filter((row) => row.won).length;
+const verdict =
+  topFiveWinners === 0
+    ? 'Not one of the five most benefited candidates won.'
+    : `Only ${topFiveWinners} of the five most benefited candidates won.`;
 
-test('the results page renders the graded receipt and the counts', async ({ page }) => {
+test('the results page ranks every benefited candidate by total benefit', async ({ page }) => {
   await page.goto('/results.html');
 
   await expect(page).toHaveTitle('Results · The Receipts');
-  await expect(page.locator('body')).toContainText(
-    `Only ${wonCount} of the five most paid off candidates won.`,
+  await expect(page.locator('body')).toContainText(verdict);
+
+  const rows = page.locator('#benefit tbody tr');
+  await expect(rows).toHaveCount(table.length);
+  await expect(page.locator('#benefit-count')).toHaveText(
+    `${table.length} of ${table.length} candidates`,
   );
 
-  const paidRows = page.locator('#paid tbody tr');
-  await expect(paidRows).toHaveCount(results.paid.length);
-  for (const [index, item] of results.paid.entries()) {
-    await expect(paidRows.nth(index)).toContainText(item.name);
-    await expect(paidRows.nth(index)).toContainText(money(item.paid_cents));
+  const first = table[0];
+  await expect(rows.nth(0)).toContainText(first.name);
+  await expect(rows.nth(0)).toContainText(money(first.total_cents));
+
+  const benefited = table.find((row) => row.benefit_cents > 0)!;
+  const benefitedRow = rows.filter({ hasText: benefited.name }).first();
+  await expect(benefitedRow).toContainText(
+    `incl. ${moneyShort(benefited.benefit_cents)} against ${benefited.benefit_opponents.join(', ')}`,
+  );
+
+  const benefitOnly = table.find((row) => row.benefit_only);
+  if (benefitOnly) {
+    const row = rows.filter({ hasText: benefitOnly.name }).first();
+    await expect(row).not.toContainText('CLEAN');
   }
-  if (noted) {
-    await expect(page.locator('body')).toContainText(noted.primary.note);
+
+  const runoffCount = table.filter((row) => row.runoff).length;
+  const runoffRows = page.locator('#benefit tbody tr[data-outcome="runoff"]');
+  await expect(runoffRows).toHaveCount(runoffCount);
+  if (runoffCount > 0) {
+    await expect(runoffRows.first()).toContainText('In a runoff');
   }
 
-  await expect(page.locator('body')).toContainText(
-    `Of the ${number(results.marked.count)} candidates who took tracked money, ` +
-    `${number(results.marked.on_ballot)} reached the general election ballot and ` +
-    `${number(results.marked.won)} won.`,
-  );
-  await expect(page.locator('body')).toContainText(
-    `The join is being built: ${number(results.join.matched)} of ` +
-    `${number(results.join.ballot_rows)} ballot rows are matched to the roster.`,
-  );
-  await expect(page.locator('body')).toContainText(
-    `Races with no winner yet: ${results.races.open.join(', ')}.`,
-  );
+  if (table.some((row) => row.inferred)) {
+    await expect(page.locator('body')).toContainText(
+      'Inferred outcomes clear as state primaries are loaded.',
+    );
+  }
 
-  await expect(page.locator('#senate tbody tr')).toHaveCount(
-    results.senate_winners.length,
+  const wonCount = table.filter((row) => row.won).length;
+  await page.selectOption('#benefit-outcome', 'won');
+  await expect(page.locator('#benefit tbody tr:visible')).toHaveCount(wonCount);
+  await expect(page.locator('#benefit-count')).toHaveText(
+    `${wonCount} of ${table.length} candidates`,
   );
-  await expect(page.locator('#preview tbody tr')).toHaveCount(
-    results.preview.length,
-  );
+  await page.selectOption('#benefit-outcome', '');
 
   const michigan = results.primaries.find(
     (entry: { state: string }) => entry.state === 'MI',
@@ -65,7 +85,7 @@ test('the results page renders the graded receipt and the counts', async ({ page
     `${primaryRowCount} of ${primaryRowCount} candidates`,
   );
 
-  await page.getByText('Every candidate').click();
+  await page.getByRole('heading', { name: /Every candidate/ }).click();
 
   const senateDem = michigan.races.find(
     (race: { race_id: string }) => race.race_id === 'SEN-MI-DEM',
