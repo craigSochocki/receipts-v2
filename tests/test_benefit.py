@@ -1,42 +1,39 @@
 from fec.candidate import CandidateId
-from fec.candidate_money import CandidateMoney
 from results.benefit import opponent_benefit
+from results.race import Stage
 
-
-def money_with_udp_against(cents: int) -> CandidateMoney:
-    money = CandidateMoney()
-    money.udp_against_cents = cents
-    return money
+A = CandidateId("H0XX00001")
+B = CandidateId("H0XX00002")
+C = CandidateId("H0XX00003")
 
 
 def test_benefit_credits_the_opponent_of_the_target() -> None:
-    a, b = CandidateId("H0XX00001"), CandidateId("H0XX00002")
-    money = {a: CandidateMoney(), b: money_with_udp_against(500)}
-    benefit = opponent_benefit(money, [[a, b]])
-    assert benefit[a] == {b: 500}
-    assert benefit[b] == {}
+    udp_against = {B: {Stage.GENERAL: 500}}
+    benefit = opponent_benefit(udp_against, [(Stage.GENERAL, [A, B])])
+    assert benefit[A] == {B: 500}
+    assert benefit[B] == {}
 
 
 def test_benefit_credits_every_opponent_in_a_multi_candidate_race() -> None:
-    a, b, c = (CandidateId(f"H0XX0000{i}") for i in (1, 2, 3))
-    money = {a: CandidateMoney(), b: money_with_udp_against(700), c: CandidateMoney()}
-    benefit = opponent_benefit(money, [[a, b, c]])
-    assert benefit[a] == {b: 700}
-    assert benefit[c] == {b: 700}
+    udp_against = {B: {Stage.GENERAL: 700}}
+    benefit = opponent_benefit(udp_against, [(Stage.GENERAL, [A, B, C])])
+    assert benefit[A] == {B: 700}
+    assert benefit[C] == {B: 700}
 
 
 def test_benefit_adds_up_across_a_primary_and_the_general() -> None:
-    a, b, c = (CandidateId(f"H0XX0000{i}") for i in (1, 2, 3))
-    money = {
-        a: CandidateMoney(),
-        b: money_with_udp_against(100),
-        c: money_with_udp_against(200),
-    }
-    benefit = opponent_benefit(money, [[a, b], [a, c]])
-    assert benefit[a] == {b: 100, c: 200}
+    udp_against = {B: {Stage.PRIMARY: 100}, C: {Stage.GENERAL: 200}}
+    benefit = opponent_benefit(
+        udp_against, [(Stage.PRIMARY, [A, B]), (Stage.GENERAL, [A, C])]
+    )
+    assert benefit[A] == {B: 100, C: 200}
+
+
+def test_a_primary_attack_does_not_credit_general_election_opponents() -> None:
+    udp_against = {B: {Stage.PRIMARY: 900}}
+    benefit = opponent_benefit(udp_against, [(Stage.GENERAL, [A, B])])
+    assert benefit[A] == {}
 
 
 def test_no_udp_spending_no_benefit() -> None:
-    a, b = CandidateId("H0XX00001"), CandidateId("H0XX00002")
-    money = {a: CandidateMoney(), b: CandidateMoney()}
-    assert opponent_benefit(money, [[a, b]]) == {}
+    assert opponent_benefit({}, [(Stage.GENERAL, [A, B])]) == {}

@@ -6,9 +6,19 @@ Run from the repo root:
 
 Reads the pinned candidate master and pas2 file and the pinned
 general results file through their readers, and writes
-docs/results.json: the five most paid off candidates with their
-outcomes, the Senate winners, and the state of the join between
-the results file and the roster.
+docs/results.json: the results table, every candidate the
+tracked money touched, ranked by their total benefit, with
+their outcome, and the state primaries.
+
+A candidate's total benefit is the money spent for them plus
+the tracked spending against the opponents they faced, in the
+general election and in any loaded primary (results/benefit.py
+states the rule). Outcomes are graded from the general results,
+then from a loaded primary, and otherwise inferred: with every
+other race called, a candidate with no result lost before the
+general election. Louisiana's two runoff races grade their
+finalists as in a runoff and everyone else in them as lost, on
+the first-round vote the file publishes.
 
 The join is the matcher (MATCHER.md): hand-approved overrides,
 then exact token matches, then scored matches behind a surname
@@ -24,23 +34,29 @@ instead: the results page says how their run actually ended.
 
 import json
 import logging
-from collections import Counter
+from collections import Counter, defaultdict
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from fec.candidate import CandidateId, Office
-from fec.candidate_money import corporate_pac_totals, money_by_candidate
+from fec.candidate import CandidateId
+from fec.candidate_money import CONTRIBUTION_KINDS, UDP, corporate_pac_totals, money_by_candidate
 from fec.candidate_reader import read_candidates
 from fec.committee_reader import read_committees
+from fec.expenditure import ElectionKind, Expenditure, Stance
+from fec.expenditure_reader import read_expenditures
+from fec.files import DIRECT_FILES
 from fec.files import FILES as FEC_FILES
 from fec.labels import seat
+from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
+from results.benefit import opponent_benefit
 from results.files import FILES as RESULT_FILES
 from results.files import PRIMARY_FILES
 from results.match_overrides import MATCH_OVERRIDES
 from results.matcher import Matching, match_results, parties_agree
 from results.primary_reader import read_primary_results
-from results.race import Race
-from results.result import Result
+from results.race import Race, Stage
+from results.result import Outcome, Result
 from results.result_reader import read_results
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -50,13 +66,6 @@ PAS2_PIN = REPO_ROOT / FEC_FILES["pas2"].pinned_path(2026)
 RESULTS_PIN = REPO_ROOT / RESULT_FILES["general"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "results.json"
 REPORT = RESULTS_PIN.parent / "match-report.md"
-
-
-def race_label(race: Race) -> str:
-    if race.office is Office.SENATE:
-        return f"{race.state.code} Senate"
-    district = "AL" if race.district == "00" else race.district
-    return f"{race.state.code}-{district}"
 
 
 def write_report(matching: Matching, path: Path, heading: str) -> None:
@@ -130,6 +139,27 @@ def write_report(matching: Matching, path: Path, heading: str) -> None:
     path.write_text("\n".join(lines) + "\n")
 
 
+def filed_stage(
+    expenditure: Expenditure,
+    general_ids: set[CandidateId],
+    primary_ids: set[CandidateId],
+) -> Stage | None:
+    """The stage an expenditure counts toward: the election
+    the spender filed it under. A row filed under neither a
+    primary nor a general election counts toward the ballot
+    its target appears on, and nowhere until that ballot is
+    loaded."""
+    if expenditure.election is ElectionKind.PRIMARY:
+        return Stage.PRIMARY
+    if expenditure.election is ElectionKind.GENERAL:
+        return Stage.GENERAL
+    if expenditure.candidate_id in general_ids:
+        return Stage.GENERAL
+    if expenditure.candidate_id in primary_ids:
+        return Stage.PRIMARY
+    return None
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     candidates = {c.id: c for c in read_candidates(CANDIDATES_PIN) if c.election_year == 2026}
@@ -140,8 +170,13 @@ def main() -> None:
     results = read_results(RESULTS_PIN)
     matching = match_results(results, candidates.values(), MATCH_OVERRIDES)
     matched = {m.candidate.id: m.result for m in matching.matches}
-    matched_ids = {id(m.result): m.candidate.id.value for m in matching.matches}
-    routes = Counter(match.route for match in matching.matches)
+    general_by_race: dict[Race, list[Result]] = {}
+    for result in results:
+        general_by_race.setdefault(result.race, []).append(result)
+    ballots: list[tuple[Stage, list[CandidateId]]] = [
+        (Stage.GENERAL, [m.candidate.id for m in matching.matches if m.result.race is race])
+        for race in general_by_race
+    ]
 
     def paid_total(cid: CandidateId) -> int:
         m = money[cid]
@@ -151,21 +186,7 @@ def main() -> None:
         m = money[cid]
         return m.aipac_cents > 0 or m.udp_for_cents > 0 or corporate[cid] > 0
 
-    paid_ranked = sorted(
-        (cid for cid in money if paid_total(cid) != 0 and took_tracked_money(cid)),
-        key=lambda cid: (-paid_total(cid), candidates[cid].name),
-    )
-    marked = [cid for cid in money if took_tracked_money(cid)]
-
-    def outcome(cid: CandidateId) -> dict:
-        result = matched.get(cid)
-        return {
-            "won": result.won if result else None,
-            "votes": result.votes if result else None,
-        }
-
     primary_matched: dict[CandidateId, Result] = {}
-    primary_winners: dict[str, Result] = {}
     primaries = []
     for state, primary_file in sorted(
         PRIMARY_FILES[2026].items(), key=lambda item: item[0].code
@@ -181,13 +202,14 @@ def main() -> None:
         )
         for match in state_matching.matches:
             primary_matched[match.candidate.id] = match.result
-        for result in state_results:
-            if result.won:
-                primary_winners[result.race.race_id] = result
         state_ids = {id(m.result): m.candidate.id.value for m in state_matching.matches}
         by_race: dict[Race, list] = {}
         for result in state_results:
             by_race.setdefault(result.race, []).append(result)
+        ballots.extend(
+            (Stage.PRIMARY, [CandidateId(state_ids[id(r)]) for r in race_results if id(r) in state_ids])
+            for race_results in by_race.values()
+        )
         primaries.append(
             {
                 "state": state.code,
@@ -219,101 +241,116 @@ def main() -> None:
             }
         )
 
-    def primary_grade(cid: CandidateId) -> dict | None:
-        result = primary_matched.get(cid)
-        if result is None:
+    expenditures = read_expenditures(REPO_ROOT / DIRECT_FILES["ie"].pinned_path(2026))
+    udp_against: dict[CandidateId, dict[Stage, int]] = defaultdict(
+        lambda: defaultdict(int)
+    )
+    for expenditure in expenditures:
+        if (
+            expenditure.spender_id != UDP
+            or expenditure.stance is not Stance.OPPOSE
+            or expenditure.candidate_id is None
+        ):
+            continue
+        stage = filed_stage(expenditure, set(matched), set(primary_matched))
+        if stage is not None:
+            udp_against[expenditure.candidate_id][stage] += expenditure.amount_cents
+    benefit = opponent_benefit(udp_against, ballots)
+
+    given: dict[CandidateId, dict] = defaultdict(lambda: defaultdict(int))
+    for transaction in transactions:
+        if transaction.candidate_id is not None and (
+            transaction.kind in CONTRIBUTION_KINDS
+            or transaction.kind is TransactionKind.INDEPENDENT_EXPENDITURE_FOR
+        ):
+            given[transaction.candidate_id][transaction.committee_id] += (
+                transaction.amount_cents
+            )
+
+    def top_contributor(cid: CandidateId) -> dict | None:
+        theirs = given.get(cid)
+        if not theirs:
             return None
-        note = None
-        if cid not in matched:
-            title = result.race.title.replace(", ", " ")
-            if result.won:
-                note = (
-                    f"{candidates[cid].display_name} won the {title} "
-                    "but was not on the general election ballot."
-                )
-            else:
-                winner = primary_winners[result.race.race_id]
-                note = (
-                    f"{candidates[cid].display_name} lost the {title} to "
-                    f"{winner.name}, {winner.votes:,} to {result.votes:,}."
-                )
+        committee_id, cents = max(theirs.items(), key=lambda item: item[1])
+        if cents <= 0:
+            return None
+        committee = committees.get(committee_id)
         return {
-            "title": result.race.title,
-            "won": result.won,
-            "votes": result.votes,
-            "note": note,
+            "name": committee.name if committee else committee_id.value,
+            "cents": cents,
         }
 
-    paid = [
-        {
+    def share_of(result: Result) -> str | None:
+        if result.share_pct is not None:
+            return str(result.share_pct)
+        if result.votes is None or not result.race.total_votes:
+            return None
+        share = Decimal(result.votes) * 100 / Decimal(result.race.total_votes)
+        return str(share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+    def grade(cid: CandidateId) -> dict:
+        result = matched.get(cid)
+        if result is not None:
+            if result.outcome is not Outcome.NOT_FINAL:
+                return {"won": result.won, "inferred": False, "runoff": False,
+                        "share_pct": share_of(result)}
+            if result.reason.startswith("runoff"):
+                finalists = sorted(
+                    general_by_race[result.race],
+                    key=lambda r: -(r.votes or 0),
+                )[:2]
+                if result in finalists:
+                    return {"won": None, "inferred": False, "runoff": True,
+                            "share_pct": share_of(result)}
+            return {"won": False, "inferred": False, "runoff": False,
+                    "share_pct": share_of(result)}
+        primary = primary_matched.get(cid)
+        if primary is not None:
+            return {"won": primary.won, "inferred": False, "runoff": False,
+                    "share_pct": share_of(primary)}
+        return {"won": False, "inferred": True, "runoff": False,
+                "share_pct": None}
+
+    def total_benefit(cid: CandidateId) -> int:
+        return paid_total(cid) + sum(benefit.get(cid, {}).values())
+
+    table_ids = [
+        cid for cid in money
+        if (took_tracked_money(cid) or benefit.get(cid)) and total_benefit(cid) > 0
+    ]
+    table_ranked = sorted(
+        table_ids, key=lambda cid: (-total_benefit(cid), candidates[cid].name)
+    )
+
+    def table_row(cid: CandidateId) -> dict:
+        theirs = benefit.get(cid, {})
+        opponents = sorted(theirs.items(), key=lambda item: -item[1])
+        return {
             "name": candidates[cid].display_name,
             "candidate_id": cid.value,
             "party": candidates[cid].party.code,
             "state": candidates[cid].state.code,
             "seat": seat(candidates[cid]),
+            **grade(cid),
+            "aipac_cents": money[cid].aipac_cents,
+            "udp_for_cents": money[cid].udp_for_cents,
+            "udp_against_cents": money[cid].udp_against_cents,
+            "corporate_pac_cents": corporate[cid],
             "contributions_cents": money[cid].contributions_cents,
             "ie_for_cents": money[cid].ie_for_cents,
-            "paid_cents": paid_total(cid),
-            **outcome(cid),
-            "primary": primary_grade(cid),
+            "ie_against_cents": money[cid].ie_against_cents,
+            "total_cents": total_benefit(cid),
+            "benefit_cents": sum(theirs.values()),
+            "benefit_opponents": [
+                candidates[opponent].display_name for opponent, _ in opponents
+            ],
+            "benefit_only": not took_tracked_money(cid),
+            "top_contributor": top_contributor(cid),
         }
-        for cid in paid_ranked[:5]
-    ]
-
-    senate_winners = [
-        {
-            "name": result.name,
-            "candidate_id": matched_ids.get(id(result)),
-            "state": result.race.state.code,
-            "party": result.party.code,
-            "votes": result.votes,
-        }
-        for result in sorted(
-            (r for r in results if r.race.office is Office.SENATE and r.won),
-            key=lambda r: r.race.state.code,
-        )
-    ]
-
-    races = {r.race for r in results}
-    decided = {r.race for r in results if r.won}
-    open_races = sorted({race_label(race) for race in races - decided})
 
     export = {
-        "paid": paid,
-        "marked": {
-            "count": len(marked),
-            "on_ballot": sum(1 for cid in marked if cid in matched),
-            "won": sum(1 for cid in marked if cid in matched and matched[cid].won),
-        },
-        "join": {
-            "ballot_rows": len(results),
-            "matched": len(matching.matches),
-            "override": routes["override"],
-            "exact": routes["exact"],
-            "scored": routes["scored"],
-            "staged": len(matching.staged),
-            "unmatched": len(matching.unmatched),
-        },
-        "preview": [
-            {
-                "name": result.name,
-                "candidate_id": matched_ids.get(id(result)),
-                "state": result.race.state.code,
-                "seat": result.race.seat,
-                "party": result.party.code,
-                "votes": result.votes,
-                "won": result.won,
-                "status": result.race.status,
-            }
-            for result in results[:10]
-        ],
-        "senate_winners": senate_winners,
+        "table": [table_row(cid) for cid in table_ranked],
         "primaries": primaries,
-        "races": {
-            "senate": sum(1 for race in races if race.office is Office.SENATE),
-            "house": sum(1 for race in races if race.office is Office.HOUSE),
-            "open": open_races,
-        },
     }
     OUT.write_text(json.dumps(export, indent=2) + "\n")
     write_report(matching, REPORT, "2026 general results")
