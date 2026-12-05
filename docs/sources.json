@@ -18,10 +18,22 @@
     "updated": "2026-12-04T08:12:53+00:00"
   },
   {
+    "source": "Independent expenditures, itemized, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/independent_expenditure_2026.csv",
+    "rows": 51913,
+    "updated": "2026-12-04T23:44:16-05:00"
+  },
+  {
     "source": "Committee money for and against candidates, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/pas226.zip",
     "rows": 252775,
     "updated": "2026-12-03T01:01:44-05:00"
+  },
+  {
+    "source": "Candidate summary, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/webl26.zip",
+    "rows": 3031,
+    "updated": "2026-12-04T23:44:16-05:00"
   },
   {
     "source": "General election results, 2026 cycle",
