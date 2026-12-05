@@ -98,3 +98,42 @@ def test_read_results_shares_one_race_across_its_rows(tmp_path: Path):
     results = read_results(path)
     assert len(results) == 2
     assert results[0].race is results[1].race
+
+
+def test_apply_calls_marks_the_called_race() -> None:
+    from results.calls import CALLS
+    from results.result_reader import apply_calls
+
+    assert "MN-01" in CALLS  # the call this test exercises
+    undecided = [
+        result_for(race_id="MN-01", title="Minnesota 1st District",
+                   office="House", state="MN", candidate="Jake Johnson",
+                   party="D", votes="163065", share_pct="49.99",
+                   total_votes="326197", outcome="not_final",
+                   reason="recount, to be certified December 8",
+                   status="counting"),
+        result_for(race_id="MN-01", title="Minnesota 1st District",
+                   office="House", state="MN", candidate="Brad Finstad",
+                   party="R", votes="162741", share_pct="49.89",
+                   total_votes="326197", outcome="not_final",
+                   reason="recount, to be certified December 8",
+                   status="counting"),
+    ]
+    called = apply_calls(undecided)
+    johnson, finstad = called
+    assert johnson.outcome is Outcome.WON
+    assert johnson.votes == 163_154
+    assert finstad.outcome is Outcome.LOST
+    assert finstad.votes == 162_837
+    assert johnson.race.status == "called"
+    assert johnson.race.total_votes == 163_154 + 162_837
+    assert johnson.share_pct == Decimal("50.05")
+    assert finstad.share_pct == Decimal("49.95")
+    assert johnson.reason == ""
+
+
+def test_apply_calls_leaves_other_races_alone() -> None:
+    from results.result_reader import apply_calls
+
+    results = [result_for()]
+    assert apply_calls(results) == results

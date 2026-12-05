@@ -10,10 +10,12 @@ Rows that share a race_id are one race: they share one Race.
 """
 
 import csv
-from decimal import Decimal
+from dataclasses import replace
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from fec.candidate import Office, Party, State
+from results.calls import CALLS, Call
 from results.race import Race
 from results.result import Outcome, Result
 
@@ -42,7 +44,54 @@ def read_results(path: Path) -> list[Result]:
         if race_id not in races:
             races[race_id] = to_race(row)
         results.append(to_result(races[race_id], row))
-    return results
+    return apply_calls(results)
+
+
+def apply_calls(results: list[Result]) -> list[Result]:
+    """Layer the hand calls over the file's undecided races.
+
+    A called race takes the file's own word for its status,
+    "called": decided, not final. Its winner and losers take
+    their outcomes, the recounted votes replace the filed ones,
+    and the race's total and shares are recomputed from the
+    votes it now carries.
+    """
+    called_races: dict[str, Race] = {}
+    out = []
+    for result in results:
+        call = CALLS.get(result.race.race_id)
+        if call is None:
+            out.append(result)
+            continue
+        if result.race.race_id not in called_races:
+            called_races[result.race.race_id] = called_race(result.race, results, call)
+        race = called_races[result.race.race_id]
+        votes = call.votes.get(result.name, result.votes)
+        out.append(replace(
+            result,
+            race=race,
+            votes=votes,
+            share_pct=share_of(votes, race.total_votes),
+            outcome=Outcome.WON if result.name == call.winner else Outcome.LOST,
+            reason="",
+        ))
+    return out
+
+
+def called_race(race: Race, results: list[Result], call: Call) -> Race:
+    total = sum(
+        call.votes.get(result.name, result.votes or 0)
+        for result in results
+        if result.race.race_id == race.race_id
+    )
+    return replace(race, status="called", total_votes=total)
+
+
+def share_of(votes: int | None, total: int | None) -> Decimal | None:
+    if votes is None or not total:
+        return None
+    share = Decimal(votes) * 100 / Decimal(total)
+    return share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def to_race(row: dict[str, str]) -> Race:
