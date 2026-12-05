@@ -109,34 +109,6 @@
       }
     },
     {
-      "name": "Mallory McMorrow",
-      "candidate_id": "S6MI00392",
-      "party": "DEM",
-      "state": "MI",
-      "seat": "Senate",
-      "won": false,
-      "inferred": false,
-      "runoff": false,
-      "share_pct": "4.00",
-      "aipac_cents": 0,
-      "udp_for_cents": 0,
-      "udp_against_cents": 0,
-      "corporate_pac_cents": 0,
-      "contributions_cents": 5455000,
-      "ie_for_cents": 2035300,
-      "ie_against_cents": 0,
-      "total_cents": 2021480721,
-      "benefit_cents": 2013990421,
-      "benefit_opponents": [
-        "Abdul El-Sayed"
-      ],
-      "benefit_only": true,
-      "top_contributor": {
-        "name": "J STREET ACTION FUND",
-        "cents": 2030300
-      }
-    },
-    {
       "name": "Barry Moore",
       "candidate_id": "S6AL00476",
       "party": "REP",

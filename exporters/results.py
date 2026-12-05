@@ -173,8 +173,11 @@ def main() -> None:
     general_by_race: dict[Race, list[Result]] = {}
     for result in results:
         general_by_race.setdefault(result.race, []).append(result)
-    ballots: list[tuple[Stage, list[CandidateId]]] = [
-        (Stage.GENERAL, [m.candidate.id for m in matching.matches if m.result.race is race])
+    ballots: list[tuple[Stage, dict[CandidateId, int]]] = [
+        (
+            Stage.GENERAL,
+            {m.candidate.id: m.result.votes or 0 for m in matching.matches if m.result.race is race},
+        )
         for race in general_by_race
     ]
 
@@ -207,7 +210,10 @@ def main() -> None:
         for result in state_results:
             by_race.setdefault(result.race, []).append(result)
         ballots.extend(
-            (Stage.PRIMARY, [CandidateId(state_ids[id(r)]) for r in race_results if id(r) in state_ids])
+            (
+                Stage.PRIMARY,
+                {CandidateId(state_ids[id(r)]): r.votes or 0 for r in race_results if id(r) in state_ids},
+            )
             for race_results in by_race.values()
         )
         primaries.append(
