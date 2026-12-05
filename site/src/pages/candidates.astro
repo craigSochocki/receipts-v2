@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PageFooter from '../components/PageFooter.astro';
 import Pill from '../components/Pill.astro';
 import Section from '../components/Section.astro';
-import SpotlightTable from '../components/SpotlightTable.astro';
+import Leaderboard from '../components/Leaderboard.astro';
 import { longDate, number } from '../lib/format';
 import { moneySchema, spotlightsSchema, vocabulariesSchema } from '../lib/schemas';
 import moneyJson from '../../../docs/money.json';
@@ -17,21 +17,16 @@ const partyLabels: Record<string, string> = Object.fromEntries(
   vocabularies.party.map((member) => [member.code, member.label]),
 );
 
-const scopeText = (shown: number, total: number) =>
-  shown < total
-    ? `— top ${number(shown)} of ${number(total)} candidates`
-    : `— all ${number(total)} candidates`;
-
-const spotlightTables = [
-  { id: 'ie-for', heading: 'Most independent spending for', columns: ['Total'], total: spotlights.counts.ie_for,
+const leaderboardTables = [
+  { id: 'ie-for', label: 'Most independent spending for', columns: ['Total'], total: spotlights.counts.ie_for,
     rows: spotlights.ie_for.map((row) => ({ ...row, amounts: [row.total_cents] })) },
-  { id: 'ie-against', heading: 'Most independent spending against', columns: ['Total'], total: spotlights.counts.ie_against,
+  { id: 'ie-against', label: 'Most independent spending against', columns: ['Total'], total: spotlights.counts.ie_against,
     rows: spotlights.ie_against.map((row) => ({ ...row, amounts: [row.total_cents] })) },
-  { id: 'aipac', heading: 'AIPAC', columns: ["AIPAC's own", 'Earmarked through AIPAC'], total: spotlights.counts.aipac,
+  { id: 'aipac', label: 'AIPAC', columns: ["AIPAC's own", 'Earmarked through AIPAC'], total: spotlights.counts.aipac,
     rows: spotlights.aipac.map((row) => ({ ...row, amounts: [row.own_cents, row.earmarked_cents] })) },
-  { id: 'udp', heading: 'United Democracy Project', columns: ['For', 'Against'], total: spotlights.counts.udp,
+  { id: 'udp', label: 'United Democracy Project', columns: ['For', 'Against'], total: spotlights.counts.udp,
     rows: spotlights.udp.map((row) => ({ ...row, amounts: [row.for_cents, row.against_cents] })) },
-  { id: 'contributions', heading: 'Most PAC and committee money', columns: ['Total'], total: spotlights.counts.contributions,
+  { id: 'contributions', label: 'Most PAC and committee money', columns: ['Total'], total: spotlights.counts.contributions,
     rows: spotlights.contributions.map((row) => ({ ...row, amounts: [row.total_cents] })) },
 ];
 ---
@@ -78,16 +73,7 @@ const spotlightTables = [
       <button id="page-next" type="button">Next →</button>
     </p>
   </Section>
-  {spotlightTables.map((table) => (
-    <SpotlightTable
-      id={table.id}
-      heading={table.heading}
-      scope={scopeText(table.rows.length, table.total)}
-      columns={table.columns}
-      rows={table.rows}
-      partyLabels={partyLabels}
-    />
-  ))}
+  <Leaderboard tables={leaderboardTables} partyLabels={partyLabels} />
   <PageFooter links={[
     { href: 'index.html#about', label: 'About' },
     { href: 'results.html', label: 'Results' },
@@ -95,9 +81,8 @@ const spotlightTables = [
   ]} />
 
   <script>
-    import { money, number } from '../lib/format';
-    import { PARTY_BADGES } from '../lib/badges';
-    import { PILLS } from '../lib/pills';
+    import { money, moneyShort, number } from '../lib/format';
+    import { appendMarks, badgeSpan } from '../lib/render';
 
     interface RosterRow {
       name: string;
@@ -148,43 +133,6 @@ const spotlightTables = [
     const haystack = (r: RosterRow) =>
       (r.name + ' ' + r.filed_name + ' ' + r.state + ' ' + r.seat + ' ' +
         r.party + ' ' + r.committee).toLowerCase();
-
-    function pill(kind: string): HTMLSpanElement {
-      const [className, text] = PILLS[kind];
-      const span = document.createElement('span');
-      span.className = 'pill ' + className;
-      span.textContent = text;
-      return span;
-    }
-
-    function appendMarks(cell: HTMLTableCellElement, item: RosterRow): void {
-      if (item.aipac_cents > 0 || item.udp_for_cents > 0) {
-        cell.append(pill('aipac'));
-      }
-      if (item.udp_against_cents > 0) cell.append(pill('target'));
-      if (item.corporate_pac_cents > 0) cell.append(pill('corp'));
-      const tookMoney = item.aipac_cents > 0 || item.udp_for_cents > 0
-        || item.corporate_pac_cents > 0;
-      const hasActivity = item.contributions_cents + item.ie_for_cents
-        + item.ie_against_cents > 0;
-      if (!tookMoney && hasActivity) cell.append(pill('clean'));
-      if (!cell.hasChildNodes()) cell.textContent = '—';
-    }
-
-    function prependBadge(
-      cell: HTMLTableCellElement,
-      party: string,
-      partyNames: Record<string, string>,
-    ): void {
-      const badge = PARTY_BADGES[party];
-      if (!badge) return;
-      const span = document.createElement('span');
-      span.className = 'party-badge ' + badge[1];
-      span.textContent = badge[0];
-      span.title = partyNames[party] || '';
-      span.setAttribute('aria-hidden', 'true');
-      cell.prepend(span);
-    }
 
     function showUnavailable(): void {
       const table = document.querySelector<HTMLTableElement>('#roster')!;
@@ -273,7 +221,8 @@ const spotlightTables = [
             if (DETAIL_COLUMNS.has(j)) cell.className = 'detail';
             cell.textContent = cellText(item);
             if (j === 0) {
-              prependBadge(cell, item.party, partyNames);
+              const badge = badgeSpan(item.party, partyNames);
+              if (badge) cell.prepend(badge);
               cell.title = item.name;
             }
             if (j === 1) appendMarks(cell, item);
@@ -345,6 +294,45 @@ const spotlightTables = [
       document.querySelector('#page-next')!.addEventListener('click', () => {
         page++;
         renderPage();
+      });
+
+      const leaderboardData = JSON.parse(
+        document.querySelector('#leaderboard-data')!.textContent!,
+      );
+      const renderLeaderboard = (id: string): void => {
+        const table = leaderboardData.find(
+          (entry: { id: string }) => entry.id === id,
+        );
+        const head = document.querySelector('#leaderboard thead tr')!;
+        head.replaceChildren();
+        for (const label of ['Candidate', 'Marks', 'State', 'Seat', ...table.columns]) {
+          const th = document.createElement('th');
+          th.textContent = label;
+          head.append(th);
+        }
+        const leaderboardBody = document.querySelector<HTMLTableSectionElement>('#leaderboard tbody')!;
+        leaderboardBody.replaceChildren();
+        for (const item of table.rows) {
+          const row = leaderboardBody.insertRow();
+          const nameCell = row.insertCell();
+          const badge = badgeSpan(item.party, partyNames);
+          if (badge) nameCell.prepend(badge);
+          nameCell.append(item.name);
+          nameCell.title = item.name;
+          appendMarks(row.insertCell(), item);
+          row.insertCell().textContent = item.state;
+          row.insertCell().textContent = item.seat;
+          for (const amount of item.amounts) {
+            row.insertCell().textContent = moneyShort(amount);
+          }
+        }
+        document.querySelector('#leaderboard-scope')!.textContent =
+          table.rows.length < table.total
+            ? '— top ' + number(table.rows.length) + ' of ' + number(table.total) + ' candidates'
+            : '— all ' + number(table.total) + ' candidates';
+      };
+      document.querySelector('#leaderboard-kind')!.addEventListener('change', (event) => {
+        renderLeaderboard((event.target as HTMLSelectElement).value);
       });
 
       const incoming = new URLSearchParams(location.search).get('q');

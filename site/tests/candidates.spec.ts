@@ -19,17 +19,19 @@ const spotlights = readJson('spotlights.json') as {
   [key: string]: unknown;
 };
 
-test('the candidates page renders the spotlights and the roster', async ({ page }) => {
+test('the candidates page renders the leaderboard and the roster', async ({ page }) => {
   await page.goto('/candidates.html');
 
-  const spotlightTables: [string, string][] = [
-    ['ie-for', 'ie_for'], ['ie-against', 'ie_against'],
-    ['aipac', 'aipac'], ['udp', 'udp'], ['contributions', 'contributions'],
-  ];
-  for (const [id, key] of spotlightTables) {
-    const rows = spotlights[key] as unknown[];
-    await expect(page.locator(`#${id} tbody tr`)).toHaveCount(rows.length);
-  }
+  await page.getByText('Leaderboards').click();
+  const ieFor = spotlights['ie_for'] as unknown[];
+  await expect(page.locator('#leaderboard tbody tr')).toHaveCount(ieFor.length);
+  await page.selectOption('#leaderboard-kind', 'aipac');
+  const aipac = spotlights['aipac'] as unknown[];
+  await expect(page.locator('#leaderboard tbody tr')).toHaveCount(aipac.length);
+  await expect(page.locator('#leaderboard thead')).toContainText('Earmarked through AIPAC');
+  await expect(page.locator('#leaderboard-scope')).toContainText(
+    `of ${(spotlights.counts as Record<string, number>)['aipac'].toLocaleString('en-US')} candidates`,
+  );
 
   await expect(page.locator('#roster-count')).toHaveText(
     `Showing ${roster.length.toLocaleString('en-US')} of ${roster.length.toLocaleString('en-US')} candidates.`,

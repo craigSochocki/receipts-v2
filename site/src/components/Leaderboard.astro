@@ -1,0 +1,72 @@
+---
+import CandidateCell from './CandidateCell.astro';
+import Marks from './Marks.astro';
+import Section from './Section.astro';
+import { moneyShort, number } from '../lib/format';
+
+// One leaderboard with a switcher, in place of five separate
+// spotlight tables: pick a ranking and the table re-renders in
+// the browser from the data embedded below. The default
+// ranking is rendered here, so the table is full before any
+// script runs.
+interface LeaderboardRow {
+  name: string;
+  party: string;
+  state: string;
+  seat: string;
+  amounts: number[];
+  aipac_cents: number;
+  udp_for_cents: number;
+  udp_against_cents: number;
+  corporate_pac_cents: number;
+  contributions_cents: number;
+  ie_for_cents: number;
+  ie_against_cents: number;
+}
+
+interface LeaderboardTable {
+  id: string;
+  label: string;
+  columns: string[];
+  total: number;
+  rows: LeaderboardRow[];
+}
+
+interface Props {
+  tables: LeaderboardTable[];
+  partyLabels: Record<string, string>;
+}
+
+const { tables, partyLabels } = Astro.props;
+const first = tables[0];
+const scopeText = (table: LeaderboardTable) =>
+  table.rows.length < table.total
+    ? `— top ${number(table.rows.length)} of ${number(table.total)} candidates`
+    : `— all ${number(table.total)} candidates`;
+---
+
+<Section title="Leaderboards">
+  <p class="roster-controls">
+    <select id="leaderboard-kind">
+      {tables.map((table) => <option value={table.id}>{table.label}</option>)}
+    </select>
+    <span id="leaderboard-scope">{scopeText(first)}</span>
+  </p>
+  <table id="leaderboard">
+    <thead>
+      <tr><th>Candidate</th><th>Marks</th><th>State</th><th>Seat</th>{first.columns.map((column) => <th>{column}</th>)}</tr>
+    </thead>
+    <tbody>
+      {first.rows.map((row) => (
+        <tr>
+          <td title={row.name}><CandidateCell name={row.name} party={row.party} label={partyLabels[row.party]} /></td>
+          <td><Marks item={row} /></td>
+          <td>{row.state}</td>
+          <td>{row.seat}</td>
+          {row.amounts.map((amount) => <td>{moneyShort(amount)}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <script type="application/json" id="leaderboard-data" set:html={JSON.stringify(tables)} />
+</Section>
