@@ -61,12 +61,13 @@ const spotlightTables = [
       <select id="roster-party"><option value="">All parties</option></select>
       <select id="roster-state"><option value="">All states</option></select>
       <label><input type="checkbox" id="roster-marked" /> Marked money only</label>
+      <label><input type="checkbox" id="roster-detail" /> Full detail</label>
     </p>
     <p id="roster-count"></p>
     <div class="table-scroll">
       <table id="roster">
         <thead>
-          <tr><th><button type="button">Candidate</button></th><th>Marks</th><th><button type="button">State</button></th><th><button type="button">Seat</button></th><th><button type="button">Party</button></th><th><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th><button type="button">Contributions</button></th><th><button type="button">Spending for</button></th><th><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
+          <tr><th><button type="button">Candidate</button></th><th>Marks</th><th><button type="button">State</button></th><th><button type="button">Seat</button></th><th class="detail"><button type="button">Party</button></th><th class="detail"><button type="button">Principal committee</button></th><th><button type="button">AIPAC</button></th><th><button type="button">UDP</button></th><th><button type="button">Corporate PAC</button></th><th class="detail"><button type="button">Contributions</button></th><th class="detail"><button type="button">Spending for</button></th><th class="detail"><button type="button">Spending against</button></th><th><button type="button">FEC</button></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -141,6 +142,7 @@ const spotlightTables = [
       (r) => r.corporate_pac_cents, (r) => r.contributions_cents,
       (r) => r.ie_for_cents, (r) => r.ie_against_cents, null,
     ];
+    const DETAIL_COLUMNS = new Set([4, 5, 9, 10, 11]);
     const isMarked = (r: RosterRow) =>
       r.aipac_cents > 0 || r.udp_for_cents > 0 || r.corporate_pac_cents > 0;
     const haystack = (r: RosterRow) =>
@@ -268,6 +270,7 @@ const spotlightTables = [
           const row = body.insertRow();
           rosterCells.forEach((cellText, j) => {
             const cell = row.insertCell();
+            if (DETAIL_COLUMNS.has(j)) cell.className = 'detail';
             cell.textContent = cellText(item);
             if (j === 0) {
               prependBadge(cell, item.party, partyNames);
@@ -332,6 +335,9 @@ const spotlightTables = [
         select.addEventListener('change', applyFilters);
       }
       document.querySelector('#roster-marked')!.addEventListener('change', applyFilters);
+      document.querySelector<HTMLInputElement>('#roster-detail')!.addEventListener('change', (event) => {
+        document.querySelector('#roster')!.classList.toggle('full', (event.target as HTMLInputElement).checked);
+      });
       document.querySelector('#page-prev')!.addEventListener('click', () => {
         page--;
         renderPage();

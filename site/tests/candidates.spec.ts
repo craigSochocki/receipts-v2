@@ -61,6 +61,11 @@ test('the candidates page renders the spotlights and the roster', async ({ page 
   );
   await page.selectOption('#roster-state', '');
 
+  await expect(page.locator('#roster th').nth(5)).toBeHidden();
+  await page.check('#roster-detail');
+  await expect(page.locator('#roster th').nth(5)).toBeVisible();
+  await page.uncheck('#roster-detail');
+
   await page.click('#page-next');
   await expect(page.locator('#page-status')).toHaveText(
     `Page 2 of ${Math.ceil(roster.length / 100)}`,
