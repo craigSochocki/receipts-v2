@@ -24,10 +24,18 @@ deploys on every push to master.
 The 2026 pins live under data/fec/2026/ (the committee master,
 the candidate master, the candidate-committee linkage, pas2,
 the committee money for and against candidates, the itemized
-independent expenditures, and the candidate summary) and
+independent expenditures, the candidate summaries, the
+committee-to-committee transactions, the operating
+expenditures, the individual contributions, and the
+electioneering communications) and
 data/results/2026/ (the general results from Call the Map;
-Michigan's primary from OpenElections). Workflows refresh the
-masters and the candidate summary daily and pas2 weekly on
+Michigan's primary from OpenElections). The three largest
+files (individual contributions, committee-to-committee
+transactions, operating expenditures) exceed GitHub's file
+limit and are held on the build machine; their SOURCE.md
+notes, with row counts and checksums, are committed in their
+place. Workflows refresh the
+masters and the candidate summaries daily and pas2 weekly on
 Mondays; a refresh can
 also be run by hand (python3 -m fec.refresh cm 2026). Results
 join to the roster through the matcher; its design lives in
@@ -38,9 +46,9 @@ reruns every exporter and fails if the committed data differs.
 
 Ahead: primaries state by state, and the Election and Person
 builds from the model below. The tier presets (Strict,
-Balanced, Lenient) stay parked until the candidate summary's
-totals are read in; Balanced and Lenient judge corporate
-money against each candidate's total receipts.
+Balanced, Lenient) are unblocked: the candidate summary
+reader now reads each candidate's totals, which Balanced
+and Lenient judge corporate money against.
 v1 (github.com/craigSochocki/the-receipts) stays live as the
 reference while v2 is built.
 

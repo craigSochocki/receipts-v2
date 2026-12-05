@@ -18,16 +18,46 @@
     "updated": "2026-12-04T08:12:53+00:00"
   },
   {
+    "source": "Electioneering communications, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/ElectioneeringComm_2026.csv",
+    "rows": 45,
+    "updated": "2026-12-05T07:17:57-05:00"
+  },
+  {
     "source": "Independent expenditures, itemized, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/independent_expenditure_2026.csv",
     "rows": 51913,
     "updated": "2026-12-04T23:44:16-05:00"
   },
   {
+    "source": "Individual contributions, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/indiv26.zip",
+    "rows": 39283374,
+    "updated": "2026-12-05T08:26:59-05:00"
+  },
+  {
+    "source": "Operating expenditures, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/oppexp26.zip",
+    "rows": 1876885,
+    "updated": "2026-12-05T08:40:01-05:00"
+  },
+  {
+    "source": "Committee-to-committee transactions, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/oth26.zip",
+    "rows": 10376259,
+    "updated": "2026-12-05T08:40:01-05:00"
+  },
+  {
     "source": "Committee money for and against candidates, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/pas226.zip",
     "rows": 252775,
     "updated": "2026-12-03T01:01:44-05:00"
+  },
+  {
+    "source": "Candidate summary, all offices, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip",
+    "rows": 4375,
+    "updated": "2026-12-05T07:17:57-05:00"
   },
   {
     "source": "Candidate summary, 2026 cycle",
