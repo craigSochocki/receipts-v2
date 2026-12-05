@@ -32,4 +32,34 @@ FILES = {
     "cn": FecFile(key="cn", inner_name="cn.txt", title="Candidate master"),
     "ccl": FecFile(key="ccl", inner_name="ccl.txt", title="Candidate-committee linkage"),
     "pas2": FecFile(key="pas2", inner_name="itpas2.txt", title="Committee money for and against candidates"),
+    "webl": FecFile(key="webl", inner_name="webl26.txt", title="Candidate summary"),
+}
+
+
+@dataclass(frozen=True)
+class DirectFecFile:
+    """One FEC bulk file published as a plain file, not a zip.
+
+    The refresh routine fetches the zipped files above; a direct
+    file is pinned by hand, like the results files.
+    """
+
+    key: str  # our name for it: "ie"
+    file_name: str  # the published file: "independent_expenditure_2026.csv"
+    title: str  # plain words: "Independent expenditures, itemized"
+
+    def url(self, cycle: int) -> str:
+        base = "https://www.fec.gov/files/bulk-downloads"
+        return f"{base}/{cycle}/{self.file_name}"
+
+    def pinned_path(self, cycle: int) -> Path:
+        return Path("data/fec") / str(cycle) / self.key / self.file_name
+
+
+DIRECT_FILES = {
+    "ie": DirectFecFile(
+        key="ie",
+        file_name="independent_expenditure_2026.csv",
+        title="Independent expenditures, itemized",
+    ),
 }
