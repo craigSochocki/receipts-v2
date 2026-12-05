@@ -33,12 +33,13 @@ untouched by every phase below.
    the receipt home page from the existing JSONs, deploy a
    Cloudflare preview, judge it on a phone against the live
    site. Gate: if it does not feel right, stop here.
+   (Done Dec 4, 2026.)
 3. **Foundations.** Types for every exported JSON, shared
    components (layout, party badge, pills, money formatting
    with tests mirroring the Python rules), the site build and
    typecheck in CI beside ruff, mypy, and pytest, and a
    Playwright smoke test over the built pages. Content-hashed
-   asset names replace the `?v=` stamps.
+   asset names replace the `?v=` stamps. (Done Dec 4, 2026.)
 4. **Page by page**, easiest first: data and methodology, then
    results, then the roster. Copy ports word for word; any
    wording change is its own step with Craig's approval.
@@ -48,6 +49,7 @@ untouched by every phase below.
    visualizations, where its ecosystem matters), and generated
    candidate pages are deferred until a per-candidate address
    is actually needed for linking or the voter guide.
+   (Done Dec 4, 2026.)
 5. **Cutover.** Cloudflare Pages becomes production, the old
    pages and the asset-stamp rule retire, README and VISION
    update in the same commit. Until this phase the live site is
