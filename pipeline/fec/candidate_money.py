@@ -24,10 +24,11 @@ from dataclasses import dataclass
 
 from fec.candidate import CandidateId
 from fec.committee import Committee, CommitteeId
+from fec.seeds import named_committee_id
 from fec.transaction import Transaction, TransactionKind
 
-AIPAC = CommitteeId("C00797670")
-UDP = CommitteeId("C00799031")
+AIPAC = CommitteeId(named_committee_id("aipac"))
+UDP = CommitteeId(named_committee_id("udp"))
 
 CONTRIBUTION_KINDS = (TransactionKind.CONTRIBUTION, TransactionKind.IN_KIND_CONTRIBUTION)
 
