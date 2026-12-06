@@ -26,6 +26,7 @@ def test_contracts_are_enforced_with_dbt_types():
     assert types == {
         "candidate_id": "varchar",
         "individual_itemized_cents": "bigint",
+        "rows_behind_summary": "boolean",
         "committee_contributions_cents": "bigint",
         "as_of": "date",
     }

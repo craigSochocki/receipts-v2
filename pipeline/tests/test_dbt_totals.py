@@ -7,11 +7,22 @@ from dbt_runner import build, copy_fixtures, query
 pytestmark = pytest.mark.dbt
 
 
-def test_refund_counts_and_memo_does_not(built):
+def test_refunds_and_memos_stay_out_of_the_itemized_total(built):
     [(cents,)] = query(
         built, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
     )
-    assert cents == 250050 - 10000 + 30000
+    assert cents == 250050 + 30000
+
+
+def test_candidate_money_stays_out_of_the_itemized_total(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    append_individual_row(raw, transaction_type="15C", amount="5000", source_id="4000000000000000099")
+    result = build(raw, tmp_path)
+    assert result.returncode == 0, result.stdout
+    [(cents,)] = query(
+        tmp_path, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
+    )
+    assert cents == 250050 + 30000
 
 
 def test_no_money_is_null_not_zero(built):
@@ -37,12 +48,26 @@ def test_the_gap_audit_is_zero_on_clean_filings(built):
     assert query(built, "select count(*) from member_total_gap where gap_cents != 0") == [(0,)]
 
 
-def test_total_mismatch_blocks_the_build(tmp_path):
+def test_clean_filings_are_not_behind(built):
+    assert query(built, "select count(*) from house_candidate_totals where rows_behind_summary") == [(0,)]
+
+
+def test_rows_above_the_summary_block_the_build(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    set_summary_itemized(raw, "C90000001", "1000.00")
+    result = build(raw, tmp_path)
+    assert result.returncode != 0
+    assert "FAIL 1 assert_member_rows_never_exceed_fec" in result.stdout
+
+
+def test_rows_below_the_summary_pass_and_are_marked_behind(tmp_path):
     raw = copy_fixtures(tmp_path)
     set_summary_itemized(raw, "C90000001", "9999.00")
     result = build(raw, tmp_path)
-    assert result.returncode != 0
-    assert "FAIL 1 assert_member_totals_match_fec" in result.stdout
+    assert result.returncode == 0, result.stdout
+    rows = set(query(tmp_path, "select candidate_id, rows_behind_summary from house_candidate_totals"))
+    assert ("H6XX01001", True) in rows
+    assert ("H6XX03003", False) in rows
 
 
 def test_rows_without_a_summary_block_the_build(tmp_path):
@@ -50,7 +75,15 @@ def test_rows_without_a_summary_block_the_build(tmp_path):
     drop_summary_row(raw, "C90000002")
     result = build(raw, tmp_path)
     assert result.returncode != 0
-    assert "FAIL 1 assert_member_totals_match_fec" in result.stdout
+    assert "FAIL 1 assert_member_rows_never_exceed_fec" in result.stdout
+
+
+def append_individual_row(raw: Path, transaction_type: str, amount: str, source_id: str) -> None:
+    indiv = raw / "2026" / "indiv" / "itcont.txt"
+    fields = indiv.read_text().splitlines()[0].split("|")
+    fields[5], fields[14], fields[20] = transaction_type, amount, source_id
+    with indiv.open("a") as file:
+        file.write("|".join(fields) + "\n")
 
 
 def summary_path(raw: Path) -> Path:
