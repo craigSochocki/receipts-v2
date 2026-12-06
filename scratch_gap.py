@@ -31,6 +31,9 @@ import json
 import time
 import urllib.request
 
+def cents(value):
+    return round(float(value or 0) * 100)
+
 def reports(committee_id):
     url = (f"https://api.open.fec.gov/v1/committee/{committee_id}/reports/"
            f"?cycle=2026&per_page=100&sort=coverage_end_date&api_key=DEMO_KEY")
@@ -50,9 +53,9 @@ for (committee_id,) in con.sql("select committee_id from f order by gap_cents de
             committee_id, rep.get("report_type"), rep.get("report_year"), int(rep.get("file_number") or 0),
             rep.get("amendment_indicator"), bool(rep.get("most_recent")), bool(rep.get("is_amended")),
             rep.get("coverage_start_date", "")[:10], rep.get("coverage_end_date", "")[:10],
-            round((rep.get("individual_itemized_contributions_period") or 0) * 100),
-            round((rep.get("individual_itemized_contributions_ytd") or 0) * 100),
-            round((rep.get("individual_unitemized_contributions_period") or 0) * 100),
+            cents(rep.get("individual_itemized_contributions_period")),
+            cents(rep.get("individual_itemized_contributions_ytd")),
+            cents(rep.get("individual_unitemized_contributions_period")),
         ))
     time.sleep(2)
 con.sql("""create table api (committee_id varchar, rpt varchar, yr int, file_num bigint, amnd varchar,
