@@ -4,7 +4,7 @@
 
 **Goal:** Move the Python code into `pipeline/` with no behavior change (build step 1), then stand up a nightly dbt on DuckDB pipeline for House money whose checks block publish (build step 2).
 
-**Architecture:** Step 1 is renames plus the few path edits the renames force; `site/`, `data/` and `docs/` stay where they are, so the site build and the Cloudflare Pages settings don't change. Step 2 adds a raw fetch with checksums (Python), Python classes for the published tables (if Craig picks that), a dbt project in `pipeline/dbt/` (staging, then published), and a `rules/` dbt package holding one SQL file per bloc rule with its lists as seeds. The existing exporters keep writing `docs/` untouched; the skeleton runs beside them until step 3 replaces them.
+**Architecture:** Step 1 is renames plus the few path edits the renames force; `site/`, `data/` and `docs/` stay where they are, so the site build and the Cloudflare Pages settings don't change. Step 2 adds a raw fetch with checksums (Python), dataclasses that define the published tables and generate the dbt contracts, shared CSV seeds for constants, a dbt project in `pipeline/dbt/` (staging, then published), and a `rules/` dbt package holding one SQL file per bloc rule with its lists as seeds. The existing exporters keep writing `docs/` untouched; the skeleton runs beside them until step 3 replaces them.
 
 **Tech Stack:** Python 3.12, dbt-core with dbt-duckdb, DuckDB, pytest, GitHub Actions, Astro (unchanged).
 
@@ -14,10 +14,10 @@
 
 Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it.
 
-1. **The data model as Python classes (Craig, Dec 6: "I was using Python to create classes and stuff").** Lean: one Python class per published table (`HouseContribution`, `HouseCandidateTotals`, `DonorBloc`, `CandidateBlocMoney`) is the single schema source. A generator writes the dbt contracts from them (column names, types, `not_null`), dbt enforces them, and a check fails if the committed contracts drift from the classes, the same way the exporter check works today. dbt SQL still does the transforms. Sub-choice: frozen dataclasses, as `fec/` uses now (no new dependency), or Pydantic, which also validates fetched rows and can emit JSON Schema for the site's TypeScript types later. Task 9a; if Craig says no, skip it and write the contracts in YAML by hand.
+1. **Decided Dec 6 (Craig: "Lock it"): dataclasses as the schema, constants defined once.** Plain frozen dataclasses, as `fec/` uses today, define each published table; a generate step writes the dbt contracts from them (Task 9a), and later the site's TypeScript types. Constants such as committee IDs and code lists live once, in CSV seeds under `rules/seeds/` that both Python and dbt read (Task 12a). SQL does the set logic (totals, bloc rules); per-item logic such as display names and fuzzy matching stays Python.
 2. **Where `pyproject.toml` lives.** Lean: the repo root, with the packages under `pipeline/`, so every command still runs from the root the way it does today. Alternative: `pipeline/pyproject.toml`, which means `cd pipeline` and a new path to `data/` in every command. Task 2.
 3. **`data/` and `docs/` stay at the root.** Lean: yes. `site/` imports `../../../docs/*.json` and `fec/files.py` builds `data/fec/...` paths from the working directory; both keep working untouched. Step 3 retires `docs/` as the contract anyway. Task 2.
-4. **When `rules/` and `worker/` appear.** Lean: each folder arrives with its first real file (`rules/` in Task 13, `worker/` in step 4), not as empty placeholders now. The hand-approved name and match overrides stay Python dicts until the code that reads them moves to dbt. Task 2.
+4. **When `rules/` and `worker/` appear.** Lean: each folder arrives with its first real file (`rules/` in Task 12a, `worker/` in step 4), not as empty placeholders now. The hand-approved name and match overrides stay Python dicts until the code that reads them moves to dbt. Task 2.
 5. **What "each member's total equals FEC's committee total" compares.** Lean: per committee, the sum of itemized individual contributions (memo rows out) against the "itemized individual contributions" figure in FEC's committee summary file, rolled up to the member. That file (`committee_summary_2026.csv`) could not be checked from here; Task 5 confirms it. Alternative: total receipts against `webl`, which proves the joins but not the rows. Real filings may not match to the cent (coverage dates, amendments, refunds), so Task 11 measures the gap first and Craig decides before the check turns on.
 6. **Which committees count as the member's.** Lean: every committee the linkage file ties to the candidate with designation P (principal) or A (authorized); J (joint fundraising) is out. Task 10.
 7. **"Member" in the skeleton.** Lean: every 2026 House candidate, challengers included, keyed by FEC candidate ID, because the Bioguide crosswalk isn't built. Task 10.
@@ -37,6 +37,8 @@ Each has a default, marked "lean", that the tasks are written to. Change a defau
 - CI keeps running `pytest -m "not local_pin"`; the `local_pin` marker stays.
 - The exporters' byte-identical rerun check stays in force through both steps.
 - Nothing in this plan writes to R2 or D1. Where they would come in, the plan says "step 3".
+- Every constant that both Python and dbt use (committee IDs, bloc lists, code lists) is written once, in a CSV under `rules/seeds/`, and read from there by both.
+- The published tables' schema is the dataclasses in `pipeline/model/published.py`; the dbt contracts are generated from them, never edited by hand.
 - Legible code, sparse comments, Clean Code; US spelling; no em-dashes.
 - Nothing merges without Craig's go-ahead.
 
@@ -178,7 +180,8 @@ No files change.
 pipeline/
   fec/fetch_raw.py            raw download + checksum manifest (Python, fetch only)
   fec/files.py                + committee_summary entry
-  model/published.py          one class per published table (open choice 1)
+  fec/seeds.py                reads the shared CSV seeds
+  model/published.py          one dataclass per published table
   model/dbt_contracts.py      writes the dbt contracts from those classes
   dbt/
     dbt_project.yml
@@ -197,7 +200,7 @@ pipeline/
 rules/
   dbt_project.yml
   models/blocs/aipac.sql, corporate_pac.sql
-  seeds/aipac_committees.csv, bloc_overlaps_allowed.csv
+  seeds/named_committees.csv, corporate_pac_codes.csv, bloc_overlaps_allowed.csv
 .github/workflows/pipeline-nightly.yml
 ```
 
@@ -349,21 +352,19 @@ In `_staging.yml`: `not_null` on every key column; `not_null` on `source_id` in 
 - [ ] **Step 4:** Run the tests. Expected: PASS.
 - [ ] **Step 5: Commit.** `git commit -m "Stage the FEC files for House money"`.
 
-### Task 9a: Published tables as Python classes (open choice 1)
-
-Skip this task if Craig doesn't pick open choice 1; Tasks 10, 12 and 13 then write their columns into `_published.yml` by hand.
+### Task 9a: Published tables as dataclasses, contracts generated
 
 **Files:**
 - Create: `pipeline/model/__init__.py`, `pipeline/model/published.py`, `pipeline/model/dbt_contracts.py`
 - Create (generated, committed): `pipeline/dbt/models/published/_contracts.yml`
-- Modify: `pyproject.toml` (add `model` to `packages`; add `pydantic==…` only if the sub-choice is Pydantic)
+- Modify: `pyproject.toml` (add `model` to `packages`)
 - Test: `pipeline/tests/test_dbt_contracts.py`
 
 **Interfaces:**
 - Produces:
-  - In `model/published.py`, one frozen class per published table, fields in column order, typed with `str`, `int`, `bool`, `date`, and `X | None` for nullable: `HouseCommittee`, `HouseContribution`, `HouseCandidateTotals`, `DonorBloc`, `CandidateBlocMoney`. Field names are exactly the column names in Tasks 10, 12 and 13. Money fields end in `_cents` and are `int`.
+  - In `model/published.py`, one `@dataclass(frozen=True)` per published table, fields in column order, typed with `str`, `int`, `bool`, `date`, and `X | None` for nullable: `HouseCommittee`, `HouseContribution`, `HouseCandidateTotals`, `DonorBloc`, `CandidateBlocMoney`. Field names are exactly the column names in Tasks 10, 12 and 13. Money fields end in `_cents` and are `int`.
   - `PUBLISHED: dict[str, type]` maps dbt model name to class.
-  - `contracts_yaml(published: dict[str, type]) -> str` in `model/dbt_contracts.py`: a dbt properties file where each model has `config: {contract: {enforced: true}}` and each column its `data_type` (`str` to `varchar`, `int` to `bigint`, `bool` to `boolean`, `date` to `date`) plus a `not_null` test unless the field is optional.
+  - `contracts_yaml(published: dict[str, type]) -> str` in `model/dbt_contracts.py`, reading fields with `dataclasses.fields` and `typing.get_type_hints` (no new dependency; a Pydantic `TypeAdapter` is allowed here only if the TypeScript step later wants it): a dbt properties file where each model has `config: {contract: {enforced: true}}` and each column its `data_type` (`str` to `varchar`, `int` to `bigint`, `bool` to `boolean`, `date` to `date`) plus a `not_null` test unless the field is optional.
   - CLI: `python3 -m model.dbt_contracts > pipeline/dbt/models/published/_contracts.yml`.
 
 - [ ] **Step 1: Failing tests**
@@ -384,7 +385,7 @@ def test_committed_contracts_match_the_classes():
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Write the classes and the generator; generate and commit `_contracts.yml`. Tests and descriptions that aren't about types (such as `unique` on `source_id`) stay in `_published.yml`.
 - [ ] **Step 4:** Run. Expected: PASS. From Task 10 on, a published model whose columns don't match its class fails `dbt build` with a contract error.
-- [ ] **Step 5: Commit.** `git commit -m "Define the published tables as Python classes"`.
+- [ ] **Step 5: Commit.** `git commit -m "Define the published tables as dataclasses and generate their dbt contracts"`.
 
 ### Task 10: House committees and contributions
 
@@ -478,19 +479,79 @@ def test_rows_without_a_summary_block_the_build(tmp_path):
 - [ ] **Step 4:** Run. Expected: PASS, and `pytest -m dbt` still green on the clean fixtures.
 - [ ] **Step 5: Commit.** `git commit -m "Block publish when a member's total differs from FEC's"`.
 
+### Task 12a: Shared seeds for constants
+
+Constants move out of Python into CSV seeds that Python and dbt both read. Behavior doesn't change, and the exporters' byte-identical rerun proves it.
+
+**Files:**
+- Create: `rules/seeds/named_committees.csv`
+
+```csv
+key,committee_id,name
+aipac,C00797670,AIPAC PAC
+udp,C00799031,UNITED DEMOCRACY PROJECT
+```
+
+- Create: `rules/seeds/corporate_pac_codes.csv`
+
+```csv
+field,code
+committee_type,Q
+committee_type,N
+committee_type,V
+committee_type,W
+organization_type,C
+organization_type,T
+```
+
+- Create: `pipeline/fec/seeds.py`
+- Modify: `pipeline/fec/candidate_money.py` (`AIPAC`, `UDP` read from the seed), `pipeline/fec/committee.py` (`is_corporate_pac` reads its codes from the seed)
+- Test: `pipeline/tests/test_seeds.py`
+
+**Interfaces:**
+- Produces:
+  - `SEEDS_DIR = Path(__file__).parents[2] / "rules" / "seeds"`
+  - `read_seed(name: str) -> list[dict[str, str]]`: rows of `{SEEDS_DIR}/{name}.csv` as dicts.
+  - `named_committee(key: str) -> CommitteeId`: raises `KeyError` for an unknown key and `ValueError` if the key appears twice.
+  - `corporate_pac_codes() -> tuple[frozenset[CommitteeType], frozenset[OrganizationType]]`.
+  - `AIPAC = named_committee("aipac")` and `UDP = named_committee("udp")` keep their names in `candidate_money.py`, so no caller changes.
+
+- [ ] **Step 1: Failing tests**
+
+```python
+def test_named_committees_come_from_the_seed():
+    assert named_committee("aipac") == CommitteeId("C00797670")
+    assert named_committee("udp") == CommitteeId("C00799031")
+
+def test_unknown_key_fails_loudly():
+    with pytest.raises(KeyError):
+        named_committee("nope")
+
+def test_corporate_pac_codes_match_the_old_rule():
+    committee_types, organization_types = corporate_pac_codes()
+    assert committee_types == {CommitteeType.PAC_QUALIFIED, CommitteeType.PAC_NONQUALIFIED, CommitteeType.HYBRID_PAC_QUALIFIED, CommitteeType.HYBRID_PAC_NONQUALIFIED}
+    assert organization_types == {OrganizationType.CORPORATION, OrganizationType.CORPORATION_WITHOUT_CAPITAL_STOCK}
+```
+
+- [ ] **Step 2:** `pytest pipeline/tests/test_seeds.py -v`. Expected: FAIL, module not found.
+- [ ] **Step 3:** Write `fec/seeds.py`; point `candidate_money.py` and `Committee.is_corporate_pac` at it, and delete the literals they replace.
+- [ ] **Step 4:** `pytest -m "not local_pin" -q`, then the exporter loop from Task 2 Step 6 and `git diff --exit-code docs/`. Expected: all pass, no diff.
+- [ ] **Step 5:** `grep -rn "C00797670\|C00799031" pipeline/fec pipeline/exporters pipeline/results`. Expected: no hits outside tests.
+- [ ] **Step 6: Commit.** `git commit -m "Define tracked committees and corporate PAC codes once, as seeds"`.
+
 ### Task 13: Bloc rules package
 
 **Files:**
 - Create: `rules/dbt_project.yml` (project `receipts_rules`), `rules/README.md` (how a rule is written and disputed, three short paragraphs)
 - Create: `rules/models/blocs/aipac.sql`, `rules/models/blocs/corporate_pac.sql`, `rules/models/blocs/_blocs.yml`
-- Create: `rules/seeds/aipac_committees.csv` (`committee_id,name` with `C00797670,AIPAC PAC`), `rules/seeds/bloc_overlaps_allowed.csv` (header only: `bloc_a,bloc_b,reason,approved_by,approved_on`)
+- Create: `rules/seeds/bloc_overlaps_allowed.csv` (header only: `bloc_a,bloc_b,reason,approved_by,approved_on`); the package's seed folder already holds Task 12a's seeds
 - Create: `pipeline/dbt/packages.yml` (`- local: ../../rules`), `pipeline/dbt/models/published/donor_blocs.sql`, `house_candidate_bloc_money.sql`
 - Test: `pipeline/tests/test_dbt_blocs.py`
 
 **Interfaces:**
-- Every bloc rule is one SQL model tagged `bloc_rule` that returns `donor_committee_id`, `bloc`, `rule` (plain words shown on screen, such as `listed in aipac_committees` or `PAC sponsored by a corporation`).
-- `aipac`: committees in `aipac_committees`.
-- `corporate_pac`: `stg_fec__committees` with `committee_type` in (`Q`, `N`, `V`, `W`) and `organization_type` in (`C`, `T`), the same codes `Committee.is_corporate_pac` uses.
+- Every bloc rule is one SQL model tagged `bloc_rule` that returns `donor_committee_id`, `bloc`, `rule` (plain words shown on screen, such as `listed as AIPAC in named_committees` or `PAC sponsored by a corporation`).
+- `aipac`: committees in `named_committees` with `key = 'aipac'`.
+- `corporate_pac`: `stg_fec__committees` whose `committee_type` and `organization_type` both appear in `corporate_pac_codes`, the same seed `Committee.is_corporate_pac` reads.
 - `donor_blocs` unions every model tagged `bloc_rule` by looping over `graph.nodes`, so a new rule needs no edit here. External Parquet.
 - `house_candidate_bloc_money`: `candidate_id`, `bloc`, `rule`, `amount_cents`, `contribution_count`, from non-memo committee rows in `house_contributions`. External Parquet.
 
@@ -499,7 +560,7 @@ def test_rows_without_a_summary_block_the_build(tmp_path):
 ```python
 def test_each_bloc_match_carries_its_rule(built):
     rows = set(query(built, "select donor_committee_id, bloc, rule from donor_blocs"))
-    assert ("C00797670", "aipac", "listed in aipac_committees") in rows
+    assert ("C00797670", "aipac", "listed as AIPAC in named_committees") in rows
     assert ("C90000101", "corporate_pac", "PAC sponsored by a corporation") in rows
 
 def test_corporate_pac_rule_matches_the_python_rule(built):
@@ -530,14 +591,14 @@ The test returns every donor in two or more blocs whose bloc pair (sorted) isn't
 ```python
 def test_unruled_overlap_blocks_the_build(tmp_path):
     raw, rules = copy_fixtures_and_rules(tmp_path)
-    add_aipac_committee(rules, "C90000101")
+    add_named_committee(rules, "aipac", "C90000101")
     result = run_dbt(raw, tmp_path, "build", rules_dir=rules)
     assert result.returncode != 0
     assert "assert_no_unruled_bloc_overlap" in result.stdout
 
 def test_a_listed_overlap_passes(tmp_path):
     raw, rules = copy_fixtures_and_rules(tmp_path)
-    add_aipac_committee(rules, "C90000101")
+    add_named_committee(rules, "aipac", "C90000101")
     allow_overlap(rules, "aipac", "corporate_pac", reason="fixture")
     assert run_dbt(raw, tmp_path, "build", rules_dir=rules).returncode == 0
 ```
