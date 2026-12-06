@@ -105,6 +105,8 @@ models:
         data_type: bigint
       - name: as_of
         data_type: date
+      - name: rows_thru
+        data_type: date
   - name: donor_blocs
     description: "Each donor committee a bloc rule matches, with the rule in plain words."
     config:

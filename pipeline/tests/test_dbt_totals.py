@@ -1,4 +1,5 @@
 import csv
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -139,3 +140,31 @@ def set_summary_itemized(raw: Path, committee_id: str, amount: str) -> None:
 
 def drop_summary_row(raw: Path, committee_id: str) -> None:
     rewrite_summary(raw, lambda row: None if row["CMTE_ID"] == committee_id else row)
+
+
+def test_rows_thru_is_the_latest_gift_counted(built):
+    [(rows_thru,)] = query(built, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX01001'")
+    assert rows_thru == date(2026, 3, 21)
+
+
+def test_memos_refunds_and_candidate_money_do_not_move_rows_thru(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    append_dated_individual_row(raw, "15", "12312026", memo=True, source_id="4000000000000000097")
+    append_dated_individual_row(raw, "22Y", "12302026", memo=False, source_id="4000000000000000098")
+    append_dated_individual_row(raw, "15C", "12292026", memo=False, source_id="4000000000000000099")
+    assert build(raw, tmp_path).returncode == 0
+    [(rows_thru,)] = query(tmp_path, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX01001'")
+    assert rows_thru == date(2026, 3, 21)
+
+
+def test_no_money_has_no_rows_thru(built):
+    [(rows_thru,)] = query(built, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX02002'")
+    assert rows_thru is None
+
+
+def append_dated_individual_row(raw: Path, transaction_type: str, mmddyyyy: str, memo: bool, source_id: str) -> None:
+    indiv = raw / "2026" / "indiv" / "itcont.txt"
+    fields = indiv.read_text().splitlines()[0].split("|")
+    fields[5], fields[13], fields[18], fields[20] = transaction_type, mmddyyyy, "X" if memo else "", source_id
+    with indiv.open("a") as file:
+        file.write("|".join(fields) + "\n")

@@ -1,4 +1,5 @@
 -- Totals stay null, not 0, for a candidate with nothing filed yet, so the site can show dashes.
+-- rows_thru is the latest gift date among the rows counted in the totals; FILED THRU shows it beside as_of.
 -- fec_summary_status compares FEC's raw gift rows with FEC's own summary, committee by committee, and never blocks:
 --   filings_disagree  the rows add up to more than the summary (e.g. a gift over the limit filed at full value)
 --   summary_missing   there are rows but FEC has no summary for the committee yet
@@ -14,13 +15,17 @@ with individual as (
             when bool_or(gap_cents < 0) then 'behind'
             else 'matches'
         end as fec_summary_status,
-        max(coverage_end_date) as as_of
+        max(coverage_end_date) as as_of,
+        max(itemized_rows_thru) as itemized_rows_thru
     from {{ ref('member_total_gap') }}
     group by candidate_id
 ),
 
 committee as (
-    select candidate_id, cast(sum(amount_cents) as bigint) as committee_contributions_cents
+    select
+        candidate_id,
+        cast(sum(amount_cents) as bigint) as committee_contributions_cents,
+        max(contribution_date) as committee_rows_thru
     from {{ ref('house_contributions') }}
     where donor_kind = 'committee' and not is_memo
     group by candidate_id
@@ -31,6 +36,7 @@ select
     individual.individual_itemized_cents,
     individual.fec_summary_status,
     committee.committee_contributions_cents,
-    individual.as_of
+    individual.as_of,
+    greatest(individual.itemized_rows_thru, committee.committee_rows_thru) as rows_thru
 from individual
 left join committee using (candidate_id)

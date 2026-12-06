@@ -2,7 +2,10 @@
 -- FEC's itemized line counts only gift types 15 and 15E: refunds (22Y) and the candidate's own money (15C)
 -- sit in other summary columns. Memo rows only detail gifts already counted.
 with itemized_rows as (
-    select committee_id, cast(sum(amount_cents) as bigint) as itemized_from_rows_cents
+    select
+        committee_id,
+        cast(sum(amount_cents) as bigint) as itemized_from_rows_cents,
+        max(contribution_date) as itemized_rows_thru
     from {{ ref('stg_fec__individual_contributions') }}
     where transaction_type in ('15', '15E') and not is_memo
     group by committee_id
@@ -12,6 +15,7 @@ select
     committees.candidate_id,
     committees.committee_id,
     itemized_rows.itemized_from_rows_cents,
+    itemized_rows.itemized_rows_thru,
     summaries.individual_itemized_cents as itemized_from_summary_cents,
     coalesce(itemized_rows.itemized_from_rows_cents, 0)
         - coalesce(summaries.individual_itemized_cents, 0) as gap_cents,

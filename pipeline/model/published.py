@@ -71,7 +71,8 @@ class HouseCandidateTotals:
     """Each House candidate's itemized money; null, not 0, when nothing is filed yet.
 
     fec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:
-    matches, behind, filings_disagree or summary_missing.
+    matches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary
+    coverage; rows_thru is the latest gift date among the rows counted here. FILED THRU shows both.
     """
 
     candidate_id: str
@@ -79,6 +80,7 @@ class HouseCandidateTotals:
     fec_summary_status: str
     committee_contributions_cents: int | None
     as_of: date | None
+    rows_thru: date | None
 
 
 @dataclass(frozen=True)
