@@ -12,7 +12,7 @@
 
 ## Open choices
 
-Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settled 1 to 6 and 8 to 12 on Dec 6; those are marked **Decided**. 7 is being scoped with new reach and is open; 13 and 14 are not yet answered.
+Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settled 1 to 6 and 8 to 13 on Dec 6; those are marked **Decided**. 7 is being scoped with new reach and is open; 14 is not yet answered.
 
 1. **Decided Dec 6: how the site reaches R2.** Craig chose the lean: a Pages Function at `site/functions/data/[[path]].ts` with an R2 binding, so the data lives on the same origin as the site and needs no domain. It counts against the free plan's 100,000 Function requests a day; static pages don't. Alternative: an R2 custom domain on a Cloudflare zone, which costs no Function requests but needs a domain Craig owns and moves path resolution into the browser. Tasks 11, 12.
 2. **Decided Dec 6: where the binding is set.** Done by Craig, as leaned: in the Pages dashboard (Settings, Bindings), so no `wrangler.toml` appears. Alternative: a `site/wrangler.toml` with `pages_build_output_dir`, which then becomes the source of truth for every Pages setting, including ones Craig has set by hand. Task 11, Craig setup.
@@ -30,7 +30,7 @@ Each has a default, marked "lean", that the tasks are written to. Change a defau
 10. **Decided Dec 6 (Craig: "Lock after a month"): bucket lock.** None yet. After a month of clean nightly runs, Craig adds an R2 bucket lock with indefinite retention on `blobs/`, `snapshots/`, `manifests/` and `archive/` (not `raw/`, which expires after 7 days), so nothing there can be overwritten or deleted. Until then create-once writes (`If-None-Match: *`) protect them. Craig setup.
 11. **Decided Dec 6 (Craig: "Keep until replaced"): the exporters, `docs/` and the byte-identical check.** They stay. Each retires in the commit where a screen file replaces the page that reads it; none does in this plan. Global Constraints.
 12. **Decided Dec 6 (Craig: "Show city only"): what a ledger row shows.** Source ID, image number, filing number, contributor name, city, employer, date, amount, memo flag, donor committee and bloc. The contributor's city is shown as filed; ZIP and state are left out. A committee donor's row has no city. Tasks 1, 5.
-13. **The FEC filing link.** Lean: rows link to the filed page only once Craig has opened one link built from a real image number and confirmed it lands on the filing. FEC's site is unreachable from these sessions, so the pattern is unverified; AGENTS.md forbids guessed URLs. Until then the row shows the image number as text. Task 13.
+13. **Decided Dec 6 (Craig: "Text until I confirm"): the FEC filing link.** Rows link to the filed page only once Craig has opened one link built from a real image number and confirmed it lands on the filing. FEC's site is unreachable from these sessions, so the pattern is unverified; AGENTS.md forbids guessed URLs. Until then the row shows the image number as text. Task 13.
 14. **D1 in step 3.** Lean: no D1 code. Step 3 archives each snapshot's published Parquet under `archive/<snapshot_id>/` and lists it in the root; step 4 loads D1 from there. Task 9, "Prepares for step 4".
 
 ## Setup only Craig can do
