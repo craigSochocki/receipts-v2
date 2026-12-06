@@ -27,7 +27,7 @@ def run_dbt(
     }
     (work_dir / "published").mkdir(parents=True, exist_ok=True)
     command = ["dbt", *args, "--project-dir", str(project), "--profiles-dir", str(project)]
-    return subprocess.run(command, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
+    return subprocess.run(command, check=False, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
 
 
 def build(raw_dir: Path, work_dir: Path, rules_dir: Path | None = None) -> subprocess.CompletedProcess[str]:
