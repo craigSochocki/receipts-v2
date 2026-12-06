@@ -61,7 +61,7 @@ pip install -e '.[dev,pipeline]'.
 Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
 in Actions) builds House money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
-checksum manifest, and dbt on DuckDB (pipeline/dbt/) stages
+checksum manifest, keeping each zip as FEC served it, and dbt on DuckDB (pipeline/dbt/) stages
 them and writes Parquet tables: House candidates with the
 names the site shows, House committees, House contributions
 with their FEC source IDs, filing numbers and contributor

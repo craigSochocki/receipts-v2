@@ -6,8 +6,10 @@ Run from the repo root:
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
 data/fec/, and {raw_dir}/manifest.json records each file's source,
-SHA-256, line count and size. Nothing is committed: pinning files in
-git stays fec.refresh's job. Build step 3 uploads the folder to R2.
+SHA-256, line count and size. A zipped file's zip is kept beside it,
+as FEC served it, with its own checksum, so the publish can store
+the download in R2. Nothing is committed: pinning files in git stays
+fec.refresh's job.
 """
 
 import argparse
@@ -32,6 +34,9 @@ class RawFile:
     sha256: str
     rows: int  # lines in the file, a header line included
     bytes: int
+    zip_path: str | None = None  # the zip as downloaded; None for files FEC serves unzipped
+    zip_sha256: str | None = None
+    zip_bytes: int | None = None
 
 
 def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
@@ -42,8 +47,10 @@ def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
 
 
 def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
+    zip_path: Path | None = None
     if key in FILES:
-        url, path = FILES[key].url(cycle), fetch_zipped(FILES[key], cycle, raw_dir)
+        url = FILES[key].url(cycle)
+        path, zip_path = fetch_zipped(FILES[key], cycle, raw_dir)
     else:
         url, path = DIRECT_FILES[key].url(cycle), fetch_direct(DIRECT_FILES[key], cycle, raw_dir)
     raw_file = RawFile(
@@ -53,18 +60,24 @@ def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
         sha256=fingerprint(path),
         rows=sum(1 for _ in path.open("rb")),
         bytes=path.stat().st_size,
+        zip_path=zip_path.relative_to(raw_dir).as_posix() if zip_path else None,
+        zip_sha256=fingerprint(zip_path) if zip_path else None,
+        zip_bytes=zip_path.stat().st_size if zip_path else None,
     )
     logging.info(f"{key} {cycle}: {raw_file.rows:,} lines, {raw_file.sha256[:8]}...")
     return raw_file
 
 
-def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> Path:
+def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> tuple[Path, Path]:
+    """The extracted file and the zip it came in, side by side."""
     target = raw_dir / str(cycle) / fec_file.key / fec_file.inner_name
+    zip_target = target.with_name(fec_file.zip_name(cycle))
     target.parent.mkdir(parents=True, exist_ok=True)
-    # The temp folder sits inside raw_dir so the move is a rename; the zip goes with the folder.
+    # The temp folder sits inside raw_dir so each move is a rename.
     with tempfile.TemporaryDirectory(dir=raw_dir) as temp:
         shutil.move(download_inner(fec_file, cycle, Path(temp)), target)
-    return target
+        shutil.move(Path(temp) / fec_file.zip_name(cycle), zip_target)
+    return target, zip_target
 
 
 def fetch_direct(fec_file: DirectFecFile, cycle: int, raw_dir: Path) -> Path:

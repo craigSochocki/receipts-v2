@@ -59,7 +59,17 @@ def test_manifest_records_checksum_and_rows(tmp_path, fake_fec):
     assert cn["url"] == "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip"
 
 
-def test_no_zip_or_temp_folder_is_left_behind(tmp_path, fake_fec):
+def test_no_temp_folder_is_left_behind_and_the_zip_sits_beside_its_file(tmp_path, fake_fec):
     fetch_raw(["cn"], 2026, tmp_path)
     left = sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file())
-    assert left == ["2026/cn/cn.txt", "manifest.json"]
+    assert left == ["2026/cn/cn.txt", "2026/cn/cn26.zip", "manifest.json"]
+
+
+def test_manifest_records_the_zip_as_downloaded(tmp_path, fake_fec):
+    fetch_raw(["cn", "committee_summary"], 2026, tmp_path)
+    cn, summary = json.loads((tmp_path / "manifest.json").read_text())["files"]
+    zipped = (tmp_path / cn["zip_path"]).read_bytes()
+    assert cn["zip_path"] == "2026/cn/cn26.zip"
+    assert cn["zip_sha256"] == hashlib.sha256(zipped).hexdigest() and cn["zip_bytes"] == len(zipped)
+    assert zipfile.ZipFile(tmp_path / cn["zip_path"]).read("cn.txt").decode() == fake_fec.cn_text
+    assert (summary["zip_path"], summary["zip_sha256"], summary["zip_bytes"]) == (None, None, None)
