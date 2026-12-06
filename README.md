@@ -91,9 +91,12 @@ House committee's itemized individual money, summed from the
 filed rows, must equal FEC's committee summary; every source
 ID must be unique and not null; and no donor may sit in two
 blocs unless rules/seeds/bloc_overlaps_allowed.csv lists the
-pair. Nothing publishes yet: a green run keeps the Parquet
-files as a workflow artifact for seven days, until build step
-3 sends them to R2 and D1.
+pair. Each night the raw downloads go to the R2 bucket
+receipts-data first, even if a check later fails; a green run
+then archives the Parquet and publishes a dated screen-file
+snapshot there. Running the workflow by hand with dry_run
+writes the same layout to a folder attached to the run instead.
+Nothing reads the bucket yet, and D1 waits for build step 4.
 
 Checks run on every push: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
