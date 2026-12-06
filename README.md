@@ -98,7 +98,12 @@ snapshot there. Running the workflow by hand with dry_run
 writes the same layout to a folder attached to the run instead.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
-waits for build step 4.
+waits for build step 4. One hidden proof page reads it:
+/receipts/member?id=<candidate ID> shows a House candidate's
+money, marks, both FILED THRU dates and evidence ledger, with a
+share link pinned to the snapshot shown. No page links to it and
+it carries noindex. Ledger rows show FEC image numbers as text
+until a filing link is confirmed.
 
 Checks run on every push: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
