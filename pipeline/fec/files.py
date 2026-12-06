@@ -80,6 +80,11 @@ DIRECT_FILES = {
         file_name="CommunicationCosts_2026.csv",
         title="Communication costs",
     ),
+    "committee_summary": DirectFecFile(
+        key="committee_summary",
+        file_name="committee_summary_2026.csv",
+        title="Committee summary, all committees",
+    ),
     "leadership": DirectFecFile(
         key="leadership",
         file_name="leadership2026.csv",
