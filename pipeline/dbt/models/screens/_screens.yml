@@ -8,3 +8,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: ledger_pages
+    description: "Evidence ledger pages, one filing and up to 1,000 rows each, shaped like model.screens.LedgerPage."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

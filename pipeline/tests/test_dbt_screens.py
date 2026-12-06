@@ -1,7 +1,8 @@
 import json
+from pathlib import Path
 
 import pytest
-from dbt_runner import query
+from dbt_runner import build, copy_fixtures, query
 
 from model.screens import SCREENS
 from publish.check import check_screen
@@ -55,3 +56,63 @@ def figure_values(screen: dict) -> dict:
 
 def exists(built, model: str) -> bool:
     return bool(query(built, f"select 1 from information_schema.tables where table_name = '{model}'"))
+
+
+def test_ledger_rows_keep_source_ids_and_city_but_not_zip_or_state(built):
+    for row in ledger_rows(built, "H6XX01001"):
+        assert row["source_id"] and "city" in row
+        assert "zip_code" not in row and "state" not in row
+
+
+def test_refunds_and_memos_appear_on_the_ledger_as_filed(built):
+    rows = {row["source_id"]: row for row in ledger_rows(built, "H6XX01001")}
+    assert rows["4000000000000000002"]["amount_cents"] == -10000
+    assert rows["4000000000000000003"]["is_memo"] is True
+
+
+def test_committee_gifts_carry_their_blocs(built):
+    rows = {row["source_id"]: row for row in ledger_rows(built, "H6XX01001")}
+    assert rows["4100000000000000001"]["blocs"] == ["aipac"]
+    assert rows["4000000000000000001"]["blocs"] == []
+
+
+def test_pages_cut_at_one_thousand_rows(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    append_gifts(raw, count=1001, file_number="9000777")
+    assert build(raw, tmp_path).returncode == 0
+    pages = dict(query(tmp_path, "select page, row_count from ledger_pages where file_number = '9000777'"))
+    assert pages == {1: 1000, 2: 1}
+
+
+def test_a_new_filing_leaves_earlier_pages_byte_identical(built, tmp_path):
+    before = dict(query(built, "select path, body from ledger_pages"))
+    raw = copy_fixtures(tmp_path)
+    append_gifts(raw, count=3, file_number="9000778")
+    assert build(raw, tmp_path).returncode == 0
+    after = dict(query(tmp_path, "select path, body from ledger_pages"))
+    assert {path: after[path] for path in before} == before
+    assert len(after) == len(before) + 1
+
+
+def test_the_member_file_lists_every_ledger_page(built):
+    member = screen_file(built, "member_screens", "members/H6XX01001.json")
+    listed = {ref["path"] for ref in member["ledger_pages"]}
+    assert listed == {path for path in paths(built, "ledger_pages") if path.startswith("ledger/H6XX01001/")}
+    assert sum(ref["rows"] for ref in member["ledger_pages"]) == len(ledger_rows(built, "H6XX01001"))
+
+
+def ledger_rows(built, candidate_id: str) -> list[dict]:
+    bodies = query(built, f"select body from ledger_pages where candidate_id = '{candidate_id}'")
+    return [row for (body,) in bodies for row in json.loads(body)["rows"]]
+
+
+def append_gifts(raw: Path, count: int, file_number: str) -> None:
+    indiv = raw / "2026" / "indiv" / "itcont.txt"
+    template = indiv.read_text().splitlines()[0].split("|")
+    lines = []
+    for n in range(count):
+        fields = list(template)
+        fields[17], fields[20] = file_number, f"49{file_number}{n:08d}"
+        lines.append("|".join(fields))
+    with indiv.open("a") as file:
+        file.write("\n".join(lines) + "\n")

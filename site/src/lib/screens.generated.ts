@@ -49,7 +49,7 @@ export interface LedgerRow {
   amount_cents: number;
   is_memo: boolean;
   donor_committee_id: string | null;
-  bloc: string | null;
+  blocs: string[];
 }
 
 export interface LedgerPage {

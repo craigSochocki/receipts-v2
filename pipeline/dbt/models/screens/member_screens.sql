@@ -12,6 +12,17 @@ with bloc_lines as (
         ) as bloc_figures
     from {{ ref('house_candidate_bloc_money') }}
     group by candidate_id
+),
+
+ledger_refs as (
+    select
+        candidate_id,
+        list(
+            {'path': path, 'committee_id': committee_id, 'file_number': file_number, 'page': page, 'rows': row_count}
+            order by committee_id, length(file_number), file_number, page
+        ) as ledger_pages
+    from {{ ref('ledger_pages') }}
+    group by candidate_id
 )
 
 select
@@ -32,8 +43,9 @@ select
             {'key': 'committee_contributions_cents', 'label': 'Committee gifts', 'value': totals.committee_contributions_cents}
         ] || coalesce(bloc_lines.bloc_figures, []),
         'blocs': coalesce(bloc_lines.blocs, []),
-        'ledger_pages': cast([] as struct(path varchar, committee_id varchar, file_number varchar, page bigint, rows bigint)[])
+        'ledger_pages': coalesce(ledger_refs.ledger_pages, [])
     }) as body
 from {{ ref('house_candidates') }} as candidates
 inner join {{ ref('house_candidate_totals') }} as totals using (candidate_id)
 left join bloc_lines using (candidate_id)
+left join ledger_refs using (candidate_id)

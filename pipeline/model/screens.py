@@ -76,7 +76,7 @@ class LedgerRow:
     amount_cents: int
     is_memo: bool
     donor_committee_id: str | None
-    bloc: str | None
+    blocs: tuple[str, ...]
 
 
 @dataclass(frozen=True)
