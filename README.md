@@ -68,7 +68,9 @@ with their FEC source IDs, filing numbers and contributor
 cities, member totals, donor blocs, and bloc money by
 candidate. The published tables'
 schema is the dataclasses in pipeline/model/published.py; the
-dbt contracts are generated from them. The bloc rules and
+dbt contracts are generated from them. The screen files the
+site will load are dataclasses in pipeline/model/screens.py,
+and site/src/lib/screens.generated.ts is generated from them. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the
