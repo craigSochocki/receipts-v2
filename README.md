@@ -6,6 +6,8 @@ A voter guide for 2028, built one layer at a time.
 **[VISION.md](VISION.md) is the one document that explains this
 project**: what it is, why it is being rebuilt, the principles, and
 how it gets built. Read it first.
+[ARCHITECTURE.md](ARCHITECTURE.md) is the target architecture,
+decided Dec 6, 2026; the code does not match it yet.
 
 ## Status
 
