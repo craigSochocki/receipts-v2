@@ -96,7 +96,9 @@ receipts-data first, even if a check later fails; a green run
 then archives the Parquet and publishes a dated screen-file
 snapshot there. Running the workflow by hand with dry_run
 writes the same layout to a folder attached to the run instead.
-Nothing reads the bucket yet, and D1 waits for build step 4.
+A Pages Function (site/functions/data/) serves the bucket
+read-only at /data/latest and /data/<snapshot>/<path>, and D1
+waits for build step 4.
 
 Checks run on every push: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
