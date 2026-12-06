@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 
 import pytest
-from dbt_runner import build, copy_fixtures, query
+from dbt_runner import FIXTURES, build, copy_fixtures, copy_project, query
 
 pytestmark = pytest.mark.dbt
 
@@ -48,34 +48,63 @@ def test_the_gap_audit_is_zero_on_clean_filings(built):
     assert query(built, "select count(*) from member_total_gap where gap_cents != 0") == [(0,)]
 
 
-def test_clean_filings_are_not_behind(built):
-    assert query(built, "select count(*) from house_candidate_totals where rows_behind_summary") == [(0,)]
+def test_clean_filings_match_fec(built):
+    rows = set(query(built, "select candidate_id, fec_summary_status from house_candidate_totals"))
+    assert {status for _, status in rows} == {"matches"}
 
 
-def test_rows_above_the_summary_block_the_build(tmp_path):
+def test_rows_above_the_summary_publish_marked_as_disagreeing(tmp_path):
     raw = copy_fixtures(tmp_path)
     set_summary_itemized(raw, "C90000001", "1000.00")
-    result = build(raw, tmp_path)
-    assert result.returncode != 0
-    assert "FAIL 1 assert_member_rows_never_exceed_fec" in result.stdout
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "filings_disagree"
 
 
-def test_rows_below_the_summary_pass_and_are_marked_behind(tmp_path):
+def test_rows_below_the_summary_publish_marked_as_behind(tmp_path):
     raw = copy_fixtures(tmp_path)
     set_summary_itemized(raw, "C90000001", "9999.00")
-    result = build(raw, tmp_path)
-    assert result.returncode == 0, result.stdout
-    rows = set(query(tmp_path, "select candidate_id, rows_behind_summary from house_candidate_totals"))
-    assert ("H6XX01001", True) in rows
-    assert ("H6XX03003", False) in rows
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "behind"
 
 
-def test_rows_without_a_summary_block_the_build(tmp_path):
+def test_rows_without_a_summary_publish_marked_as_missing(tmp_path):
     raw = copy_fixtures(tmp_path)
     drop_summary_row(raw, "C90000002")
-    result = build(raw, tmp_path)
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "summary_missing"
+
+
+def test_a_double_counted_gift_blocks_the_build(tmp_path):
+    project = copy_project(tmp_path)
+    model = project / "models" / "published" / "house_contributions.sql"
+    sql = model.read_text()
+    assert "select * from individual_rows\nunion all\n" in sql
+    model.write_text(sql.replace(
+        "select * from individual_rows\nunion all\n",
+        "select * from individual_rows\nunion all\nselect * from individual_rows where amount_cents = 30000\nunion all\n",
+    ))
+    result = build(FIXTURES, tmp_path, project=project)
     assert result.returncode != 0
-    assert "FAIL 1 assert_member_rows_never_exceed_fec" in result.stdout
+    assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
+
+
+def test_a_dropped_gift_blocks_the_build(tmp_path):
+    project = copy_project(tmp_path)
+    model = project / "models" / "published" / "house_contributions.sql"
+    sql = model.read_text()
+    assert "select * from individual_rows\n" in sql
+    model.write_text(sql.replace(
+        "select * from individual_rows\n", "select * from individual_rows where amount_cents != 30000\n"
+    ))
+    result = build(FIXTURES, tmp_path, project=project)
+    assert result.returncode != 0
+    assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
+
+
+def status_after_build(raw: Path, work_dir: Path, candidate_id: str) -> str:
+    result = build(raw, work_dir)
+    assert result.returncode == 0, result.stdout
+    [(status,)] = query(
+        work_dir, f"select fec_summary_status from house_candidate_totals where candidate_id = '{candidate_id}'"
+    )
+    return status
 
 
 def append_individual_row(raw: Path, transaction_type: str, amount: str, source_id: str) -> None:
