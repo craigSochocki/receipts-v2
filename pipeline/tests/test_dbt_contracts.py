@@ -1,8 +1,9 @@
 from pathlib import Path
 
+from yaml import safe_load
+
 from model.dbt_contracts import contracts_yaml
 from model.published import PUBLISHED, HouseCandidateTotals
-from yaml import safe_load
 
 CONTRACTS = Path(__file__).parents[1] / "dbt" / "models" / "published" / "_contracts.yml"
 

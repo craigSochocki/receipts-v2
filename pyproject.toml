@@ -14,13 +14,18 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
 ]
+pipeline = [
+    "dbt-core==1.12.8",
+    "dbt-duckdb==1.11.1",
+    "duckdb==2.0.1",
+]
 
 [tool.setuptools]
 package-dir = {"" = "pipeline"}
-packages = ["fec", "results", "exporters"]
+packages = ["fec", "results", "exporters", "model"]
 
 [tool.mypy]
-files = "pipeline/fec,pipeline/results,pipeline/exporters"
+files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model"
 mypy_path = "pipeline"
 
 [tool.pytest.ini_options]
@@ -28,6 +33,7 @@ pythonpath = ["pipeline"]
 testpaths = ["pipeline/tests"]
 markers = [
     "local_pin: reads an FEC pin held only on the build machine; CI leaves these out",
+    "dbt: runs dbt build on the fixture FEC files",
 ]
 
 [tool.ruff]
