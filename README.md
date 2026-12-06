@@ -45,6 +45,9 @@ MATCHER.md.
 
 Checks run on every push: ruff, mypy, pytest, and a step that
 reruns every exporter and fails if the committed data differs.
+Tests marked local_pin read the FEC pins too large for git, so
+they run on the build machine (plain pytest) and CI leaves them
+out.
 
 Ahead: primaries state by state, and the Election and Person
 builds from the model below. The tier presets (Strict,

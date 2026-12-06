@@ -19,7 +19,7 @@ jobs:
       - name: Mypy
         run: mypy
       - name: Pytest
-        run: pytest
+        run: pytest -m "not local_pin"
       - name: Exporters reproduce the committed data
         run: |
           for exporter in sources committee_types candidates linkages money spotlights roster results vocabularies; do
