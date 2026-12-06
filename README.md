@@ -75,7 +75,11 @@ dbt builds those files too (pipeline/dbt/models/screens/): a
 member file per House candidate, evidence ledger pages of up
 to 1,000 rows per filing, a file per donor committee, and the
 funding story's money steps; every file passes the publish
-check in the dbt tests. The bloc rules and
+check in the dbt tests. The publish package (pipeline/publish/)
+reads those files, checks each one again, writes it in canonical
+JSON named by its SHA-256, and plans a dated snapshot: the files
+and index shards the last snapshot lacked, and a root that names
+them. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the
