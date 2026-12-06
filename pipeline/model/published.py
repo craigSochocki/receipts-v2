@@ -16,11 +16,16 @@ UNIQUE = "unique"
 
 @dataclass(frozen=True)
 class HouseCommittee:
-    """Each House candidate's principal (P) and authorized (A) committees."""
+    """Each House committee, principal (P) or authorized (A), under the candidate ID that owns it.
+
+    has_other_candidate_ids marks a committee FEC also links to other candidate IDs, usually the
+    same person filed under several. Its money is counted once, under candidate_id.
+    """
 
     candidate_id: str
-    committee_id: str
+    committee_id: Annotated[str, UNIQUE]
     designation: str
+    has_other_candidate_ids: bool
 
 
 @dataclass(frozen=True)

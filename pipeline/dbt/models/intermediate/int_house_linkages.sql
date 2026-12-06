@@ -1,0 +1,37 @@
+-- Every principal (P) or authorized (A) linkage of a House candidate this cycle, with the one candidate ID
+-- that owns the committee. FEC can link a committee to several candidate IDs, usually one person who filed
+-- again for a new district or state. FEC's committee master (cm) names one candidate per committee, so that
+-- ID owns the money; when cm names none of the linked IDs, the lowest linked ID does.
+with linkages as (
+    select distinct
+        linkages.candidate_id,
+        linkages.committee_id,
+        linkages.designation
+    from {{ ref('stg_fec__linkages') }} as linkages
+    inner join {{ ref('stg_fec__candidates') }} as candidates using (candidate_id)
+    where candidates.office = 'H'
+        and linkages.candidate_election_year = {{ var('cycle') }}
+        and linkages.designation in ('P', 'A')
+),
+
+owners as (
+    select
+        linkages.committee_id,
+        coalesce(
+            max(case when linkages.candidate_id = committees.candidate_id then linkages.candidate_id end),
+            min(linkages.candidate_id)
+        ) as owner_candidate_id,
+        count(distinct linkages.candidate_id) as linked_candidate_count
+    from linkages
+    left join {{ ref('stg_fec__committees') }} as committees using (committee_id)
+    group by linkages.committee_id
+)
+
+select
+    linkages.candidate_id,
+    linkages.committee_id,
+    linkages.designation,
+    owners.owner_candidate_id,
+    owners.linked_candidate_count
+from linkages
+inner join owners using (committee_id)

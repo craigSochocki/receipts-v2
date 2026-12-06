@@ -25,7 +25,12 @@ def test_no_money_is_null_not_zero(built):
 
 def test_committee_money_per_candidate(built):
     rows = set(query(built, "select candidate_id, committee_contributions_cents from house_candidate_totals"))
-    assert rows == {("H6XX01001", 600000), ("H6XX02002", None), ("H6XX03003", 200000)}
+    assert rows == {
+        ("H6XX01001", 600000),
+        ("H6XX02002", None),
+        ("H6XX03003", 200000),
+        ("H6XX04004", 150000),
+    }
 
 
 def test_the_gap_audit_is_zero_on_clean_filings(built):
