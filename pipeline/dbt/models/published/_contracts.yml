@@ -3,6 +3,30 @@
 version: 2
 
 models:
+  - name: house_candidates
+    description: "Each House candidate who owns a committee, with the name as the site shows it."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: filed_name
+        data_type: varchar
+        data_tests: [not_null]
+      - name: display_name
+        data_type: varchar
+        data_tests: [not_null]
+      - name: party
+        data_type: varchar
+        data_tests: [not_null]
+      - name: state
+        data_type: varchar
+        data_tests: [not_null]
+      - name: district
+        data_type: varchar
+        data_tests: [not_null]
   - name: house_committees
     description: "Each House committee, principal (P) or authorized (A), under the candidate ID that owns it."
     config:
@@ -46,6 +70,8 @@ models:
         data_type: varchar
       - name: contributor_name
         data_type: varchar
+      - name: city
+        data_type: varchar
       - name: employer
         data_type: varchar
       - name: contribution_date
@@ -58,6 +84,9 @@ models:
         data_tests: [not_null]
       - name: image_number
         data_type: varchar
+      - name: file_number
+        data_type: varchar
+        data_tests: [not_null]
   - name: house_candidate_totals
     description: "Each House candidate's itemized money; null, not 0, when nothing is filed yet."
     config:

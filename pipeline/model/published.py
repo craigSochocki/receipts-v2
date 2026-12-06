@@ -15,6 +15,21 @@ UNIQUE = "unique"
 
 
 @dataclass(frozen=True)
+class HouseCandidate:
+    """Each House candidate who owns a committee, with the name as the site shows it.
+
+    filed_name is the name as filed and never changes; display_name is how it is shown.
+    """
+
+    candidate_id: Annotated[str, UNIQUE]
+    filed_name: str
+    display_name: str
+    party: str
+    state: str
+    district: str
+
+
+@dataclass(frozen=True)
 class HouseCommittee:
     """Each House committee, principal (P) or authorized (A), under the candidate ID that owns it.
 
@@ -42,11 +57,13 @@ class HouseContribution:
     donor_kind: str
     donor_committee_id: str | None
     contributor_name: str | None
+    city: str | None
     employer: str | None
     contribution_date: date | None
     amount_cents: int
     is_memo: bool
     image_number: str | None
+    file_number: str
 
 
 @dataclass(frozen=True)
@@ -85,6 +102,7 @@ class CandidateBlocMoney:
 
 
 PUBLISHED: dict[str, type] = {
+    "house_candidates": HouseCandidate,
     "house_committees": HouseCommittee,
     "house_contributions": HouseContribution,
     "house_candidate_totals": HouseCandidateTotals,
