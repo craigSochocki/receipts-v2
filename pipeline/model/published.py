@@ -19,6 +19,7 @@ class HouseCandidate:
     """Each House candidate who owns a committee, with the name as the site shows it.
 
     filed_name is the name as filed and never changes; display_name is how it is shown.
+    is_incumbent is FEC's incumbent/challenger/open-seat code read as incumbent or not.
     """
 
     candidate_id: Annotated[str, UNIQUE]
@@ -27,6 +28,7 @@ class HouseCandidate:
     party: str
     state: str
     district: str
+    is_incumbent: bool
 
 
 @dataclass(frozen=True)

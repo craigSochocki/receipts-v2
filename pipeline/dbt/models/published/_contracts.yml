@@ -27,6 +27,9 @@ models:
       - name: district
         data_type: varchar
         data_tests: [not_null]
+      - name: is_incumbent
+        data_type: boolean
+        data_tests: [not_null]
   - name: house_committees
     description: "Each House committee, principal (P) or authorized (A), under the candidate ID that owns it."
     config:

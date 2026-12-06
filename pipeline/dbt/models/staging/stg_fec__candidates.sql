@@ -6,6 +6,7 @@ select
     CAND_OFFICE_ST as office_state,
     CAND_OFFICE as office,
     CAND_OFFICE_DISTRICT as district,
+    CAND_ICI as incumbency,
     'cn' as source_file
 from {{ raw_fec_file('cn', 'cn.txt', [
     'CAND_ID', 'CAND_NAME', 'CAND_PTY_AFFILIATION', 'CAND_ELECTION_YR', 'CAND_OFFICE_ST',
