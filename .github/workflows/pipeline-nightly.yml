@@ -1,0 +1,41 @@
+name: Pipeline (nightly)
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+concurrency: pipeline
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      RECEIPTS_RAW_DIR: pipeline/.raw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pipeline
+        run: pip install -e '.[pipeline]'
+      - name: Fetch
+        run: python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv
+      - name: Build and check
+        run: |
+          mkdir -p pipeline/.build/published
+          dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+          dbt build --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+      - name: Disk and time used
+        if: always()
+        run: df -h . && du -sh pipeline/.raw pipeline/.build || true
+      # A failed check fails "Build and check", so this step never runs on a failed build.
+      # Stand-in for publishing until build step 3 sends this to R2 and loads D1.
+      - name: Publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-${{ github.run_id }}
+          path: |
+            pipeline/.build/published/
+            pipeline/.raw/manifest.json
+          retention-days: 7
