@@ -4,94 +4,171 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>The Receipts prototype</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-8 32 32)' fill='none' stroke='%23b23a48'%3E%3Ccircle cx='32' cy='32' r='28' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='21' stroke-width='2'/%3E%3C/g%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='27' fill='%23b23a48'%3ER.%3C/text%3E%3C/svg%3E">
 <style>
 /*
-VOICE: plain, calm, greyscale wireframe; a clickable prototype, not a design.
-IDEA: a phone app you tap through, every flow from the Dec 6 spec.
-PICTURE: the seat-dot chamber that transforms, reused everywhere.
-COLOUR and TYPE: greys only, system font; solid = vote, dashed = statement, dotted = forecast.
-LAYOUT: one phone-width column, sticky header with the PLACEHOLDER DATA tag.
+The receipt look from the production site (site/src/styles/receipt.css): system sans for sentences,
+system monospace for figures, dashed rules, torn paper. One red for Republican, PAID and a bad verdict.
+Line style still carries trust: solid = vote, dashed = statement, dotted = forecast.
 */
 :root{color-scheme:light dark;
-  --bg:light-dark(#e9e9e9,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#151515,#ececec);
-  --mut:light-dark(#6a6a6a,#9c9c9c);--line:light-dark(#d9d9d9,#353535);--strong:light-dark(#8a8a8a,#7a7a7a);
-  --f1:light-dark(#2b2b2b,#dcdcdc);--f2:light-dark(#7b7b7b,#9d9d9d);--f3:light-dark(#bcbcbc,#5c5c5c);--soft:light-dark(#f3f3f3,#232323)}
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  --bg:light-dark(#e7e4dd,#090909);--card:light-dark(#f8f7f3,#121212);--paper:light-dark(#fff,#1e1e1e);
+  --ink:light-dark(#161616,#ececec);--mut:light-dark(#625e57,#a5a5a5);--line:light-dark(#dcd8cf,#333);--strong:light-dark(#8c877c,#6f6f6f);
+  --soft:light-dark(#f0eee8,#262626);
+  --red:light-dark(#b23a48,#e8697a);--blue:light-dark(#3d5a80,#82a6d8);--ind:light-dark(#6b7280,#9aa1ad);
+  --green:light-dark(#1a7f37,#56c271);
+  --slip:light-dark(#f6dc7a,#4d3f0e);--slipink:light-dark(#3a2d00,#f7e6a6);--tape:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.18));
+  --f1:light-dark(#2b2b2b,#d9d9d9);--f2:light-dark(#7b7b7b,#9d9d9d);--f3:light-dark(#bdbab3,#5a5a5a);
+  --onc:light-dark(#fff,#111);--shadow:light-dark(rgba(40,30,10,.18),rgba(0,0,0,.6))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
 .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);border-inline:1px solid var(--line);position:relative}
 header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:52px}
-.bar .t{flex:1;font-weight:700;letter-spacing:.2px;text-align:center}
+.bar{display:flex;align-items:center;gap:4px;padding:4px 6px;min-height:52px}
+.bar .t{flex:1;text-align:center}
 .ib{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;border-radius:8px}
-.ib:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.ph{border-top:1px dashed var(--strong);font-size:12px;color:var(--mut);text-align:center;padding:3px 8px}
-main{padding:16px 16px 48px}
-h1{font-size:28px;line-height:1.1;margin:6px 0 10px;text-wrap:balance}
-h2{font-size:20px;line-height:1.2;margin:18px 0 8px}
-h3{font-size:16px;margin:16px 0 6px}
+.ib.sm{font-size:13px;color:var(--mut)}
+.ib:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wm{font:900 21px/1 var(--sans);letter-spacing:-.6px;color:var(--ink)}
+.wm i{font-style:normal;color:var(--red)}
+.ph{border-top:1px dashed var(--strong);font:11px/1.4 var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px 8px}
+main{padding:16px 16px 56px}
+h1{font-size:28px;line-height:1.1;font-weight:850;letter-spacing:-.4px;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;font-weight:800;margin:22px 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
 p{margin:6px 0 10px}
-.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.b{font-weight:600}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.b{font-weight:650}
 .row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
-.btn{min-height:44px;padding:10px 14px;border:1px solid var(--strong);background:var(--card);color:var(--ink);font:inherit;font-size:15px;border-radius:10px;cursor:pointer}
-.btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.num,.big,.count,.bigfig,td.n,.r{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:10px 14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:600 15px/1.2 var(--sans);border-radius:6px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--paper)}
 .btn.full{width:100%}.grow{flex:1}
-.lnk{border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;min-height:32px;text-align:start}
+.lnk{border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-decoration-color:var(--strong);text-underline-offset:3px;cursor:pointer;padding:6px 0;min-height:32px;text-align:start}
 .lnk.sm{font-size:13px}
-.door{display:block;width:100%;text-align:start;border:1px solid var(--strong);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;margin:10px 0}
-.door .k{font-size:12px;color:var(--mut)}.door .h{font-size:20px;font-weight:700;margin:2px 0 4px}
-.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.door{display:block;width:100%;text-align:start;border:1.5px solid var(--strong);border-radius:6px;padding:16px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;margin:12px 0}
+.door.main{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.door .k{font:12px/1.4 var(--mono);letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+.door .h{font-size:21px;font-weight:850;line-height:1.15;margin:4px 0 6px}
+.box{border:1px solid var(--line);border-radius:6px;padding:12px;margin:8px 0;background:var(--paper)}
 .solid{border:1.5px solid var(--ink)}
 .dashed{border:1.5px dashed var(--ink)}
-.dotted{border:1.5px dotted var(--ink)}
-.tag{display:inline-block;font-size:11px;padding:1px 6px;border:1px solid var(--strong);border-radius:4px;color:var(--mut);vertical-align:middle}
+.dotted{border:2px dotted var(--ink)}
+.said{text-decoration:underline dashed;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.tag{display:inline-block;font:11px/1.5 var(--mono);letter-spacing:.4px;padding:0 6px;border:1px solid var(--strong);border-radius:3px;color:var(--mut);vertical-align:middle;background:none}
+button.tag{cursor:pointer}
 .tag.sim{border-style:dashed}
 .big{font-size:30px;font-weight:700;line-height:1.1}
-.chip{min-height:36px;padding:4px 11px;border:1px solid var(--strong);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.3px solid}
-.term{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
+.chip{min-height:36px;padding:4px 13px;border:1.5px solid var(--strong);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid;flex:none}
+.pd{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:50%;color:var(--onc);font:800 11px/1 var(--mono);vertical-align:-3px;margin-right:4px}
+.pd-D{background:var(--blue)}.pd-R{background:var(--red)}.pd-I{background:var(--ind)}
+.term{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
 .term::after{content:"?";font-size:10px;vertical-align:super;margin-left:1px;color:var(--mut)}
 .li{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;padding:11px 0;min-height:44px;cursor:pointer}
 .li .r{white-space:nowrap;text-align:end}
-.tabs{display:flex;border-bottom:1px solid var(--line);margin:14px 0 10px}
-.tabs button{flex:1;min-height:44px;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;border-bottom:2px solid transparent}
-.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tabs{display:flex;border-bottom:1.5px solid var(--ink);margin:16px 0 10px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;color:var(--mut);font:600 13px/1 var(--mono);letter-spacing:.8px;text-transform:uppercase;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .fig svg{display:block;width:100%;height:auto}
-.svl{fill:var(--mut);font-size:9px}
+.svl{fill:var(--mut);font:9px var(--mono);letter-spacing:.3px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 4px;border-top:1px solid var(--line);text-align:start;vertical-align:top}
-th button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+thead th{border-top:0;border-bottom:1.5px solid var(--ink)}
+th button{border:0;background:none;color:var(--mut);font:600 11px/1.2 var(--mono);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;padding:6px 0;min-height:36px;text-align:inherit}
 td.n,th.n{text-align:end;white-space:nowrap}
-input[type=text],input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--strong);border-radius:10px;background:var(--card);color:var(--ink)}
-.prog{height:4px;background:var(--line);border-radius:2px;margin:6px 0 14px}.prog i{display:block;height:4px;background:var(--ink);border-radius:2px}
-.err{color:var(--ink);font-size:13px;border-left:3px solid var(--ink);padding-left:8px}
+tr[data-act]{cursor:pointer}
+tr[data-act]:hover td{background:var(--soft)}
+input[type=text],input[type=search]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--strong);border-radius:6px;background:var(--paper);color:var(--ink)}
+input::placeholder{color:var(--mut)}
+.prog{height:4px;background:var(--line);margin:6px 0 14px}.prog i{display:block;height:4px;background:var(--ink)}
+.err{color:var(--red);font-size:13px;border-left:3px solid var(--red);padding-left:8px}
+.kick{font:12px/1.4 var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.rule{border:0;border-top:2px dashed var(--strong);margin:10px 0}
+/* receipt slip: torn top and bottom edges, spaced mono header, FILED THRU footer */
+.slip{filter:drop-shadow(0 2px 4px var(--shadow));margin:18px 0 22px}
+.rcpt{position:relative;background:var(--paper);padding:22px 16px 24px;font:13px/1.5 var(--mono);
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x}
+.rh{text-align:center;letter-spacing:.42em;font-weight:700;font-size:14px;margin:0 0 2px;padding-left:.42em}
+.rcpt .ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rcpt .ln>:last-child:not(:first-child){text-align:end;white-space:nowrap}
+.rcpt .up{text-transform:uppercase}
+.rcpt hr{border:0;border-top:2px dashed var(--strong);margin:10px 0}
+.rcpt .tot{font-weight:700}
+.rcpt .who{font:700 15px/1.3 var(--sans);margin-top:4px}
+.rcpt .lnk,.rcpt .btn{font-family:var(--mono)}
+.rcpt button.ln{width:100%;border:0;background:none;color:inherit;font:inherit;padding:3px 0;cursor:pointer;text-align:start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rfoot{text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.barcode{height:28px;margin:10px 12px 2px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
+/* stamps */
+.stamp{display:inline-block;font:900 15px/1 var(--mono);letter-spacing:2px;text-transform:uppercase;padding:6px 10px;border:3px solid currentColor;border-radius:3px;transform:rotate(-6deg)}
+.stamp.paid{color:var(--red);font-size:22px;letter-spacing:4px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px currentColor}
+.stamp.grey{color:var(--mut);transform:rotate(-3deg)}
+.vstamp{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0 6px}
+.seal{width:116px;height:116px;border-radius:50%;color:var(--green);border:4px solid currentColor;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 6px currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-10deg);font:900 14px/1.1 var(--mono);letter-spacing:1.5px}
+.seal .ck{font-size:40px;line-height:1;font-family:var(--sans)}
+.notice{position:relative;background:var(--slip);color:var(--slipink);padding:14px 24px 12px;transform:rotate(2deg);text-align:center;box-shadow:0 1px 3px var(--shadow)}
+.notice::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:20px;margin-left:-32px;background:var(--tape);border:1px solid rgba(0,0,0,.06);transform:rotate(-4deg)}
+.notice b{display:block;font:900 22px/1 var(--mono);letter-spacing:5px}
+.notice span{font:600 13px/1.8 var(--sans)}
+.stamp.nfy{color:var(--red);font-size:20px;letter-spacing:3px;padding:10px 14px;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px currentColor}
+.pct{font:700 15px/1.3 var(--mono);text-align:center}
+/* ledgers: plain rows, exact figures, a linked filing ID under each row */
+.ledger{border-top:1.5px solid var(--ink);margin:8px 0 14px}
+.lr{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;padding:10px 0 8px;margin:0;border-radius:0}
+button.lr{cursor:pointer}
+.lr .ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lr .ln>:last-child:not(:first-child){font-family:var(--mono);white-space:nowrap;text-align:end}
+.lr.paid{border-left:3px solid var(--red);padding-left:9px}
+.flag{color:var(--red);font:700 11px/1.4 var(--mono);letter-spacing:.5px;text-transform:uppercase}
+.lr.tot{border-bottom:1.5px solid var(--ink);font-weight:700}
+.fid{border:0;background:none;padding:2px 0;color:var(--mut);font:11px/1.4 var(--mono);letter-spacing:.2px;text-decoration:underline;text-decoration-color:var(--strong);text-underline-offset:2px;cursor:pointer;text-align:start;min-height:24px}
+.antidem{border-top:4px double var(--red);border-bottom:4px double var(--red);padding:10px 0;margin:14px 0}
+.antidem .hd{color:var(--red);font:800 12px/1.4 var(--mono);letter-spacing:.8px;text-transform:uppercase}
+/* split bar: who got their way */
+.split{display:flex;height:34px;border:1.5px solid var(--ink);margin:8px 0 4px}
+.split>div{display:flex;align-items:center;padding:0 8px;font:700 13px/1 var(--mono);white-space:nowrap}
+.split .f{background:var(--red);color:var(--onc)}.split .v{background:var(--paper);color:var(--ink);justify-content:flex-end;flex:1}
+/* promises */
+.void{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.pst{display:inline-block;font:800 12px/1 var(--mono);letter-spacing:1.5px;padding:4px 6px;border:2px solid currentColor;border-radius:2px}
+.pst.void-s{color:var(--red);transform:rotate(-5deg)}
+.pst.kept{color:var(--ink)}.pst.pend{color:var(--mut);border-style:dashed}
+/* bill rating: swipe cards */
+.deck{position:relative;height:280px;margin:10px 0 12px;touch-action:none}
+.card{position:absolute;inset:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;padding:20px 18px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.card.next{transform:translateY(10px) scale(.95);border-color:var(--strong);opacity:.7}
+.card.top{cursor:grab;box-shadow:0 4px 14px var(--shadow)}
+.card .bn{font:850 22px/1.15 var(--sans);margin:10px 0 8px;text-wrap:balance}
+.inkst{position:absolute;top:22px;font:900 30px/1 var(--mono);letter-spacing:4px;color:var(--ink);border:4px solid var(--ink);padding:4px 10px;opacity:0;pointer-events:none;background:var(--paper)}
+.inkst.for{left:16px;transform:rotate(-12deg)}.inkst.against{right:16px;transform:rotate(12deg)}
+.inkst.skip{left:50%;top:auto;bottom:22px;transform:translateX(-50%);font-size:22px;border-style:dashed}
+.hint{display:flex;justify-content:space-between;font:11px/1 var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
 /* story */
 .stk{position:sticky;top:var(--hh,80px);z-index:5;background:var(--card);padding:6px 0 4px;border-bottom:1px solid var(--line)}
-.stepno{font-size:12px;color:var(--mut);text-align:center}
-.bigfig{height:30px;font-size:19px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.stepno{font:11px/1.4 var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--mut);text-align:center}
+.bigfig{height:30px;font-size:18px;font-weight:700;text-align:center}
 .step{min-height:68vh;padding:24px 0}
-.step .cap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px}
+.step .cap{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;font-size:16px;box-shadow:0 1px 3px var(--shadow)}
 .step:last-child{min-height:90vh}
 .car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-top:10px}
-.car>div{flex:0 0 100%;scroll-snap-align:center;border:1.5px solid var(--ink);border-radius:10px;padding:12px}
+.car>div{flex:0 0 100%;scroll-snap-align:center;border:1.5px solid var(--ink);border-radius:6px;padding:12px;background:var(--paper)}
 /* landing */
-.kick{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
-.count{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin:4px 0 2px}
-.rcpt{position:relative;background:var(--soft);padding:14px 14px 16px;margin:18px 0 26px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:4px 4px 0 0}
-.rcpt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(135deg,var(--soft) 50%,transparent 50%) 0 0/12px 8px repeat-x,linear-gradient(225deg,var(--soft) 50%,transparent 50%) 0 0/12px 8px repeat-x}
-.rcpt .ln{display:flex;justify-content:space-between;gap:10px}
-.rcpt hr{border:0;border-top:1px dashed var(--strong);margin:8px 0}
-.rcpt .tot{font-weight:700}
-.rcpt .stamp{display:inline-block;border:2px solid var(--ink);padding:2px 8px;font-weight:800;letter-spacing:1px;transform:rotate(-3deg);margin-top:8px}
+.count{font-size:clamp(26px,8.4vw,36px);font-weight:800;line-height:1;letter-spacing:-1px;margin:4px 0 2px}
+.badge{width:48px;height:48px;display:block}
 .trust{display:grid;gap:8px;margin:18px 0}
 .trust div{display:flex;gap:10px;align-items:baseline;font-size:14px}
-.trust b{min-width:18px}
+.trust b{min-width:18px;font-family:var(--mono)}
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
-.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(440px,100%);max-height:82vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;z-index:41;padding:8px 16px 28px;display:none;border:1px solid var(--line)}
-.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 6px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(440px,100%);max-height:82vh;overflow:auto;background:var(--card);border-radius:12px 12px 0 0;z-index:41;padding:8px 16px 28px;display:none;border:1px solid var(--line)}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--strong);margin:4px auto 6px}
 .open .scrim,.open .sheet{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -101,10 +178,10 @@ input[type=text],input[type=search]{width:100%;min-height:44px;font:inherit;font
   <header id="hdr">
     <div class="bar">
       <button class="ib" id="back" aria-label="Back">‹ Back</button>
-      <div class="t"><button class="ib" data-act="home" style="font-weight:700">The Receipts</button></div>
-      <button class="ib" data-act="go" data-v="map" aria-label="All screens">Screens</button>
+      <div class="t"><button class="ib wm" data-act="home" aria-label="The Receipts, home">The Receipts<i>.</i></button></div>
+      <button class="ib sm" data-act="go" data-v="map" aria-label="All screens">Screens</button>
     </div>
-    <div class="ph">PLACEHOLDER DATA · fake names and figures · prototype</div>
+    <div class="ph">Placeholder data · fake names and figures · prototype</div>
   </header>
   <main id="main"><p>Loading the prototype…</p></main>
   <div id="sh"><div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="row sp"><span></span><button class="ib" data-act="close" aria-label="Close">Close</button></div><div id="shc"></div></div></div>
@@ -208,7 +285,8 @@ const promises = m => [
 });
 const challengers = m => m.ch !== 'H' && m.i !== 30 ? [] : [
   { name: 'Sam Upstart', party: m.party === 'D' ? 'R' : 'D', stance: { b1: 'Y', b2: null, b3: 'N', b4: 'Y', b5: 'Y' }, fund: 'Coinfront PAC', amt: 41250 },
-  { name: 'Lee Newcomb', party: 'I', stance: { b1: 'N', b2: 'Y', b3: null, b4: 'Y', b5: null }, fund: 'Small donors under $200', amt: 18900 }
+  { name: 'Lee Newcomb', party: 'I', stance: { b1: 'N', b2: 'Y', b3: null, b4: 'Y', b5: null }, fund: 'Small donors under $200', amt: 18900 },
+  { name: 'Pat Freshfile', party: m.party === 'D' ? 'R' : 'D', stance: {}, fund: null, amt: null, filed: 'Nov 12, 2026', due: 'Jan 31, 2027' }
 ];
 const ZIP = { house: MEMBERS[0], sens: [MEMBERS[30], MEMBERS[31]] };
 const GLOSS = {
@@ -253,6 +331,27 @@ function closeSheet() { sh.classList.remove('open'); }
 
 // Source links: the live site opens the real filing; the prototype explains what would open.
 const SRC = (label, what) => '<button class="lnk sm" data-act="src" data-l="' + label + '" data-w="' + (what || '') + '">' + label + ' ›</button>';
+// A stable fake filing number, so the same row always shows the same ID.
+const fno = key => { let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 8999999; return 1000000 + h; };
+// Filing ID under a ledger row, e.g. "FEC SA11C · #4312876", linked to its source.
+const FID = (kind, key, what) => { const id = kind + ' · #' + fno(kind + key); return '<button class="fid" data-act="src" data-l="' + id + '" data-w="' + (what || id) + '">' + id + '</button>'; };
+const FILED = '12/05/2026';
+const fig = n => '<span class="num">' + usd(n) + '</span>';
+const slip = inner => '<div class="slip"><div class="rcpt">' + inner + '</div></div>';
+const rhead = right => '<div class="rh">THE RECEIPTS</div>' + (right ? '<div class="ln xs mut"><span>2025–26 CYCLE</span><span>' + right + '</span></div>' : '');
+const rfoot = () => '<div class="barcode" aria-hidden="true"></div><div class="rfoot">Filed thru ' + FILED + '</div>';
+const BADGE = '<svg class="badge" viewBox="0 0 64 64" role="img" aria-label="The Receipts stamp"><g transform="rotate(-8 32 32)" fill="none" stroke="var(--red)"><circle cx="32" cy="32" r="28" stroke-width="5"/><circle cx="32" cy="32" r="21" stroke-width="2"/></g><text x="32" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="27" fill="var(--red)">R.</text></svg>';
+const PARTY = { D: 'Democrat', R: 'Republican', I: 'Independent' };
+// Funder-sided: on bills where their funders and the public disagreed, they sided with funders more often.
+const fsided = m => { const t = tally(m); return t.f > t.vt; };
+const pdot = (m, party) => {
+  const p = party || m.party, f = m && !party && fsided(m);
+  return '<span class="pd pd-' + p + '" title="' + PARTY[p] + (f ? ', sided with funders' : '') + '">' + (f ? '$' : '') + '</span>';
+};
+const theme = {
+  load() { try { const t = localStorage.getItem('receipts-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} },
+  set(t) { if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; try { t === 'system' ? localStorage.removeItem('receipts-theme') : localStorage.setItem('receipts-theme', t); } catch (e) {} }
+};
 const ACTIONS = {
   home: () => { S.stack = [{ v: 'home' }]; closeSheet(); window.scrollTo(0, 0); render(); },
   go: d => go(d.v, d.p ? JSON.parse(d.p) : undefined),
@@ -322,16 +421,16 @@ STORY_BILLS.forEach((bl, bi) => {
   BLOCS.forEach(b => { vc[b + '|y'] = [BC[b][0] - 20, BC[b][1]]; vc[b + '|n'] = [BC[b][0] + 20, BC[b][1]]; });
   packInto(gv, vc, 'tmp'); SEATS.forEach(d => { d.v[bi] = d.tmp; });
 });
-const BF = { 'AIPAC/UDP': ['var(--f1)', 'var(--f1)'], Crypto: ['var(--f2)', 'var(--f2)'], Defense: ['var(--f3)', 'var(--f3)'], Pharma: ['var(--card)', 'var(--f1)'], 'Mostly individual': ['var(--card)', 'var(--strong)'] };
+const BF = { 'AIPAC/UDP': ['var(--f1)', 'var(--f1)'], Crypto: ['var(--f2)', 'var(--f2)'], Defense: ['var(--f3)', 'var(--f3)'], Pharma: ['var(--paper)', 'var(--f1)'], 'Mostly individual': ['var(--paper)', 'var(--strong)'] };
 const swatch = b => '<span class="sw" style="background:' + BF[b][0] + ';border-color:' + BF[b][1] + '"></span>';
 const svgEl = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const PCOL = { D: 'var(--blue)', R: 'var(--red)', I: 'var(--ind)' };
 // Draws a seat dot with its party speck; returns both.
 function seatDot(svg, d, opts) {
   const c = svgEl('circle', { r: opts.r || 3.4, 'stroke-width': 1.2 });
-  const k = svgEl('circle', { r: 1.1, 'stroke-width': .6 });
-  const R = d.party === 'R';
+  const k = svgEl('circle', { r: 1.5, 'stroke-width': .5 });
   k.style.pointerEvents = 'none';
-  k.style.fill = R ? 'var(--ink)' : 'var(--card)'; k.style.stroke = R ? 'var(--card)' : 'var(--ink)';
+  k.style.fill = PCOL[d.party]; k.style.stroke = 'var(--paper)';
   svg.appendChild(c); svg.appendChild(k);
   return { c, k };
 }
@@ -347,7 +446,7 @@ const CAPS = [
   'But money doesn’t sit by party. Group members by who funds them and new coalitions appear, Democrats and Republicans side by side. We found these groups by matching members who share the same top funders.',
   'Some of those groups have names. Follow the biggest funders and you can see exactly who they back, whichever party you voted for. These are ' + T('bloc', 'money blocs') + '.',
   'Then watch them vote. Swipe through three bills. Each bloc splits into a yes pile and a no pile, and mostly moves together, across party lines. Every vote comes from the ' + T('roll', 'roll call') + '.',
-  'Now seat them by who funds them. The same chamber, rearranged into money blocs. The small speck shows each member’s party: dark for Republican, light for Democrat. Tap a bloc to light it up.',
+  'Now seat them by who funds them. The same chamber, rearranged into money blocs. The small speck shows each member’s party: red for Republican, blue for Democrat. Tap a bloc to light it up.',
   'Now, what about your politician?'
 ];
 const BIGS = { 4: '$2,184,551,203', 5: 'D $1,032,118,440 · R $1,141,906,512' };
@@ -357,7 +456,7 @@ VIEWS.story = {
     '<div class="fig"><svg id="sv" viewBox="0 0 320 200" role="img" aria-label="Seat dots that transform with each step"><g id="labs"></g></svg></div>' +
     '<div id="legw" style="display:none"><div class="row wrap" id="leg" style="justify-content:center;gap:6px"></div></div></div>' +
     '<div id="steps">' + CAPS.map((c, i) => '<section class="step" data-s="' + (i + 1) + '"><div class="cap"><div class="xs mut">Step ' + (i + 1) + ' of 11</div>' + c +
-      (i === 8 ? '<div class="car" id="car">' + STORY_BILLS.map((b, k) => '<div><div class="xs mut">Bill ' + (k + 1) + ' of 3 · swipe</div><div class="b">' + b.n + '</div><div class="sm">' + b.d + '</div><div class="xs mut">' + b.out + ' ' + b.tally + '</div></div>').join('') + '</div><div class="row sp"><button class="btn" id="pv" aria-label="Previous bill">‹</button><span class="xs mut" id="bdots">● ○ ○</span><button class="btn" id="nx" aria-label="Next bill">›</button></div>' : '') +
+      (i === 8 ? '<div class="car" id="car">' + STORY_BILLS.map((b, k) => '<div><div class="stepno" style="text-align:start">Bill ' + (k + 1) + ' of 3 · swipe</div><div class="b">' + b.n + '</div><div class="sm">' + b.d + '</div><div class="xs mut num">' + b.out.toUpperCase() + ' ' + b.tally + ' · ' + b.rc + '</div></div>').join('') + '</div><div class="row sp"><button class="btn" id="pv" aria-label="Previous bill">‹</button><span class="xs mut" id="bdots">● ○ ○</span><button class="btn" id="nx" aria-label="Next bill">›</button></div>' : '') +
       (i === 10 ? '<div style="margin-top:12px;display:grid;gap:8px">' + goBtn('btn pri full', 'Does my politician deserve another term?', 'verdict') + goBtn('btn full', 'Explore this chamber yourself', 'explore') + '</div>' : '') +
       '</div></section>').join('') + '</div>',
   mount() {
@@ -372,7 +471,7 @@ VIEWS.story = {
     const ynL = []; BLOCS.forEach(b => { const y = BC[b][1] + (b === 'Mostly individual' ? 44 : 28); ynL.push(svgText(labs, BC[b][0] - 20, y, 'yes'), svgText(labs, BC[b][0] + 20, y, 'no')); });
     leg.innerHTML = BLOCS.map(b => '<button class="chip" data-b="' + b + '" aria-pressed="false">' + swatch(b) + b + '</button>').join('');
     leg.onclick = e => { const k = e.target.closest('[data-b]'); if (!k) return; hl = hl === k.dataset.b ? null : k.dataset.b; draw(); };
-    const dirty = { D: .55, R: .65, I: .3 }, pf = { D: 'var(--f3)', R: 'var(--f1)', I: 'var(--f2)' };
+    const dirty = { D: .55, R: .65, I: .3 }, pf = PCOL;
     function draw() {
       $('#sn').textContent = 'Step ' + s + ' of 11';
       $('#big').textContent = s === 9 ? STORY_BILLS[bi].n : (BIGS[s] || '');
@@ -389,7 +488,7 @@ VIEWS.story = {
         d.el.style.transform = tr; d.sp.style.transform = tr;
         let fill, stroke;
         if (s >= 10) { [fill, stroke] = BF[d.bloc]; }
-        else { const col = s < 3 ? 'var(--f2)' : pf[d.party]; stroke = col; fill = s === 6 && d.idx / cnt[d.party] > dirty[d.party] ? 'var(--card)' : col; }
+        else { const col = s < 3 ? 'var(--f2)' : pf[d.party]; stroke = col; fill = s === 6 && d.idx / cnt[d.party] > dirty[d.party] ? 'var(--paper)' : col; }
         d.el.style.fill = fill; d.el.style.stroke = stroke;
         let op = 1;
         if ((s === 8 || s === 9) && d.bloc === 'Mostly individual') op = .3;
@@ -429,29 +528,31 @@ const voterSide = b => b.poll >= 50 ? b.poll + '% YES' : (100 - b.poll) + '% NO'
 
 function receiptHtml({ m, b }, k) {
   const all = contribs(m, b.bloc).sort((x, y) => y.amt - x.amt), cs = all.slice(0, 3);
-  return '<div class="ln xs"><span>THE RECEIPTS</span><span>No. ' + b.rc.replace(/\D/g, '') + '-' + String(m.i).padStart(2, '0') + '</span></div>' +
-    '<div class="b" style="margin-top:6px">' + m.name + ' (' + m.party + ')</div><div class="xs mut">' + m.seat + ' · 2025–26 cycle</div><hr>' +
+  return rhead('No. ' + b.rc.replace(/\D/g, '') + '-' + String(m.i).padStart(2, '0')) + '<hr>' +
+    '<div class="who">' + pdot(m) + m.name + '</div><div class="xs mut up">' + m.seat + ' · ' + PARTY[m.party] + '</div><hr>' +
     cs.map(c => '<div class="ln"><span>' + c.who + '</span><span>' + usd(c.amt) + '</span></div>').join('') +
-    (all.length > 3 ? '<div class="ln mut"><span>+ ' + (all.length - 3) + ' more contributions</span><span></span></div>' : '') +
-    '<div class="ln tot"><span>' + b.bloc + ' bloc total</span><span>' + usd(blocTotal(m, b.bloc)) + '</span></div><hr>' +
-    '<div class="box solid" style="margin:0;padding:8px"><div class="ln"><span>VOTE · ' + b.n + '</span></div><div class="ln b"><span>They voted</span><span>' + YN(b.want).toUpperCase() + '</span></div></div>' +
-    '<div class="ln" style="margin-top:8px"><span>' + b.bloc + ' lobby wanted</span><span>' + YN(b.want).toUpperCase() + '</span></div>' +
-    '<div class="ln"><span>Voters (public poll)</span><span>' + voterSide(b) + '</span></div>' +
-    '<div class="row sp"><span class="stamp">SIDED WITH FUNDERS</span>' + goBtn('lnk sm', 'See the evidence ›', 'evidence', { m: m.i, b: b.id }) + '</div>' +
-    '<div class="xs mut" style="margin-top:6px">Receipt ' + (k + 1) + ' of ' + RECEIPTS.length + ' · fake member, placeholder figures</div>';
+    (all.length > 3 ? '<div class="ln mut"><span>+ ' + (all.length - 3) + ' more contributions</span></div>' : '') +
+    '<div class="ln tot up"><span>' + b.bloc + ' total</span><span>' + usd(blocTotal(m, b.bloc)) + '</span></div><hr>' +
+    '<div class="ln up"><span>Vote: ' + b.n + '</span></div>' +
+    '<div class="ln tot up"><span>They voted</span><span>' + YN(b.want).toUpperCase() + '</span></div>' +
+    '<div class="ln up"><span>' + b.bloc + ' lobby wanted</span><span>' + YN(b.want).toUpperCase() + '</span></div>' +
+    '<div class="ln up"><span>Voters (public poll)</span><span>' + voterSide(b) + '</span></div>' +
+    '<div class="row sp" style="margin-top:12px;align-items:center"><span class="stamp paid" title="Sided with funders">PAID</span>' + goBtn('lnk sm', 'See the evidence ›', 'evidence', { m: m.i, b: b.id }) + '</div>' +
+    '<div class="xs mut" style="margin-top:6px">Sided with funders, against the poll.</div>' + rfoot() +
+    '<div class="xs mut" style="text-align:center;margin-top:4px">Receipt ' + (k + 1) + ' of ' + RECEIPTS.length + ' · fake member, placeholder figures</div>';
 }
 
 VIEWS.home = {
-  html: () => '<div class="kick">Congress · 2025–26 cycle</div>' +
-    '<div class="count" id="count">' + BIGS[4] + '</div>' +
+  html: () => '<div class="row sp" style="align-items:flex-start"><div><div class="kick">Congress · 2025–26 cycle</div>' +
+    '<div class="count" id="count">' + BIGS[4] + '</div></div>' + BADGE + '</div>' +
     '<p class="sm mut" style="margin-top:0">raised by the 535 people you sent to Congress.</p>' +
     '<h1>Every dollar leaves a receipt. So does every vote.</h1>' +
     '<p>We line them up, so you can decide if your politician deserves another term.</p>' +
-    '<div class="rcpt" id="rc" aria-live="polite">' + receiptHtml(RECEIPTS[0], 0) + '</div>' +
-    '<div class="row" style="justify-content:center;gap:4px;margin-top:-14px"><button class="btn" id="rp" aria-label="Previous receipt">‹</button><span class="xs mut" id="rdots"></span><button class="btn" id="rn" aria-label="Next receipt">›</button></div>' +
+    '<div class="slip"><div class="rcpt" id="rc" aria-live="polite">' + receiptHtml(RECEIPTS[0], 0) + '</div></div>' +
+    '<div class="row" style="justify-content:center;gap:6px;margin-top:-8px"><button class="btn" id="rp" aria-label="Previous receipt">‹</button><span class="xs mut num" id="rdots"></span><button class="btn" id="rn" aria-label="Next receipt">›</button></div>' +
     '<h2>Two ways in</h2>' +
     '<button class="door" data-act="go" data-v="story"><div class="k">Follow the money · 11 short steps</div><div class="h">Who funds Congress?</div><div class="sm">Watch the money sort all 535 seats into blocs that vote together, across party lines.</div><div class="b sm" style="margin-top:8px">Start the story ›</div></button>' +
-    '<button class="door" data-act="go" data-v="verdict" style="border-width:2px;border-color:var(--ink)"><div class="k">Your verdict · 5 bills and your zip</div><div class="h">Does my politician deserve another term?</div><div class="sm">' + (S.ratings ? 'Your answers are saved in this browser. Tap to see your result again.' : 'Say where you stand on 5 real bills. We show how your members voted, and who paid them.') + '</div><div class="b sm" style="margin-top:8px">' + (S.ratings ? 'See my result ›' : 'Get my verdict ›') + '</div></button>' +
+    '<button class="door main" data-act="go" data-v="verdict"><div class="k">Your verdict · 5 bills and your zip</div><div class="h">Does my politician deserve another term?</div><div class="sm">' + (S.ratings ? 'Your answers are saved in this browser. Tap to see your receipt again.' : 'Swipe on 5 real bills. We show how your members voted, and who paid them.') + '</div><div class="b sm" style="margin-top:8px">' + (S.ratings ? 'See my receipt ›' : 'Get my verdict ›') + '</div></button>' +
     '<div class="trust"><div><b>$</b><span>Every dollar comes from FEC filings, to the cent.</span></div><div><b>✓</b><span>Every vote comes from the official roll call.</span></div><div><b>⌂</b><span>Your answers stay in your browser. No sign-up.</span></div><div><b>=</b><span>No party picks your verdict. Your answers do.</span></div></div>' +
     '<div class="row wrap">' + goBtn('lnk sm', 'How we know', 'method') + '<span class="mut">·</span>' + goBtn('lnk sm', 'Explore the chamber', 'explore') + '<span class="mut">·</span>' + goBtn('lnk sm', 'All prototype screens', 'map') + '</div>',
   mount() {
@@ -488,30 +589,33 @@ const matches = d => {
   return true;
 };
 const anyFilter = () => S.filters.ch.size || S.filters.party.size || S.filters.bloc.size || (S.ask !== null && S.ask !== 'none');
+const lastName = m => m.name.split(' ').slice(-1)[0];
 
 function blocSheet(b) {
   const ms = MEMBERS.filter(m => m.top === b).sort((x, y) => blocTotal(y, b) - blocTotal(x, b));
   const nD = ms.filter(m => m.party === 'D').length, nR = ms.filter(m => m.party === 'R').length, nI = ms.length - nD - nR;
   const tot = ms.reduce((a, m) => a + blocTotal(m, b), 0);
-  openSheet('<h2>' + swatch(b) + ' ' + b + '</h2><p class="sm">' + ms.length + ' members · ' + nD + ' D, ' + nR + ' R' + (nI ? ', ' + nI + ' I' : '') + ' · ' + usd(tot) + ' from the bloc</p>' +
-    '<div class="xs mut">Sorted by money from ' + b + ', highest first</div>' +
-    ms.map(m => '<button class="li" data-act="go" data-v="member" data-p="' + jp({ m: m.i }) + '"><span><span class="tag">' + m.party + '</span> ' + m.name + '<br><span class="xs mut">' + m.seat + '</span></span><span class="r">' + usd(blocTotal(m, b)) + ' ›</span></button>').join('') +
+  openSheet('<h2>' + swatch(b) + ' ' + b + '</h2><p class="sm">' + ms.length + ' members · ' + nD + ' D, ' + nR + ' R' + (nI ? ', ' + nI + ' I' : '') + ' · ' + fig(tot) + ' from the bloc</p>' +
+    '<div class="kick">Sorted by money from ' + b + ', highest first</div>' +
+    ms.map(m => '<button class="li" data-act="go" data-v="member" data-p="' + jp({ m: m.i }) + '"><span>' + pdot(m) + m.name + '<br><span class="xs mut">' + m.seat + '</span></span><span class="r">' + usd(blocTotal(m, b)) + ' ›</span></button>').join('') +
     '<div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" data-act="whofunds" data-b="' + b + '">Who funds them</button><button class="btn grow" data-act="howvote" data-b="' + b + '">How they vote</button></div>');
 }
 ACTIONS.whofunds = d => { closeSheet(); S.tab = 'donors'; S.donorBloc = d.b; S.donorFocus = null; if (cur().v !== 'explore') go('explore'); else refresh(); setTimeout(() => $('#tabs') && $('#tabs').scrollIntoView(), 30); };
 ACTIONS.howvote = d => { closeSheet(); S.tab = 'bills'; S.billView = 'decided'; S.billFilter = d.b; if (cur().v !== 'explore') go('explore'); else refresh(); setTimeout(() => $('#tabs') && $('#tabs').scrollIntoView(), 30); };
 ACTIONS.bloc = d => blocSheet(d.b);
 
+const partyKey = '<p class="xs mut">' + pdot(null, 'D') + 'Democrat ' + pdot(null, 'R') + 'Republican ' + pdot(null, 'I') + 'Independent · <span class="pd pd-R">$</span>sided with funders more often than voters</p>';
+
 function membersTab() {
   const [k, dir] = S.sort;
   const val = m => k === 'name' ? m.name : k === 'top' ? m.top : m.total;
   const rows = MEMBERS.slice().sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * dir);
-  const th = (key, label, cls) => '<th class="' + (cls || '') + '"><button data-act="sort" data-k="' + key + '">' + label + (k === key ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
-  return '<p class="sm mut">Every member, sortable. Tap a column to sort, tap a row for their record.</p><table><thead><tr>' + th('name', 'Member and seat') + th('total', 'Total raised', 'n') + th('top', 'Top bloc') + '</tr></thead><tbody>' +
-    rows.map(m => '<tr data-act="go" data-v="member" data-p="' + jp({ m: m.i }) + '" style="cursor:pointer"><td>' + m.name + ' <span class="tag">' + m.party + '</span><br><span class="xs mut">' + m.seat + '</span></td><td class="n">' + usd(m.total) + '</td><td class="sm">' + m.top + '</td></tr>').join('') + '</tbody></table>';
+  const th = (key, label, cls) => '<th class="' + (cls || '') + '"' + (k === key ? ' aria-sort="' + (dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button data-act="sort" data-k="' + key + '">' + label + (k === key ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
+  return '<p class="sm mut">Every member, sortable. Tap a column to sort, tap a row for their record.</p>' + partyKey + '<table><thead><tr>' + th('name', 'Member') + th('total', 'Raised', 'n') + th('top', 'Top bloc') + '</tr></thead><tbody>' +
+    rows.map(m => '<tr data-act="go" data-v="member" data-p="' + jp({ m: m.i }) + '"><td>' + pdot(m) + m.name + '<br><span class="xs mut">' + m.seat + '</span></td><td class="n">' + usd(m.total) + '</td><td class="sm">' + swatch(m.top) + ' ' + m.top + '</td></tr>').join('') + '</tbody></table>';
 }
 
-// Donor web: top donors as squares, members as circles with a party speck, lines for money.
+// Donor web: top donors as squares, members as party-colored dots, lines for money.
 const HUBS = { 'AIPAC/UDP': [70, 62], Crypto: [250, 62], Defense: [70, 218], Pharma: [250, 218], 'Mostly individual': [160, 140] };
 const DONORS = []; BLOCS.forEach((b, h) => BLOC_DONORS[b].forEach((n, k) => { const a = k * 2.1 + h; DONORS.push({ id: 'd' + DONORS.length, n, b, x: HUBS[b][0] + 18 * Math.cos(a), y: HUBS[b][1] + 18 * Math.sin(a) }); }));
 const donorAmt = (m, dn) => contribs(m, dn.b).filter(c => c.who === dn.n).reduce((a, c) => a + c.amt, 0);
@@ -524,72 +628,108 @@ const WEB_M = MEMBERS.map((m, i) => {
 function donorsTab() {
   return '<div class="row"><input type="search" id="dq" placeholder="Search a company or PAC" aria-label="Search donors"><button class="btn" id="dgo">Find</button></div>' +
     '<div id="dmsg" class="sm" style="min-height:22px;margin-top:6px"></div>' +
-    (S.donorBloc ? '<div class="row sp sm"><span>Showing donors to the <b>' + S.donorBloc + '</b> bloc</span><button class="lnk sm" data-act="clrdonor">Show all</button></div>' : '') +
+    '<div id="dhd"></div>' +
     '<div class="fig"><svg id="web" viewBox="0 0 320 280" role="img" aria-label="Donor web"><g id="ed"></g><g id="nd"></g><g id="lb"></g></svg></div>' +
-    '<div class="xs mut">Square = top donor · circle = member, speck = party · thicker line = more money · knots are money clusters. Top donors only.</div>' +
+    '<div class="xs mut" id="dkey"></div>' +
     '<div id="dinfo" class="box" style="min-height:64px"></div>';
 }
+function memberNode(parent, m, x, y, r) {
+  const g = svgEl('g', {}), c = svgEl('circle', { cx: x, cy: y, r, 'stroke-width': 1 });
+  c.style.fill = PCOL[m.party]; c.style.stroke = 'var(--paper)'; g.appendChild(c);
+  if (fsided(m)) {
+    const t = svgEl('text', { x, y: y + r * .42, 'text-anchor': 'middle', 'font-size': r * 1.2, 'font-weight': 800 });
+    t.textContent = '$'; t.style.fill = 'var(--onc)'; t.style.fontFamily = 'var(--mono)'; t.style.pointerEvents = 'none'; g.appendChild(t);
+  }
+  g.style.cursor = 'pointer'; parent.appendChild(g);
+  return g;
+}
 function mountDonors() {
-  const ed = $('#ed'), nd = $('#nd'), lb = $('#lb'), info = $('#dinfo');
-  const lines = [], nodes = {};
-  WEB_M.forEach(w => w.ds.forEach(dn => { const l = svgEl('line', { x1: w.x, y1: w.y, x2: dn.x, y2: dn.y, 'stroke-width': Math.min(2.2, .4 + donorAmt(w.m, dn) / 60000) }); l.style.stroke = 'var(--strong)'; ed.appendChild(l); lines.push({ l, m: 'm' + w.m.i, d: dn.id, w: l.getAttribute('stroke-width') }); }));
-  WEB_M.forEach(w => { const g = svgEl('g', {}); const o = seatDot(g, { party: w.m.party }, { r: 4.4 }); o.c.setAttribute('cx', w.x); o.c.setAttribute('cy', w.y); o.k.setAttribute('cx', w.x); o.k.setAttribute('cy', w.y); o.c.style.fill = 'var(--card)'; o.c.style.stroke = 'var(--ink)'; g.style.cursor = 'pointer'; g.addEventListener('click', () => focus('m' + w.m.i)); nd.appendChild(g); nodes['m' + w.m.i] = g; });
-  DONORS.forEach(dn => { const r = svgEl('rect', { x: dn.x - 5, y: dn.y - 5, width: 10, height: 10, rx: 1.5 }); r.style.fill = 'var(--f1)'; r.style.cursor = 'pointer'; r.addEventListener('click', () => focus(dn.id)); nd.appendChild(r); nodes[dn.id] = r; });
-  BLOCS.forEach(b => svgText(lb, HUBS[b][0], HUBS[b][1] < 140 ? HUBS[b][1] - 30 : HUBS[b][1] + 38, b));
+  const ed = $('#ed'), nd = $('#nd'), lb = $('#lb'), info = $('#dinfo'), hd = $('#dhd'), key = $('#dkey');
+  let lines = [], nodes = {};
+  const clear = () => { ed.innerHTML = nd.innerHTML = lb.innerHTML = ''; lines = []; nodes = {}; };
+  const label = (x, y, t, anchor) => { const e = svgText(lb, x, y, t); if (anchor) e.setAttribute('text-anchor', anchor); return e; };
+  function drawWeb() {
+    clear();
+    WEB_M.forEach(w => w.ds.forEach(dn => { const l = svgEl('line', { x1: w.x, y1: w.y, x2: dn.x, y2: dn.y, 'stroke-width': Math.min(2.2, .4 + donorAmt(w.m, dn) / 60000) }); l.style.stroke = 'var(--strong)'; ed.appendChild(l); lines.push({ l, m: 'm' + w.m.i, d: dn.id }); }));
+    WEB_M.forEach(w => { const g = memberNode(nd, w.m, w.x, w.y, 4.8); g.addEventListener('click', () => focus('m' + w.m.i)); nodes['m' + w.m.i] = g; });
+    DONORS.forEach(dn => { const r = svgEl('rect', { x: dn.x - 5, y: dn.y - 5, width: 10, height: 10 }); r.style.fill = 'var(--ink)'; r.style.cursor = 'pointer'; r.addEventListener('click', () => focus(dn.id)); nd.appendChild(r); nodes[dn.id] = r; });
+    BLOCS.forEach(b => label(HUBS[b][0], HUBS[b][1] < 140 ? HUBS[b][1] - 30 : HUBS[b][1] + 38, b));
+    hd.innerHTML = S.donorBloc ? '<div class="row sp sm"><span>Showing donors to the <b>' + S.donorBloc + '</b> bloc</span><button class="lnk sm" data-act="clrdonor">Show all</button></div>' : '<div class="kick">The whole donor web · top donors only</div>';
+    key.innerHTML = 'Square = top donor · dot = member, in party color · thicker line = more money · knots are money clusters. Tap a donor for its hub.';
+  }
+  // Radial hub: one donor in the middle, every member it funds on a ring, thicker spokes for more money.
+  function drawHub(dn) {
+    clear();
+    const ws = WEB_M.filter(w => w.ds.includes(dn)).sort((a, b) => donorAmt(b.m, dn) - donorAmt(a.m, dn));
+    const cx = 160, cy = 140, R = 88, top = Math.max(...ws.map(w => donorAmt(w.m, dn)));
+    ws.forEach((w, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / ws.length, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      const l = svgEl('line', { x1: cx, y1: cy, x2: x, y2: y, 'stroke-width': .6 + 3 * donorAmt(w.m, dn) / top }); l.style.stroke = 'var(--strong)'; ed.appendChild(l);
+      memberNode(nd, w.m, x, y, 7).addEventListener('click', () => showMember(w, dn));
+      const lx = cx + (R + 11) * Math.cos(a), ly = cy + (R + 11) * Math.sin(a) + 3;
+      label(lx, ly, lastName(w.m), Math.abs(Math.cos(a)) < .2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end');
+    });
+    const sq = svgEl('rect', { x: cx - 11, y: cy - 11, width: 22, height: 22 }); sq.style.fill = 'var(--ink)'; nd.appendChild(sq);
+    hd.innerHTML = '<div class="row sp"><span class="kick">Hub · ' + dn.n + '</span><button class="lnk sm" data-act="webview">‹ Whole web</button></div>';
+    key.innerHTML = 'Center = donor · ring = every member it funds, in party color · thicker spoke = more money. Top first, clockwise.';
+    const nD = ws.filter(w => w.m.party === 'D').length, nR = ws.filter(w => w.m.party === 'R').length, tot = ws.reduce((a, w) => a + donorAmt(w.m, dn), 0);
+    info.innerHTML = '<div class="b">' + dn.n + '</div><div class="sm">' + dn.b + ' bloc · funds ' + ws.length + ' members (' + nD + ' D, ' + nR + ' R' + (ws.length - nD - nR ? ', ' + (ws.length - nD - nR) + ' I' : '') + ') · ' + fig(tot) + '</div><button class="lnk sm" data-act="donorlist" data-id="' + dn.id + '">See every member it funds, with filings ›</button>';
+  }
+  function showMember(w, dn) {
+    info.innerHTML = '<div class="b">' + pdot(w.m) + w.m.name + '</div><div class="sm">' + fig(donorAmt(w.m, dn)) + ' from ' + dn.n + '</div>' + memberLink(w.m, 'Open their record ›');
+  }
   function paint(on) {
     Object.entries(nodes).forEach(([k, n]) => n.style.opacity = !on || on.has(k) ? 1 : .12);
     lines.forEach(o => { const hit = on && on.has(o.m) && on.has(o.d); o.l.style.opacity = !on || hit ? 1 : .07; });
   }
   function focus(id) {
+    if (id[0] === 'd') { S.donorFocus = id; drawHub(DONORS.find(x => x.id === id)); return; }
     if (S.donorFocus === id) { S.donorFocus = null; idle(); return; }
     S.donorFocus = id;
-    const on = new Set([id]); lines.forEach(o => { if (o.m === id || o.d === id) { on.add(o.m); on.add(o.d); } });
+    const on = new Set([id]); lines.forEach(o => { if (o.m === id) on.add(o.d); });
     paint(on);
-    if (id[0] === 'd') {
-      const dn = DONORS.find(x => x.id === id), ms = WEB_M.filter(w => w.ds.includes(dn));
-      const nD = ms.filter(w => w.m.party === 'D').length, tot = ms.reduce((a, w) => a + donorAmt(w.m, dn), 0);
-      info.innerHTML = '<div class="b">' + dn.n + '</div><div class="sm">' + dn.b + ' bloc · funds ' + ms.length + ' members (' + nD + ' D, ' + (ms.length - nD) + ' other) · ' + usd(tot) + '</div><button class="lnk sm" data-act="donorlist" data-id="' + id + '">See every member it funds, with filings ›</button>';
-    } else {
-      const w = WEB_M.find(x => 'm' + x.m.i === id);
-      info.innerHTML = '<div class="b">' + w.m.name + ' (' + w.m.party + ')</div><div class="sm">' + w.ds.length + ' top donors, in ' + [...new Set(w.ds.map(d => d.b))].join(' and ') + '</div>' + memberLink(w.m, 'Open their record ›');
-    }
+    const w = WEB_M.find(x => 'm' + x.m.i === id);
+    info.innerHTML = '<div class="b">' + pdot(w.m) + w.m.name + '</div><div class="sm">' + w.ds.length + ' top donors, in ' + [...new Set(w.ds.map(d => d.b))].join(' and ') + '</div>' + memberLink(w.m, 'Open their record ›');
   }
   function idle() {
     if (S.donorBloc) { const on = new Set(); DONORS.filter(d => d.b === S.donorBloc).forEach(d => on.add(d.id)); lines.forEach(o => { if (on.has(o.d)) on.add(o.m); }); paint(on); }
     else paint(null);
-    info.innerHTML = '<span class="sm mut">Tap any donor or member to light up its connections. Tap it again to clear.</span>';
+    info.innerHTML = '<span class="sm mut">Tap a donor to see its hub. Tap a member to light up who funds them.</span>';
   }
   const find = () => {
     const q = $('#dq').value.trim().toLowerCase(), msg = $('#dmsg');
     if (!q) { msg.textContent = ''; return; }
     const dn = DONORS.find(d => d.n.toLowerCase().includes(q));
     if (!dn) { msg.textContent = 'No donor by that name in the filings. Try “Coinfront” or “Medwell”.'; return; }
-    msg.textContent = 'Centered on ' + dn.n + '.'; S.donorFocus = null; focus(dn.id);
+    msg.textContent = 'Found ' + dn.n + '.'; focus(dn.id);
   };
   $('#dgo').onclick = find; $('#dq').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
-  if (S.donorFocus) { const f = S.donorFocus; S.donorFocus = null; focus(f); } else idle();
+  const f = S.donorFocus;
+  if (f && f[0] === 'd') focus(f);
+  else { drawWeb(); S.donorFocus = null; if (f) focus(f); else idle(); }
 }
+ACTIONS.webview = () => { S.donorFocus = null; refresh(); };
 ACTIONS.clrdonor = () => { S.donorBloc = null; S.donorFocus = null; refresh(); };
 ACTIONS.donorlist = d => {
   const dn = DONORS.find(x => x.id === d.id), ms = WEB_M.filter(w => w.ds.includes(dn)).sort((a, b) => donorAmt(b.m, dn) - donorAmt(a.m, dn));
-  openSheet('<h2>' + dn.n + '</h2><p class="sm">' + dn.b + ' bloc · every member it funds, 2025–26</p>' + ms.map(w => '<div class="li" style="cursor:default"><span>' + memberLink(w.m) + '<br><span class="xs mut">' + w.m.seat + '</span></span><span class="r">' + usd(donorAmt(w.m, dn)) + '<br>' + SRC('FEC filing', dn.n + ' to ' + w.m.name + ', Schedule A') + '</span></div>').join(''));
+  openSheet('<h2>' + dn.n + '</h2><p class="sm">' + dn.b + ' bloc · every member it funds, 2025–26</p><div class="ledger">' + ms.map(w => '<div class="lr"><div class="ln"><span>' + pdot(w.m) + memberLink(w.m) + '</span><span>' + usd(donorAmt(w.m, dn)) + '</span></div><div class="xs mut">' + w.m.seat + '</div>' + FID(fecLine(dn.n), dn.n + w.m.i, dn.n + ' to ' + w.m.name + ', Schedule A') + '</div>').join('') + '</div>');
 };
 
 function billsTab() {
   const tog = '<div class="row" style="gap:6px"><button class="chip" data-act="bv" data-k="upcoming" aria-pressed="' + (S.billView === 'upcoming') + '">Upcoming</button><button class="chip" data-act="bv" data-k="decided" aria-pressed="' + (S.billView === 'decided') + '">Decided</button></div>';
   if (S.billView === 'upcoming') return tog + '<p class="sm">Bills coming up, and how the money says they’ll go. <b>Dotted = a forecast, not a vote.</b></p>' +
-    UPCOMING.map((b, k) => '<button class="door dotted" style="margin:8px 0;border-color:var(--ink)" data-act="go" data-v="upbill" data-p="' + jp({ k }) + '"><div class="row sp"><span class="b">' + b.n + '</span><span>›</span></div><div class="xs mut">' + b.s + '</div><div class="sm">Forecast: ' + b.rng + ' · ' + b.bloc + ' bloc wants ' + b.want + '</div></button>').join('') +
+    UPCOMING.map((b, k) => '<button class="door dotted" style="margin:10px 0" data-act="go" data-v="upbill" data-p="' + jp({ k }) + '"><div class="k">' + b.s + '</div><div class="row sp"><span class="b" style="font-size:17px">' + b.n + '</span><span>›</span></div><div class="sm">Forecast: <span class="num">' + b.rng + '</span> · ' + b.bloc + ' bloc wants ' + b.want + '</div></button>').join('') +
     goBtn('lnk sm', 'How forecasts work, and how often they’ve been right ›', 'track');
   const list = DECIDED.filter(b => !S.billFilter || b.bloc === S.billFilter);
-  const fw = DECIDED.filter(b => b.winner === 'Funders').length;
+  const fw = DECIDED.filter(b => b.winner === 'Funders').length, vw = DECIDED.length - fw;
   return tog + '<h2>Who got their way?</h2><p class="xs mut">On the ' + DECIDED.length + ' bills this Congress where voters and funders wanted opposite things</p>' +
-    '<div class="row"><div class="box solid grow" style="text-align:center"><div class="xs mut">Funders won</div><div class="big">' + fw + '</div></div><div class="box solid grow" style="text-align:center"><div class="xs mut">Voters won</div><div class="big">' + (DECIDED.length - fw) + '</div></div></div>' +
-    (S.billFilter ? '<div class="row sp sm"><span>Showing bills the <b>' + S.billFilter + '</b> bloc lobbied on</span><button class="lnk sm" data-act="clrbill">Show all</button></div>' : '') +
-    list.map(b => '<div class="box"><div class="row sp"><span class="b">' + b.n + '</span><span class="sm b">' + b.winner + ' won</span></div>' +
-      '<div class="sm">Polls: ' + b.poll + '% support ' + SRC('poll source', 'Public poll, cited (placeholder)') + '</div>' +
-      '<div class="sm">Visitors here: ' + b.visit + '% support <button class="tag sim" data-act="sim" data-w="Visitor tallies need a server to add up ratings. On free hosting this number cannot exist yet.">SIMULATED</button></div>' +
-      '<div class="sm">' + b.bloc + ' bloc lobbied ' + (b.want === 'Y' ? 'yes' : 'no') + ' ' + SRC('disclosure', 'Lobbying disclosure, Q1 2026') + '</div>' +
-      '<div class="sm">' + b.out + ' ' + b.tally + ' ' + SRC('roll call', b.rc) + '</div></div>').join('') +
+    '<div class="split" role="img" aria-label="Funders won ' + fw + ', voters won ' + vw + '">' + (fw ? '<div class="f" style="flex:0 0 ' + fw / DECIDED.length * 100 + '%">FUNDERS ' + fw + '</div>' : '') + '<div class="v">' + vw + ' VOTERS</div></div>' +
+    (S.billFilter ? '<div class="row sp sm" style="margin-top:8px"><span>Showing bills the <b>' + S.billFilter + '</b> bloc lobbied on</span><button class="lnk sm" data-act="clrbill">Show all</button></div>' : '') +
+    '<div class="ledger" style="margin-top:12px">' + list.map(b => '<div class="lr' + (b.winner === 'Funders' ? ' paid' : '') + '"><div class="ln"><span class="b">' + b.n + '</span><span>' + b.winner.toUpperCase() + ' WON</span></div>' +
+      '<div class="ln sm"><span>Polls</span><span>' + b.poll + '% for</span></div>' + FID('Poll', b.id, 'Public poll, cited (placeholder)') +
+      '<div class="ln sm"><span>Visitors here <button class="tag sim" data-act="sim" data-w="Visitor tallies need a server to add up ratings. On free hosting this number cannot exist yet.">SIMULATED</button></span><span>' + b.visit + '% for</span></div>' +
+      '<div class="ln sm"><span>' + b.bloc + ' bloc lobbied</span><span>' + (b.want === 'Y' ? 'FOR' : 'AGAINST') + '</span></div>' + FID('LD-2 Q1 2026', b.bloc + b.id, 'Lobbying disclosure, Q1 2026') +
+      '<div class="ln sm"><span>' + b.out + '</span><span>' + b.tally + '</span></div>' + rollId(b) + '</div>').join('') + '</div>' +
     '<p class="xs mut">Polls = public polling, cited. Visitors = people who rated this bill here, not a scientific sample.</p>';
 }
 ACTIONS.bv = d => { S.billView = d.k; refresh(); };
@@ -599,17 +739,18 @@ ACTIONS.tab = d => { S.tab = d.k; refresh(); };
 
 VIEWS.explore = {
   html: () => {
-    const chips = (k, label) => '<div class="xs mut" style="margin-top:6px">' + label + '</div><div class="row wrap" style="gap:6px">' + FILTER_SETS[k].map(([v, l]) => '<button class="chip" data-act="flt" data-k="' + k + '" data-x="' + v + '" aria-pressed="' + S.filters[k].has(v) + '">' + (k === 'bloc' ? swatch(v) : '') + l + '</button>').join('') + '</div>';
+    const lead = (k, v) => k === 'bloc' ? swatch(v) : k === 'party' ? pdot(null, v) : '';
+    const chips = (k, label) => '<div class="kick" style="margin-top:10px">' + label + '</div><div class="row wrap" style="gap:6px;margin-top:4px">' + FILTER_SETS[k].map(([v, l]) => '<button class="chip" data-act="flt" data-k="' + k + '" data-x="' + v + '" aria-pressed="' + S.filters[k].has(v) + '">' + lead(k, v) + l + '</button>').join('') + '</div>';
     const n = SEATS.filter(matches).length;
     const ans = S.ask === 'none' ? '<div class="box sm">We can’t answer that from the filings yet. Try one of the sample questions.</div>'
-      : S.ask !== null ? '<div class="box solid sm"><div class="b">' + ASKS[S.ask].q + '</div>' + n + ' dots light up, about ' + n * 5 + ' seats. ' + ASKS[S.ask].ev.map(e => SRC(e, e + ' (placeholder)')).join(' ') + '</div>' : '';
-    return '<h1>Explore the chamber</h1><p class="sm mut">The chamber from the story, seated by money bloc. Filter it, ask it a question, or tap a bloc to see who’s in it.</p>' +
+      : S.ask !== null ? '<div class="box solid"><div class="kick">Answer</div><div class="b">' + ASKS[S.ask].q + '</div><div class="sm"><span class="num">' + n + '</span> dots light up on the chamber, about <span class="num">' + n * 5 + '</span> seats.</div>' + ASKS[S.ask].ev.map(e => FID(e, e, e + ' (placeholder)')).join('<br>') + '</div>' : '';
+    return '<h1>Explore the chamber</h1><p class="sm mut">The chamber from the story, seated by money bloc. The speck is party: red Republican, blue Democrat. Filter it, ask it a question, or tap a bloc to see who’s in it.</p>' +
       '<div class="fig"><svg id="ch" viewBox="0 0 320 200" role="img" aria-label="Chamber seated by money bloc"></svg></div>' +
-      '<div class="row sp sm"><span>' + (anyFilter() ? (n ? n + ' of ' + SEATS.length + ' dots match' : '<b>No seats match these filters</b>') : 'Tap any seat to open its bloc') + '</span>' + (anyFilter() ? '<button class="lnk sm" data-act="clrf">Clear</button>' : '') + '</div>' +
+      '<div class="row sp sm"><span>' + (anyFilter() ? (n ? '<span class="num">' + n + '</span> of ' + SEATS.length + ' dots match' : '<b>No seats match these filters</b>') : 'Tap any seat to open its bloc') + '</span>' + (anyFilter() ? '<button class="lnk sm" data-act="clrf">Clear</button>' : '') + '</div>' +
       chips('ch', 'Chamber') + chips('party', 'Party') + chips('bloc', 'Money bloc') +
       '<h3>Ask the data <button class="tag sim" data-act="sim" data-w="Open questions need a server or an AI service, which free hosting can’t run. Until then the box answers a fixed set of sample questions with answers worked out ahead of time.">SIMULATED</button></h3>' +
-      '<div class="row"><input type="text" id="aq" placeholder="Ask about the money in Congress" aria-label="Ask a question"><button class="btn" id="ago">Ask</button></div>' +
-      '<div class="row wrap" style="gap:6px;margin:8px 0">' + ASKS.map((a, i) => '<button class="chip" data-act="ask" data-i="' + i + '" aria-pressed="' + (S.ask === i) + '">' + a.q + '</button>').join('') + '</div>' + ans +
+      '<div class="row"><input type="text" id="aq" placeholder="Ask about the money in Congress" aria-label="Ask a question"><button class="btn pri" id="ago">Ask</button></div>' +
+      '<div class="kick" style="margin-top:10px">Try</div><div class="row wrap" style="gap:6px;margin:4px 0 8px">' + ASKS.map((a, i) => '<button class="chip" data-act="ask" data-i="' + i + '" aria-pressed="' + (S.ask === i) + '">' + a.q + '</button>').join('') + '</div>' + ans +
       '<div class="tabs" id="tabs" role="tablist">' + [['members', 'Members'], ['donors', 'Donors'], ['bills', 'Bills']].map(([k, l]) => '<button role="tab" data-act="tab" data-k="' + k + '" aria-selected="' + (S.tab === k) + '">' + l + '</button>').join('') + '</div>' +
       (S.tab === 'members' ? membersTab() : S.tab === 'donors' ? donorsTab() : billsTab());
   },
@@ -641,18 +782,18 @@ VIEWS.explore = {
 VIEWS.upbill = {
   html: p => {
     const b = UPCOMING[p.k], m = ZIP.house;
-    const you = S.zip ? '<div class="box dotted"><div class="xs mut">FORECAST · not a vote</div><div>' + m.name + ': <b>' + (funds(m, b.bloc) ? 'Likely ' + b.want : 'Toss-up') + '</b></div><div class="sm">Why: ' + (funds(m, b.bloc) ? b.bloc + ' bloc gave them ' + usd(blocTotal(m, b.bloc)) + ' and they voted with that bloc on 4 of 5 similar bills.' : 'No money from the ' + b.bloc + ' bloc, and their past votes on similar bills split 2 of 4.') + '</div>' + memberLink(m, 'Their record ›') + '</div>'
+    const you = S.zip ? '<div class="box dotted"><div class="kick">Forecast · not a vote</div><div>' + pdot(m) + m.name + ': <b>' + (funds(m, b.bloc) ? 'Likely ' + b.want : 'Toss-up') + '</b></div><div class="sm">Why: ' + (funds(m, b.bloc) ? b.bloc + ' bloc gave them ' + fig(blocTotal(m, b.bloc)) + ' and they voted with that bloc on 4 of 5 similar bills.' : 'No money from the ' + b.bloc + ' bloc, and their past votes on similar bills split 2 of 4.') + '</div>' + memberLink(m, 'Their record ›') + '</div>'
       : '<div class="box dotted sm">Enter your zip in the verdict to see how your own member will likely vote.<br>' + goBtn('lnk sm', 'Go to the verdict ›', 'verdict') + '</div>';
-    return '<h1>' + b.n + '</h1><p class="sm mut">' + b.s + ' · ' + b.d + '</p>' +
-      '<div class="box dotted"><div class="xs mut">FORECAST · not a vote</div><div class="fig"><svg id="fc" viewBox="0 0 320 200" role="img" aria-label="Likely votes by bloc, drawn dotted"></svg></div><div class="sm">Likely ' + b.rng + '. Filled = likely yes, empty = likely no.</div></div>' +
+    return '<div class="kick">' + b.s + '</div><h1>' + b.n + '</h1><p class="sm mut">' + b.d + '</p>' +
+      '<div class="box dotted"><div class="kick">Forecast · not a vote</div><div class="fig"><svg id="fc" viewBox="0 0 320 200" role="img" aria-label="Likely votes by bloc, drawn dotted"></svg></div><div class="sm">Likely <span class="num">' + b.rng + '</span>. Filled = likely yes, empty = likely no.</div></div>' +
       '<h3>Your member</h3>' + you + goBtn('lnk sm', 'How forecasts work, and how often they’ve been right ›', 'track');
   },
   mount: p => {
     const b = UPCOMING[p.k], fc = $('#fc');
     SEATS.forEach(d => {
       const yes = ((d.i * 37) % 100) / 100 < b.lean[d.bloc];
-      const c = svgEl('circle', { cx: d.hb[0], cy: d.hb[1], r: 3.6, 'stroke-width': .9, 'stroke-dasharray': '1.3 1.1' });
-      c.style.fill = yes ? 'var(--f3)' : 'var(--card)'; c.style.stroke = 'var(--ink)'; fc.appendChild(c);
+      const c = svgEl('circle', { cx: d.hb[0], cy: d.hb[1], r: 3.6, 'stroke-width': 1, 'stroke-dasharray': '1.2 1.1' });
+      c.style.fill = yes ? 'var(--f3)' : 'none'; c.style.stroke = 'var(--ink)'; fc.appendChild(c);
     });
     svgText(fc, 80, 195, 'House'); svgText(fc, 262, 195, 'Senate');
   }
@@ -660,12 +801,12 @@ VIEWS.upbill = {
 VIEWS.track = {
   html: () => '<h1>Forecast track record</h1><p>Forecasts use each member’s funders’ lobbying positions and their past votes on similar bills. Here is how past forecasts did.</p>' +
     '<div class="box solid"><span class="big">3 of 4</span><div class="sm">past forecasts were right this Congress</div></div>' +
-    PAST_FORECASTS.map(f => '<div class="box"><div class="b">' + f.n + '</div><div class="box dotted sm" style="margin:6px 0">Forecast: ' + f.f + '</div><div class="box solid sm" style="margin:6px 0">Result: ' + f.a + '</div><div class="sm b">' + (f.ok ? 'Right' : 'Wrong') + '</div></div>').join('') +
+    PAST_FORECASTS.map(f => '<div class="box"><div class="row sp"><span class="b">' + f.n + '</span><span class="pst ' + (f.ok ? 'kept' : 'pend') + '">' + (f.ok ? 'RIGHT' : 'WRONG') + '</span></div><div class="box dotted sm" style="margin:8px 0 6px">Forecast: <span class="num">' + f.f + '</span></div><div class="box solid sm" style="margin:6px 0 0">Result: <span class="num">' + f.a + '</span></div></div>').join('') +
     '<p class="xs mut">Dotted = what we predicted. Solid = the recorded vote.</p>'
 };
 // ---------- Door 2: the verdict ----------
 const YN = v => v === 'Y' ? 'yes' : 'no';
-const STANCE = r => r === 'Y' ? 'support' : r === 'N' ? 'oppose' : 'skipped';
+const STANCE = r => r === 'Y' ? 'for' : r === 'N' ? 'against' : 'skipped';
 const myMembers = () => [MEMBERS[S.district || 0], ...ZIP.sens];
 function score(m) {
   let n = 0, hit = 0;
@@ -677,66 +818,152 @@ function tally(m) {
   return { rows, f: rows.filter(r => r.side === 'Funders').length, vt: rows.filter(r => r.side === 'Voters').length };
 }
 const kept = m => { const ps = promises(m).filter(p => p.st !== 'No vote yet'); return { x: ps.filter(p => p.st === 'Kept').length, y: ps.length }; };
+const sidedWithFunders = (m, b) => funds(m, b.bloc) && voteOf(m, b) === b.want;
+// FEC line for a placeholder donor: PACs file on line 11C, people on 11AI, outside spending on Schedule E.
+const fecLine = who => /spending/.test(who) ? 'FEC SE' : /PAC|Inc|Fund|Network|AIPAC/.test(who) ? 'FEC SA11C' : 'FEC SA11AI';
+const rollId = b => '<button class="fid" data-act="src" data-l="' + b.rc + '" data-w="' + b.rc + ', ' + b.date + '">' + b.rc.toUpperCase() + ' · CLERK</button>';
+
+// Stamp thresholds are a prototype choice: 70% and up earns it, under 40% is not for you.
+const verdictOf = pct => pct === null ? 'none' : pct >= 70 ? 'earned' : pct >= 40 ? 'notice' : 'nfy';
+function verdictStamp(sc) {
+  const face = {
+    earned: '<div class="seal" role="img" aria-label="Earned it"><span class="ck">✓</span>EARNED<br>IT</div>',
+    notice: '<div class="notice" role="img" aria-label="On notice"><b>NOTICE</b><span>On notice</span></div>',
+    nfy: '<div class="stamp nfy">NOT FOR YOU</div>',
+    none: '<div class="stamp grey">NO SCORE</div>'
+  }[verdictOf(sc.pct)];
+  return '<div class="vstamp">' + face + '<div class="pct">' + (sc.pct === null ? 'NO MATCH SCORE' : sc.pct + '% MATCH') + '</div>' +
+    '<div class="xs mut" style="text-align:center">' + (sc.pct === null ? 'You skipped every bill, so here is their record without a match.' : 'on ' + sc.n + ' bill' + (sc.n === 1 ? '' : 's') + ' you rated') + '</div></div>';
+}
 
 VIEWS.verdict = {
   html: () => {
     if (S.ratings && S.zip) return VIEWS.result.html();
     if (S.rIdx >= BILLS.length) S.rIdx = 0;
-    const b = BILLS[S.rIdx];
-    return '<div class="xs mut">Step 1 of 2 · Bill ' + (S.rIdx + 1) + ' of ' + BILLS.length + '</div><div class="prog"><i style="width:' + (S.rIdx / BILLS.length * 100) + '%"></i></div>' +
-      (S.rIdx === 0 ? '<p class="sm">First, tell us where you stand on five real bills. Then we’ll show how your members voted, and who paid them. Your answers stay in this browser.</p>' : '') +
-      '<div class="sm mut">Where do you stand?</div><div class="box solid" style="min-height:120px;margin:8px 0 12px"><div class="b" style="font-size:18px">' + b.n + '</div><div style="margin-top:6px">' + b.d + '</div></div>' +
-      '<div class="row"><button class="btn grow" data-act="rate" data-r="N">Oppose</button><button class="btn" data-act="rate" data-r="S">Skip</button><button class="btn grow" data-act="rate" data-r="Y">Support</button></div>' +
+    const b = BILLS[S.rIdx], nx = BILLS[S.rIdx + 1];
+    return '<div class="kick">Step 1 of 2 · Bill ' + (S.rIdx + 1) + ' of ' + BILLS.length + '</div><div class="prog"><i style="width:' + (S.rIdx / BILLS.length * 100) + '%"></i></div>' +
+      (S.rIdx === 0 ? '<p class="sm">Where do you stand on five real bills? Swipe right if you’re for it, left if you’re against, down to skip. Your answers stay in this browser.</p>' : '') +
+      '<div class="deck">' + (nx ? '<div class="card next" aria-hidden="true"><div class="kick">Bill ' + (S.rIdx + 2) + '</div><div class="bn">' + nx.n + '</div></div>' : '') +
+      '<div class="card top" id="card" tabindex="0" aria-label="' + b.n + '. Swipe right for, left against, down to skip, or use the buttons below.">' +
+      '<div class="kick">Bill ' + (S.rIdx + 1) + ' of ' + BILLS.length + '</div><div class="bn">' + b.n + '</div><div>' + b.d + '</div>' +
+      '<div style="margin-top:auto"><button class="lnk sm" data-act="inbill" data-i="' + S.rIdx + '">What’s in it ›</button></div>' +
+      '<div class="inkst for" id="sf">FOR</div><div class="inkst against" id="sa">AGAINST</div><div class="inkst skip" id="ss">SKIP</div></div></div>' +
+      '<div class="hint" aria-hidden="true"><span>‹ Against</span><span>↓ Skip</span><span>For ›</span></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn grow" id="rN">Against</button><button class="btn" id="rS">Skip</button><button class="btn grow" id="rY">For</button></div>' +
       (S.rIdx > 0 ? '<button class="lnk sm" data-act="prevbill">‹ Previous bill</button>' : '');
   },
-  mount: () => { if (S.ratings && S.zip) return VIEWS.result.mount && VIEWS.result.mount(); },
+  mount: () => {
+    if (S.ratings && S.zip) return;
+    const card = $('#card'), stamp = { Y: $('#sf'), N: $('#sa'), S: $('#ss') };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const choiceOf = (dx, dy) => dy > 90 && dy > Math.abs(dx) ? 'S' : dx > 90 ? 'Y' : dx < -90 ? 'N' : null;
+    const showStamps = (dx, dy) => {
+      const down = dy > Math.abs(dx);
+      stamp.Y.style.opacity = down ? 0 : clamp(dx / 90); stamp.N.style.opacity = down ? 0 : clamp(-dx / 90); stamp.S.style.opacity = down ? clamp(dy / 90) : 0;
+    };
+    let start = null, dx = 0, dy = 0, done = false;
+    const fly = r => {
+      if (done) return; done = true;
+      showStamps(r === 'Y' ? 90 : r === 'N' ? -90 : 0, r === 'S' ? 90 : 0);
+      const to = r === 'Y' ? 'translate(140%,0) rotate(18deg)' : r === 'N' ? 'translate(-140%,0) rotate(-18deg)' : 'translate(0,120%)';
+      card.style.transition = 'transform .28s ease-in';
+      setTimeout(() => { card.style.transform = to; }, reduce ? 0 : 160);
+      setTimeout(() => VIEWS.verdict.act.rate({ r }), reduce ? 200 : 460);
+    };
+    card.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || done) return;
+      start = [e.clientX, e.clientY]; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; card.style.cursor = 'grabbing';
+    });
+    card.addEventListener('pointermove', e => {
+      if (!start) return;
+      dx = e.clientX - start[0]; dy = Math.max(0, e.clientY - start[1]);
+      card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 20 + 'deg)';
+      showStamps(dx, dy);
+    });
+    const release = () => {
+      if (!start) return; start = null; card.style.cursor = '';
+      const r = choiceOf(dx, dy);
+      if (r) return fly(r);
+      card.style.transition = 'transform .2s'; card.style.transform = ''; showStamps(0, 0); dx = dy = 0;
+    };
+    card.addEventListener('pointerup', release); card.addEventListener('pointercancel', release);
+    card.addEventListener('keydown', e => { const r = { ArrowRight: 'Y', ArrowLeft: 'N', ArrowDown: 'S' }[e.key]; if (r) { e.preventDefault(); fly(r); } });
+    ['Y', 'N', 'S'].forEach(r => { $('#r' + r).onclick = () => fly(r); });
+  },
   act: {
     rate: d => { S.rTmp[S.rIdx] = d.r; S.rIdx++; if (S.rIdx >= BILLS.length) { S.rIdx = 0; go('zip'); } else render(); },
     prevbill: () => { S.rIdx = Math.max(0, S.rIdx - 1); render(); }
   }
 };
+ACTIONS.inbill = d => {
+  const b = BILLS[+d.i];
+  openSheet('<div class="kick">What’s in it</div><h2 style="margin-top:4px">' + b.n + '</h2><p>' + b.d + '</p>' +
+    '<p class="sm mut">On the live site this lists the bill’s main sections in plain English and links the full text.</p>' + SRC('Bill text', b.n + ', full text on congress.gov'));
+};
+
+const DEMO_ZIP = '12345';
 VIEWS.zip = {
-  html: () => '<div class="xs mut">Step 2 of 2</div><div class="prog"><i style="width:100%"></i></div><h1>Who represents you?</h1><p class="sm">Enter your zip code to find your House member and both senators.</p>' +
+  html: () => '<div class="kick">Step 2 of 2</div><div class="prog"><i style="width:100%"></i></div><h1>Who represents you?</h1><p class="sm">We’ll find your House member and both senators.</p>' +
+    '<button class="btn pri full" id="loc">Use my location</button>' +
+    '<p class="xs mut" style="margin:6px 0 0">Your location is used once to find your district and is never stored. <button class="tag sim" data-act="sim" data-w="The prototype doesn’t ask for your location. It uses demo zip ' + DEMO_ZIP + ' instead. The live site asks your browser once.">SIMULATED</button></p>' +
+    '<div class="row" style="margin:18px 0 10px"><hr class="rule grow"><span class="kick">or enter your zip</span><hr class="rule grow"></div>' +
     '<input type="text" id="zp" inputmode="numeric" maxlength="5" placeholder="Zip code" aria-label="Zip code" autocomplete="postal-code"><div id="zerr" style="min-height:24px;margin:6px 0"></div>' +
-    '<button class="btn pri full" id="zgo">See my results</button><p class="xs mut" style="margin-top:10px">Demo: any 5 digits works. Try 11111 for a zip that spans two districts.</p>',
+    '<button class="btn full" id="zgo">See my receipt</button><p class="xs mut" style="margin-top:10px">Demo: any 5 digits works. Try 11111 for a zip that spans two districts.</p>',
   mount: () => {
-    const sub = () => {
-      const z = $('#zp').value.trim();
+    const sub = z => {
       if (!/^\d{5}$/.test(z)) { $('#zerr').innerHTML = '<div class="err">Enter a 5-digit zip code.</div>'; return; }
       S.ratings = S.rTmp.slice(0, 5).map(r => r || 'S'); S.zip = z; S.who = 0; S.returning = false;
       if (z === '11111') { go('district'); return; }
       S.district = 0; store.save(); S.stack = [{ v: 'home' }, { v: 'result' }]; window.scrollTo(0, 0); render();
     };
-    $('#zgo').onclick = sub; $('#zp').addEventListener('keydown', e => { if (e.key === 'Enter') sub(); });
+    $('#loc').onclick = () => sub(DEMO_ZIP);
+    $('#zgo').onclick = () => sub($('#zp').value.trim());
+    $('#zp').addEventListener('keydown', e => { if (e.key === 'Enter') sub($('#zp').value.trim()); });
   }
 };
+// Placeholder towns for the demo zip that spans two districts.
+const SPLIT = [[0, 'Maple Grove · Riverton · East Hollis'], [2, 'Cedar Bend · North Hollis · Pine Ridge']];
 VIEWS.district = {
-  html: () => '<h1>Your zip spans two districts</h1><p class="sm">Pick the one you live in. If you’re not sure, it’s on your voter registration card.</p>' +
-    [[0, MEMBERS[0]], [2, MEMBERS[2]]].map(([k, m]) => '<button class="li" data-act="pickd" data-k="' + k + '"><span>' + m.seat + '<br><span class="xs mut">Represented by ' + m.name + '</span></span><span>›</span></button>').join('')
+  html: () => '<h1>Your zip spans two districts</h1><p class="sm">Pick the one with your town. If you’re not sure, it’s on your voter registration card.</p>' +
+    SPLIT.map(([k, towns]) => { const m = MEMBERS[k]; return '<button class="door" data-act="pickd" data-k="' + k + '"><div class="k">' + m.seat + '</div><div class="h" style="font-size:18px">' + towns + '</div><div class="sm">Represented by ' + pdot(m) + m.name + '</div><div class="xs mut" style="margin-top:4px">Placeholder towns</div></button>'; }).join('')
 };
 ACTIONS.pickd = d => { S.district = +d.k; store.save(); S.stack = [{ v: 'home' }, { v: 'result' }]; window.scrollTo(0, 0); render(); };
 
+// The verdict receipt. It is also the share card.
+function verdictSlip(m) {
+  const sc = score(m), t = tally(m), k = kept(m), rg = rung(m), dp = jp({ m: m.i });
+  return slip(rhead('VERDICT') + '<hr>' +
+    '<div class="who">' + pdot(m) + m.name + '</div><div class="xs mut up">' + m.seat + ' · ' + PARTY[m.party] + ' · ' + (m.running ? 'Running again in 2026' : 'Not running again') + '</div>' +
+    verdictStamp(sc) + '<hr>' +
+    '<div class="xs mut up">When voters and funders disagreed</div>' +
+    (t.rows.length
+      ? '<button class="ln up" data-act="go" data-v="disagree" data-p="' + dp + '"><span>Sided with funders</span><span>' + t.f + '</span></button><button class="ln up" data-act="go" data-v="disagree" data-p="' + dp + '"><span>Sided with voters</span><span>' + t.vt + '</span></button>'
+      : '<button class="ln" data-act="go" data-v="disagree" data-p="' + dp + '"><span>No bills where they disagreed</span></button>') +
+    '<hr><button class="ln up" data-act="go" data-v="member" data-p="' + jp({ m: m.i, t: 'promises' }) + '"><span>Promises kept</span><span>' + k.x + ' of ' + k.y + '</span></button>' +
+    '<button class="ln up" data-act="ladder" data-m="' + m.i + '"><span>Money ladder</span><span>' + rg.r + '</span></button>' +
+    (m.antiDem ? '<div class="antidem"><div class="hd">Vote against democracy · fixed rule</div><div class="sm" style="font-family:var(--sans)">Counts against them whatever you rated.</div><button class="ln" data-act="go" data-v="antidem" data-p="' + dp + '"><span>Voted yes: ' + ANTI_DEM.n + '</span></button></div>' : '') +
+    rfoot());
+}
+
 VIEWS.result = {
   html: () => {
-    if (!S.ratings || !S.zip) return '<h1>No answers yet</h1><p>Rate a few bills and enter your zip to see your result.</p>' + goBtn('btn pri', 'Start the verdict', 'verdict');
-    const ms = myMembers(), m = ms[S.who] || ms[0], sc = score(m), t = tally(m), k = kept(m), rg = rung(m), ch = challengers(m);
+    if (!S.ratings || !S.zip) return '<h1>No answers yet</h1><p>Rate a few bills and enter your zip to see your receipt.</p>' + goBtn('btn pri', 'Start the verdict', 'verdict');
+    const ms = myMembers(), m = ms[S.who] || ms[0], ch = challengers(m);
     const rated = BILLS.map((b, i) => ({ b, r: S.ratings[i] })).filter(x => x.r !== 'S');
-    return (S.returning ? '<div class="box sm">Welcome back. This is your saved result. One bill you rated changed since your last visit: the Overseas Security Aid Act was signed into law.</div>' : '') +
-      '<div class="row wrap" style="gap:6px">' + ms.map((x, i) => '<button class="chip" data-act="who" data-i="' + i + '" aria-pressed="' + (i === S.who) + '">' + (x.ch === 'H' ? 'House' : 'Senate') + ' · ' + x.name.split(' ').slice(-1)[0] + '</button>').join('') + '</div>' +
-      '<h1 style="margin-top:12px">' + m.name + '</h1><div class="sm mut">' + m.seat + ' · ' + m.party + ' · ' + (m.running ? 'Running again in 2026' : 'Not running again') + '</div>' +
-      '<div class="row" style="align-items:stretch;margin-top:10px">' +
-      '<div class="box solid grow" style="margin:0"><div class="xs mut">Matches you</div>' + (sc.pct === null ? '<div class="sm b" style="margin-top:6px">No score</div><div class="xs mut">You skipped every bill, so here is their record without a match.</div>' : '<div class="big">' + sc.pct + '%</div><div class="xs mut">on ' + sc.n + ' bill' + (sc.n === 1 ? '' : 's') + ' you rated</div>') + '</div>' +
-      '<button class="box solid grow" style="margin:0;text-align:start;background:var(--card);color:var(--ink);font:inherit;cursor:pointer" data-act="go" data-v="disagree" data-p="' + jp({ m: m.i }) + '"><div class="xs mut">When voters and funders disagreed</div>' +
-      (t.rows.length ? '<div class="row sp"><span class="sm">Funders</span><span class="big" style="font-size:22px">' + t.f + '</span></div><div class="row sp"><span class="sm">Voters</span><span class="big" style="font-size:22px">' + t.vt + '</span></div><div class="xs mut">times they sided with each ›</div>' : '<div class="sm" style="margin-top:6px">No bills where their funders and voters disagreed ›</div>') + '</button></div>' +
-      '<div style="margin-top:8px">' + goBtn('lnk sm', 'Kept ' + k.x + ' of ' + k.y + ' promises they’ve voted on ›', 'member', { m: m.i, t: 'promises' }) + '</div>' +
-      '<div><button class="lnk sm" data-act="ladder" data-m="' + m.i + '">Money ladder: ' + rg.line + ' ›</button></div>' +
-      (m.antiDem ? '<div class="box" style="border:2px solid var(--ink);margin-top:12px"><div class="row sp"><span class="b">Vote against democracy</span><span class="tag">FIXED RULE</span></div><div class="sm">This counts against them whatever you rated. The site applies it the same way for every visitor.</div><button class="li" data-act="go" data-v="antidem" data-p="' + jp({ m: m.i }) + '"><span class="sm">Voted yes: ' + ANTI_DEM.n + '</span><span>›</span></button></div>' : '') +
-      '<h2>Why</h2>' + (rated.length ? rated.map(({ b, r }) => {
+    return (S.returning ? '<div class="box sm">Welcome back. This is your saved receipt. One bill you rated changed since your last visit: the Overseas Security Aid Act was signed into law.</div>' : '') +
+      '<div class="row wrap" style="gap:6px">' + ms.map((x, i) => '<button class="chip" data-act="who" data-i="' + i + '" aria-pressed="' + (i === S.who) + '">' + pdot(x) + (x.ch === 'H' ? 'House' : 'Senate') + ' · ' + x.name.split(' ').slice(-1)[0] + '</button>').join('') + '</div>' +
+      verdictSlip(m) +
+      '<button class="btn full" data-act="share" data-m="' + m.i + '">Share my receipt</button>' +
+      '<h2>Why</h2>' + (rated.length ? '<div class="ledger">' + rated.map(({ b, r }) => {
         const v = voteOf(m, b);
-        if (v === null) return '<div class="box"><div class="b">' + b.n + '</div><div class="sm">You: ' + STANCE(r) + ' · They did not vote on this bill, so it’s left out of your score.</div></div>';
-        const fm = funds(m, b.bloc) ? '<div class="sm">' + b.bloc + ' bloc gave them <b>' + usd(blocTotal(m, b.bloc)) + '</b> · funders wanted ' + YN(b.want) + ' · ' + (v === b.want ? 'they sided with funders' : 'they sided against funders') + '</div>' : '<div class="sm mut">No donors with a stake in this bill found in their filings.</div>';
-        return '<button class="box solid" style="display:block;width:100%;text-align:start;background:var(--card);color:var(--ink);font:inherit;cursor:pointer" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="row sp"><span class="b">' + (r === v ? 'Agrees' : 'Disagrees') + ' · ' + b.n + '</span><span>›</span></div><div class="sm">You: ' + STANCE(r) + ' · They voted ' + YN(v) + '</div>' + fm + '</button>';
-      }).join('') : '<p class="sm mut">You skipped every bill. Their full record is one tap away.</p>') +
+        if (v === null) return '<div class="lr"><div class="ln"><span class="b">' + b.n + '</span><span>NO VOTE</span></div><div class="sm mut">You: ' + STANCE(r) + ' · They did not vote, so it’s left out of your score.</div></div>';
+        const paid = sidedWithFunders(m, b);
+        const money = funds(m, b.bloc)
+          ? '<div class="ln sm"><span>' + b.bloc + ' bloc gave them</span><span>' + usd(blocTotal(m, b.bloc)) + '</span></div>' + (paid ? '<div class="flag">Sided with funders · they wanted ' + YN(b.want) + '</div>' : '<div class="xs mut">Sided against funders · they wanted ' + YN(b.want) + '</div>')
+          : '<div class="xs mut">No donors with a stake in this bill found in their filings.</div>';
+        return '<button class="lr' + (paid ? ' paid' : '') + '" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="ln"><span class="b">' + b.n + ' ›</span><span>' + (r === v ? 'AGREES' : 'DISAGREES') + '</span></div><div class="sm">You: ' + STANCE(r) + ' · They voted ' + YN(v) + '</div>' + money + '</button>';
+      }).join('') + '</div>' : '<p class="sm mut">You skipped every bill. Their full record is one tap away.</p>') +
       '<h2>Who else is running?</h2>' + (ch.length ? goBtn('btn full', 'Compare with ' + ch.length + ' challengers on the same bills', 'challengers', { m: m.i }) : '<p class="sm mut">No challengers have filed in this race yet.</p>') +
       '<div style="margin-top:14px;display:grid;gap:6px">' + goBtn('btn full', 'See their full record', 'member', { m: m.i }) + '<button class="lnk sm" data-act="restart">Start over and clear my answers</button></div>';
   },
@@ -746,31 +973,37 @@ VIEWS.result = {
   }
 };
 VIEWS.verdict.act.who = VIEWS.result.act.who; VIEWS.verdict.act.restart = VIEWS.result.act.restart;
+ACTIONS.share = d => openSheet('<h2>Share your receipt</h2><p class="sm mut">The card is your whole receipt, stamp and all. Your answers aren’t on it, only the verdict.</p>' + verdictSlip(MEMBERS[+d.m]) +
+  '<button class="btn pri full" data-act="sim" data-w="On a phone this opens the share menu with the receipt as an image. The prototype doesn’t make the image.">Share</button>');
 
 ACTIONS.ladder = d => {
   const m = MEMBERS[+d.m], rg = rung(m);
   const R = [['AIPAC/UDP', 'Any AIPAC direct dollar, or any UDP spending to help them or against their opponent.'], ['Corporate PAC', 'Corporate PAC money above the active tier’s threshold (Strict, Balanced or Lenient).'], ['Below threshold', 'Some corporate PAC money, below the threshold. The amount is always shown.'], ['Clean', 'Money activity, but none of the tracked kinds.']];
-  openSheet('<h2>Money ladder</h2><p class="sm">An objective money rating, kept beside your personal score. It says what the money was, never what kind of person took it.</p>' +
-    R.map(([r, t]) => '<div class="box ' + (r === rg.r ? 'solid' : '') + '"><div class="row sp"><span class="b">' + r + '</span>' + (r === rg.r ? '<span class="tag">' + m.name.split(' ').slice(-1)[0] + ' is here</span>' : '') + '</div><div class="sm">' + t + '</div></div>').join('') +
-    '<p class="sm">' + rg.line + ' ' + SRC('FEC filings', 'Receipts behind ' + m.name + '’s rung') + '</p>');
+  openSheet('<h2>Money ladder</h2><p class="sm">An objective money rating, kept beside your personal score. It says what the money was, never what kind of person took it.</p><div class="ledger">' +
+    R.map(([r, t]) => '<div class="lr' + (r === rg.r ? ' tot' : '') + '"><div class="ln"><span class="b">' + r + '</span><span>' + (r === rg.r ? '◀ ' + m.name.split(' ').slice(-1)[0].toUpperCase() : '') + '</span></div><div class="sm" style="font-weight:400">' + t + '</div></div>').join('') +
+    '</div><p class="sm">' + rg.line + '</p>' + FID('FEC F3 summary', m.name, 'Receipts behind ' + m.name + '’s rung'));
 };
 
 VIEWS.evidence = {
   html: p => {
     const m = MEMBERS[p.m], b = BILLS.find(x => x.id === p.b), v = voteOf(m, b), r = S.ratings ? S.ratings[BILLS.indexOf(b)] : null;
-    const cs = funds(m, b.bloc) ? contribs(m, b.bloc) : [];
-    return '<div class="xs mut">Evidence · ' + m.name + '</div><h1>' + b.n + '</h1><p class="sm">' + b.d + '</p>' +
-      '<h3>The vote</h3><div class="box solid"><div class="row sp"><span>They voted <b>' + (v === null ? 'nothing (absent)' : YN(v)) + '</b></span><span class="xs mut">' + b.date + '</span></div><div class="sm">Bill ' + b.out.toLowerCase() + ' ' + b.tally + (r ? ' · You: ' + STANCE(r) : '') + '</div>' + SRC('Source: ' + b.rc, b.rc + ', ' + b.date) + '</div>' +
-      '<h3>Money with a stake in this bill</h3>' + (cs.length ? '<div class="box solid"><div class="row sp"><span class="b">' + b.bloc + ' bloc</span><span class="b">' + usd(blocTotal(m, b.bloc)) + '</span></div><div class="xs mut">Exact total from ' + cs.length + ' contributions, 2025–26 cycle</div><div id="cl"></div><button class="btn full" id="more" style="margin-top:6px">Show all ' + cs.length + '</button></div>' : '<div class="box sm">No donors with a stake in this bill found in their filings.</div>') +
-      (b.bloc ? '<h3>How we know funders wanted ' + YN(b.want) + '</h3>' + BLOC_DONORS[b.bloc].slice(0, 2).map(dn => '<div class="box solid"><div class="sm">' + dn + ' lobbied ' + (b.want === 'Y' ? 'for' : 'against') + ' this bill</div>' + SRC('Source: lobbying disclosure, Q1 2026', dn + ', LD-2 report, Q1 2026') + '</div>').join('') : '') +
-      '<p class="xs mut">Every figure here comes from the linked filing. Last updated Dec 5, 2026.</p>';
+    const cs = funds(m, b.bloc) ? contribs(m, b.bloc) : [], paid = sidedWithFunders(m, b);
+    return '<div class="kick">Evidence · ' + m.name + '</div><h1>' + b.n + '</h1><p class="sm">' + b.d + '</p>' +
+      '<h3>The vote</h3><div class="ledger"><div class="lr' + (paid ? ' paid' : '') + '"><div class="ln"><span>They voted</span><span class="b">' + (v === null ? 'ABSENT' : YN(v).toUpperCase()) + '</span></div>' +
+      '<div class="sm mut">' + b.date + ' · Bill ' + b.out.toLowerCase() + ' <span class="num">' + b.tally + '</span>' + (r ? ' · You: ' + STANCE(r) : '') + '</div>' + (paid ? '<div class="flag">Sided with funders</div>' : '') + rollId(b) + '</div></div>' +
+      '<h3>Money with a stake in this bill</h3>' + (cs.length ? '<div class="ledger" id="cl"></div><button class="btn full" id="more">Show all ' + cs.length + '</button>' : '<p class="sm">No donors with a stake in this bill found in their filings.</p>') +
+      (b.bloc ? '<h3>How we know funders wanted ' + YN(b.want) + '</h3><div class="ledger">' + BLOC_DONORS[b.bloc].slice(0, 2).map(dn => '<div class="lr"><div class="ln"><span>' + dn + '</span><span>' + (b.want === 'Y' ? 'FOR' : 'AGAINST') + '</span></div><div class="xs mut">Lobbied ' + (b.want === 'Y' ? 'for' : 'against') + ' this bill, Q1 2026</div>' + FID('LD-2 Q1 2026', dn + b.id, dn + ', lobbying disclosure, Q1 2026') + '</div>').join('') + '</div>' : '') +
+      '<p class="xs mut">Every figure here comes from the linked filing.</p><div class="rfoot">Filed thru ' + FILED + '</div>';
   },
   mount: p => {
     const m = MEMBERS[p.m], b = BILLS.find(x => x.id === p.b);
     if (!funds(m, b.bloc)) return;
     const cs = contribs(m, b.bloc); let all = false;
     const draw = () => {
-      $('#cl').innerHTML = (all ? cs : cs.slice(0, 3)).map(c => '<div class="row sp" style="border-top:1px solid var(--line);padding:6px 0;font-size:13px"><span>' + c.who + '<br><span class="xs mut">' + c.date + '</span></span><span style="text-align:end">' + usd(c.amt) + '<br>' + SRC('FEC filing', c.who + ' to ' + m.name + ', ' + usd(c.amt) + ', ' + c.date) + '</span></div>').join('');
+      $('#cl').innerHTML = (all ? cs : cs.slice(0, 3)).map(c => '<div class="lr"><div class="ln"><span>' + c.who + '</span><span>' + usd(c.amt) + '</span></div><div class="xs mut">' + c.date + '</div>' +
+        FID(fecLine(c.who), c.who + m.i + c.date, c.who + ' to ' + m.name + ', ' + usd(c.amt) + ', ' + c.date) + '</div>').join('') +
+        (all || cs.length <= 3 ? '' : '<div class="lr"><div class="ln mut"><span>+ ' + (cs.length - 3) + ' more contributions</span></div></div>') +
+        '<div class="lr tot"><div class="ln"><span>' + b.bloc + ' bloc, exact total</span><span>' + usd(blocTotal(m, b.bloc)) + '</span></div><div class="xs mut" style="font-weight:400">' + cs.length + ' contributions, 2025–26 cycle</div></div>';
       $('#more').textContent = all ? 'Show fewer' : 'Show all ' + cs.length;
     };
     $('#more').onclick = () => { all = !all; draw(); }; draw();
@@ -779,8 +1012,9 @@ VIEWS.evidence = {
 VIEWS.disagree = {
   html: p => {
     const m = MEMBERS[p.m], t = tally(m);
-    return '<div class="xs mut">' + m.name + '</div><h1>When voters and funders disagreed</h1><p class="sm">Bills where a bloc that funds them lobbied one way and public polls showed most people wanted the other. Funders ' + t.f + ', voters ' + t.vt + '.</p>' +
-      (t.rows.length ? t.rows.map(({ b, v, side }) => '<button class="box solid" style="display:block;width:100%;text-align:start;background:var(--card);color:var(--ink);font:inherit;cursor:pointer" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="row sp"><span class="b">' + b.n + '</span><span class="sm b">Sided with ' + side.toLowerCase() + ' ›</span></div><div class="sm">' + b.bloc + ' bloc wanted ' + YN(b.want) + ' · polls: ' + b.poll + '% support · they voted ' + YN(v) + '</div></button>').join('') : '<p class="sm mut">None of their funders lobbied against public opinion on a decided bill.</p>') +
+    return '<div class="kick">' + m.name + '</div><h1>When voters and funders disagreed</h1><p class="sm">Bills where a bloc that funds them lobbied one way and public polls showed most people wanted the other.</p>' +
+      '<div class="ledger"><div class="lr tot"><div class="ln"><span>Sided with funders</span><span>' + t.f + '</span></div><div class="ln"><span>Sided with voters</span><span>' + t.vt + '</span></div></div>' +
+      (t.rows.length ? t.rows.map(({ b, v, side }) => '<button class="lr' + (side === 'Funders' ? ' paid' : '') + '" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="ln"><span class="b">' + b.n + ' ›</span><span>' + side.toUpperCase() + '</span></div><div class="sm">' + b.bloc + ' bloc wanted ' + YN(b.want) + ' · polls: <span class="num">' + b.poll + '%</span> for · they voted ' + YN(v) + '</div>' + (side === 'Funders' ? '<div class="flag">Sided with funders</div>' : '') + '</button>').join('') : '<div class="lr sm mut">None of their funders lobbied against public opinion on a decided bill.</div>') + '</div>' +
       '<p class="xs mut">Counts use cited public polls only. Visitor ratings appear on the Bills tab, labeled apart.</p>' + '<button class="lnk sm" data-act="gobills">See every decided bill: Who got their way? ›</button>';
   }
 };
@@ -788,92 +1022,139 @@ ACTIONS.gobills = () => { S.tab = 'bills'; S.billView = 'decided'; S.billFilter 
 VIEWS.antidem = {
   html: p => {
     const m = MEMBERS[p.m];
-    return '<div class="xs mut">Evidence · ' + m.name + '</div><h1>' + ANTI_DEM.n + '</h1><span class="tag">FIXED RULE</span>' +
-      '<h3>The vote</h3><div class="box solid"><div class="row sp"><span>They voted <b>yes</b></span><span class="xs mut">' + ANTI_DEM.date + '</span></div>' + SRC('Source: ' + ANTI_DEM.rc, ANTI_DEM.rc) + '</div>' +
+    return '<div class="kick">Evidence · ' + m.name + '</div><h1>' + ANTI_DEM.n + '</h1>' +
+      '<div class="antidem"><div class="hd">Vote against democracy · fixed rule</div><div class="lr" style="border-bottom:0"><div class="ln"><span>They voted</span><span class="b">YES</span></div><div class="sm mut">' + ANTI_DEM.date + '</div>' +
+      '<button class="fid" data-act="src" data-l="' + ANTI_DEM.rc + '" data-w="' + ANTI_DEM.rc + '">' + ANTI_DEM.rc.toUpperCase() + '</button></div></div>' +
       '<h3>Why this always counts</h3><p>' + ANTI_DEM.why + ' It counts against a member on every verdict, whatever the visitor rated, and it doesn’t change your match percent.</p>' +
       goBtn('lnk sm', 'See the full list of votes against democracy ›', 'method');
   }
 };
-// ---------- Member record, challengers, methodology, screen map ----------
-const STAT = { Kept: 'Kept', Broken: 'Broken', 'No vote yet': 'No vote yet' };
+// ---------- Member record, challengers, empty state, methodology, screen map ----------
+// Promise status as shown: broken promises are voided in red.
+const PST = { Kept: '<span class="pst kept">KEPT</span>', Broken: '<span class="pst void-s">VOID</span>', 'No vote yet': '<span class="pst pend">PENDING</span>' };
+const DASH = '—';
+
 VIEWS.member = {
   html: p => {
     const m = MEMBERS[p.m], t = p.t || 'votes', ps = promises(m), rg = rung(m), ch = challengers(m);
     const tabs = '<div class="tabs" role="tablist">' + [['votes', 'Votes'], ['promises', 'Promises'], ['money', 'Money']].map(([k, l]) => '<button role="tab" data-act="mtab" data-k="' + k + '" aria-selected="' + (t === k) + '">' + l + '</button>').join('') + '</div>';
     let body = '';
     if (t === 'votes') {
-      body = (m.antiDem ? '<div class="box" style="border:2px solid var(--ink)"><div class="row sp"><span class="b">Vote against democracy</span><span class="tag">FIXED RULE</span></div><button class="li" data-act="go" data-v="antidem" data-p="' + jp({ m: m.i }) + '"><span class="sm">Voted yes: ' + ANTI_DEM.n + '</span><span>›</span></button></div>' : '') +
-        '<p class="xs mut">Solid = a vote they cast. Tap any vote for the roll call and the money behind it.</p>' +
-        BILLS.map(b => { const v = voteOf(m, b); return '<button class="box solid" style="display:block;width:100%;text-align:start;background:var(--card);color:var(--ink);font:inherit;cursor:pointer" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="row sp"><span class="b">' + b.n + '</span><span>›</span></div><div class="sm">' + (v === null ? 'Did not vote' : 'Voted ' + YN(v)) + ' · ' + b.out + ' ' + b.tally + ' · ' + b.date + '</div>' + (funds(m, b.bloc) ? '<div class="xs mut">' + b.bloc + ' bloc gave them ' + usd(blocTotal(m, b.bloc)) + ' and wanted ' + YN(b.want) + '</div>' : '') + '</button>'; }).join('');
+      body = (m.antiDem ? '<div class="antidem"><div class="hd">Vote against democracy · fixed rule</div><button class="li" style="border:0" data-act="go" data-v="antidem" data-p="' + jp({ m: m.i }) + '"><span class="sm">Voted yes: ' + ANTI_DEM.n + '</span><span>›</span></button></div>' : '') +
+        '<p class="xs mut">Every vote they cast. Red rows sided with their funders. Tap a vote for the roll call and the money behind it.</p><div class="ledger">' +
+        BILLS.map(b => {
+          const v = voteOf(m, b), paid = sidedWithFunders(m, b);
+          return '<button class="lr' + (paid ? ' paid' : '') + '" data-act="go" data-v="evidence" data-p="' + jp({ m: m.i, b: b.id }) + '"><div class="ln"><span class="b">' + b.n + ' ›</span><span>' + (v === null ? 'ABSENT' : YN(v).toUpperCase()) + '</span></div>' +
+            '<div class="xs mut">' + b.out + ' <span class="num">' + b.tally + '</span> · ' + b.date + ' · ' + b.rc + '</div>' +
+            (funds(m, b.bloc) ? '<div class="ln sm"><span>' + b.bloc + ' bloc gave them · wanted ' + YN(b.want) + '</span><span>' + usd(blocTotal(m, b.bloc)) + '</span></div>' + (paid ? '<div class="flag">Sided with funders</div>' : '') : '') + '</button>';
+        }).join('') + '</div>';
     } else if (t === 'promises') {
       const c = s => ps.filter(x => x.st === s).length;
-      body = '<div class="row"><div class="box grow" style="text-align:center"><div class="big">' + c('Kept') + '</div><div class="xs">Kept</div></div><div class="box grow" style="text-align:center"><div class="big">' + c('Broken') + '</div><div class="xs">Broken</div></div><div class="box grow" style="text-align:center"><div class="big">' + c('No vote yet') + '</div><div class="xs">No vote yet</div></div></div>' +
-        '<p class="xs mut">What they said before they were elected (dashed), beside the vote or filing that settles it (solid).</p>' +
-        ps.map((x, i) => '<div class="box"><div class="row sp"><span class="xs mut">Promise ' + (i + 1) + '</span><span class="b sm">' + STAT[x.st] + '</span></div>' +
-          '<div class="box dashed sm">“' + x.said + '”<br>' + SRC(x.src, 'Statement: “' + x.said + '” (' + x.src + ')') + '</div>' +
-          (x.ev ? '<div class="box solid sm">' + x.ev + '<br>' + (x.bill ? SRC(x.bill.rc, x.bill.rc + ', ' + x.bill.date) : SRC('FEC filings', m.name + ' 2025–26 receipts')) + '</div>' : '<div class="box sm mut">No vote yet</div>') +
-          '<details><summary class="sm" style="min-height:32px;cursor:pointer">Why we paired these</summary><p class="sm">' + x.why + '</p></details>' +
-          '<button class="lnk sm" data-act="sim" data-w="Flagging opens a prefilled GitHub issue on the project repo, so reports stay free to collect. This demo doesn’t open anything.">Flag this pairing</button></div>').join('');
+      body = '<div class="row">' + [['Kept', 'KEPT'], ['Broken', 'VOID'], ['No vote yet', 'PENDING']].map(([s, l]) => '<div class="box grow" style="text-align:center;margin:0"><div class="big">' + c(s) + '</div><div class="kick">' + l + '</div></div>').join('') + '</div>' +
+        '<p class="xs mut" style="margin-top:10px">What they said before they were elected (dashed underline), beside the vote or filing that settles it.</p><div class="ledger">' +
+        ps.map((x, i) => '<div class="lr"><div class="ln"><span class="kick">Promise ' + (i + 1) + '</span>' + PST[x.st] + '</div>' +
+          '<div style="margin:6px 0 2px" class="' + (x.st === 'Broken' ? 'void' : 'said') + '">“' + x.said + '”</div>' +
+          '<button class="fid" data-act="src" data-l="' + x.src + '" data-w="Statement: “' + x.said + '” (' + x.src + ')">SAID · ' + x.src.toUpperCase() + '</button>' +
+          (x.ev ? '<div class="sm" style="margin-top:6px">' + x.ev + '</div>' + (x.bill ? rollId(x.bill) : FID('FEC F3 summary', m.name + 'corp', m.name + ' 2025–26 receipts')) : '<div class="sm mut" style="margin-top:6px">No vote yet</div>') +
+          '<details><summary class="sm" style="min-height:32px;cursor:pointer;padding-top:6px">Why we paired these</summary><p class="sm">' + x.why + '</p></details>' +
+          '<button class="lnk sm" data-act="sim" data-w="Flagging opens a prefilled GitHub issue on the project repo, so reports stay free to collect. This demo doesn’t open anything.">Flag this pairing</button></div>').join('') + '</div>';
     } else {
-      body = '<div class="box solid"><div class="xs mut">Total raised, 2025–26</div><div class="big">' + usd(m.total) + '</div>' + SRC('FEC filings', m.name + ' committee summary, 2025–26') + '</div>' +
-        '<h3>Money from blocs</h3>' + Object.keys(m.money).map(b => '<button class="li" data-act="bloc" data-b="' + b + '"><span>' + swatch(b) + ' ' + b + '</span><span class="r">' + usd(m.money[b]) + ' ›</span></button>').join('') +
-        '<div class="li" style="cursor:default"><span>Corporate PAC money</span><span class="r">' + usd(m.corp) + '</span></div>' +
+      body = '<div class="ledger"><div class="lr tot"><div class="ln"><span>Total raised, 2025–26</span><span>' + usd(m.total) + '</span></div>' + FID('FEC F3 summary', m.name, m.name + ' committee summary, 2025–26') + '</div>' +
+        Object.keys(m.money).map(b => '<button class="lr" data-act="bloc" data-b="' + b + '"><div class="ln"><span>' + swatch(b) + ' ' + b + ' bloc ›</span><span>' + usd(m.money[b]) + '</span></div></button>').join('') +
+        '<div class="lr"><div class="ln"><span>Corporate PAC money</span><span>' + usd(m.corp) + '</span></div>' + FID('FEC SA11C', m.name + 'corp', 'Corporate PAC receipts to ' + m.name) + '</div></div>' +
         '<button class="lnk sm" data-act="ladder" data-m="' + m.i + '">Money ladder: ' + rg.line + ' ›</button>' +
         '<div style="margin-top:8px"><button class="btn full" data-act="whofunds" data-b="' + m.top + '">See their donors in the donor web</button></div>';
     }
-    return '<h1>' + m.name + '</h1><div class="sm mut">' + m.seat + ' · ' + (m.party === 'D' ? 'Democrat' : m.party === 'R' ? 'Republican' : 'Independent') + ' · ' + (m.running ? 'Running again in 2026' : 'Not running again') + '</div>' +
+    return '<div class="kick">' + m.seat + ' · ' + PARTY[m.party] + '</div><h1>' + pdot(m) + m.name + '</h1><div class="sm mut">' + (m.running ? 'Running again in 2026' : 'Not running again') + (fsided(m) ? ' · <span class="pd pd-' + m.party + '">$</span>sided with funders more often than voters' : '') + '</div>' +
       tabs + body + (ch.length ? '<div style="margin-top:14px">' + goBtn('btn full', 'Compare with challengers', 'challengers', { m: m.i }) + '</div>' : '');
   },
   act: { mtab: d => { const c = cur(); c.p = { ...c.p, t: d.k }; refresh(); } }
 };
 
+// One ledger, two columns: the incumbent's votes beside one challenger's stated positions.
 VIEWS.challengers = {
   html: p => {
-    const m = MEMBERS[p.m], cs = challengers(m);
+    const m = MEMBERS[p.m], cs = challengers(m), c = cs[p.c || 0];
     const idx = S.ratings ? BILLS.map((b, i) => i).filter(i => S.ratings[i] !== 'S') : BILLS.map((b, i) => i);
     const sc = S.ratings ? score(m) : null, t = tally(m);
-    const cnt = c => { let n = 0, hit = 0; idx.forEach(i => { const st = c.stance[BILLS[i].id]; if (!st) return; n++; if (S.ratings && st === S.ratings[i]) hit++; }); return { n, hit }; };
-    return '<div class="xs mut">' + m.seat + ' race</div><h1>Compare the candidates</h1>' +
+    let n = 0, hit = 0; idx.forEach(i => { const st = c.stance[BILLS[i].id]; if (!st) return; n++; if (S.ratings && st === S.ratings[i]) hit++; });
+    const col = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    const head = (x, role, lines) => '<div><div class="b">' + x + '</div><div class="kick">' + role + '</div>' + lines + '</div>';
+    const challengerLines = c.filed
+      ? '<div class="stamp grey" style="font-size:11px;margin:8px 0 4px">NO RECEIPTS YET</div><div class="xs mut">First report due ' + c.due + '</div>' + goBtn('lnk sm', 'Their receipt ›', 'nofile', { m: m.i })
+      : '<div class="sm">' + (S.ratings ? hit + ' of ' + n + ' stated positions match you' : n + ' stated positions found') + '</div><div class="ln sm"><span>Top: ' + c.fund + '</span></div><div class="sm num">' + usd(c.amt) + '</div>' + FID(fecLine(c.fund), c.fund + c.name, c.fund + ' to ' + c.name);
+    return '<div class="kick">' + m.seat + ' race</div><h1>Compare the candidates</h1>' +
       '<p class="sm">' + (S.ratings ? 'On the bills you rated.' : 'You haven’t rated bills yet, so these are all five. ' + goBtn('lnk sm', 'Rate them ›', 'verdict')) + '</p>' +
-      '<div class="box sm"><b>Solid</b> = a vote they cast. <b>Dashed</b> = something they said.</div>' +
-      '<div class="box solid"><div class="b">' + m.name + ' <span class="tag">' + m.party + '</span> · incumbent</div><div class="sm">' + (sc && sc.pct !== null ? 'Matches you ' + sc.pct + '% on ' + sc.n + ' bills' : 'Voting record below') + ' · When voters and funders disagreed: funders ' + t.f + ', voters ' + t.vt + '</div></div>' +
-      cs.map(c => { const k = cnt(c); return '<div class="box dashed"><div class="b">' + c.name + ' <span class="tag">' + c.party + '</span> · challenger</div><div class="sm">' + (S.ratings ? k.hit + ' of ' + k.n + ' stated positions match you' : k.n + ' stated positions found') + '</div><div class="sm">Top funder: ' + c.fund + ', ' + usd(c.amt) + ' ' + SRC('FEC filing', c.fund + ' to ' + c.name) + '</div></div>'; }).join('') +
-      idx.map(i => { const b = BILLS[i], v = voteOf(m, b); return '<h3>' + b.n + (S.ratings ? ' <span class="xs mut">· you: ' + STANCE(S.ratings[i]) + '</span>' : '') + '</h3><div style="display:grid;grid-template-columns:repeat(' + (cs.length + 1) + ',minmax(0,1fr));gap:6px">' +
-        '<div class="box solid sm" style="margin:0">' + m.name.split(' ').slice(-1)[0] + '<br><b>' + (v === null ? 'No vote' : 'Voted ' + YN(v)) + '</b></div>' +
-        cs.map(c => { const st = c.stance[b.id]; return st ? '<button class="box dashed sm" style="margin:0;text-align:start;background:var(--card);color:var(--ink);font:inherit;cursor:pointer" data-act="src" data-l="Where they said it" data-w="' + c.name + ': says they ' + (st === 'Y' ? 'support' : 'oppose') + ' the ' + b.n + ' (campaign site, placeholder)">' + c.name.split(' ')[0] + '<br><b>Says ' + (st === 'Y' ? 'support' : 'oppose') + '</b> ›</button>' : '<div class="box sm mut" style="margin:0;border-style:dashed">' + c.name.split(' ')[0] + '<br>No stance found</div>'; }).join('') + '</div>'; }).join('');
+      '<div class="kick">Compare with</div><div class="row wrap" style="gap:6px;margin:4px 0 12px">' + cs.map((x, i) => '<button class="chip" data-act="pickc" data-i="' + i + '" aria-pressed="' + (x === c) + '">' + pdot(null, x.party) + x.name + '</button>').join('') + '</div>' +
+      '<p class="xs mut">Plain = a vote they cast. <span class="said">Dashed underline</span> = something they said.</p>' +
+      '<div class="ledger"><div class="lr" style="' + col + '">' +
+      head(pdot(m) + m.name, 'Incumbent', '<div class="sm">' + (sc && sc.pct !== null ? 'Matches you ' + sc.pct + '% on ' + sc.n + ' bills' : 'Voting record below') + '</div><div class="sm">Voters vs funders: funders ' + t.f + ', voters ' + t.vt + '</div>') +
+      head(pdot(null, c.party) + c.name, 'Challenger', challengerLines) + '</div>' +
+      idx.map(i => {
+        const b = BILLS[i], v = voteOf(m, b), st = c.stance[b.id];
+        const said = st ? '<button class="lnk sm said" style="text-decoration-style:dashed" data-act="src" data-l="Where they said it" data-w="' + c.name + ': says they’re ' + (st === 'Y' ? 'for' : 'against') + ' the ' + b.n + ' (campaign site, placeholder)">Says ' + (st === 'Y' ? 'for' : 'against') + ' ›</button>' : '<span class="sm mut">No stance</span>';
+        return '<div class="lr' + (sidedWithFunders(m, b) ? ' paid' : '') + '"><div class="b sm">' + b.n + (S.ratings ? ' <span class="mut" style="font-weight:400">· you: ' + STANCE(S.ratings[i]) + '</span>' : '') + '</div>' +
+          '<div style="' + col + ';margin-top:4px"><div class="sm b">' + (v === null ? 'No vote' : 'Voted ' + YN(v)) + '</div><div>' + said + '</div></div></div>';
+      }).join('') + '</div>' +
+      '<p class="xs mut">Red rows: the incumbent sided with their funders.</p>';
+  },
+  act: { pickc: d => { const c = cur(); c.p = { ...c.p, c: +d.i }; refresh(); } }
+};
+
+// Empty state: a candidate who has filed to run but hasn't filed a money report yet.
+VIEWS.nofile = {
+  html: p => {
+    const m = MEMBERS[p.m || 0], c = challengers(m).find(x => x.filed) || challengers(MEMBERS[0])[2];
+    return '<div class="kick">' + m.seat + ' race · challenger</div>' +
+      slip(rhead('CANDIDATE') + '<hr><div class="who">' + pdot(null, c.party) + c.name + '</div><div class="xs mut up">' + m.seat + ' · ' + PARTY[c.party] + ' · Filed to run ' + c.filed + '</div>' +
+        '<div class="vstamp"><div class="stamp grey" style="font-size:18px;padding:10px 14px">NO RECEIPTS YET</div></div>' +
+        '<p style="font-family:var(--sans);font-size:14px;text-align:center">Their first money report is due ' + c.due + '. Every figure fills in from the filing.</p><hr>' +
+        ['Raised', 'From people', 'From PACs', 'Top funder'].map(l => '<div class="ln up"><span>' + l + '</span><span>' + DASH + '</span></div>').join('') +
+        '<hr><div class="ln up"><span>Stated positions</span><span>' + DASH + '</span></div>' + rfoot()) +
+      '<p class="sm mut">Dashes mean no report yet, not zero.</p>';
   }
 };
 
 VIEWS.method = {
   html: () => '<h1>Methodology</h1><p>How every number on the site is worked out. Each formula is published and versioned.</p>' +
-    '<h2>Match score</h2><p class="sm">A bill matches when you chose Support and they voted yes, or Oppose and they voted no. Skipped bills, and bills they didn’t vote on, are left out. Score = matches ÷ counted bills. Money never changes the match score; it’s shown beside each vote instead.</p>' +
-    '<h2>Votes against democracy</h2><p class="sm">A fixed, published list of roll calls counts as votes against democracy itself: elections, courts and the peaceful transfer of power. A vote on the wrong side appears in its own box on every verdict, whatever you rated. It doesn’t change your match percent.</p><div class="box solid sm">' + ANTI_DEM.n + ' · ' + ANTI_DEM.rc + '</div>' +
-    '<h2>Voters vs funders</h2><p class="sm">A bill counts for a member when a bloc that funds them lobbied one way and public polls showed most people wanted the other. Siding with the lobbying counts for funders; siding with the polls counts for voters.</p>' +
-    '<h2>Promises kept</h2><p class="sm">Each promise is paired by hand with the vote or filing that settles it, with the reasoning shown. “No vote yet” promises are listed but not counted.</p>' +
+    '<h2>Match score</h2><p class="sm">A bill matches when you swiped For and they voted yes, or Against and they voted no. Skipped bills, and bills they didn’t vote on, are left out. Score = matches ÷ counted bills. Money never changes the match score; it’s shown beside each vote instead.</p>' +
+    '<h2>Verdict stamp</h2><p class="sm">The stamp comes from your match score: <b>Earned it</b> at 70% and up, <b>On notice</b> from 40% to 69%, <b>Not for you</b> under 40%. The thresholds are placeholders in this prototype.</p>' +
+    '<h2>Votes against democracy</h2><p class="sm">A fixed, published list of roll calls counts as votes against democracy itself: elections, courts and the peaceful transfer of power. A vote on the wrong side appears in its own box on every verdict, whatever you rated. It doesn’t change your match percent.</p><div class="antidem sm">' + ANTI_DEM.n + ' · <span class="num">' + ANTI_DEM.rc + '</span></div>' +
+    '<h2>Voters vs funders</h2><p class="sm">A bill counts for a member when a bloc that funds them lobbied one way and public polls showed most people wanted the other. Siding with the lobbying counts for funders; siding with the polls counts for voters. A member who sided with funders more often gets a <span class="pd pd-R">$</span>in their party dot.</p>' +
+    '<h2>Promises kept</h2><p class="sm">Each promise is paired by hand with the vote or filing that settles it, with the reasoning shown. Broken promises are marked VOID. Pending promises are listed but not counted.</p>' +
     '<h2>Money ladder</h2><p class="sm">AIPAC/UDP, then Corporate PAC above threshold, then Below threshold, then Clean. A flag is a money fact, not a character judgment.</p>' +
     '<h2>Forecasts</h2><p class="sm">Forecasts use funders’ lobbying positions and past votes on similar bills. They’re always drawn dotted and kept apart from the record. ' + goBtn('lnk sm', 'Track record ›', 'track') + '</p>' +
-    '<h2>Words we use</h2>' + Object.keys(GLOSS).map(k => '<div class="box"><div class="b">' + GLOSS[k][0] + '</div><div class="sm">' + GLOSS[k][1] + '</div></div>').join('') +
-    '<h2>Sources</h2><p class="sm">FEC filings, House and Senate roll calls, and lobbying disclosures are the record. Everything else is a cross-check.</p>'
+    '<h2>Words we use</h2><div class="ledger">' + Object.keys(GLOSS).map(k => '<div class="lr"><div class="b">' + GLOSS[k][0] + '</div><div class="sm">' + GLOSS[k][1] + '</div></div>').join('') + '</div>' +
+    '<h2>Sources</h2><p class="sm">FEC filings, House and Senate roll calls, and lobbying disclosures are the record. Everything else is a cross-check.</p><div class="rfoot">Filed thru ' + FILED + '</div>'
 };
 
 const SAMPLE = () => { if (!S.ratings) { S.ratings = ['N', 'Y', 'N', 'Y', 'S']; S.zip = '12345'; S.district = 0; S.who = 0; store.save(); } };
+const THEMES = [['system', 'Match my phone'], ['light', 'Light'], ['dark', 'Dark']];
 VIEWS.map = {
-  html: () => '<h1>All prototype screens</h1><p class="sm mut">A prototype-only menu for jumping straight to any screen. It isn’t part of the product.</p>' +
-    [['Home', 'home'], ['Funding story', 'story'], ['Explore: chamber and Members', 'explore', null, 'members'], ['Explore: Donors web', 'explore', null, 'donors'], ['Explore: Bills, Upcoming', 'explore', null, 'bills', 'upcoming'], ['Explore: Bills, Decided', 'explore', null, 'bills', 'decided'], ['Upcoming bill forecast', 'upbill', { k: 0 }], ['Forecast track record', 'track'],
-     ['Verdict: rate bills', 'verdict:fresh'], ['Verdict result (sample answers)', 'result:sample'], ['Evidence screen', 'evidence:sample'], ['Voters vs funders, one member', 'disagree', { m: 0 }], ['Vote against democracy', 'antidem', { m: 30 }],
-     ['Member record', 'member', { m: 0 }], ['Promises', 'member', { m: 0, t: 'promises' }], ['Member money', 'member', { m: 0, t: 'money' }], ['Challenger comparison', 'challengers', { m: 0 }], ['Methodology', 'method']]
-      .map(([l, v, p, tab, bv]) => '<button class="li" data-act="jump" data-v="' + v + '"' + (p ? ' data-p="' + jp(p) + '"' : '') + (tab ? ' data-tab="' + tab + '"' : '') + (bv ? ' data-bv="' + bv + '"' : '') + '><span>' + l + '</span><span>›</span></button>').join('') +
-    '<button class="lnk sm" data-act="restart2" style="margin-top:12px">Clear saved answers</button>'
+  html: () => {
+    const th = document.documentElement.dataset.theme || 'system';
+    return '<div class="row" style="gap:12px">' + BADGE + '<h1 style="margin:0">All prototype screens</h1></div><p class="sm mut">A prototype-only menu for jumping straight to any screen. It isn’t part of the product.</p>' +
+      '<div class="kick">Theme</div><div class="row wrap" style="gap:6px;margin:4px 0 10px">' + THEMES.map(([k, l]) => '<button class="chip" data-act="theme" data-k="' + k + '" aria-pressed="' + (th === k) + '">' + l + '</button>').join('') + '</div>' +
+      [['Home', 'home'], ['Funding story', 'story'], ['Explore: chamber and Members', 'explore', null, 'members'], ['Explore: Donors web', 'explore', null, 'donors'], ['Explore: Bills, Upcoming', 'explore', null, 'bills', 'upcoming'], ['Explore: Bills, Decided', 'explore', null, 'bills', 'decided'], ['Upcoming bill forecast', 'upbill', { k: 0 }], ['Forecast track record', 'track'],
+       ['Verdict: swipe bills', 'verdict:fresh'], ['Verdict: zip that spans two districts', 'district:sample'], ['Verdict receipt (sample answers)', 'result:sample'], ['Share card', 'share:sample'], ['Evidence screen', 'evidence:sample'], ['Voters vs funders, one member', 'disagree', { m: 0 }], ['Vote against democracy', 'antidem', { m: 30 }],
+       ['Member record', 'member', { m: 0 }], ['Promises', 'member', { m: 0, t: 'promises' }], ['Member money', 'member', { m: 0, t: 'money' }], ['Challenger comparison', 'challengers', { m: 0 }], ['Empty state: no filings yet', 'nofile', { m: 0 }], ['Methodology', 'method']]
+        .map(([l, v, p, tab, bv]) => '<button class="li" data-act="jump" data-v="' + v + '"' + (p ? ' data-p="' + jp(p) + '"' : '') + (tab ? ' data-tab="' + tab + '"' : '') + (bv ? ' data-bv="' + bv + '"' : '') + '><span>' + l + '</span><span>›</span></button>').join('') +
+      '<button class="lnk sm" data-act="restart2" style="margin-top:12px">Clear saved answers</button>';
+  }
 };
+ACTIONS.theme = d => { theme.set(d.k); refresh(); };
 ACTIONS.jump = d => {
-  if (d.tab) { S.tab = d.tab; if (d.bv) S.billView = d.bv; S.billFilter = null; S.donorBloc = null; }
+  if (d.tab) { S.tab = d.tab; if (d.bv) S.billView = d.bv; S.billFilter = null; S.donorBloc = null; S.donorFocus = null; }
   if (d.v === 'verdict:fresh') { store.clear(); S.rIdx = 0; S.rTmp = []; return go('verdict'); }
+  if (d.v === 'district:sample') { SAMPLE(); return go('district'); }
   if (d.v === 'result:sample') { SAMPLE(); return go('result'); }
+  if (d.v === 'share:sample') { SAMPLE(); go('result'); return ACTIONS.share({ m: String(MEMBERS[S.district || 0].i) }); }
   if (d.v === 'evidence:sample') { SAMPLE(); return go('evidence', { m: 0, b: 'b1' }); }
   go(d.v, d.p ? JSON.parse(d.p) : undefined);
 };
 ACTIONS.restart2 = () => { store.clear(); S.rTmp = []; S.rIdx = 0; openSheet('<h2>Cleared</h2><p>Saved ratings and zip are gone from this browser.</p>'); };
 // ---------- Start ----------
+theme.load();
 store.load();
 render();
 }

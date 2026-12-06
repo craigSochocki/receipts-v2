@@ -25,7 +25,9 @@ A clickable prototype of every flow in SPEC.md is at
 https://receipts-v2.pages.dev/prototype/ (site/public/prototype/).
 It uses fake names and placeholder figures, says so on every
 screen, and asks search engines not to index it. It demos the
-flows and is not a source for any figure.
+flows and is not a source for any figure. It wears the decided
+look (receipt slips, plain ledgers, light and dark modes); see
+"Look and feel" in SPEC.md.
 
 The 2026 pins live under data/fec/2026/ (the committee master,
 the candidate master, the candidate-committee linkage, pas2,
