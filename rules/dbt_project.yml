@@ -1,0 +1,27 @@
+name: receipts_rules
+version: "1.0.0"
+config-version: 2
+
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+
+models:
+  receipts_rules:
+    blocs:
+      +materialized: view
+      +tags: [bloc_rule]
+
+seeds:
+  receipts_rules:
+    +column_types:
+      key: varchar
+      committee_id: varchar
+      name: varchar
+      field: varchar
+      code: varchar
+      bloc_a: varchar
+      bloc_b: varchar
+      reason: varchar
+      approved_by: varchar
+      approved_on: varchar
