@@ -2,6 +2,8 @@ from datetime import date
 from itertools import islice
 from pathlib import Path
 
+import pytest
+
 from fec.files import FILES
 from fec.operating_reader import read_operating_expenditures, to_operating_expenditure
 
@@ -26,6 +28,7 @@ def test_operating_reader_maps_the_money_facts() -> None:
     assert expenditure.memo_entry is False
 
 
+@pytest.mark.local_pin
 def test_operating_reader_streams_the_real_pin() -> None:
     pin = ROOT / FILES["oppexp"].pinned_path(2026)
     first_thousand = list(islice(read_operating_expenditures(pin), 1000))

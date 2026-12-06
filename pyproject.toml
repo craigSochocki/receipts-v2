@@ -24,6 +24,9 @@ files = "fec,results,exporters"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = [
+    "local_pin: reads an FEC pin held only on the build machine; CI leaves these out",
+]
 
 [tool.ruff]
 line-length = 100

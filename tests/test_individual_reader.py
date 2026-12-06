@@ -2,6 +2,8 @@ from datetime import date
 from itertools import islice
 from pathlib import Path
 
+import pytest
+
 from fec.files import FILES
 from fec.individual_reader import read_contributions, to_contribution
 
@@ -37,6 +39,7 @@ def test_contribution_reader_reads_an_earmark_other_id() -> None:
     assert contribution.memo_text == "EARMARKED FOR X"
 
 
+@pytest.mark.local_pin
 def test_contribution_reader_streams_the_real_pin() -> None:
     pin = ROOT / FILES["indiv"].pinned_path(2026)
     first_thousand = list(islice(read_contributions(pin), 1000))
