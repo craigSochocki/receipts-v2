@@ -86,11 +86,11 @@ roll-call votes into the member and bill files.
 
 ### Checks that block a publish
 
-- Each member's total equals the FEC committee total. For now
-  this compares, committee by committee, the itemized individual
-  money summed from the filed rows (memo rows out, refunds in)
-  with FEC's committee summary, exactly. Whether it stays exact
-  is decided once the first run on real filings shows the gaps.
+- No member's total exceeds the FEC committee total. Committee
+  by committee, the itemized gifts summed from the filed rows
+  (types 15 and 15E, memo rows out) may not top FEC's committee
+  summary. FEC's bulk file of gifts runs behind its summary, so
+  rows that fall short pass, and the member is marked as behind.
 - Every source ID is unique and not null.
 - No donor sits in two blocs unless a rule says so.
 

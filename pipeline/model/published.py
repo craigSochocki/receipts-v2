@@ -51,10 +51,14 @@ class HouseContribution:
 
 @dataclass(frozen=True)
 class HouseCandidateTotals:
-    """Each House candidate's itemized money; null, not 0, when nothing is filed yet."""
+    """Each House candidate's itemized money; null, not 0, when nothing is filed yet.
+
+    rows_behind_summary is true when the filed rows add up to less than FEC's summary.
+    """
 
     candidate_id: str
     individual_itemized_cents: int | None
+    rows_behind_summary: bool
     committee_contributions_cents: int | None
     as_of: date | None
 
