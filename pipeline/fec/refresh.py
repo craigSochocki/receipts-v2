@@ -24,7 +24,7 @@ from pathlib import Path
 
 from fec.files import FILES, FecFile
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 
 
 def fingerprint(path: Path) -> str:

@@ -19,7 +19,7 @@ from fec.files import FILES
 from fec.labels import label
 from fec.linkage_reader import read_linkages
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 PIN = REPO_ROOT / FILES["ccl"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "linkages.json"
 

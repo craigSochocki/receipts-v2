@@ -20,7 +20,7 @@ from fec.candidate_reader import read_candidates
 from fec.files import FILES
 from fec.labels import label
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "candidates.json"
 

@@ -7,7 +7,7 @@ import pytest
 from fec.files import FILES
 from fec.individual_reader import read_contributions, to_contribution
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).parents[2]
 def contribution_fields() -> list[str]:
     line = (
         "C90017492|N|Q3||202610159908867458|10|IND|HULL, MEGAN|PIEDMONT|CA|"

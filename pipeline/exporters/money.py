@@ -23,7 +23,7 @@ from fec.labels import label
 from fec.transaction import TransactionKind
 from fec.transaction_reader import read_transactions
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "money.json"
 

@@ -7,7 +7,7 @@ import pytest
 from fec.files import FILES
 from fec.operating_reader import read_operating_expenditures, to_operating_expenditure
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).parents[2]
 def operating_fields() -> list[str]:
     line = (
         "C00418103|N|2025|M2|202502209753496748|21B|F3X|SB|BANK OF AMERICA|"

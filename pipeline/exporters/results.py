@@ -59,7 +59,7 @@ from results.race import Race, Stage
 from results.result import Outcome, Result
 from results.result_reader import read_results
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 CANDIDATES_PIN = REPO_ROOT / FEC_FILES["cn"].pinned_path(2026)
 COMMITTEES_PIN = REPO_ROOT / FEC_FILES["cm"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FEC_FILES["pas2"].pinned_path(2026)
