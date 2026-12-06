@@ -26,8 +26,10 @@ the candidate master, the candidate-committee linkage, pas2,
 the committee money for and against candidates, the itemized
 independent expenditures, the candidate summaries, the
 committee-to-committee transactions, the operating
-expenditures, the individual contributions, and the
-electioneering communications) and
+expenditures, the individual contributions, the
+electioneering communications, the communication costs, the
+committee summary for PACs and parties, and the leadership
+PAC sponsor index) and
 data/results/2026/ (the general results from Call the Map;
 Michigan's primary from OpenElections). The three largest
 files (individual contributions, committee-to-committee

@@ -37,6 +37,7 @@ FILES = {
     "oth": FecFile(key="oth", inner_name="itoth.txt", title="Committee to committee transactions"),
     "oppexp": FecFile(key="oppexp", inner_name="oppexp.txt", title="Operating expenditures"),
     "indiv": FecFile(key="indiv", inner_name="itcont.txt", title="Individual contributions"),
+    "webk": FecFile(key="webk", inner_name="webk26.txt", title="Committee summary, PACs and parties"),
 }
 
 
@@ -51,8 +52,11 @@ class DirectFecFile:
     key: str  # our name for it: "ie"
     file_name: str  # the published file: "independent_expenditure_2026.csv"
     title: str  # plain words: "Independent expenditures, itemized"
+    url_override: str | None = None  # set when the file lives outside the cycle folder
 
     def url(self, cycle: int) -> str:
+        if self.url_override is not None:
+            return self.url_override
         base = "https://www.fec.gov/files/bulk-downloads"
         return f"{base}/{cycle}/{self.file_name}"
 
@@ -70,5 +74,16 @@ DIRECT_FILES = {
         key="ec",
         file_name="ElectioneeringComm_2026.csv",
         title="Electioneering communications",
+    ),
+    "comcost": DirectFecFile(
+        key="comcost",
+        file_name="CommunicationCosts_2026.csv",
+        title="Communication costs",
+    ),
+    "leadership": DirectFecFile(
+        key="leadership",
+        file_name="leadership2026.csv",
+        title="Leadership PAC sponsors",
+        url_override="https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv",
     ),
 }

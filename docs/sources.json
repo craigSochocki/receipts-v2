@@ -18,6 +18,12 @@
     "updated": "2026-12-05T21:01:43+00:00"
   },
   {
+    "source": "Communication costs, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/CommunicationCosts_2026.csv",
+    "rows": 165,
+    "updated": "2026-12-05T21:38:02-05:00"
+  },
+  {
     "source": "Electioneering communications, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/ElectioneeringComm_2026.csv",
     "rows": 45,
@@ -34,6 +40,12 @@
     "url": "https://www.fec.gov/files/bulk-downloads/2026/indiv26.zip",
     "rows": 39283374,
     "updated": "2026-12-05T08:26:59-05:00"
+  },
+  {
+    "source": "Leadership PAC sponsors, 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv",
+    "rows": 937,
+    "updated": "2026-12-05T21:38:02-05:00"
   },
   {
     "source": "Operating expenditures, 2026 cycle",
@@ -58,6 +70,12 @@
     "url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip",
     "rows": 4375,
     "updated": "2026-12-05T07:17:57-05:00"
+  },
+  {
+    "source": "Committee summary (PACs and parties), 2026 cycle",
+    "url": "https://www.fec.gov/files/bulk-downloads/2026/webk26.zip",
+    "rows": 13069,
+    "updated": "2026-12-05T21:38:02-05:00"
   },
   {
     "source": "Candidate summary, 2026 cycle",
