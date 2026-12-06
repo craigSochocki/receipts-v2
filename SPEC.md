@@ -60,7 +60,18 @@ Other marks:
 - **Hollow vs solid dot:** hollow is individual money; solid is PAC, corporate and dark money.
 - **PLACEHOLDER DATA tag:** a dashed-border label at the top of any screen showing sample figures.
 
-Visual direction is locked, but polish and branding (type, color, motion) are not yet designed. The starting point is v2's existing look: the receipt styling, the party badge, and the AIPAC, TARGET, CORP and CLEAN pills in `site/src/styles` and `site/src/components`.
+### Look and feel
+
+Decided Dec 6, 2026, starting from v2's receipt styling. The prototype at `site/public/prototype/` shows all of it.
+
+- **Two surfaces:** the landing page, verdict and share card are receipt slips (torn top and bottom edge, spaced mono "THE RECEIPTS" header, "FILED THRU mm/dd/yyyy" footer). Evidence screens are plain ledgers: rows, exact figures, and a linked filing ID under each row (for example "FEC SA11AI · #…").
+- **Type:** mono for figures, sans for sentences.
+- **Color:** one red for Republican, the PAID stamp, funder-sided ledger rows and the NOT FOR YOU verdict. Blue for Democrat. Party dots carry a "$" for members who sided with funders more often than voters.
+- **Modes:** real dark mode; the receipt card goes dark too.
+- **Motion:** none for the receipt, which appears at once. Rating bills uses swipe cards (right For, left Against, down Skip) with an ink FOR/AGAINST stamp.
+- **Verdict stamps:** EARNED IT (green round seal with a check), ON NOTICE (yellow taped notice slip), NOT FOR YOU (red rectangular stamp), with the match % under the stamp.
+- **Wordmarks:** a stamp badge (icon, avatar, favicon), "The Receipts." in heavy sans with a red period (site header), and the spaced mono receipt header.
+- **Other marks:** anti-democracy box between red double rules; promises marked VOID (struck through in red), KEPT or PENDING; forecasts in dotted outline; filter chips as pills; empty state is a grey NO RECEIPTS YET stamp with dashes instead of $0.00.
 
 ## Site map
 
