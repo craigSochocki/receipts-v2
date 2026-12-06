@@ -58,7 +58,7 @@ print("== per failing committee: what could explain the overcount")
 con.sql(f"""
 with g as (select * from r where tt in ('15', '15E') and not is_memo),
 s as (
-    select distinct CMTE_ID committee_id, strptime(CVG_START_DT, '%Y%m%d')::date cs, strptime(CVG_END_DT, '%Y%m%d')::date ce
+    select distinct CMTE_ID committee_id, try_strptime(CVG_START_DT, '%Y%m%d')::date cs, try_strptime(CVG_END_DT, '%Y%m%d')::date ce
     from read_csv('{RAW}/committee_summary/committee_summary_2026.csv', header=true, all_varchar=true)
     qualify rank() over (partition by CMTE_ID order by CVG_START_DT) = 1
 ),
