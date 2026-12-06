@@ -10,8 +10,11 @@ pipeline reads pinned FEC files and exports JSON to `docs/`, and
 the Astro site builds from that JSON (see [README.md](README.md)).
 The pieces below get built one layer at a time, in the order
 VISION.md sets. The Python code now lives in `pipeline/` beside
-`site/`; `rules/` and `worker/` arrive with their first real
-files.
+`site/`. The House money skeleton runs nightly beside the
+exporters: raw fetch with checksums, dbt staging, the bloc rules
+in `rules/`, Parquet tables, and the three checks below. It
+publishes nothing yet. `worker/` arrives with its first real
+file.
 
 ## Priorities
 
@@ -83,7 +86,11 @@ roll-call votes into the member and bill files.
 
 ### Checks that block a publish
 
-- Each member's total equals the FEC committee total.
+- Each member's total equals the FEC committee total. For now
+  this compares, committee by committee, the itemized individual
+  money summed from the filed rows (memo rows out, refunds in)
+  with FEC's committee summary, exactly. Whether it stays exact
+  is decided once the first run on real filings shows the gaps.
 - Every source ID is unique and not null.
 - No donor sits in two blocs unless a rule says so.
 

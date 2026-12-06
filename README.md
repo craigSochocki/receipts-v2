@@ -56,9 +56,30 @@ MATCHER.md.
 The Python code (the fec, results and exporters packages
 and their tests) lives under pipeline/. Commands still run
 from the repo root once it is installed with
-pip install -e '.[dev]'.
+pip install -e '.[dev,pipeline]'.
 
-Checks run on every push: ruff, mypy, pytest, and a step that
+Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
+in Actions) builds House money for the 2026 cycle.
+python3 -m fec.fetch_raw fetches the raw FEC files with a
+checksum manifest, and dbt on DuckDB (pipeline/dbt/) stages
+them and writes Parquet tables: House committees, House
+contributions with their FEC source IDs, member totals, donor
+blocs, and bloc money by candidate. The published tables'
+schema is the dataclasses in pipeline/model/published.py; the
+dbt contracts are generated from them. The bloc rules and
+their seed lists live in rules/, and the Python reads the same
+seeds. Three checks fail the build and stop the publish: each
+House committee's itemized individual money, summed from the
+filed rows, must equal FEC's committee summary; every source
+ID must be unique and not null; and no donor may sit in two
+blocs unless rules/seeds/bloc_overlaps_allowed.csv lists the
+pair. Nothing publishes yet: a green run keeps the Parquet
+files as a workflow artifact for seven days, until build step
+3 sends them to R2 and D1.
+
+Checks run on every push: ruff, mypy, pytest (including the
+dbt tests, which build the pipeline on a tiny fixture world
+and prove each blocking check fails the build), and a step that
 reruns every exporter and fails if the committed data differs.
 Tests marked local_pin read the FEC pins too large for git, so
 they run on the build machine (plain pytest) and CI leaves them

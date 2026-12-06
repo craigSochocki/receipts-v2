@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 
 from fec.coded_enum import CodedEnum
+from fec.seeds import seed_codes
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,14 @@ class OrganizationType(CodedEnum):
     CORPORATION_WITHOUT_CAPITAL_STOCK = ("W", "A corporation without capital stock, such as a mutual insurer.")
 
 
+CORPORATE_PAC_TYPES = frozenset(
+    map(CommitteeType.from_code, seed_codes("corporate_pac_codes", "committee_type"))
+)
+CORPORATE_PAC_ORGANIZATION_TYPES = frozenset(
+    map(OrganizationType.from_code, seed_codes("corporate_pac_codes", "organization_type"))
+)
+
+
 @dataclass(frozen=True)
 class Committee:
     id: CommitteeId
@@ -66,14 +75,7 @@ class Committee:
         return self.committee_type is CommitteeType.SUPER_PAC
 
     def is_corporate_pac(self) -> bool:
-        pac_types = (
-            CommitteeType.PAC_QUALIFIED,
-            CommitteeType.PAC_NONQUALIFIED,
-            CommitteeType.HYBRID_PAC_QUALIFIED,
-            CommitteeType.HYBRID_PAC_NONQUALIFIED,
+        return (
+            self.committee_type in CORPORATE_PAC_TYPES
+            and self.organization_type in CORPORATE_PAC_ORGANIZATION_TYPES
         )
-        corporate_orgs = (
-            OrganizationType.CORPORATION,
-            OrganizationType.CORPORATION_WITHOUT_CAPITAL_STOCK,
-        )
-        return self.committee_type in pac_types and self.organization_type in corporate_orgs

@@ -1,0 +1,83 @@
+"""The published tables: one frozen dataclass per table, fields in column order.
+
+These classes are the schema. The dbt properties for the published models
+are generated from them (python3 -m model.dbt_contracts): column types and
+not_null from the type hints, model descriptions from the docstrings, and any
+further dbt test named in a field's Annotated metadata. A published model
+whose columns drift from its class fails the build.
+"""
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Annotated
+
+UNIQUE = "unique"
+
+
+@dataclass(frozen=True)
+class HouseCommittee:
+    """Each House candidate's principal (P) and authorized (A) committees."""
+
+    candidate_id: str
+    committee_id: str
+    designation: str
+
+
+@dataclass(frozen=True)
+class HouseContribution:
+    """One row per filed contribution to a House candidate, from individuals and committees.
+
+    A memo row (is_memo) is kept but left out of every total.
+    """
+
+    source_id: Annotated[str, UNIQUE]  # FEC SUB_ID; publish-blocking check
+    source_file: str
+    candidate_id: str
+    committee_id: str
+    donor_kind: str
+    donor_committee_id: str | None
+    contributor_name: str | None
+    employer: str | None
+    contribution_date: date | None
+    amount_cents: int
+    is_memo: bool
+    image_number: str | None
+
+
+@dataclass(frozen=True)
+class HouseCandidateTotals:
+    """Each House candidate's itemized money; null, not 0, when nothing is filed yet."""
+
+    candidate_id: str
+    individual_itemized_cents: int | None
+    committee_contributions_cents: int | None
+    as_of: date | None
+
+
+@dataclass(frozen=True)
+class DonorBloc:
+    """Each donor committee a bloc rule matches, with the rule in plain words."""
+
+    donor_committee_id: str
+    bloc: str
+    rule: str
+
+
+@dataclass(frozen=True)
+class CandidateBlocMoney:
+    """Committee money to each House candidate by bloc, memo rows left out."""
+
+    candidate_id: str
+    bloc: str
+    rule: str
+    amount_cents: int
+    contribution_count: int
+
+
+PUBLISHED: dict[str, type] = {
+    "house_committees": HouseCommittee,
+    "house_contributions": HouseContribution,
+    "house_candidate_totals": HouseCandidateTotals,
+    "donor_blocs": DonorBloc,
+    "house_candidate_bloc_money": CandidateBlocMoney,
+}

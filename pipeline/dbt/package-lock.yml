@@ -1,0 +1,4 @@
+packages:
+  - local: ../../rules
+    name: receipts_rules
+sha1_hash: 915d4eab0a41a31590493de88700d9c634717854

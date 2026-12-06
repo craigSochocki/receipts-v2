@@ -1,0 +1,8 @@
+receipts:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('RECEIPTS_DUCKDB', 'pipeline/.build/receipts.duckdb') }}"
+      external_root: "{{ env_var('RECEIPTS_OUT_DIR', 'pipeline/.build/published') }}"
+      threads: 4
