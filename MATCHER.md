@@ -18,9 +18,9 @@ FEC's Federal Elections 2026, expected summer 2027.
 
 ## Shape
 
-`results/matcher.py` holds pure functions: Results grouped by
+`pipeline/results/matcher.py` holds pure functions: Results grouped by
 race, plus the roster Candidates, in; matches and staged
-proposals out. `exporters/results.py` calls it and does the
+proposals out. `pipeline/exporters/results.py` calls it and does the
 writing. The model does not change: a match is derived data,
 produced at export time. The pin is never written to.
 
@@ -79,7 +79,8 @@ and the Other rule above).
 
 ## Overrides
 
-`results/match_overrides.py`, mirroring fec/name_overrides.py:
+`pipeline/results/match_overrides.py`, mirroring
+pipeline/fec/name_overrides.py:
 keyed by race and the ballot name exactly as published,
 valued with the candidate ID, one comment per entry saying
 why. Added one at a time, from the staged queue, on Craig's

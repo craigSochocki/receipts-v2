@@ -53,6 +53,11 @@ also be run by hand (python3 -m fec.refresh cm 2026). Results
 join to the roster through the matcher; its design lives in
 MATCHER.md.
 
+The Python code (the fec, results and exporters packages
+and their tests) lives under pipeline/. Commands still run
+from the repo root once it is installed with
+pip install -e '.[dev]'.
+
 Checks run on every push: ruff, mypy, pytest, and a step that
 reruns every exporter and fails if the committed data differs.
 Tests marked local_pin read the FEC pins too large for git, so

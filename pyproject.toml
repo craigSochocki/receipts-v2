@@ -16,20 +16,23 @@ dev = [
 ]
 
 [tool.setuptools]
+package-dir = {"" = "pipeline"}
 packages = ["fec", "results", "exporters"]
 
 [tool.mypy]
-files = "fec,results,exporters"
+files = "pipeline/fec,pipeline/results,pipeline/exporters"
+mypy_path = "pipeline"
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
+pythonpath = ["pipeline"]
+testpaths = ["pipeline/tests"]
 markers = [
     "local_pin: reads an FEC pin held only on the build machine; CI leaves these out",
 ]
 
 [tool.ruff]
 line-length = 100
+src = ["pipeline"]
 
 [tool.ruff.lint]
 ignore = [

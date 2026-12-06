@@ -24,7 +24,7 @@ from fec.transaction import TransactionKind
 from results.race import Stage
 from results.result import Outcome
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 OUT = REPO_ROOT / "docs" / "vocabularies.json"
 
 VOCABULARIES: dict[str, type[CodedEnum]] = {

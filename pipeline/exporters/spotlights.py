@@ -35,7 +35,7 @@ from fec.files import FILES
 from fec.labels import seat
 from fec.transaction_reader import read_transactions
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 CANDIDATES_PIN = REPO_ROOT / FILES["cn"].pinned_path(2026)
 COMMITTEES_PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 PAS2_PIN = REPO_ROOT / FILES["pas2"].pinned_path(2026)

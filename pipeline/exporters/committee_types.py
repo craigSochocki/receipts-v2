@@ -19,7 +19,7 @@ from fec.committee_reader import read_committees
 from fec.files import FILES
 from fec.labels import label
 
-REPO_ROOT = Path(__file__).parent.parent
+REPO_ROOT = Path(__file__).parents[2]
 PIN = REPO_ROOT / FILES["cm"].pinned_path(2026)
 OUT = REPO_ROOT / "docs" / "committee_types.json"
 

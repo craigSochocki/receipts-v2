@@ -9,8 +9,9 @@ are in [VISION.md](VISION.md).
 pipeline reads pinned FEC files and exports JSON to `docs/`, and
 the Astro site builds from that JSON (see [README.md](README.md)).
 The pieces below get built one layer at a time, in the order
-VISION.md sets. Moving the repo into `site/`, `pipeline/`,
-`rules/` and `worker/` is a later step of its own.
+VISION.md sets. The Python code now lives in `pipeline/` beside
+`site/`; `rules/` and `worker/` arrive with their first real
+files.
 
 ## Priorities
 
