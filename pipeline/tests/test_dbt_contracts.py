@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+from dbt_runner import FIXTURES, build, copy_project
 from yaml import safe_load
 
 from model.dbt_contracts import contracts_yaml
@@ -40,3 +42,12 @@ def test_annotated_fields_add_their_tests():
     assert source_id["data_tests"] == ["not_null", "unique"]
     assert model["description"].startswith("One row per filed contribution")
 
+
+@pytest.mark.dbt
+def test_a_column_that_drifts_from_its_class_blocks_the_build(tmp_path):
+    project = copy_project(tmp_path)
+    model = project / "models" / "published" / "house_committees.sql"
+    model.write_text(model.read_text().replace("linkages.designation\n", "linkages.designation as code\n"))
+    result = build(FIXTURES, tmp_path, project=project)
+    assert result.returncode != 0
+    assert "This model has an enforced contract that failed" in result.stdout
