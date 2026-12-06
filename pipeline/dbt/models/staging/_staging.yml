@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_fec__candidates
+    description: FEC candidate master (cn), one row per candidate.
+    columns:
+      - name: candidate_id
+        data_tests: [not_null, unique]
+  - name: stg_fec__committees
+    description: FEC committee master (cm), one row per committee.
+    columns:
+      - name: committee_id
+        data_tests: [not_null, unique]
+  - name: stg_fec__linkages
+    description: FEC candidate-committee linkages (ccl).
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: committee_id
+        data_tests: [not_null]
+  - name: stg_fec__individual_contributions
+    description: Itemized contributions from individuals (indiv), every row as filed.
+    columns:
+      - name: committee_id
+        data_tests: [not_null]
+      - name: source_id
+        description: FEC SUB_ID.
+        data_tests: [not_null]
+  - name: stg_fec__committee_contributions
+    description: Contributions from committees to candidates (pas2), every row as filed.
+    columns:
+      - name: committee_id
+        data_tests: [not_null]
+      - name: source_id
+        description: FEC SUB_ID.
+        data_tests: [not_null]
+  - name: stg_fec__committee_summaries
+    description: FEC committee summary, one row per committee with its latest totals.
+    columns:
+      - name: committee_id
+        data_tests: [not_null, unique]
+  - name: stg_fec__candidate_summaries
+    description: FEC candidate summary (webl), principal committee totals per candidate.
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
