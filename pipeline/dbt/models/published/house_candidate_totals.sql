@@ -1,11 +1,19 @@
 -- Totals stay null, not 0, for a candidate with nothing filed yet, so the site can show dashes.
--- rows_behind_summary marks a candidate whose filed rows add up to less than FEC's summary, so the
--- site can say some gifts are not in FEC's bulk file yet.
+-- fec_summary_status compares FEC's raw gift rows with FEC's own summary, committee by committee, and never blocks:
+--   filings_disagree  the rows add up to more than the summary (e.g. a gift over the limit filed at full value)
+--   summary_missing   there are rows but FEC has no summary for the committee yet
+--   behind            the rows add up to less, because the bulk file runs behind the summary
+--   matches           every committee's rows equal its summary
 with individual as (
     select
         candidate_id,
         cast(sum(coalesce(itemized_from_rows_cents, itemized_from_summary_cents)) as bigint) as individual_itemized_cents,
-        coalesce(bool_or(gap_cents < 0), false) as rows_behind_summary,
+        case
+            when bool_or(itemized_from_rows_cents is not null and not has_summary) then 'summary_missing'
+            when bool_or(gap_cents > 0) then 'filings_disagree'
+            when bool_or(gap_cents < 0) then 'behind'
+            else 'matches'
+        end as fec_summary_status,
         max(coverage_end_date) as as_of
     from {{ ref('member_total_gap') }}
     group by candidate_id
@@ -21,7 +29,7 @@ committee as (
 select
     individual.candidate_id,
     individual.individual_itemized_cents,
-    individual.rows_behind_summary,
+    individual.fec_summary_status,
     committee.committee_contributions_cents,
     individual.as_of
 from individual

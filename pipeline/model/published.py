@@ -53,12 +53,13 @@ class HouseContribution:
 class HouseCandidateTotals:
     """Each House candidate's itemized money; null, not 0, when nothing is filed yet.
 
-    rows_behind_summary is true when the filed rows add up to less than FEC's summary.
+    fec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:
+    matches, behind, filings_disagree or summary_missing.
     """
 
     candidate_id: str
     individual_itemized_cents: int | None
-    rows_behind_summary: bool
+    fec_summary_status: str
     committee_contributions_cents: int | None
     as_of: date | None
 
