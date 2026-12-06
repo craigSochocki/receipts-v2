@@ -13,6 +13,8 @@ concurrency: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: pipeline
     steps:
       - uses: actions/checkout@v4
       - name: Set the bot's git identity
