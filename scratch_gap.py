@@ -26,60 +26,64 @@ where CMTE_ID in (select committee_id from f)
 """)
 con.sql("create table g as select * from r where tt in ('15', '15E') and not is_memo")
 
-print("== A. filings per committee: each report and how many filings of it the gift rows come from")
+
+import json
+import time
+import urllib.request
+
+def reports(committee_id):
+    url = (f"https://api.open.fec.gov/v1/committee/{committee_id}/reports/"
+           f"?cycle=2026&per_page=100&sort=coverage_end_date&api_key=DEMO_KEY")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return json.load(response)["results"]
+        except Exception as error:
+            print("api error", committee_id, error)
+            time.sleep(5)
+    return []
+
+rows = []
+for (committee_id,) in con.sql("select committee_id from f order by gap_cents desc").fetchall():
+    for rep in reports(committee_id):
+        rows.append((
+            committee_id, rep.get("report_type"), rep.get("report_year"), int(rep.get("file_number") or 0),
+            rep.get("amendment_indicator"), bool(rep.get("most_recent")), bool(rep.get("is_amended")),
+            rep.get("coverage_start_date", "")[:10], rep.get("coverage_end_date", "")[:10],
+            round((rep.get("individual_itemized_contributions_period") or 0) * 100),
+            round((rep.get("individual_itemized_contributions_ytd") or 0) * 100),
+            round((rep.get("individual_unitemized_contributions_period") or 0) * 100),
+        ))
+    time.sleep(2)
+con.sql("""create table api (committee_id varchar, rpt varchar, yr int, file_num bigint, amnd varchar,
+    most_recent boolean, is_amended boolean, cs varchar, ce varchar, item_period bigint, item_ytd bigint, unitem_period bigint)""")
+con.executemany("insert into api values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+print("api reports fetched:", len(rows))
+
+print("== H. every report FEC lists, with the rows we hold for that filing")
 con.sql("""
-select committee_id, rpt, file_num, any_value(amnd) amnd, count(*) n, sum(cents) / 100 dollars, min(dt) first_dt, max(dt) last_dt
-from g group by all order by committee_id, rpt, file_num
+with by_file as (select committee_id, file_num, sum(cents) cents, count(*) n from g group by all)
+select api.committee_id, api.rpt, api.cs, api.ce, api.file_num, api.amnd, api.most_recent, api.is_amended,
+    api.item_period / 100 report_itemized, by_file.cents / 100 rows_for_this_filing,
+    (coalesce(by_file.cents, 0) - api.item_period) / 100 rows_minus_report, api.unitem_period / 100 report_unitemized
+from api left join by_file using (committee_id, file_num)
+order by api.committee_id, api.ce, api.file_num
 """).show(**SHOW)
 
-print("== B. same report type and year in more than one filing (older filings' dollars)")
+print("== I. row filings FEC does not list as most recent")
 con.sql("""
-with per as (
-    select committee_id, rpt, year(max(dt)) yr, file_num, sum(cents) cents
-    from g group by committee_id, rpt, file_num
-),
-ranked as (select *, rank() over (partition by committee_id, rpt order by file_num desc) k from per)
-select committee_id, rpt, count(*) filings, sum(case when k > 1 then cents end) / 100 older_filings_dollars
-from ranked group by all having count(*) > 1 order by committee_id
+with by_file as (select committee_id, file_num, any_value(rpt) rpt, sum(cents) cents, count(*) n from g group by all)
+select by_file.*, api.most_recent, api.is_amended, api.amnd
+from by_file left join api using (committee_id, file_num)
+where api.file_num is null or not api.most_recent
+order by committee_id
 """).show(**SHOW)
 
-print("== C. exact duplicate gifts: same name, date and amount on more than one row")
+print("== J. per committee: rows vs the sum of the most recent reports' itemized figures vs the summary")
 con.sql("""
-with d as (
-    select committee_id, name, dt, cents, count(*) n, count(distinct file_num) files, count(distinct rpt) rpts,
-        string_agg(distinct rpt || '/' || amnd || '/' || file_num, ' ') where_filed
-    from g group by committee_id, name, dt, cents having count(*) > 1
-)
-select committee_id, count(*) gifts, sum((n - 1) * cents) / 100 extra_dollars,
-    sum(case when files > 1 then (n - 1) * cents end) / 100 extra_across_filings,
-    any_value(where_filed) example
-from d group by committee_id order by extra_dollars desc
-""").show(**SHOW)
-
-print("== D. memo rows carrying money, by memo text (could be counted elsewhere)")
-con.sql("""
-select committee_id, tt, left(memo_text, 60) memo_text, count(*) n, sum(cents) / 100 dollars
-from r where is_memo group by all order by committee_id, dollars desc
-""").show(**SHOW)
-
-print("== E. non-memo gift rows with memo text (possible earmark or reattribution notes)")
-con.sql("""
-select committee_id, tt, left(memo_text, 60) memo_text, count(*) n, sum(cents) / 100 dollars
-from g where coalesce(memo_text, '') != '' group by all order by committee_id, dollars desc
-""").show(**SHOW)
-
-print("== F. non-memo gift rows whose donor is an organization or carries an other_id (conduit or committee)")
-con.sql("""
-select committee_id, tt, other_id, count(*) n, sum(cents) / 100 dollars
-from g where coalesce(other_id, '') != '' group by all order by committee_id, dollars desc
-""").show(**SHOW)
-
-print("== G. gap vs summary detail")
-con.sql(f"""
-with s as (
-    select distinct CMTE_ID committee_id, CVG_START_DT, CVG_END_DT, INDV_ITEM_CONTB, INDV_UNITEM_CONTB, INDV_REF,
-        TTL_RECEIPTS, OTHER_RECEIPTS, TRANF_FROM_OTHER_AUTH_CMTE
-    from read_csv('{RAW}/committee_summary/committee_summary_2026.csv', header=true, all_varchar=true)
-)
-select f.committee_id, f.gap_cents / 100 gap, s.* exclude (committee_id) from f join s using (committee_id) order by gap desc
+with mr as (select committee_id, sum(item_period) item from api where most_recent group by all)
+select f.committee_id, f.itemized_from_rows_cents / 100 rows_total, mr.item / 100 sum_of_reports,
+    f.itemized_from_summary_cents / 100 summary, (f.itemized_from_rows_cents - mr.item) / 100 rows_minus_reports,
+    (mr.item - f.itemized_from_summary_cents) / 100 reports_minus_summary
+from f left join mr using (committee_id) order by f.gap_cents desc
 """).show(**SHOW)
