@@ -12,6 +12,9 @@ target-path: "{{ env_var('RECEIPTS_DBT_TARGET', 'target') }}"
 vars:
   cycle: 2026
 
+flags:
+  send_anonymous_usage_stats: false
+
 models:
   receipts:
     staging:
