@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_house_linkages
+    description: House P and A linkages this cycle, each with the candidate ID that owns the committee.
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: committee_id
+        data_tests: [not_null]
+      - name: owner_candidate_id
+        data_tests: [not_null]

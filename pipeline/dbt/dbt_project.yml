@@ -19,6 +19,8 @@ models:
   receipts:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: view
     published:
       +materialized: external
     audit:

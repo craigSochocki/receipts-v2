@@ -4,7 +4,7 @@ version: 2
 
 models:
   - name: house_committees
-    description: "Each House candidate's principal (P) and authorized (A) committees."
+    description: "Each House committee, principal (P) or authorized (A), under the candidate ID that owns it."
     config:
       contract:
         enforced: true
@@ -14,9 +14,12 @@ models:
         data_tests: [not_null]
       - name: committee_id
         data_type: varchar
-        data_tests: [not_null]
+        data_tests: [not_null, unique]
       - name: designation
         data_type: varchar
+        data_tests: [not_null]
+      - name: has_other_candidate_ids
+        data_type: boolean
         data_tests: [not_null]
   - name: house_contributions
     description: "One row per filed contribution to a House candidate, from individuals and committees."

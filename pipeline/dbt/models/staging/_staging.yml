@@ -35,7 +35,7 @@ models:
         description: FEC SUB_ID.
         data_tests: [not_null]
   - name: stg_fec__committee_summaries
-    description: FEC committee summary, one row per committee with its latest totals.
+    description: FEC committee summary, one row per committee with its cycle-to-date totals.
     columns:
       - name: committee_id
         data_tests: [not_null, unique]

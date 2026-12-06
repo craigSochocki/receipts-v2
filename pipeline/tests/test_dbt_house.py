@@ -5,13 +5,23 @@ pytestmark = pytest.mark.dbt
 
 
 def test_house_committees_are_principal_and_authorized_only(built):
-    rows = set(query(built, "select candidate_id, committee_id, designation from house_committees"))
+    rows = set(query(built, "select candidate_id, committee_id, designation, has_other_candidate_ids from house_committees"))
     assert rows == {
-        ("H6XX01001", "C90000001", "P"),
-        ("H6XX01001", "C90000002", "A"),
-        ("H6XX02002", "C90000003", "P"),
-        ("H6XX03003", "C90000004", "P"),
+        ("H6XX01001", "C90000001", "P", False),
+        ("H6XX01001", "C90000002", "A", False),
+        ("H6XX02002", "C90000003", "P", False),
+        ("H6XX03003", "C90000004", "P", False),
+        ("H6XX04004", "C90000006", "P", True),
     }
+
+
+def test_a_committee_under_several_candidate_ids_counts_once_under_fecs_owner(built):
+    rows = query(
+        built,
+        "select candidate_id, donor_kind, amount_cents from house_contributions"
+        " where committee_id = 'C90000006' order by donor_kind",
+    )
+    assert rows == [("H6XX04004", "committee", 150000), ("H6XX04004", "individual", 40000)]
 
 
 def test_joint_and_senate_committees_are_out(built):
@@ -40,12 +50,13 @@ def test_committee_rows_name_the_giving_committee(built):
         ("C00797670", "C90000001", "H6XX01001", 500000, "PLACEHOLDER TRACKED PAC"),
         ("C90000101", "C90000001", "H6XX01001", 100000, "PLACEHOLDER CORPORATION PAC"),
         ("C90000101", "C90000004", "H6XX03003", 200000, "PLACEHOLDER CORPORATION PAC"),
+        ("C90000101", "C90000006", "H6XX04004", 150000, "PLACEHOLDER CORPORATION PAC"),
     }
 
 
 def test_every_row_keeps_its_source(built):
     rows = query(built, "select source_file, count(*) from house_contributions group by 1 order by 1")
-    assert rows == [("indiv", 4), ("pas2", 3)]
+    assert rows == [("indiv", 5), ("pas2", 4)]
 
 
 def test_published_tables_are_written_as_parquet(built):

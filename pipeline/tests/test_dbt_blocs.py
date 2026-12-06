@@ -30,6 +30,7 @@ def test_bloc_money_per_candidate(built):
         ("H6XX01001", "aipac", 500000, 1),
         ("H6XX01001", "corporate_pac", 100000, 1),
         ("H6XX03003", "corporate_pac", 200000, 1),
+        ("H6XX04004", "corporate_pac", 150000, 1),
     }
 
 

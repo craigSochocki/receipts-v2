@@ -1,11 +1,10 @@
--- A member's committees are the ones the linkage file ties to them as principal (P) or authorized (A).
+-- One row per House committee, under the candidate ID that owns it (see int_house_linkages).
 -- Joint fundraising committees (J) are left out: their money is shared among candidates.
-select distinct
-    linkages.candidate_id,
-    linkages.committee_id,
-    linkages.designation
-from {{ ref('stg_fec__linkages') }} as linkages
-inner join {{ ref('stg_fec__candidates') }} as candidates using (candidate_id)
-where candidates.office = 'H'
-    and linkages.candidate_election_year = {{ var('cycle') }}
-    and linkages.designation in ('P', 'A')
+-- A committee linked as both P and A is listed as P.
+select
+    owner_candidate_id as candidate_id,
+    committee_id,
+    max(designation) as designation,
+    max(linked_candidate_count) > 1 as has_other_candidate_ids
+from {{ ref('int_house_linkages') }}
+group by owner_candidate_id, committee_id
