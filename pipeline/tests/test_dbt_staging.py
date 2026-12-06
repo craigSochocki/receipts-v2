@@ -38,7 +38,7 @@ def test_committee_summary_reads_fec_header(built):
         " from stg_fec__committee_summaries where committee_id = 'C90000001'",
     )
     [(committee_id, cents, end_date)] = rows
-    assert (committee_id, cents, str(end_date)) == ("C90000001", 240050, "2026-03-31")
+    assert (committee_id, cents, str(end_date)) == ("C90000001", 250050, "2026-03-31")
 
 
 def test_a_summary_repeated_per_candidate_id_is_one_row(built):

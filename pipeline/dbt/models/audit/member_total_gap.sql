@@ -1,9 +1,10 @@
--- Per House committee: itemized individual money summed from the filed rows against FEC's own summary figure.
--- Memo rows are left out of the sum; refunds (negative rows) count as filed.
+-- Per House committee: itemized individual gifts summed from the filed rows against FEC's own summary figure.
+-- FEC's itemized line counts only gift types 15 and 15E: refunds (22Y) and the candidate's own money (15C)
+-- sit in other summary columns. Memo rows only detail gifts already counted.
 with itemized_rows as (
     select committee_id, cast(sum(amount_cents) as bigint) as itemized_from_rows_cents
     from {{ ref('stg_fec__individual_contributions') }}
-    where not is_memo
+    where transaction_type in ('15', '15E') and not is_memo
     group by committee_id
 )
 

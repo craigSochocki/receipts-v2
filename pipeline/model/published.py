@@ -51,10 +51,15 @@ class HouseContribution:
 
 @dataclass(frozen=True)
 class HouseCandidateTotals:
-    """Each House candidate's itemized money; null, not 0, when nothing is filed yet."""
+    """Each House candidate's itemized money; null, not 0, when nothing is filed yet.
+
+    fec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:
+    matches, behind, filings_disagree or summary_missing.
+    """
 
     candidate_id: str
     individual_itemized_cents: int | None
+    fec_summary_status: str
     committee_contributions_cents: int | None
     as_of: date | None
 

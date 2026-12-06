@@ -2,16 +2,27 @@ import csv
 from pathlib import Path
 
 import pytest
-from dbt_runner import build, copy_fixtures, query
+from dbt_runner import FIXTURES, build, copy_fixtures, copy_project, query
 
 pytestmark = pytest.mark.dbt
 
 
-def test_refund_counts_and_memo_does_not(built):
+def test_refunds_and_memos_stay_out_of_the_itemized_total(built):
     [(cents,)] = query(
         built, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
     )
-    assert cents == 250050 - 10000 + 30000
+    assert cents == 250050 + 30000
+
+
+def test_candidate_money_stays_out_of_the_itemized_total(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    append_individual_row(raw, transaction_type="15C", amount="5000", source_id="4000000000000000099")
+    result = build(raw, tmp_path)
+    assert result.returncode == 0, result.stdout
+    [(cents,)] = query(
+        tmp_path, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
+    )
+    assert cents == 250050 + 30000
 
 
 def test_no_money_is_null_not_zero(built):
@@ -37,20 +48,71 @@ def test_the_gap_audit_is_zero_on_clean_filings(built):
     assert query(built, "select count(*) from member_total_gap where gap_cents != 0") == [(0,)]
 
 
-def test_total_mismatch_blocks_the_build(tmp_path):
+def test_clean_filings_match_fec(built):
+    rows = set(query(built, "select candidate_id, fec_summary_status from house_candidate_totals"))
+    assert {status for _, status in rows} == {"matches"}
+
+
+def test_rows_above_the_summary_publish_marked_as_disagreeing(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    set_summary_itemized(raw, "C90000001", "1000.00")
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "filings_disagree"
+
+
+def test_rows_below_the_summary_publish_marked_as_behind(tmp_path):
     raw = copy_fixtures(tmp_path)
     set_summary_itemized(raw, "C90000001", "9999.00")
-    result = build(raw, tmp_path)
-    assert result.returncode != 0
-    assert "FAIL 1 assert_member_totals_match_fec" in result.stdout
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "behind"
 
 
-def test_rows_without_a_summary_block_the_build(tmp_path):
+def test_rows_without_a_summary_publish_marked_as_missing(tmp_path):
     raw = copy_fixtures(tmp_path)
     drop_summary_row(raw, "C90000002")
-    result = build(raw, tmp_path)
+    assert status_after_build(raw, tmp_path, "H6XX01001") == "summary_missing"
+
+
+def test_a_double_counted_gift_blocks_the_build(tmp_path):
+    project = copy_project(tmp_path)
+    model = project / "models" / "published" / "house_contributions.sql"
+    sql = model.read_text()
+    assert "select * from individual_rows\nunion all\n" in sql
+    model.write_text(sql.replace(
+        "select * from individual_rows\nunion all\n",
+        "select * from individual_rows\nunion all\nselect * from individual_rows where amount_cents = 30000\nunion all\n",
+    ))
+    result = build(FIXTURES, tmp_path, project=project)
     assert result.returncode != 0
-    assert "FAIL 1 assert_member_totals_match_fec" in result.stdout
+    assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
+
+
+def test_a_dropped_gift_blocks_the_build(tmp_path):
+    project = copy_project(tmp_path)
+    model = project / "models" / "published" / "house_contributions.sql"
+    sql = model.read_text()
+    assert "select * from individual_rows\n" in sql
+    model.write_text(sql.replace(
+        "select * from individual_rows\n", "select * from individual_rows where amount_cents != 30000\n"
+    ))
+    result = build(FIXTURES, tmp_path, project=project)
+    assert result.returncode != 0
+    assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
+
+
+def status_after_build(raw: Path, work_dir: Path, candidate_id: str) -> str:
+    result = build(raw, work_dir)
+    assert result.returncode == 0, result.stdout
+    [(status,)] = query(
+        work_dir, f"select fec_summary_status from house_candidate_totals where candidate_id = '{candidate_id}'"
+    )
+    return status
+
+
+def append_individual_row(raw: Path, transaction_type: str, amount: str, source_id: str) -> None:
+    indiv = raw / "2026" / "indiv" / "itcont.txt"
+    fields = indiv.read_text().splitlines()[0].split("|")
+    fields[5], fields[14], fields[20] = transaction_type, amount, source_id
+    with indiv.open("a") as file:
+        file.write("|".join(fields) + "\n")
 
 
 def summary_path(raw: Path) -> Path:

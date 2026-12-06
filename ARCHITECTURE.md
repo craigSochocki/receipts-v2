@@ -86,13 +86,21 @@ roll-call votes into the member and bill files.
 
 ### Checks that block a publish
 
-- Each member's total equals the FEC committee total. For now
-  this compares, committee by committee, the itemized individual
-  money summed from the filed rows (memo rows out, refunds in)
-  with FEC's committee summary, exactly. Whether it stays exact
-  is decided once the first run on real filings shows the gaps.
+- Our published gifts match FEC's raw file. Committee by
+  committee, the individual gifts we publish have the same row
+  count and dollars as FEC's bulk file. Any gap is our own bug, a
+  dropped row or a double count.
 - Every source ID is unique and not null.
 - No donor sits in two blocs unless a rule says so.
+
+### Marks that never block
+
+- FEC's raw file against FEC's summary. Committee by committee,
+  the itemized gifts (types 15 and 15E, memo rows out) are
+  compared with FEC's committee summary, and each member is
+  marked: matches, behind (the bulk file runs behind the
+  summary), filings disagree (the rows add up to more, such as a
+  gift over the limit filed at full value), or summary missing.
 
 ## Data model
 
