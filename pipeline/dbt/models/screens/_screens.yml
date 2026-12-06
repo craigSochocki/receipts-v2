@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: member_screens
+    description: "One JSON file per House candidate, shaped like model.screens.MemberScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
