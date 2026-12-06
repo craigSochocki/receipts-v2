@@ -81,7 +81,10 @@ JSON named by its SHA-256, and plans a dated snapshot: the files
 and index shards the last snapshot lacked, and a root that names
 them. It writes a snapshot create-once (files and shards first,
 then the root, then latest.json), to the R2 bucket or to a local
-folder for dry runs. The bloc rules and
+folder for dry runs. python3 -m publish raw stores each FEC
+download once by checksum plus the night's manifest, archive
+stores the published Parquet under the snapshot's ID, and screens
+publishes the screen files. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the

@@ -115,7 +115,7 @@ def test_reusing_a_snapshot_id_is_refused(tmp_path):
     assert store.get("snapshots/2026-12-07.json") == sample_plan().root
 
 
-R2_VARIABLES = ("CLOUDFLARE_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+R2_VARIABLES = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 
 
 @pytest.mark.r2

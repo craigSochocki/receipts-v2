@@ -4,12 +4,14 @@ Everything is written create-once except latest.json. Nothing here deletes.
 """
 
 import json
+import shutil
 from pathlib import Path
 from typing import Protocol
 
 import boto3
 from botocore.exceptions import ClientError
 
+from publish.canonical import file_digest
 from publish.snapshot import SnapshotPlan
 
 JSON = "application/json"
@@ -24,9 +26,18 @@ class UploadFailed(RuntimeError):
     pass
 
 
+class ObjectDiffers(RuntimeError):
+    pass
+
+
 class ObjectStore(Protocol):
     def put_once(self, key: str, data: bytes, content_type: str) -> bool:
         """Write the key unless it exists. False when it already did."""
+        ...
+
+    def put_file_once(self, key: str, path: Path, sha256: str, content_type: str) -> bool:
+        """Stream a file from disk to the key unless it exists. False when it already did;
+        raises ObjectDiffers when the existing object has another SHA-256."""
         ...
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
@@ -56,6 +67,16 @@ class LocalStore:
                 file.write(data)
         except FileExistsError:
             return False
+        return True
+
+    def put_file_once(self, key: str, path: Path, sha256: str, content_type: str) -> bool:
+        target = self.path(key)
+        if target.exists():
+            if file_digest(target) != sha256:
+                raise ObjectDiffers(f"{key} already exists with other content")
+            return False
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
         return True
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
@@ -97,6 +118,23 @@ class R2Store:
             if error.response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 412:
                 return False
             raise
+        return True
+
+    def put_file_once(self, key: str, path: Path, sha256: str, content_type: str) -> bool:
+        # Large files go up in parts, which a conditional put can't guard, so this checks
+        # first. One nightly run at a time writes the bucket, and the key's content is
+        # recorded as metadata so a different file under the same key is caught.
+        try:
+            existing = self.client.head_object(Bucket=self.bucket, Key=key)
+        except ClientError as error:
+            if error.response.get("ResponseMetadata", {}).get("HTTPStatusCode") != 404:
+                raise
+        else:
+            if existing.get("Metadata", {}).get("sha256") != sha256:
+                raise ObjectDiffers(f"{key} already exists with other content")
+            return False
+        extra = {"ContentType": content_type, "Metadata": {"sha256": sha256}}
+        self.client.upload_file(str(path), self.bucket, key, ExtraArgs=extra)
         return True
 
     def put(self, key: str, data: bytes, content_type: str) -> None:

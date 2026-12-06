@@ -27,6 +27,11 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def file_digest(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
 def read_screens(out_dir: Path) -> list[ScreenFile]:
     """Every screen file dbt built, checked against its class and rewritten canonically."""
     files: dict[str, ScreenFile] = {}
