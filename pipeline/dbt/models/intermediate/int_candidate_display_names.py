@@ -5,14 +5,10 @@ live in one place. dbt enforces contracts on SQL models only, so house_candidate
 publishes this.
 """
 
-from duckdb.sqltypes import VARCHAR
-
 from fec.candidate import Candidate, CandidateId, Office, Party, State
 
 
-def display_name(
-    candidate_id: str, name: str, party: str, state: str, office: str, district: str, year: str
-) -> str:
+def display_name(candidate_id, name, party, state, office, district, year) -> str:
     candidate = Candidate(
         id=CandidateId(candidate_id),
         name=name,
@@ -26,17 +22,17 @@ def display_name(
 
 
 def model(dbt, session):
+    # Rows go through plain Python: DuckDB's Python functions need numpy, which isn't installed.
     dbt.config(materialized="table")
-    session.create_function("display_name", display_name, [VARCHAR] * 7, VARCHAR)
-    return (
+    candidates = (
         dbt.ref("stg_fec__candidates")
         .filter("office = 'H'")
-        .project(
-            """
-        candidate_id,
-        display_name(
-            candidate_id, name, party, office_state, office, district, cast(election_year as varchar)
-        ) as display_name
-        """
-        )
+        .project("candidate_id, name, party, office_state, office, district, election_year")
     )
+    names = [(row[0], display_name(*row)) for row in candidates.fetchall()]
+    session.execute(
+        "create or replace temp table candidate_display_names (candidate_id varchar, display_name varchar)"
+    )
+    if names:
+        session.executemany("insert into candidate_display_names values (?, ?)", names)
+    return session.table("candidate_display_names")
