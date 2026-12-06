@@ -1,7 +1,8 @@
 import json
+from pathlib import Path
 
 import pytest
-from dbt_runner import FIXTURES, query
+from dbt_runner import FIXTURES, build, copy_project, copy_rules, query
 
 from fec.committee_reader import read_committees
 
@@ -37,3 +38,29 @@ def test_every_bloc_rule_feeds_donor_blocs(built):
     tagged = {key for key, node in manifest["nodes"].items() if "bloc_rule" in node["tags"]}
     used = set(manifest["nodes"]["model.receipts.donor_blocs"]["depends_on"]["nodes"])
     assert tagged and tagged == used
+
+
+def test_unruled_overlap_blocks_the_build(tmp_path):
+    rules = copy_rules(tmp_path)
+    add_named_committee(rules, "aipac", "C90000101")
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    assert result.returncode != 0
+    assert "FAIL 1 assert_no_unruled_bloc_overlap" in result.stdout
+
+
+def test_a_listed_overlap_passes(tmp_path):
+    rules = copy_rules(tmp_path)
+    add_named_committee(rules, "aipac", "C90000101")
+    allow_overlap(rules, "aipac", "corporate_pac", reason="fixture")
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    assert result.returncode == 0, result.stdout
+
+
+def add_named_committee(rules: Path, key: str, committee_id: str) -> None:
+    with (rules / "seeds" / "named_committees.csv").open("a") as file:
+        file.write(f"{key},{committee_id},PLACEHOLDER\n")
+
+
+def allow_overlap(rules: Path, bloc_a: str, bloc_b: str, reason: str) -> None:
+    with (rules / "seeds" / "bloc_overlaps_allowed.csv").open("a") as file:
+        file.write(f"{bloc_a},{bloc_b},{reason},PLACEHOLDER,2026-12-06\n")
