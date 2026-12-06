@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
+  push:
+    branches: [claude/diagnose-summary-duplicates]
 
 concurrency: pipeline
 
@@ -22,4 +24,4 @@ jobs:
       - name: Fetch
         run: python3 -m fec.fetch_raw 2026 committee_summary
       - name: Show summary duplicates
-        run: pip install pandas && python3 scratch/summary_duplicates.py pipeline/.raw/2026/committee_summary/committee_summary_2026.csv
+        run: python3 scratch/summary_duplicates.py pipeline/.raw/2026/committee_summary/committee_summary_2026.csv
