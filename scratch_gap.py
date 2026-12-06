@@ -37,17 +37,20 @@ def cents(value):
 def reports(committee_id):
     url = (f"https://api.open.fec.gov/v1/committee/{committee_id}/reports/"
            f"?cycle=2026&per_page=100&sort=coverage_end_date&api_key=DEMO_KEY")
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             with urllib.request.urlopen(url, timeout=60) as response:
                 return json.load(response)["results"]
         except Exception as error:
             print("api error", committee_id, error)
-            time.sleep(5)
+            time.sleep(20)
     return []
 
 rows = []
+DONE = {"C00917062","C00917617","C00914143","C00932830","C00846089","C00945931","C00903062","C00912212","C00915991","C00923441"}
 for (committee_id,) in con.sql("select committee_id from f order by gap_cents desc").fetchall():
+    if committee_id in DONE:
+        continue
     for rep in reports(committee_id):
         rows.append((
             committee_id, rep.get("report_type"), rep.get("report_year"), int(rep.get("file_number") or 0),
@@ -57,7 +60,7 @@ for (committee_id,) in con.sql("select committee_id from f order by gap_cents de
             cents(rep.get("individual_itemized_contributions_ytd")),
             cents(rep.get("individual_unitemized_contributions_period")),
         ))
-    time.sleep(2)
+    time.sleep(4)
 con.sql("""create table api (committee_id varchar, rpt varchar, yr int, file_num bigint, amnd varchar,
     most_recent boolean, is_amended boolean, cs varchar, ce varchar, item_period bigint, item_ytd bigint, unitem_period bigint)""")
 con.executemany("insert into api values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
@@ -73,20 +76,18 @@ from api left join by_file using (committee_id, file_num)
 order by api.committee_id, api.ce, api.file_num
 """).show(**SHOW)
 
-print("== I. row filings FEC does not list as most recent")
+print("== K. rows behind three mismatched reports")
 con.sql("""
-with by_file as (select committee_id, file_num, any_value(rpt) rpt, sum(cents) cents, count(*) n from g group by all)
-select by_file.*, api.most_recent, api.is_amended, api.amnd
-from by_file left join api using (committee_id, file_num)
-where api.file_num is null or not api.most_recent
-order by committee_id
+select committee_id, rpt, file_num, pgi, tt, name, dt, cents / 100 dollars, left(coalesce(memo_text, ''), 50) memo_text
+from r where not is_memo and tt in ('15', '15E') and (
+    (committee_id = 'C00914143' and file_num = 1995606)
+    or (committee_id = 'C00846089' and file_num = 1966358)
+    or (committee_id = 'C00912212' and file_num in (1984891, 1994744)))
+order by committee_id, file_num, dt
 """).show(**SHOW)
-
-print("== J. per committee: rows vs the sum of the most recent reports' itemized figures vs the summary")
+print("== L. C00945931 Q2 and C00932830 Q1: rows by election and size")
 con.sql("""
-with mr as (select committee_id, sum(item_period) item from api where most_recent group by all)
-select f.committee_id, f.itemized_from_rows_cents / 100 rows_total, mr.item / 100 sum_of_reports,
-    f.itemized_from_summary_cents / 100 summary, (f.itemized_from_rows_cents - mr.item) / 100 rows_minus_reports,
-    (mr.item - f.itemized_from_summary_cents) / 100 reports_minus_summary
-from f left join mr using (committee_id) order by f.gap_cents desc
+select committee_id, file_num, pgi, cents / 100 dollars, count(*) n
+from g where (committee_id = 'C00945931' and file_num = 1997543) or (committee_id = 'C00932830' and file_num = 1987428)
+group by all having cents >= 300000 order by 1, 2, 3, 4
 """).show(**SHOW)
