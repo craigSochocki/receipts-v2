@@ -27,7 +27,7 @@ names = ", ".join(f"'{c}'" for c in INDIV_COLUMNS)
 con.sql(f"""
 create table r as
 select CMTE_ID committee_id, TRANSACTION_TP tt, ENTITY_TP et, RPT_TP rpt, AMNDT_IND amnd, FILE_NUM file_num,
-    coalesce(MEMO_CD = 'X', false) is_memo, SUB_ID sub_id, TRAN_ID tran_id,
+    coalesce(MEMO_CD = 'X', false) is_memo, SUB_ID sub_id, TRAN_ID tran_id, NAME name,
     cast(strptime(nullif(TRANSACTION_DT, ''), '%m%d%Y') as date) dt,
     cast(cast(nullif(TRANSACTION_AMT, '') as decimal(14, 2)) * 100 as bigint) cents
 from read_csv('{RAW}/indiv/itcont.txt', delim='|', header=false, quote='', escape='', all_varchar=true, names=[{names}])
@@ -52,4 +52,30 @@ con.sql(f"""
 select distinct CMTE_ID, CVG_START_DT, CVG_END_DT, INDV_ITEM_CONTB, INDV_UNITEM_CONTB, INDV_CONTB, INDV_REF
 from read_csv('{RAW}/committee_summary/committee_summary_2026.csv', header=true, all_varchar=true)
 where CMTE_ID in (select committee_id from f) order by 1
+""").show(**SHOW)
+
+print("== per failing committee: what could explain the overcount")
+con.sql(f"""
+with g as (select * from r where tt in ('15', '15E') and not is_memo),
+s as (
+    select distinct CMTE_ID committee_id, strptime(CVG_START_DT, '%Y%m%d')::date cs, strptime(CVG_END_DT, '%Y%m%d')::date ce
+    from read_csv('{RAW}/committee_summary/committee_summary_2026.csv', header=true, all_varchar=true)
+    qualify rank() over (partition by CMTE_ID order by CVG_START_DT) = 1
+),
+refunded as (
+    select ref.committee_id, sum(ref.cents) / 100 refunds_to_itemized_givers
+    from r ref where ref.tt = '22Y' and not ref.is_memo
+        and exists (select 1 from g where g.committee_id = ref.committee_id and g.name = ref.name)
+    group by all
+)
+select f.committee_id, f.gap_cents / 100 gap,
+    sum(case when g.dt < s.cs then g.cents end) / 100 before_coverage,
+    sum(case when g.dt > s.ce then g.cents end) / 100 after_coverage,
+    count(case when g.dt is null then 1 end) undated,
+    count(case when g.cents = f.gap_cents then 1 end) rows_equal_gap,
+    count(case when g.cents < 0 then 1 end) negative_rows,
+    any_value(refunded.refunds_to_itemized_givers) refunds_to_itemized_givers,
+    min(g.dt) first_dt, max(g.dt) last_dt, any_value(s.cs) cs, any_value(s.ce) ce
+from f join s using (committee_id) left join g using (committee_id) left join refunded using (committee_id)
+group by f.committee_id, f.gap_cents order by gap desc
 """).show(**SHOW)
