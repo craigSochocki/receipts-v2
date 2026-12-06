@@ -19,3 +19,10 @@ for c, n in zip(cols, row):
 con.sql("select CMTE_TP, CMTE_DSGN, count(*) from d group by all order by 3 desc").show(max_width=400, max_rows=60)
 keep = [c for c in ["CMTE_ID", "CMTE_NM", "CMTE_TP", "CMTE_DSGN", "CMTE_FILING_FREQ", "CAND_ID", "CVG_START_DT", "CVG_END_DT", "TTL_RECEIPTS", "INDV_CONTB", "INDV_ITEM_CONTB", "LINK_IMAGE"] if c in [r[0] for r in con.sql("describe d").fetchall()]]
 con.sql(f"select {', '.join(keep)} from d order by CMTE_ID limit 40").show(max_width=400, max_rows=60)
+print("committees whose repeated rows carry different figures:")
+con.sql(f"""select {', '.join(keep)}, COH_COP, CAND_CNTB from d where CMTE_ID in (
+    select CMTE_ID from d group by 1 having count(distinct coalesce(TTL_RECEIPTS, '')) > 1 or count(distinct coalesce(CVG_END_DT, '')) > 1
+) order by CMTE_ID""").show(max_width=400, max_rows=60)
+print("CVG_END_DT shapes:")
+con.sql("select length(CVG_END_DT) len, count(*), min(CVG_END_DT), max(CVG_END_DT) from s group by 1").show()
+con.sql("select length(CVG_START_DT) len, count(*), min(CVG_START_DT), max(CVG_START_DT) from s group by 1").show()
