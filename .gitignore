@@ -10,3 +10,12 @@ data/fec/2026/indiv/*.txt
 data/fec/2026/indiv/by_date/
 data/fec/2026/oth/*.txt
 data/fec/2026/oppexp/*.txt
+
+# Pipeline scratch: raw downloads, the DuckDB file, Parquet out, dbt's own folders.
+pipeline/.raw/
+pipeline/.build/
+pipeline/dbt/target/
+pipeline/dbt/logs/
+pipeline/dbt/dbt_packages/
+rules/target/
+rules/logs/

@@ -1,0 +1,62 @@
+"""Runs the dbt project against a folder of raw FEC files, as the nightly job does."""
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import duckdb
+
+REPO_ROOT = Path(__file__).parents[2]
+DBT_PROJECT = REPO_ROOT / "pipeline" / "dbt"
+RULES = REPO_ROOT / "rules"
+FIXTURES = Path(__file__).parent / "fixtures" / "raw"
+
+
+def run_dbt(
+    raw_dir: Path, work_dir: Path, *args: str, rules_dir: Path | None = None
+) -> subprocess.CompletedProcess[str]:
+    project = DBT_PROJECT if rules_dir is None else project_using_rules(work_dir, rules_dir)
+    env = {
+        **os.environ,
+        "RECEIPTS_RAW_DIR": str(raw_dir),
+        "RECEIPTS_DUCKDB": str(work_dir / "receipts.duckdb"),
+        "RECEIPTS_OUT_DIR": str(work_dir / "published"),
+        "DBT_TARGET_PATH": str(work_dir / "target"),
+        "DBT_LOG_PATH": str(work_dir / "logs"),
+    }
+    (work_dir / "published").mkdir(parents=True, exist_ok=True)
+    command = ["dbt", *args, "--project-dir", str(project), "--profiles-dir", str(project)]
+    return subprocess.run(command, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
+
+
+def build(raw_dir: Path, work_dir: Path, rules_dir: Path | None = None) -> subprocess.CompletedProcess[str]:
+    deps = run_dbt(raw_dir, work_dir, "deps", rules_dir=rules_dir)
+    if deps.returncode != 0:
+        return deps
+    return run_dbt(raw_dir, work_dir, "build", rules_dir=rules_dir)
+
+
+def project_using_rules(work_dir: Path, rules_dir: Path) -> Path:
+    project = work_dir / "dbt"
+    if not project.exists():
+        shutil.copytree(DBT_PROJECT, project, ignore=shutil.ignore_patterns("dbt_packages", "target", "logs"))
+    (project / "packages.yml").write_text(f"packages:\n  - local: {rules_dir}\n")
+    return project
+
+
+def query(work_dir: Path, sql: str) -> list[tuple]:
+    with duckdb.connect(str(work_dir / "receipts.duckdb"), read_only=True) as connection:
+        return connection.execute(sql).fetchall()
+
+
+def copy_fixtures(work_dir: Path) -> Path:
+    raw = work_dir / "raw"
+    shutil.copytree(FIXTURES, raw)
+    return raw
+
+
+def copy_rules(work_dir: Path) -> Path:
+    rules = work_dir / "rules"
+    shutil.copytree(RULES, rules, ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"))
+    return rules

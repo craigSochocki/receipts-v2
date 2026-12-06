@@ -1,0 +1,22 @@
+name: receipts
+version: "1.0.0"
+config-version: 2
+profile: receipts
+
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+seed-paths: []
+target-path: "{{ env_var('RECEIPTS_DBT_TARGET', 'target') }}"
+
+vars:
+  cycle: 2026
+
+models:
+  receipts:
+    staging:
+      +materialized: view
+    published:
+      +materialized: external
+    audit:
+      +materialized: table
