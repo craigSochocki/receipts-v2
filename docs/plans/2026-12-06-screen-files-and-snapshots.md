@@ -12,26 +12,30 @@
 
 ## Open choices
 
-Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it.
+Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settled 1 to 6 and 8 to 11 on Dec 6; those are marked **Decided**. 7 is being scoped with new reach and is open; 12 to 14 are not yet answered.
 
-1. **How the site reaches R2.** Lean: a Pages Function at `site/functions/data/[[path]].ts` with an R2 binding, so the data lives on the same origin as the site and needs no domain. It counts against the free plan's 100,000 Function requests a day; static pages don't. Alternative: an R2 custom domain on a Cloudflare zone, which costs no Function requests but needs a domain Craig owns and moves path resolution into the browser. Tasks 11, 12.
-2. **Where the binding is set.** Lean: in the Pages dashboard (Settings, Bindings), so no `wrangler.toml` appears. Alternative: a `site/wrangler.toml` with `pages_build_output_dir`, which then becomes the source of truth for every Pages setting, including ones Craig has set by hand. Task 11, Craig setup.
-3. **How a snapshot is stored.** Lean: content-addressed. Each screen file is stored once at `blobs/<sha256>.json`; a snapshot is a small root file that points at index shards (one per state for members and ledgers, one per two-digit committee suffix for donors, one for the story), and each shard maps paths to hashes. An unchanged file costs nothing new. Alternative: copy every file under `snapshots/<id>/`, which is simpler but grows by the whole site every night. Tasks 7, 8.
-4. **Snapshot ID.** Lean: the UTC date of the run, `YYYY-MM-DD`; a second publish the same day becomes `YYYY-MM-DD.2`. Share links read `?snapshot=2026-12-07`. Task 7.
-5. **How long raw files stay.** Lean: forever, as the zips FEC served, each stored once by checksum under `raw/`, uploaded even when a check fails so the failing input can be inspected. Alternative: thin to monthly after 90 days. See Open risks for the cost. Task 9.
-6. **What "FILED THRU" means.** Lean: per member, the latest contribution date counted in their figures (`rows_thru`); when the member is marked "behind", the footer also shows the FEC summary's coverage date. The story's footer shows the latest `rows_thru` across members. Alternative: the FEC summary's coverage end date alone, which can be later than any gift we hold. Task 2.
-7. **Seats in the funding story before the Bioguide crosswalk.** Lean: count incumbents, `CAND_ICI = 'I'` in FEC's candidate file, by party. Vacancies and members who aren't running again make this differ from the 435 seats; the story labels it as candidates running for re-election. Task 6.
-8. **Which screen ships in step 3.** Lean: one proof screen, the member money record with its evidence ledger, at `/receipts/member?id=<candidate_id>`, unlinked and `noindex` until Craig says it can be found. Story, donor and remaining screens get files now and pages later. Task 13.
-9. **Validation library.** Lean: Pydantic `TypeAdapter` over the screen dataclasses, in the publish step only; this is the "generate or check steps only" use step 1-2 allowed. Alternative: a hand-rolled checker over `dataclasses.fields`. Task 7.
-10. **Bucket lock.** Lean: none yet. After a month of clean nightly runs, Craig adds an R2 bucket lock with indefinite retention on `blobs/`, `snapshots/`, `raw/` and `archive/`, so nothing there can be overwritten or deleted. Until then create-once writes (`If-None-Match: *`) protect them. Craig setup.
-11. **The exporters, `docs/` and the byte-identical check.** Lean: they stay. Each retires in the commit where a screen file replaces the page that reads it; none does in this plan. Global Constraints.
+1. **Decided Dec 6: how the site reaches R2.** Craig chose the lean: a Pages Function at `site/functions/data/[[path]].ts` with an R2 binding, so the data lives on the same origin as the site and needs no domain. It counts against the free plan's 100,000 Function requests a day; static pages don't. Alternative: an R2 custom domain on a Cloudflare zone, which costs no Function requests but needs a domain Craig owns and moves path resolution into the browser. Tasks 11, 12.
+2. **Decided Dec 6: where the binding is set.** Done by Craig, as leaned: in the Pages dashboard (Settings, Bindings), so no `wrangler.toml` appears. Alternative: a `site/wrangler.toml` with `pages_build_output_dir`, which then becomes the source of truth for every Pages setting, including ones Craig has set by hand. Task 11, Craig setup.
+3. **Decided Dec 6: how a snapshot is stored.** Craig chose the lean: content-addressed. Each screen file is stored once at `blobs/<sha256>.json`; a snapshot is a small root file that points at index shards (one per state for members and ledgers, one per two-digit committee suffix for donors, one for the story), and each shard maps paths to hashes. An unchanged file costs nothing new. Alternative: copy every file under `snapshots/<id>/`, which is simpler but grows by the whole site every night. Tasks 7, 8.
+4. **Decided Dec 6: snapshot ID.** Craig chose the lean, with no fingerprint in the ID: the UTC date of the run, `YYYY-MM-DD`; a second publish the same day becomes `YYYY-MM-DD.2`. Share links read `?snapshot=2026-12-07`. Task 7.
+5. **Decided Dec 6 (Craig: "Let's start with 7 days"): raw files stay 7 days.** The zips FEC served are stored once by checksum under `raw/` and uploaded even when a check fails, so a failing input can be inspected for a week. An R2 lifecycle rule (Craig setup item 8) deletes anything under `raw/` 7 days after upload; the pipeline itself never deletes. Snapshots and the archived Parquet are the long-term history. The nightly fetch manifest is small and kept forever at `manifests/<snapshot_id>.json`. A zip FEC hasn't changed is uploaded again the night after its copy expires. Task 9.
+6. **Decided Dec 6: what "FILED THRU" shows.** Both dates, always: the latest contribution date counted in the member's figures (`rows_thru`) and the FEC summary's coverage end date (`as_of`), whatever the mark. The story's footer shows the latest of each across members. Tasks 2, 13.
+7. **Open, being scoped with Craig: seats and "clean" candidates in the funding story.** The first lean (count incumbents, `CAND_ICI = 'I'`) is superseded. Scope so far, none of it built until settled:
+   - Seats are stored per Congress, the outgoing 119th and the incoming 120th, so the story can show the change.
+   - A "clean" candidate takes no corporate PAC money, AIPAC and UDP included. Losing clean also counts outside spending for them or against their opponent, which needs FEC's independent expenditure data; the pipeline doesn't fetch it today.
+   - Incoming winners before January 3 come from fast unofficial election results until a free dataset is available. The source isn't chosen. AP's results are paid, so they need Craig's yes before anything depends on them.
+   The story file (Task 6) and the story shapes in Task 3 wait on this.
+8. **Decided Dec 6 (Craig: "One hidden proof page"): which screen ships in step 3.** One proof screen, the member money record with its evidence ledger, at `/receipts/member?id=<candidate_id>`, unlinked and `noindex` until Craig says it can be found. Story, donor and remaining screens get files now and pages later. Task 13.
+9. **Decided Dec 6 (Craig: "Pydantic check"): validation library.** Pydantic `TypeAdapter` over the screen dataclasses, in the publish step only; this is the "generate or check steps only" use step 1-2 allowed. Alternative: a hand-rolled checker over `dataclasses.fields`. Task 7.
+10. **Decided Dec 6 (Craig: "Lock after a month"): bucket lock.** None yet. After a month of clean nightly runs, Craig adds an R2 bucket lock with indefinite retention on `blobs/`, `snapshots/`, `manifests/` and `archive/` (not `raw/`, which expires after 7 days), so nothing there can be overwritten or deleted. Until then create-once writes (`If-None-Match: *`) protect them. Craig setup.
+11. **Decided Dec 6 (Craig: "Keep until replaced"): the exporters, `docs/` and the byte-identical check.** They stay. Each retires in the commit where a screen file replaces the page that reads it; none does in this plan. Global Constraints.
 12. **What a ledger row shows.** Lean: source ID, image number, filing number, contributor name, employer, date, amount, memo flag, donor committee and bloc. City and ZIP are left out: they make a row a home locator, and no designed screen needs them. This omission is my addition. Task 5.
 13. **The FEC filing link.** Lean: rows link to the filed page only once Craig has opened one link built from a real image number and confirmed it lands on the filing. FEC's site is unreachable from these sessions, so the pattern is unverified; AGENTS.md forbids guessed URLs. Until then the row shows the image number as text. Task 13.
 14. **D1 in step 3.** Lean: no D1 code. Step 3 archives each snapshot's published Parquet under `archive/<snapshot_id>/` and lists it in the root; step 4 loads D1 from there. Task 9, "Prepares for step 4".
 
 ## Setup only Craig can do
 
-Nothing here is created by this plan's code, and no task starts the publish (Task 10) until items 1 to 4 are done. Exact names matter: the code reads them.
+Nothing here is created by this plan's code, and no task starts the publish (Task 10) until items 1 to 4 and 8 are done. Exact names matter: the code reads them. Craig finished items 1 to 5 on Dec 6 and confirmed the Pages root directory is `site`.
 
 1. **Create the R2 bucket.** Cloudflare dashboard, R2, Create bucket. Name: `receipts-data`. Location: automatic. Leave public access off (no r2.dev URL; it is rate-limited and not for production).
 2. **Create an R2 API token scoped to that bucket.** R2, Manage R2 API Tokens, Create API token. Permission: **Object Read & Write**. Specify bucket: **Apply to specific buckets only**, `receipts-data`. TTL: forever (or a date you'll remember to rotate). Copy the **Access Key ID** and **Secret Access Key**; Cloudflare shows the secret once. This token can read and write objects in that one bucket and nothing else in the account.
@@ -44,7 +48,8 @@ Nothing here is created by this plan's code, and no task starts the publish (Tas
 5. **Confirm the Pages root directory.** Settings, Build: the plan assumes root directory `site`, so Functions live at `site/functions/`. If the root is the repo root, tell me and Task 11 moves the folder.
 6. **Step 3 needs no Cloudflare API token.** The bucket-scoped S3 keys in item 2 are narrower than any API token.
 7. **For step 4, optional now.** Create D1 database `receipts` (Workers & Pages, D1, Create). Create an API token (My Profile, API Tokens, Custom token) with only **Account, D1, Edit**, on this account only, and add it as secret `CLOUDFLARE_API_TOKEN`. Step 4's plan will say exactly when it's needed.
-8. **Later (open choice 10).** After a month of clean runs: `wrangler r2 bucket lock add receipts-data --name keep-forever --prefix blobs/ --retention-indefinite`, and the same for `snapshots/`, `raw/` and `archive/`.
+8. **Expire raw files after 7 days (choice 5).** R2, `receipts-data`, Settings, Object lifecycle rules, Add rule. Name: `raw-7-days`. Prefix: `raw/`. Action: delete objects 7 days after upload. Nothing else in the bucket gets a rule.
+9. **After a month of clean runs (choice 10).** After a month of clean runs: `wrangler r2 bucket lock add receipts-data --name keep-forever --prefix blobs/ --retention-indefinite`, and the same for `snapshots/`, `manifests/` and `archive/`.
 
 ## Global Constraints
 
@@ -57,7 +62,7 @@ Nothing here is created by this plan's code, and no task starts the publish (Tas
 - A missing figure is `null`, never `0`, so the site shows dashes.
 - Screen shapes are dataclasses in `pipeline/model/screens.py`; the site's TypeScript types are generated from them and never edited by hand.
 - Python fetches and publishes; dbt does the transforms; the publish package only validates, serializes, hashes and uploads.
-- Published objects are written create-once (`If-None-Match: *`) except `latest.json`. Nothing deletes from the bucket.
+- Published objects are written create-once (`If-None-Match: *`) except `latest.json`. Nothing in the pipeline deletes from the bucket; only the `raw/` lifecycle rule expires objects.
 - The serving Function reads only. It has no code path that calls `put` or `delete`.
 - The exporters, `docs/` and their byte-identical check stay in force.
 - One change per commit; docs move with the code (README status and ARCHITECTURE.md "what's built" change in the commit that changes what exists).
@@ -96,8 +101,8 @@ Nothing here is created by this plan's code, and no task starts the publish (Tas
 Bucket layout:
 
 ```
-raw/<sha256>.zip                    FEC zips as downloaded, stored once
-raw/manifests/<snapshot_id>.json    fetch manifest for that night, create-once
+raw/<sha256>.zip                    FEC zips as downloaded, stored once, expire after 7 days
+manifests/<snapshot_id>.json        fetch manifest for that night, create-once, kept
 archive/<snapshot_id>/<table>.parquet
 blobs/<sha256>.json                 screen files and index shards, stored once
 snapshots/<snapshot_id>.json        root, create-once
@@ -440,7 +445,7 @@ A `local_pin`-style marker `r2` holds one test that runs `R2Store` against a rea
 
 **Interfaces:**
 - Produces: manifest entries gain `zip_path`, `zip_sha256`, `zip_bytes`; existing fields unchanged.
-- Produces: `python3 -m publish raw --store r2|local:<dir>`: uploads each zip to `raw/<zip_sha256>.zip` (create-once, so an unchanged FEC file is stored once) and the manifest to `raw/manifests/<snapshot_id>.json`. Exits 0 when every object is written or already present.
+- Produces: `python3 -m publish raw --store r2|local:<dir>`: uploads each zip to `raw/<zip_sha256>.zip` (create-once, so an unchanged FEC file is stored once) and the manifest to `manifests/<snapshot_id>.json`. Exits 0 when every object is written or already present.
 - Produces: `python3 -m publish archive`: uploads each published Parquet table (not screens) to `archive/<snapshot_id>/<table>.parquet`; prints `{table: sha256}` for the root.
 - Produces: `python3 -m publish screens`: reads screens, plans against the previous root (from `latest.json`), publishes. The snapshot ID is chosen once per run by `raw` and passed to the others with `--snapshot`.
 
@@ -456,7 +461,7 @@ def test_same_zip_two_nights_is_stored_once(tmp_path):
     store = LocalStore(tmp_path / "bucket")
     run_cli(["raw", "--snapshot", "2026-12-07"], store, raw_dir=RAW)
     run_cli(["raw", "--snapshot", "2026-12-08"], store, raw_dir=RAW)
-    assert len(store.keys("raw/")) == count_zips(RAW) + 2  # two manifests
+    assert len(store.keys("raw/")) == count_zips(RAW) and len(store.keys("manifests/")) == 2
 
 def test_archive_lists_every_published_table(tmp_path):
     out = run_cli(["archive", "--snapshot", "2026-12-07"], LocalStore(tmp_path), out_dir=BUILT)
@@ -579,7 +584,7 @@ test("a bad snapshot param is ignored", () => {
 **Interfaces:**
 - Consumes: `loadScreen`, `figuresChangedSince`, `shareUrl`, `MemberScreen`, `LedgerPage`.
 - Produces: `/receipts/member?id=<candidate_id>[&snapshot=<id>]`, with `<meta name="robots" content="noindex">` and no link from any other page.
-- The page shows the receipt in the locked look: name, party, district; individual and committee figures; bloc lines with their rule; the mark ("Behind FEC's summary" or "Filings disagree", with the summary date) when not `matches`; footer `FILED THRU <date>`; a Share button that copies `shareUrl` with the snapshot being shown. A pinned snapshot older than latest shows "Figures changed since <date>" listing each change, and nothing when the list is empty. Each ledger page loads on demand.
+- The page shows the receipt in the locked look: name, party, district; individual and committee figures; bloc lines with their rule; the mark ("Behind FEC's summary" or "Filings disagree", with the summary date) when not `matches`; footer `FILED THRU <rows_thru>` with the FEC summary's coverage date beside it, always (choice 6); a Share button that copies `shareUrl` with the snapshot being shown. A pinned snapshot older than latest shows "Figures changed since <date>" listing each change, and nothing when the list is empty. Each ledger page loads on demand.
 - `filingLink(imageNumber: string): string | null` returns `null` until open choice 13 is settled; the ledger then shows the image number as text.
 
 - [ ] **Step 1: Failing tests**
@@ -631,7 +636,7 @@ The Playwright test serves fixture JSON for `/data/*` and checks the page loads,
 ## Open risks
 
 - **DuckDB at 50 states.** Building JSON for every member, donor and ledger page adds memory on top of the 39-million-row contribution file. Task 10's first run records peak memory and time beside the disk numbers; the fallback is to build ledger pages state by state.
-- **Raw storage growth.** FEC rebuilds the full individual contributions zip weekly or more, so most nights store a new copy (roughly 1.5 GB). Worst case near 550 GB a year, about $8 a month by the end of year one at R2's storage price; R2's free tier is 10 GB. Open choice 5 is the lever.
+- **Raw storage.** FEC rebuilds the full individual contributions zip often, about 1.5 GB a copy. With 7-day expiry (choice 5) `raw/` should hold a week of copies, roughly 10 GB at worst, around R2's free tier. Snapshots and the archive grow slowly because unchanged files are stored once.
 - **Function quota and CPU.** The free plan allows 100,000 Function requests a day and 10 ms of CPU each. Shards are capped at 100 KB so parsing stays inside the CPU limit, and the Cache API serves repeat paths. If traffic outgrows it: Workers Paid ($5 a month) or open choice 1's custom domain.
 - **Filing links unverified** (open choice 13). Rows show image numbers as text until Craig confirms one link.
 - **"Behind" will be common.** The last real run marked 1,786 of about 3,217 committees behind FEC's summary, because the bulk file lags. The proof page shows the mark plainly; it may read as alarming until the bulk file catches up.
