@@ -28,6 +28,9 @@ jobs:
           mkdir -p pipeline/.build/published
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           dbt build --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+      - name: Show the totals gap
+        if: always()
+        run: python3 scratch_gap.py
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.build || true
