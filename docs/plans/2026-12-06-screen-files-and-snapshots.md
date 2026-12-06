@@ -12,7 +12,7 @@
 
 ## Open choices
 
-Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settled 1 to 6 and 8 to 11 on Dec 6; those are marked **Decided**. 7 is being scoped with new reach and is open; 12 to 14 are not yet answered.
+Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settled 1 to 6 and 8 to 12 on Dec 6; those are marked **Decided**. 7 is being scoped with new reach and is open; 13 and 14 are not yet answered.
 
 1. **Decided Dec 6: how the site reaches R2.** Craig chose the lean: a Pages Function at `site/functions/data/[[path]].ts` with an R2 binding, so the data lives on the same origin as the site and needs no domain. It counts against the free plan's 100,000 Function requests a day; static pages don't. Alternative: an R2 custom domain on a Cloudflare zone, which costs no Function requests but needs a domain Craig owns and moves path resolution into the browser. Tasks 11, 12.
 2. **Decided Dec 6: where the binding is set.** Done by Craig, as leaned: in the Pages dashboard (Settings, Bindings), so no `wrangler.toml` appears. Alternative: a `site/wrangler.toml` with `pages_build_output_dir`, which then becomes the source of truth for every Pages setting, including ones Craig has set by hand. Task 11, Craig setup.
@@ -29,7 +29,7 @@ Each has a default, marked "lean", that the tasks are written to. Change a defau
 9. **Decided Dec 6 (Craig: "Pydantic check"): validation library.** Pydantic `TypeAdapter` over the screen dataclasses, in the publish step only; this is the "generate or check steps only" use step 1-2 allowed. Alternative: a hand-rolled checker over `dataclasses.fields`. Task 7.
 10. **Decided Dec 6 (Craig: "Lock after a month"): bucket lock.** None yet. After a month of clean nightly runs, Craig adds an R2 bucket lock with indefinite retention on `blobs/`, `snapshots/`, `manifests/` and `archive/` (not `raw/`, which expires after 7 days), so nothing there can be overwritten or deleted. Until then create-once writes (`If-None-Match: *`) protect them. Craig setup.
 11. **Decided Dec 6 (Craig: "Keep until replaced"): the exporters, `docs/` and the byte-identical check.** They stay. Each retires in the commit where a screen file replaces the page that reads it; none does in this plan. Global Constraints.
-12. **What a ledger row shows.** Lean: source ID, image number, filing number, contributor name, employer, date, amount, memo flag, donor committee and bloc. City and ZIP are left out: they make a row a home locator, and no designed screen needs them. This omission is my addition. Task 5.
+12. **Decided Dec 6 (Craig: "Show city only"): what a ledger row shows.** Source ID, image number, filing number, contributor name, city, employer, date, amount, memo flag, donor committee and bloc. The contributor's city is shown as filed; ZIP and state are left out. A committee donor's row has no city. Tasks 1, 5.
 13. **The FEC filing link.** Lean: rows link to the filed page only once Craig has opened one link built from a real image number and confirmed it lands on the filing. FEC's site is unreachable from these sessions, so the pattern is unverified; AGENTS.md forbids guessed URLs. Until then the row shows the image number as text. Task 13.
 14. **D1 in step 3.** Lean: no D1 code. Step 3 archives each snapshot's published Parquet under `archive/<snapshot_id>/` and lists it in the root; step 4 loads D1 from there. Task 9, "Prepares for step 4".
 
@@ -114,9 +114,9 @@ latest.json                         {"snapshot": "<id>"}, overwritten each publi
 **Files:**
 - Modify: `pipeline/dbt/models/staging/stg_fec__candidates.sql` (add `CAND_ICI as incumbency`)
 - Modify: `pipeline/dbt/models/staging/stg_fec__individual_contributions.sql`, `stg_fec__committee_contributions.sql` (add `FILE_NUM as file_number`)
-- Modify: `pipeline/dbt/models/published/house_contributions.sql` (carry `file_number`)
+- Modify: `pipeline/dbt/models/published/house_contributions.sql` (carry `file_number`, and `city` for individual rows, null for committee rows)
 - Create: `pipeline/dbt/models/published/house_candidates.py`
-- Modify: `pipeline/model/published.py` (add `HouseCandidate`; add `file_number: str` to `HouseContribution`), then regenerate `_contracts.yml`
+- Modify: `pipeline/model/published.py` (add `HouseCandidate`; add `file_number: str` and `city: str | None` to `HouseContribution`), then regenerate `_contracts.yml`
 - Test: `pipeline/tests/test_dbt_house.py`
 
 **Interfaces:**
@@ -185,7 +185,7 @@ def test_no_rows_means_no_rows_thru(built):
 **Interfaces:**
 - Produces, all `@dataclass(frozen=True)`, money in `int` cents, dates as `date`, lists as `tuple`:
   - `Figure(key: str, label: str, value: int | None)`
-  - `LedgerRow(source_id, source_file, image_number, file_number, contributor_name, employer: str | None, contribution_date: date | None, amount_cents: int, is_memo: bool, donor_committee_id: str | None, bloc: str | None)`
+  - `LedgerRow(source_id, source_file, image_number, file_number, contributor_name, city: str | None, employer: str | None, contribution_date: date | None, amount_cents: int, is_memo: bool, donor_committee_id: str | None, bloc: str | None)`
   - `LedgerPageRef(path: str, committee_id: str, file_number: str, page: int, rows: int)`
   - `BlocLine(bloc, rule, amount_cents: int, contribution_count: int)`
   - `MemberScreen(schema: Literal["member/1"], candidate_id, display_name, party, state, district, is_incumbent: bool, filed_thru: date | None, summary_status: str, summary_as_of: date | None, figures: tuple[Figure, ...], blocs: tuple[BlocLine, ...], ledger_pages: tuple[LedgerPageRef, ...])`
@@ -264,15 +264,15 @@ def test_member_carries_its_mark(built):
 
 **Interfaces:**
 - Produces: `ledger_pages(path, body)`, path `ledger/<candidate_id>/<committee_id>-<file_number>-<page>.json`, `page` from 1. Rows are ordered by `source_id` within one filing and cut every 1,000. A filing never changes once filed (an amendment is a new filing number), so an old page's bytes stay the same and dedupe to one blob.
-- Rows carry exactly `LedgerRow`'s fields; no city, no ZIP (open choice 12). `bloc` comes from `donor_blocs` for committee donors.
+- Rows carry exactly `LedgerRow`'s fields: city, but no ZIP or state (choice 12). `bloc` comes from `donor_blocs` for committee donors.
 
 - [ ] **Step 1: Failing tests**
 
 ```python
-def test_ledger_rows_keep_source_ids_and_drop_home_location(built):
+def test_ledger_rows_keep_source_ids_and_city_but_not_zip(built):
     for body in screen_bodies(built, "ledger_pages"):
         for row in json.loads(body)["rows"]:
-            assert row["source_id"] and "city" not in row and "zip_code" not in row
+            assert row["source_id"] and "city" in row and "zip_code" not in row and "state" not in row
 
 def test_refund_and_memo_rows_appear_as_filed(built):
     rows = all_ledger_rows(built, "H6XX01001")
