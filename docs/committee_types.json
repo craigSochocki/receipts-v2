@@ -22,12 +22,12 @@
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1504
+    "committees": 1507
   },
   {
     "type": "Senate",
     "description": "A candidate's principal campaign committee for the U.S. Senate.",
-    "committees": 1119
+    "committees": 1120
   },
   {
     "type": "Hybrid PAC Nonqualified",
