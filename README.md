@@ -79,7 +79,9 @@ check in the dbt tests. The publish package (pipeline/publish/)
 reads those files, checks each one again, writes it in canonical
 JSON named by its SHA-256, and plans a dated snapshot: the files
 and index shards the last snapshot lacked, and a root that names
-them. The bloc rules and
+them. It writes a snapshot create-once (files and shards first,
+then the root, then latest.json), to the R2 bucket or to a local
+folder for dry runs. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the
