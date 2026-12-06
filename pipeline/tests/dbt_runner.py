@@ -14,9 +14,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "raw"
 
 
 def run_dbt(
-    raw_dir: Path, work_dir: Path, *args: str, rules_dir: Path | None = None
+    raw_dir: Path, work_dir: Path, *args: str, project: Path = DBT_PROJECT
 ) -> subprocess.CompletedProcess[str]:
-    project = DBT_PROJECT if rules_dir is None else project_using_rules(work_dir, rules_dir)
     env = {
         **os.environ,
         "RECEIPTS_RAW_DIR": str(raw_dir),
@@ -30,17 +29,21 @@ def run_dbt(
     return subprocess.run(command, check=False, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
 
 
-def build(raw_dir: Path, work_dir: Path, rules_dir: Path | None = None) -> subprocess.CompletedProcess[str]:
-    deps = run_dbt(raw_dir, work_dir, "deps", rules_dir=rules_dir)
+def build(
+    raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT
+) -> subprocess.CompletedProcess[str]:
+    deps = run_dbt(raw_dir, work_dir, "deps", project=project)
     if deps.returncode != 0:
         return deps
-    return run_dbt(raw_dir, work_dir, "build", rules_dir=rules_dir)
+    return run_dbt(raw_dir, work_dir, "build", project=project)
 
 
-def project_using_rules(work_dir: Path, rules_dir: Path) -> Path:
+def copy_project(work_dir: Path, rules_dir: Path = RULES) -> Path:
+    """A copy of the dbt project to change in a test, reading its bloc rules from rules_dir."""
     project = work_dir / "dbt"
-    if not project.exists():
-        shutil.copytree(DBT_PROJECT, project, ignore=shutil.ignore_patterns("dbt_packages", "target", "logs"))
+    shutil.copytree(
+        DBT_PROJECT, project, ignore=shutil.ignore_patterns("dbt_packages", "target", "logs", ".user.yml")
+    )
     (project / "packages.yml").write_text(f"packages:\n  - local: {rules_dir}\n")
     return project
 

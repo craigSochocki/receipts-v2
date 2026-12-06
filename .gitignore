@@ -19,3 +19,4 @@ pipeline/dbt/logs/
 pipeline/dbt/dbt_packages/
 rules/target/
 rules/logs/
+pipeline/dbt/.user.yml
