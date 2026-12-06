@@ -17,9 +17,8 @@ def test_every_house_candidate_has_a_member_file(built):
 
 def test_every_screen_file_passes_the_publish_check(built):
     for model, screen in SCREENS.items():
-        if exists(built, model):
-            for path, body in query(built, f"select path, body from {model}"):
-                check_screen(screen, path, body)
+        for path, body in query(built, f"select path, body from {model}"):
+            check_screen(screen, path, body)
 
 
 def test_a_member_with_no_money_shows_dashes_not_zero(built):
@@ -53,9 +52,6 @@ def screen_file(built, model: str, path: str) -> dict:
 def figure_values(screen: dict) -> dict:
     return {figure["key"]: figure["value"] for figure in screen["figures"]}
 
-
-def exists(built, model: str) -> bool:
-    return bool(query(built, f"select 1 from information_schema.tables where table_name = '{model}'"))
 
 
 def test_ledger_rows_keep_source_ids_and_city_but_not_zip_or_state(built):
@@ -116,3 +112,31 @@ def append_gifts(raw: Path, count: int, file_number: str) -> None:
         lines.append("|".join(fields))
     with indiv.open("a") as file:
         file.write("\n".join(lines) + "\n")
+
+
+def test_story_seats_count_incumbents_running_by_party(built):
+    story = screen_file(built, "story_screen", "story.json")
+    assert story["seats_basis"] == "incumbents_running"
+    assert {line["party"]: line["seats"] for line in story["parties"]} == {"DEM": 1, "REP": 0}
+
+
+def test_story_money_adds_up_and_carries_both_dates(built):
+    story = screen_file(built, "story_screen", "story.json")
+    assert story["individual_cents"] == 280050 + 0 + 40000
+    assert story["committee_cents"] == 600000 + 200000 + 150000
+    assert {line["party"]: line["amount_cents"] for line in story["parties"]} == {
+        "DEM": 280050 + 600000 + 0 + 200000 + 40000 + 150000,
+        "REP": None,
+    }
+    assert (story["filed_thru"], story["summary_as_of"]) == ("2026-03-24", "2026-03-31")
+
+
+def test_a_donor_file_lists_who_got_its_money_and_its_blocs(built):
+    donor = screen_file(built, "donor_screens", "donors/C90000101.json")
+    assert donor["blocs"] == [{"bloc": "corporate_pac", "rule": "PAC sponsored by a corporation"}]
+    assert [(r["candidate_id"], r["amount_cents"]) for r in donor["recipients"]] == [
+        ("H6XX03003", 200000),
+        ("H6XX04004", 150000),
+        ("H6XX01001", 100000),
+    ]
+    assert figure_values(donor) == {"given_cents": 450000}

@@ -62,6 +62,11 @@ export interface LedgerPage {
   rows: LedgerRow[];
 }
 
+export interface BlocMatch {
+  bloc: string;
+  rule: string;
+}
+
 export interface DonorRecipient {
   candidate_id: string;
   display_name: string;
@@ -73,8 +78,7 @@ export interface DonorScreen {
   schema: "donor/1";
   committee_id: string;
   name: string | null;
-  bloc: string | null;
-  rule: string | null;
+  blocs: BlocMatch[];
   filed_thru: string | null;
   figures: Figure[];
   recipients: DonorRecipient[];

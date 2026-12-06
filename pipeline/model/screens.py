@@ -97,6 +97,12 @@ class LedgerPage:
 
 
 @dataclass(frozen=True)
+class BlocMatch:
+    bloc: str
+    rule: str
+
+
+@dataclass(frozen=True)
 class DonorRecipient:
     candidate_id: str
     display_name: str
@@ -111,8 +117,7 @@ class DonorScreen:
     schema: Literal["donor/1"]
     committee_id: str
     name: str | None
-    bloc: str | None
-    rule: str | None
+    blocs: tuple[BlocMatch, ...]
     filed_thru: date | None
     figures: tuple[Figure, ...]
     recipients: tuple[DonorRecipient, ...]

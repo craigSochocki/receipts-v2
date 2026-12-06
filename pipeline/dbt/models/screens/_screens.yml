@@ -15,3 +15,17 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: donor_screens
+    description: "One JSON file per committee that gave to a House candidate, shaped like model.screens.DonorScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
+  - name: story_screen
+    description: "The funding story's money steps, shaped like model.screens.StoryScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
