@@ -60,8 +60,8 @@ My pick is marked on each; Craig decides.
 Written once the open choices are decided.
 
 ## Future work
-- **District voter estimates** (choice 8): a published model from CES responses, drawn dotted, with its method and error shown. Built after the nationwide and state lines ship.
 
+- **District voter estimates** (choice 8): a published model from CES responses, drawn dotted, with its method and error shown. Built after the nationwide and state lines ship.
 - **Our own candidate survey** (choice 3, Craig: mock it up later). Every candidate gets the swipe bills to answer For or Against; answers show dashed, sourced to the survey.
 
 ## Open risks
