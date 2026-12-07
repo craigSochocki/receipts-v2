@@ -43,7 +43,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .stk { position: sticky; top: 77px; z-index: 5; background: var(--card); padding: 6px 0 4px; border-bottom: 1px solid var(--line); }
 .stepno { font: 11px/1.4 var(--mono); letter-spacing: 0.8px; text-transform: uppercase; color: var(--mut); text-align: center; }
 .fig svg { display: block; width: 100%; height: auto; }
-.fig circle { transition: transform 0.6s ease, fill 0.4s ease; }
+.fig circle { transition: transform 0.6s ease, fill 0.4s ease, opacity 0.4s ease; }
 @media (prefers-reduced-motion: reduce) { .fig circle { transition: none; } }
 .step { min-height: 68vh; padding: 24px 0; }
 .step .cap { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px; box-shadow: 0 1px 3px var(--shadow); }
@@ -54,3 +54,26 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .seat-rep { fill: var(--red); }
 .seat-other { fill: var(--ind); }
 .seat-empty { fill: none; stroke: var(--strong); stroke-width: 0.6; }
+.bigfig { font: 700 15px/1.35 var(--mono); font-variant-numeric: tabular-nums; text-align: center; min-height: 21px; }
+.seat-dem.hollow, .seat-rep.hollow, .seat-other.hollow { fill: var(--paper); stroke-width: 0.8; }
+.seat-dem.hollow { stroke: var(--blue); }
+.seat-rep.hollow { stroke: var(--red); }
+.seat-other.hollow { stroke: var(--ind); }
+.fig svg.dim circle { opacity: 0.3; }
+.fig text { font: 9px var(--mono); fill: var(--mut); text-anchor: middle; }
+.step .cap.placeholder { border-style: dashed; }
+.bloc-aipac { fill: var(--ink); }
+.bloc-corporate { fill: var(--strong); }
+.bloc-other { fill: var(--paper); stroke: var(--strong); stroke-width: 0.6; }
+.bloc-none { fill: none; stroke: var(--line); stroke-width: 0.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.chip-row { margin-top: 10px; }
+.chip { min-height: 36px; padding: 4px 13px; border: 1.5px solid var(--strong); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.fig circle.off { opacity: 0.1; }
+.mark-career { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
+.mark-clean { fill: var(--ink); }
+.mark-not { fill: var(--line); }
+.row-sp { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; }
+.lnk { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-decoration-color: var(--strong); text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding: 0; }
+a.lr { text-decoration: none; }

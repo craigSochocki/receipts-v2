@@ -17,11 +17,25 @@ const story = {
   ],
 };
 
-async function serveStory(page: import('@playwright/test').Page) {
+// Placeholder money for two of the placeholder seats.
+function money(seatName: string, chamber: string, individual: number | null, committee: number | null) {
+  return {
+    chamber, seat: seatName, party: null, caucus: null, name: null, candidate_id: null, blocs: [],
+    individual_itemized_cents: individual, committee_contributions_cents: committee, current_mark: null, career_mark: null,
+  };
+}
+
+const explore = {
+  schema: 'explore/1', filed_thru: '2026-11-30', summary_as_of: null, congress: 120, figures: [],
+  seats: [money('XX-1', 'H', 100_000_00, 20_000_00), money('XX-2', 'H', 10_000_00, 90_000_00), money('XX-4', 'S', null, null)],
+};
+
+async function serveStory(page: import('@playwright/test').Page, withMoney = false) {
   await page.route('**/data/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
     if (path === '/data/2026-12-07/story.json') return route.fulfill({ json: story });
+    if (withMoney && path === '/data/2026-12-07/explore.json') return route.fulfill({ json: explore });
     return route.fulfill({ status: 404, body: '' });
   });
 }
@@ -52,4 +66,66 @@ test('the funding story draws one dot per seat and shades them by party at step 
   await expect(dots.nth(2)).toHaveClass('seat-empty');
   await expect(dots.nth(3)).toHaveClass('seat-other');
   await expect(page.getByText('House: 1 Democratic, 1 Republican, 1 not decided yet.', { exact: false })).toBeVisible();
+});
+
+test('without the money file the story stops after the party step', async ({ page }) => {
+  await serveStory(page);
+  await page.goto('/receipts/app/story.html');
+  await expect(page.locator('#story-picture circle')).toHaveCount(4);
+  await expect(page.locator('.step[data-step]')).toHaveCount(3);
+});
+
+test('the money steps size dots by what each seat raised and split people from committees', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/story.html');
+  await expect(page.locator('.step[data-step]')).toHaveCount(11);
+  await page.locator('.step[data-step="3"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 4 of 11');
+  await expect(page.locator('#story-big')).toHaveText('$220,000');
+  await page.locator('.step[data-step="5"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 6 of 11');
+  const dots = page.locator('#story-picture circle');
+  await expect(dots.nth(0)).toHaveClass('seat-dem hollow');
+  await expect(dots.nth(1)).toHaveClass('seat-rep');
+  await expect(dots.nth(3)).toHaveClass('seat-empty');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
+
+test('the bloc steps label their placeholders and pack the groups', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/story.html');
+  await page.locator('.step[data-step="6"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 7 of 11');
+  await expect(page.locator('#story-picture')).toHaveClass(/dim/);
+  await expect(page.getByText('Step 7 of 11 · placeholder')).toBeVisible();
+  await page.locator('.step[data-step="7"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 8 of 11');
+  await expect(page.locator('#story-labels text')).toHaveCount(2);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
+
+test('the explore screen lights up the seats that match its chips', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/explore.html');
+  const dots = page.locator('#explore-figure circle');
+  await expect(dots).toHaveCount(4);
+  await expect(page.locator('#explore-count')).toHaveText('4 seats. Pick chips to light up the seats that match.');
+  await page.getByRole('button', { name: 'Republican' }).click();
+  await expect(page.locator('#explore-count')).toHaveText('1 of 4 seats match.');
+  await expect(page.getByRole('button', { name: 'Republican' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#explore-figure circle.off')).toHaveCount(3);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(1);
+  await expect(page.locator('#explore-members')).toContainText('Placeholder 2');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.locator('#explore-figure circle.off')).toHaveCount(0);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(4);
+  await expect(dots.nth(0)).toHaveClass('seat-dem');
+  await page.getByRole('button', { name: 'Clean', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Clean', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dots.nth(0)).toHaveClass('seat-empty');
+  await expect(page.locator('#explore-key')).toContainText('4 outline: no money filed');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
 });
