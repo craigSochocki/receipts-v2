@@ -2,9 +2,17 @@ name: checks
 
 on:
   # A PR commit gets one run from pull_request; push covers master after a merge.
+  # A PR that only touches the site skips these; site.yml checks it.
   push:
     branches: [master]
   pull_request:
+    paths:
+      - "**"
+      - "!site/**"
+      - "!**/*.md"
+      - "data/**/SOURCE.md"
+      - "data/results/**/match-report.md"
+      - "site/src/lib/screens.generated.ts"
 
 jobs:
   checks:
@@ -30,39 +38,3 @@ jobs:
             python3 -m "exporters.$exporter"
           done
           git diff --exit-code docs/ data/results/2026/general/match-report.md data/results/2026/primary/mi/match-report.md
-
-  site:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: site
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - name: Install the site dependencies
-        run: npm ci
-      - name: Typecheck
-        run: npm run check
-      - name: Test
-        run: npm test
-      - name: Build
-        run: npm run build
-      # The browser download is cached per Playwright version; its system libraries still install each run.
-      - name: Reuse the smoke test browser
-        id: browser
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('site/package-lock.json') }}
-      - name: Install the smoke test browser
-        if: ${{ steps.browser.outputs.cache-hit != 'true' }}
-        run: npx playwright install --with-deps chromium
-      - name: Install the smoke test browser's system libraries
-        if: ${{ steps.browser.outputs.cache-hit == 'true' }}
-        run: npx playwright install-deps chromium
-      - name: Smoke test
-        run: npm run smoke
