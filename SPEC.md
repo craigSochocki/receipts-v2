@@ -358,7 +358,7 @@ The site stays free to host on v2's stack: Astro and TypeScript, pre-rendered at
 - **Votes are big.** Roll-call positions run to hundreds of thousands per Congress (VISION.md's second wall). Pre-render per member and per bill, and load per-page JSON on demand, rather than one big fetch.
 - **Browser storage:** bill ratings and zip code live in local storage. Clearing the browser clears them.
 - **Large source files:** the biggest FEC files live only on the build machine today. The donor web and clusters need them in every build, so they need a durable home, such as pinned release assets or object storage.
-- **Checks:** ruff, mypy, pytest, the byte-identical exporter rerun, astro check, vitest and the Playwright smoke tests run on every push. New pages add smoke tests on a phone viewport.
+- **Checks:** ruff, mypy, pytest, the byte-identical exporter rerun, astro check, vitest and the Playwright smoke tests run on every push to master; a PR runs only the checks for the parts it touches. New pages add smoke tests on a phone viewport.
 
 ### Needs a server or AI (flagged)
 

@@ -171,13 +171,17 @@ spending doesn't count. The funding story file (story/2) carries
 both Congresses seat by seat with these marks and the results'
 credits.
 
-Checks run on every PR commit and every push to master: ruff, mypy, pytest (including the
+Pipeline checks (checks.yml) run on every push to master and on each commit of a PR that touches
+more than the site or Markdown: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
 and prove each blocking check fails the build), and a step that
 reruns every exporter and fails if the committed data differs.
 Tests marked local_pin read the FEC pins too large for git, so
 they run on the build machine (plain pytest) and CI leaves them
 out.
+The site checks (site.yml: astro check, vitest, build and the
+Playwright smoke tests) run on master and on PRs that touch
+`site/` or `docs/`.
 
 Ahead: primaries state by state, and the Election and Person
 builds from the model below. The tier presets (Strict,
