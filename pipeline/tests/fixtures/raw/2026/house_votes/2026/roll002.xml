@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder roll call shaped like the House Clerk's vote files; not a real vote. -->
+<rollcall-vote>
+<vote-metadata>
+<majority>R</majority>
+<congress>119</congress>
+<session>2nd</session>
+<chamber>U.S. House of Representatives</chamber>
+<rollcall-num>2</rollcall-num>
+<legis-num>H R 9999</legis-num>
+<vote-question>On Passage</vote-question>
+<vote-type>YEA-AND-NAY</vote-type>
+<vote-result>Passed</vote-result>
+<action-date>7-Jan-2026</action-date>
+<action-time time-etz="15:40">3:40 PM</action-time>
+<vote-desc>Placeholder   Act of 2026</vote-desc>
+<vote-totals>
+<totals-by-party><party>Republican</party><yea-total>1</yea-total><nay-total>0</nay-total><present-total>0</present-total><not-voting-total>0</not-voting-total></totals-by-party>
+<totals-by-party><party>Democratic</party><yea-total>1</yea-total><nay-total>1</nay-total><present-total>0</present-total><not-voting-total>0</not-voting-total></totals-by-party>
+<totals-by-vote><total-stub>Totals</total-stub><yea-total>2</yea-total><nay-total>1</nay-total><present-total>0</present-total><not-voting-total>0</not-voting-total></totals-by-vote>
+</vote-totals>
+</vote-metadata>
+<vote-data>
+<recorded-vote><legislator name-id="X000001" sort-field="Placeholder" unaccented-name="Placeholder" party="R" state="XX" role="legislator">Placeholder</legislator><vote>Yea</vote></recorded-vote>
+<recorded-vote><legislator name-id="X000002" sort-field="Sample" unaccented-name="Sample" party="D" state="XX" role="legislator">Sample</legislator><vote>Yea</vote></recorded-vote>
+<recorded-vote><legislator name-id="X000003" sort-field="Example" unaccented-name="Example" party="D" state="YY" role="legislator">Example</legislator><vote>Nay</vote></recorded-vote>
+</vote-data>
+</rollcall-vote>
