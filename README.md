@@ -74,7 +74,11 @@ fec.closed_cycles. It also fetches the individual-gift files for
 2022 and 2024, where gifts earmarked through AIPAC are filed,
 keeping only the rows that name another committee (earmarks,
 conduit passes, gifts from PACs) and leaving out plain individual
-gifts and ActBlue and WinRed traffic. python3 -m publish closed
+gifts and ActBlue and WinRed traffic, and the committee-to-committee
+files back to 1980, keeping only committees' refunds to other
+committees (22Z), so a PAC's gift a candidate sent back can be
+excused. The nightly fetch keeps 2026's committee-to-committee file
+the same way (fec.kept_rows). python3 -m publish closed
 stores each zip
 once by checksum under closed/ in R2, outside raw/'s seven-day
 rule. Each night python3 -m publish restore-closed puts them

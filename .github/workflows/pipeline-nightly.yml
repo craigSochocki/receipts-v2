@@ -53,7 +53,7 @@ jobs:
       - name: Install the pipeline
         run: pip install -e '.[pipeline]'
       - name: Fetch
-        run: python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv ie callthemap legislators
+        run: python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw

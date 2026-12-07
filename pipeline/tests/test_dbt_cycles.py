@@ -5,6 +5,8 @@ individual gift beside 2026's: the older cycles feed the career
 marks, and only the current cycle feeds the money tables.
 """
 
+from datetime import date
+
 from dbt_runner import query
 
 
@@ -56,3 +58,15 @@ def test_the_money_tables_read_only_the_current_cycle(built):
         assert query(
             built, f"select count(*) from contributions where source_id = '{old_row}'"
         ) == [(0,)]
+
+
+def test_a_refund_to_a_pac_stages_with_its_cycle_filer_and_pac(built):
+    rows = query(
+        built,
+        "select cycle, committee_id, refunded_committee_id, amount_cents, refund_date"
+        " from stg_fec__committee_refunds order by cycle",
+    )
+    assert rows == [
+        (2024, "C90000001", "C90000101", 25000, date(2024, 12, 10)),
+        (2026, "C90000004", "C90000101", 50000, date(2026, 6, 30)),
+    ]

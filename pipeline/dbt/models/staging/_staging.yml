@@ -46,6 +46,15 @@ models:
       - name: source_id
         description: FEC SUB_ID.
         data_tests: [not_null]
+  - name: stg_fec__committee_refunds
+    description: >
+      A committee's refunds to other committees (22Z), every cycle fetched: a candidate's
+      committee sending a PAC's gift back. The clean marks excuse a gift refunded in full.
+    columns:
+      - name: committee_id
+        data_tests: [not_null]
+      - name: source_id
+        data_tests: [not_null, unique]
   - name: stg_fec__committee_summaries
     description: FEC committee summary, one row per committee with its cycle-to-date totals.
     columns:
