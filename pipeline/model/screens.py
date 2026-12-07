@@ -151,9 +151,66 @@ class StoryScreen:
     blocs: tuple[BlocLine, ...]
 
 
+@dataclass(frozen=True)
+class RaceCount:
+    chamber: str  # H or S
+    races: int
+    decided: int  # final or called
+    still_open: int  # counting, or headed to a runoff or recount
+
+
+@dataclass(frozen=True)
+class RaceLine:
+    race_id: str
+    chamber: str
+    title: str
+    status: str
+    reason: str | None  # the file's word for an undecided race: runoff, recount
+    winner: str | None  # the ballot name of the winner, when the race is decided
+    party: str | None  # the winner's party letter, as the file prints it
+
+
+@dataclass(frozen=True)
+class RosterLine:
+    chamber: str
+    party: str
+    members: int
+
+
+@dataclass(frozen=True)
+class SenatorMoney:
+    """A senator serving now, with the gifts to the campaign committees they own this cycle."""
+
+    candidate_id: str
+    display_name: str | None
+    state: str
+    party: str | None  # as congress-legislators lists it
+    raised_cents: int | None  # itemized individual gifts plus committee gifts, as on the member page
+    pac_cents: int  # gifts from PACs: FEC committee types N, Q, V and W
+    corporate_pac_cents: int  # the part of pac_cents from PACs sponsored by a corporation
+
+
+@dataclass(frozen=True)
+class PreviewScreen:
+    """A hidden preview of what the incoming Congress step has unlocked so far, for Craig to check.
+
+    Results are Call the Map's, unofficial until each state certifies. The roster is the members
+    serving on the run date, from congress-legislators. Senators come ordered by PAC share of money raised,
+    a preview order, not the Clean mark.
+    """
+
+    schema: Literal["preview/1"]
+    race_counts: tuple[RaceCount, ...]
+    races: tuple[RaceLine, ...]
+    roster: tuple[RosterLine, ...]
+    roster_as_of: date
+    senators: tuple[SenatorMoney, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
     "donor_screens": DonorScreen,
     "story_screen": StoryScreen,
+    "preview_screen": PreviewScreen,
 }

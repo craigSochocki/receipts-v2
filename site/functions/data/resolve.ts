@@ -12,9 +12,12 @@ export interface TextStore {
   get(key: string): Promise<string | null>;
 }
 
+const SINGLE_FILES: Record<string, string> = { 'story.json': 'story', 'preview.json': 'preview' };
+
 // Shard keys for a path, broadest first; null when the path isn't a screen file.
 export function shardKeys(path: string): string[] | null {
-  if (path === 'story.json') return ['story'];
+  const single = SINGLE_FILES[path];
+  if (single !== undefined) return [single];
   let match = MEMBER.exec(path);
   if (match) {
     const [, candidate, state, district] = match;

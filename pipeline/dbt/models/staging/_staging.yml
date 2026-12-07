@@ -54,3 +54,14 @@ models:
         data_tests: [not_null]
       - name: chamber
         data_tests: [not_null, {accepted_values: {arguments: {values: ['H', 'S']}}}]
+  - name: stg_callthemap__races
+    description: Call the Map's general election results, one row per candidate per race, every office, as published.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "race_id || '|' || ballot_name"
+    columns:
+      - name: race_id
+        data_tests: [not_null]
+      - name: ballot_name
+        data_tests: [not_null]
