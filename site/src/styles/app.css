@@ -1,0 +1,41 @@
+/* The new app's look, ported from the prototype's shell (site/public/prototype): system sans for
+   sentences, monospace for figures, dashed rules, torn paper. One red for Republican, PAID and a bad
+   verdict. Line style carries trust: solid = vote, dashed = statement, dotted = forecast. */
+:root {
+  color-scheme: light dark;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  --bg: light-dark(#e7e4dd, #090909);
+  --card: light-dark(#f8f7f3, #121212);
+  --paper: light-dark(#fff, #1e1e1e);
+  --ink: light-dark(#161616, #ececec);
+  --mut: light-dark(#625e57, #a5a5a5);
+  --line: light-dark(#dcd8cf, #333);
+  --strong: light-dark(#8c877c, #6f6f6f);
+  --red: light-dark(#b23a48, #e8697a);
+  --blue: light-dark(#3d5a80, #82a6d8);
+  --ind: light-dark(#6b7280, #9aa1ad);
+  --shadow: light-dark(rgba(40, 30, 10, 0.18), rgba(0, 0, 0, 0.6));
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); overflow-x: clip; }
+.app { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--card); border-inline: 1px solid var(--line); }
+.app > header { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 6px; }
+.wm { font: 900 21px/1 var(--sans); letter-spacing: -0.6px; color: var(--ink); text-decoration: none; }
+.wm i { font-style: normal; color: var(--red); }
+.preview-tag { border-top: 1px dashed var(--strong); font: 11px/1.4 var(--mono); letter-spacing: 0.6px; text-transform: uppercase; color: var(--mut); text-align: center; padding: 4px 8px; }
+.app main { padding: 16px 16px 56px; }
+h1 { font-size: 28px; line-height: 1.1; font-weight: 850; letter-spacing: -0.4px; margin: 6px 0 10px; text-wrap: balance; }
+p { margin: 6px 0 10px; }
+.mut { color: var(--mut); }
+.sm { font-size: 13px; }
+.kick { font: 12px/1.4 var(--mono); letter-spacing: 0.8px; text-transform: uppercase; color: var(--mut); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.door { display: block; text-align: start; border: 1.5px solid var(--strong); border-radius: 6px; padding: 16px; background: var(--paper); color: var(--ink); text-decoration: none; margin: 12px 0; }
+.door.main { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.door .k { font: 12px/1.4 var(--mono); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mut); }
+.door .h { display: block; font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 6px; }
+.door.waiting { border-style: dashed; }
+.app-foot { border-top: 2px dashed var(--strong); margin-top: 24px; padding-top: 10px; text-align: center; font: 11px/1.6 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--mut); }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

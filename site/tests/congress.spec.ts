@@ -38,6 +38,7 @@ test('the congress page draws both Congresses and switches between them', async 
 test('the footer links every hidden preview without inviting search engines', async ({ page }) => {
   await page.goto('/');
   for (const [name, href] of [
+    ['New app', '/receipts/app'],
     ['Incoming Congress', '/receipts/preview'],
     ['Congress, seat by seat', '/receipts/congress'],
     ["One member's receipt", '/receipts/member?id=H4MO01134'],
