@@ -192,6 +192,7 @@ Top to bottom:
 | Money ladder line | One line: the member's rung, plus any AIPAC/UDP amount |
 | Anti-democracy box | Separate and labeled. Lists any vote against democracy itself, which counts against the member regardless of the visitor's ratings. Hidden when there are none. |
 | Reasons | One per rated bill (see below) |
+| Forecast block | Dotted, below the record: upcoming floor votes with the member's likely vote and why. Never changes the stamp or score. |
 | Challengers | Link to compare with challengers in the same race |
 
 ### Each reason
@@ -247,6 +248,7 @@ A member's campaign statements from before they were elected, checked against ho
 - A list of pending bills. Tapping a bill shows a dotted chamber of likely votes by bloc.
 - Below it: the visitor's member's likely vote, with the reasons (their funders' lobbying positions and their past votes).
 - Everything predicted is drawn dotted and kept apart from the record.
+- The verdict also shows a dotted forecast block below the record: each upcoming bill with the member's likely vote and why. It never changes the stamp or the match score (Dec 7).
 - A link to the forecast track record: how often past forecasts were right.
 
 ### Voters vs funders (Bills tab, Decided)
@@ -259,7 +261,7 @@ A member's campaign statements from before they were elected, checked against ho
 
 ## Scoring rules
 
-The verdict shows separate components, never one blended number, so every input stays auditable. Each formula is published and versioned on the Methodology page. Each rule lives in one place in the pipeline, with a TypeScript mirror in `site/src/lib` and tests matching the Python, as v2 already does for money formatting.
+The verdict shows separate components, never one blended number, so every input stays auditable. One exception, Craig's call on Dec 7: a published rule lets broken promises drop the stamp one level, and the stamp says why (see Promises kept). Each formula is published and versioned on the Methodology page. Each rule lives in one place in the pipeline, with a TypeScript mirror in `site/src/lib` and tests matching the Python, as v2 already does for money formatting.
 
 ### Match score
 
@@ -289,6 +291,8 @@ Replaces the earlier "voted with funders X of Y" count.
 
 - Y = promises with at least one settling vote or filing. X = those marked kept.
 - "No vote yet" promises are listed but not counted.
+- Money pledges ("no corporate PAC money") are settled automatically by the Clean rule, from filings (Dec 7).
+- When broken promises pass a published share of those settled, the stamp drops one level and says why. The share is set in the step 5 plan (Dec 7).
 - Each kept or broken mark is a curated pairing with written reasoning, stored as data, never inferred at runtime.
 
 ### Money ladder
