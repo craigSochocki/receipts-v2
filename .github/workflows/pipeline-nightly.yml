@@ -56,10 +56,14 @@ jobs:
           snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
           echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       - name: Build and check
+        id: build
         run: |
           mkdir -p pipeline/.build/published
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
-          dbt build --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+          dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+      - name: Show what the failed checks caught
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        run: python3 -m publish.failures pipeline/.build/receipts.duckdb pipeline/.raw/2026/cn/cn.txt
       # A failed check fails "Build and check", so nothing below publishes on a failed build.
       - name: Archive published tables
         env:
