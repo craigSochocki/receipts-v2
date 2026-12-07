@@ -11,6 +11,7 @@ select
     coalesce(MEMO_CD = 'X', false) as is_memo,
     FILE_NUM as file_number,
     SUB_ID as source_id,
+    {{ file_cycle() }} as cycle,
     'pas2' as source_file
 from {{ raw_fec_file('pas2', 'itpas2.txt', [
     'CMTE_ID', 'AMNDT_IND', 'RPT_TP', 'TRANSACTION_PGI', 'IMAGE_NUM', 'TRANSACTION_TP',

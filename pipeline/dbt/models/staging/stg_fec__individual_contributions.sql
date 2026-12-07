@@ -15,6 +15,7 @@ select
     MEMO_TEXT as memo_text,
     FILE_NUM as file_number,
     SUB_ID as source_id,
+    {{ file_cycle() }} as cycle,
     'indiv' as source_file
 from {{ raw_fec_file('indiv', 'itcont.txt', [
     'CMTE_ID', 'AMNDT_IND', 'RPT_TP', 'TRANSACTION_PGI', 'IMAGE_NUM', 'TRANSACTION_TP',

@@ -3,6 +3,7 @@ select
     {{ to_cents('TTL_RECEIPTS') }} as total_receipts_cents,
     {{ to_cents('TTL_INDIV_CONTRIB') }} as individual_contributions_cents,
     {{ to_date('CVG_END_DT', '%m/%d/%Y') }} as coverage_end_date,
+    {{ file_cycle() }} as cycle,
     'webl' as source_file
 from {{ raw_fec_file('webl', 'webl' ~ (var('cycle') % 100) ~ '.txt', [
     'CAND_ID', 'CAND_NAME', 'CAND_ICI', 'PTY_CD', 'CAND_PTY_AFFILIATION', 'TTL_RECEIPTS',

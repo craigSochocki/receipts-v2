@@ -7,7 +7,8 @@ with itemized_rows as (
         cast(sum(amount_cents) as bigint) as itemized_from_rows_cents,
         max(contribution_date) as itemized_rows_thru
     from {{ ref('stg_fec__individual_contributions') }}
-    where transaction_type in ('15', '15E') and not is_memo
+    where cycle = {{ var('cycle') }}
+        and transaction_type in ('15', '15E') and not is_memo
     group by committee_id
 )
 

@@ -1,13 +1,25 @@
-{#- FEC bulk files are pipe-delimited with no header and no quoting: a " inside a name is data. -#}
+{#- FEC bulk files are pipe-delimited with no header and no quoting: a " inside a name is data.
+    Every cycle fetched is read; file_cycle() names the cycle each row came from. -#}
 {% macro raw_fec_file(key, file_name, columns) -%}
     read_csv(
-        '{{ env_var("RECEIPTS_RAW_DIR") }}/{{ var("cycle") }}/{{ key }}/{{ file_name }}',
+        '{{ env_var("RECEIPTS_RAW_DIR") }}/*/{{ key }}/{{ file_name }}',
         delim = '|',
         header = false,
         quote = '',
         escape = '',
+        filename = true,
         columns = { {%- for column in columns %}'{{ column }}': 'VARCHAR'{{ "," if not loop.last }}{% endfor -%} }
     )
+{%- endmacro %}
+
+{#- The cycle folder a raw_fec_file row was read from: {raw}/2024/pas2/itpas2.txt is 2024. -#}
+{% macro file_cycle() -%}
+    cast(regexp_extract(filename, '(\d{4})/[^/]+/[^/]+$', 1) as integer)
+{%- endmacro %}
+
+{#- Keeps the rows of the cycle this build publishes; older cycles feed the career marks only. -#}
+{% macro current_cycle(relation) -%}
+    {{ relation }}.cycle = {{ var('cycle') }}
 {%- endmacro %}
 
 {% macro raw_fec_csv(key, file_name) -%}
