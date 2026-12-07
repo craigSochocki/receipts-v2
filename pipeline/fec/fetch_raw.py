@@ -2,8 +2,9 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes
 
+house_votes fetches the House Clerk's newest roll calls of the year, one XML file each.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -25,13 +26,17 @@ import shutil
 import tempfile
 import urllib.request
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import download_inner, fingerprint
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
+from votes import house
+
+# The skeleton fetches a small window; the full 115th-on history comes with the votes build's Task 1.
+HOUSE_ROLLS_FETCHED = 25
 
 CALL_THE_MAP = "callthemap"
 # The committee-to-committee file, kept only for its refunds to committees.
@@ -65,6 +70,9 @@ def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
 def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
+    if key == house.KEY:
+        paths = house.fetch_latest(cycle, raw_dir, HOUSE_ROLLS_FETCHED, date.today())
+        return [describe(key, house_url(path), path, raw_dir) for path in paths]
     if key == LEGISLATORS.key:
         return [
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
@@ -110,6 +118,10 @@ def fetch_call_the_map(cycle: int, raw_dir: Path) -> list[RawFile]:
     raise ChecksumMismatch(
         f"{races.file_name} is {fetched} but Call the Map's manifest lists {listed}"
     )
+
+
+def house_url(path: Path) -> str:
+    return house.roll_url(int(path.parent.name), int(path.stem.removeprefix("roll")))
 
 
 def listed_sha256(manifest_path: Path, file_name: str) -> str:
@@ -168,7 +180,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     args = parser.parse_args()
     fetch_raw(args.keys, args.cycle, args.raw_dir)

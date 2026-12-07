@@ -24,10 +24,10 @@ pipeline = [
 
 [tool.setuptools]
 package-dir = {"" = "pipeline"}
-packages = ["fec", "results", "exporters", "model", "publish"]
+packages = ["fec", "results", "exporters", "model", "publish", "votes"]
 
 [tool.mypy]
-files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish"
+files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish,pipeline/votes"
 mypy_path = "pipeline"
 
 [[tool.mypy.overrides]]

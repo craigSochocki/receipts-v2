@@ -12,7 +12,11 @@ export interface TextStore {
   get(key: string): Promise<string | null>;
 }
 
-const SINGLE_FILES: Record<string, string> = { 'story.json': 'story', 'preview.json': 'preview' };
+const SINGLE_FILES: Record<string, string> = {
+  'story.json': 'story',
+  'preview.json': 'preview',
+  'votes.json': 'votes',
+};
 
 // Shard keys for a path, broadest first; null when the path isn't a screen file.
 export function shardKeys(path: string): string[] | null {
