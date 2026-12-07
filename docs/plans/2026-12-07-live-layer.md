@@ -15,7 +15,7 @@
 All Craig's, Dec 6 unless dated.
 
 - Three layers: trusted core, CDN serving, and a live layer that reads the record and never writes it.
-- Designed screens are prebuilt files on the CDN. D1 and a Worker serve only the explore filters and the ask box. The Parquet archive is the source of truth; D1 can be rebuilt from it at any time.
+- Designed screens are prebuilt files on the CDN. D1 and a Worker serve only the explore filters and the ask box (the filters part replaced by choice 1, Dec 7). The Parquet archive is the source of truth; D1 can be rebuilt from it at any time.
 - Ask box option B: an AI writes a read-only query, the visitor sees that query, and the answer is the records it returns. An AI prose answer with citations stays an open question for later.
 - Ask box and filter answers freeze on Share: query, rows and date saved as a small file, the only write the live layer makes. The link reruns the query for the "changed since" note.
 - The nightly pipeline loads D1 after the checks pass. A Cloudflare cron patches roll calls hourly on vote days.
@@ -35,9 +35,9 @@ All Craig's, Dec 6 unless dated.
 
 ## Open choices
 
-Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it.
+Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settles them one at a time; each settled one is marked **Decided** with his words.
 
-1. **Where the filter chips run.** (a) **Lean:** in the browser, from one prebuilt explore file: 535 seats with party, chamber, bloc and both clean marks is a few dozen KB, so chips cost no request and work offline. D1 then serves only the ask box, donor search and shares. (b) As decided Dec 6, chips query D1 through the Function. This lean changes a Dec 6 decision, so it needs Craig's word. Tasks 4, 11.
+1. **Decided Dec 7 (Craig: "In the browser"): where the filter chips run.** In the browser, from one prebuilt explore file: 535 seats with party, chamber, bloc and both clean marks is a few dozen KB, so chips cost no request and work offline. D1 serves only the ask box, donor search and shares. This replaces the Dec 6 call that D1 serves the filters; ARCHITECTURE.md changes with Task 12. Tasks 4, 11.
 2. **What D1 holds.** (a) **Lean:** the published tables except individual gifts: seats, candidates, committees, totals, bloc money, both clean marks, outside spending, race results and committee gifts to candidates. Questions about individual donors get "We can't answer that from the filings yet" with a link to the member's ledger. (b) (a) plus one rollup of individual gifts by candidate and employer, a new table I'm proposing, so donor-by-employer questions work. (c) Everything, individual gifts included; needs Workers Paid and still costs on the first load. Tasks 1, 2.
 3. **Which Cloudflare plan.** No lean: it's Craig's money. (a) Stay on Workers Free: D1 loads changed rows only, the first load spreads over several nights (the tables land smallest first and the ask box says which are loaded), the ask box gets what 10,000 Neurons a day covers, and the Function stays under 100,000 requests a day. (b) Workers Paid at $5 a month: the first load fits one night, D1 has room for choice 2b or 2c, and AI use past 10,000 Neurons is billed per use, capped by AI Gateway's spend limit (choice 10). Tasks 2, 3, 7.
 4. **How D1 loads.** (a) **Lean:** versioned rows. Each row carries the snapshot it appeared in and the one it was replaced in; the loader writes only new and changed rows and closes replaced ones, then flips one pointer row last. The ask box reads views that show the pointer's snapshot, so a visitor never sees a half-loaded night, and a share can be rerun against the snapshot it was made on. Closed rows older than 30 days are pruned. (b) Change rows in place by key: fewest writes, but a question asked during the load can mix two nights. (c) Reload every table into new tables each night and swap: simplest code, but writes everything nightly, which Free can't hold. Tasks 1, 2.
