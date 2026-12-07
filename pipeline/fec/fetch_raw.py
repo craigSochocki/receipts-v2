@@ -2,10 +2,12 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv callthemap
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv callthemap legislators
 
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
+legislators fetches the congress-legislators roster of members now
+serving.
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
 data/fec/, and {raw_dir}/manifest.json records each file's source,
@@ -28,6 +30,7 @@ from pathlib import Path
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import download_inner, fingerprint
 from results.files import FILES as RESULT_FILES
+from results.files import LEGISLATORS
 
 CALL_THE_MAP = "callthemap"
 
@@ -59,6 +62,9 @@ def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
 def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
+    if key == LEGISLATORS.key:
+        target = raw_dir / str(cycle) / key / LEGISLATORS.file_name
+        return [describe(key, LEGISLATORS.url(), download(LEGISLATORS.url(), target), raw_dir)]
     return [fetch_one(key, cycle, raw_dir)]
 
 
@@ -152,7 +158,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     args = parser.parse_args()
     fetch_raw(args.keys, args.cycle, args.raw_dir)

@@ -41,6 +41,29 @@ FILES = {
 
 
 @dataclass(frozen=True)
+class RosterFile:
+    """Who serves in Congress, from the @unitedstates congress-legislators project.
+
+    Public domain (CC0). The address is the one its README lists.
+    Each member carries their Bioguide ID and every FEC candidate ID.
+    """
+
+    key: str  # our name for it: "legislators"
+    file_name: str  # the published file: "legislators-current.json"
+    title: str  # plain words: "Members of Congress now serving"
+
+    def url(self) -> str:
+        return f"https://unitedstates.github.io/congress-legislators/{self.file_name}"
+
+
+LEGISLATORS = RosterFile(
+    key="legislators",
+    file_name="legislators-current.json",
+    title="Members of Congress now serving",
+)
+
+
+@dataclass(frozen=True)
 class PrimaryFile:
     """One state's primary results file, published by OpenElections.
 
