@@ -140,3 +140,21 @@ def test_a_donor_file_lists_who_got_its_money_and_its_blocs(built):
         ("H6XX01001", 100000),
     ]
     assert figure_values(donor) == {"given_cents": 450000}
+
+
+def test_blanks_fec_filed_reach_the_screens_as_null(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    candidates = raw / "2026" / "cn" / "cn.txt"
+    filed = candidates.read_text().replace(
+        "H6XX04004|PLACEHOLDER, DANA|DEM|2026|MI|H|04|", "H6XX04004|||2026|MI|H||"
+    )
+    candidates.write_text(filed)
+    assert build(raw, tmp_path).returncode == 0
+    for model, screen in SCREENS.items():
+        for path, body in query(tmp_path, f"select path, body from {model}"):
+            check_screen(screen, path, body)
+    member = screen_file(tmp_path, "member_screens", "members/H6XX04004.json")
+    assert (member["display_name"], member["party"], member["district"]) == (None, None, None)
+    story = screen_file(tmp_path, "story_screen", "story.json")
+    assert None in {line["party"] for line in story["parties"]}
+    assert "Money to party not filed" in {figure["label"] for figure in story["figures"]}
