@@ -31,7 +31,8 @@ jobs:
       - name: Mypy
         run: mypy
       - name: Pytest
-        run: pytest -m "not local_pin"
+        # One worker per core; each runs its own dbt builds in its own folder.
+        run: pytest -m "not local_pin" -n auto
       - name: Exporters reproduce the committed data
         run: |
           for exporter in sources committee_types candidates linkages money spotlights roster results vocabularies; do

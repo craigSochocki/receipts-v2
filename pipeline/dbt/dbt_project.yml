@@ -8,6 +8,8 @@ macro-paths: [macros]
 test-paths: [tests]
 seed-paths: []
 target-path: "{{ env_var('RECEIPTS_DBT_TARGET', 'target') }}"
+# Tests running in parallel each install packages into their own folder.
+packages-install-path: "{{ env_var('RECEIPTS_DBT_PACKAGES', 'dbt_packages') }}"
 
 vars:
   cycle: 2026

@@ -1,5 +1,6 @@
 """Runs the dbt project against a folder of raw FEC files, as the nightly job does."""
 
+import fcntl
 import os
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ def run_dbt(
         "RECEIPTS_OUT_DIR": str(work_dir / "published"),
         "DBT_TARGET_PATH": str(work_dir / "target"),
         "DBT_LOG_PATH": str(work_dir / "logs"),
+        "RECEIPTS_DBT_PACKAGES": str(work_dir / "dbt_packages"),
     }
     (work_dir / "published").mkdir(parents=True, exist_ok=True)
     command = ["dbt", *args, "--project-dir", str(project), "--profiles-dir", str(project)]
@@ -32,10 +34,19 @@ def run_dbt(
 def build(
     raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT
 ) -> subprocess.CompletedProcess[str]:
-    deps = run_dbt(raw_dir, work_dir, "deps", project=project)
+    deps = install_packages(raw_dir, work_dir, project)
     if deps.returncode != 0:
         return deps
     return run_dbt(raw_dir, work_dir, "build", project=project)
+
+
+def install_packages(
+    raw_dir: Path, work_dir: Path, project: Path
+) -> subprocess.CompletedProcess[str]:
+    """dbt deps rewrites the project's package-lock.yml, so parallel tests take turns."""
+    with open(project / "package-lock.yml", "rb") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        return run_dbt(raw_dir, work_dir, "deps", project=project)
 
 
 def copy_project(work_dir: Path, rules_dir: Path = RULES) -> Path:
