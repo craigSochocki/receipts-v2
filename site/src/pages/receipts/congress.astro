@@ -1,0 +1,114 @@
+---
+// A hidden page drawing the 119th and 120th Congress seat by seat, read from the latest snapshot at /data.
+// Linked from the footer's previews for Craig; noindex until he says it can be found.
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+  title="Congress, seat by seat · The Receipts"
+  description="A hidden page drawing the 119th and 120th Congress, seat by seat, with each member's Clean marks."
+  url="https://receipts-v2.pages.dev/receipts/congress"
+  noindex
+>
+  <main class="receipt member-receipt">
+    <div id="congress" aria-live="polite"><p class="receipt-about">Loading…</p></div>
+  </main>
+</Layout>
+
+<script>
+  import { renderCongress } from '../../lib/congress';
+  import { loadScreen } from '../../lib/data';
+  import { escapeHtml } from '../../lib/member-receipt';
+  import type { StoryScreen } from '../../lib/screens.generated';
+
+  const target = document.getElementById('congress') as HTMLElement;
+
+  function press(selector: string, attribute: string, value: string): void {
+    for (const button of target.querySelectorAll<HTMLElement>(selector)) {
+      button.setAttribute('aria-pressed', String(button.getAttribute(attribute) === value));
+    }
+  }
+
+  function showCongress(congress: string): void {
+    for (const section of target.querySelectorAll<HTMLElement>('.congress')) {
+      section.hidden = section.dataset.congress !== congress;
+    }
+    press('[data-show-congress]', 'data-show-congress', congress);
+  }
+
+  function showView(view: string): void {
+    for (const picture of target.querySelectorAll<HTMLElement>('.chamber-view')) {
+      picture.hidden = picture.dataset.view !== view;
+    }
+    press('[data-show-view]', 'data-show-view', view);
+  }
+
+  target.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('button');
+    if (button?.dataset.showCongress) showCongress(button.dataset.showCongress);
+    if (button?.dataset.showView) showView(button.dataset.showView);
+  });
+
+  loadScreen<StoryScreen>('story.json')
+    .then(({ screen }) => {
+      target.innerHTML = screen.schema === 'story/2'
+        ? renderCongress(screen)
+        : `<p class="receipt-about">${escapeHtml('The seat data is not published yet. It appears after the next nightly run.')}</p>`;
+    })
+    .catch(() => {
+      target.innerHTML = `<p class="receipt-about">${escapeHtml(
+        'The seat data is not published yet. It appears after the next nightly run.',
+      )}</p>`;
+    });
+</script>
+
+<style is:global>
+  #congress .toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+  }
+  #congress .toggle button {
+    font: inherit;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+  }
+  #congress .toggle button[aria-pressed='true'] {
+    background: #222;
+    color: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    #congress .toggle button[aria-pressed='true'] {
+      background: #eee;
+      color: #111;
+    }
+  }
+  #congress .hemicycle {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0.5rem auto;
+  }
+  #congress .figures {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0;
+  }
+  #congress .seat-table {
+    font-size: 0.8rem;
+  }
+  #congress details summary h3 {
+    display: inline;
+  }
+  .seat-dem { fill: #3d5a80; }
+  .seat-rep { fill: #b23a48; }
+  .seat-other { fill: #6b7280; }
+  .seat-clean { fill: #2e8540; }
+  .seat-not-clean { fill: #b23a48; }
+  .seat-no-money { fill: #c9c9c9; }
+  .seat-empty { fill: none; stroke: #6b7280; stroke-width: 0.6; }
+</style>
