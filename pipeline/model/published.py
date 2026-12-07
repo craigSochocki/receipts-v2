@@ -8,7 +8,8 @@ whose columns drift from its class fails the build.
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated
 
 UNIQUE = "unique"
@@ -140,6 +141,61 @@ class OutsideSpending:
     source_file: str
 
 
+@dataclass(frozen=True)
+class RaceResult:
+    """One row per candidate in each House and Senate race in Call the Map's general election file.
+
+    chamber is H or S; district is FEC's, 00 for Senate and at-large seats. outcome is won, lost or not_final,
+    and status is the race's: final, called or counting. called_utc is when Call the Map called it. A race in
+    results/calls.py takes the hand call's votes and winner. candidate_id is the FEC candidate the matcher
+    found, by match_route override, exact or scored; null when it found no sure match.
+    """
+
+    race_id: str
+    chamber: str
+    state: str
+    district: str
+    ballot_name: str
+    party: str
+    votes: int | None
+    share_pct: Decimal | None
+    outcome: str
+    status: str
+    reason: str
+    called_utc: datetime | None
+    candidate_id: str | None
+    match_route: str | None
+    source: str
+    source_url: str
+
+
+@dataclass(frozen=True)
+class Seat:
+    """Every House and Senate seat in the 119th and 120th Congresses, and who holds or has won it.
+
+    chamber is H or S; a House seat has its district (00 at-large), a Senate seat its senate_class.
+    basis says how the holder got there: sworn (on the roster), certified or called (a Call the Map
+    winner before January 3, 2027), carried_over (a senator whose term runs on), not_decided (with
+    reason), or vacant. party is as the roster files it, or the winner's party spelled out. caucus is
+    set only for members who caucus with another party. race_id names the race a winner came from.
+    Delegates are left out: 435 House seats and 100 Senate seats each Congress.
+    """
+
+    congress: int
+    chamber: str
+    state: str
+    district: str | None
+    senate_class: int | None
+    bioguide_id: str | None
+    candidate_id: str | None
+    name: str | None
+    party: str | None
+    caucus: str | None
+    basis: str
+    reason: str | None
+    race_id: str | None
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -148,4 +204,6 @@ PUBLISHED: dict[str, type] = {
     "donor_blocs": DonorBloc,
     "candidate_bloc_money": CandidateBlocMoney,
     "outside_spending": OutsideSpending,
+    "race_results": RaceResult,
+    "seats": Seat,
 }

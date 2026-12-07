@@ -7,8 +7,8 @@ Run from the repo root:
 house_votes fetches the House Clerk's newest roll calls of the year, one XML file each.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
-legislators fetches the congress-legislators roster of members now
-serving.
+legislators fetches the congress-legislators rosters of members now
+serving and members who have left.
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
 data/fec/, and {raw_dir}/manifest.json records each file's source,
@@ -31,7 +31,7 @@ from pathlib import Path
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import download_inner, fingerprint
 from results.files import FILES as RESULT_FILES
-from results.files import LEGISLATORS
+from results.files import LEGISLATORS, ROSTER_FILES
 from votes import house
 
 # The skeleton fetches a small window; the full 115th-on history comes with the votes build's Task 1.
@@ -71,8 +71,10 @@ def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
         paths = house.fetch_latest(cycle, raw_dir, HOUSE_ROLLS_FETCHED, date.today())
         return [describe(key, house_url(path), path, raw_dir) for path in paths]
     if key == LEGISLATORS.key:
-        target = raw_dir / str(cycle) / key / LEGISLATORS.file_name
-        return [describe(key, LEGISLATORS.url(), download(LEGISLATORS.url(), target), raw_dir)]
+        return [
+            describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
+            for roster in ROSTER_FILES
+        ]
     return [fetch_one(key, cycle, raw_dir)]
 
 

@@ -61,6 +61,13 @@ LEGISLATORS = RosterFile(
     file_name="legislators-current.json",
     title="Members of Congress now serving",
 )
+# Members who have left: the 119th's seats keep whoever held them, even after they go.
+LEGISLATORS_HISTORICAL = RosterFile(
+    key="legislators",
+    file_name="legislators-historical.json",
+    title="Members of Congress who have left",
+)
+ROSTER_FILES = (LEGISLATORS, LEGISLATORS_HISTORICAL)
 
 
 @dataclass(frozen=True)

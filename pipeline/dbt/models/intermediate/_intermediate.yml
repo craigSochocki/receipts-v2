@@ -14,3 +14,7 @@ models:
     description: Display names for this cycle's House and Senate candidates.
     config:
       cycle: "{{ var('cycle') }}"
+  - name: int_result_matches
+    description: Call the Map's House and Senate results, each with the FEC candidate the matcher found.
+    config:
+      cycle: "{{ var('cycle') }}"

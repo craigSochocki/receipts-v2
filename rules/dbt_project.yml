@@ -25,3 +25,7 @@ seeds:
       reason: varchar
       approved_by: varchar
       approved_on: varchar
+      state: varchar
+      seats: integer
+      senate_class: integer
+      party: varchar

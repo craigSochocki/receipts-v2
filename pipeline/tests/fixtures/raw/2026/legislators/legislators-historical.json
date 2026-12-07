@@ -1,0 +1,9 @@
+[
+  {
+    "id": {"bioguide": "P000009", "fec": ["H2XX02009"]},
+    "name": {"first": "Jesse", "last": "Placeholder", "official_full": "Jesse Placeholder"},
+    "terms": [
+      {"type": "rep", "start": "2025-01-03", "end": "2026-02-01", "state": "XX", "district": 2, "party": "Republican"}
+    ]
+  }
+]

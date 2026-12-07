@@ -1,11 +1,28 @@
-{#- congress-legislators keeps a member's terms as a list; one row per term here. District 0 is at-large. -#}
+{#- congress-legislators keeps a member's terms as a list; one row per term here. District 0 is at-large.
+    Members now serving come from the current roster, members who have left from the historical one.
+    Both are read with one fixed schema, so a field one roster lacks reads as null. -#}
+{%- set roster_columns = {
+    'id': 'STRUCT(bioguide VARCHAR, fec VARCHAR[])',
+    'name': 'STRUCT(official_full VARCHAR)',
+    'terms': 'STRUCT(type VARCHAR, "start" VARCHAR, "end" VARCHAR, state VARCHAR, district INTEGER,'
+        ~ ' class INTEGER, party VARCHAR, caucus VARCHAR, how VARCHAR)[]',
+} %}
 with members as (
+    select 'current' as roster, id.bioguide, id.fec, name.official_full, terms
+    from {{ raw_json('legislators', 'legislators-current.json', roster_columns) }}
+    union all
+    select 'historical' as roster, id.bioguide, id.fec, name.official_full, terms
+    from {{ raw_json('legislators', 'legislators-historical.json', roster_columns) }}
+),
+
+terms as (
     select
-        id.bioguide as bioguide_id,
-        coalesce(id.fec, []) as fec_candidate_ids,
-        name.official_full as full_name,
+        roster,
+        bioguide as bioguide_id,
+        coalesce(fec, []) as fec_candidate_ids,
+        official_full as full_name,
         unnest(terms) as term
-    from {{ raw_json('legislators', 'legislators-current.json') }}
+    from members
 )
 
 select
@@ -21,5 +38,6 @@ select
     term.how as how,
     cast(term.start as date) as term_start,
     cast(term."end" as date) as term_end,
+    roster,
     'legislators' as source_file
-from members
+from terms
