@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { cleanShade, countLine, keyLine, matches, noFilters, renderChips, renderColorBy } from './explore';
+import {
+  cleanShade, countLine, keyLine, matches, memberRows, noFilters, renderChips, renderColorBy,
+} from './explore';
 import type { ExploreSeat, SeatLine } from './screens.generated';
 import type { Dot } from './story';
 
@@ -74,5 +76,31 @@ describe('countLine and chips', () => {
     filters.chamber.add('H');
     expect(renderChips(filters)).toContain('data-row="chamber" data-value="H" aria-pressed="true"');
     expect(renderChips(filters)).toContain('data-row="chamber" data-value="S" aria-pressed="false"');
+  });
+});
+
+describe('memberRows', () => {
+  const named = [
+    { ...dots[0], seat: { ...dots[0].seat, seat: 'XX-01', candidate_id: 'H6XX01001', name: 'Alex <Placeholder>' } },
+    { ...dots[1], money: { ...(dots[1].money as ExploreSeat), committee_contributions_cents: 500 } },
+    dots[3],
+  ];
+
+  test('lists the matching seats, most money first, blanks last with a dash', () => {
+    const html = memberRows(named, noFilters(), 50);
+    expect(html.indexOf('XX-01 · Republican')).toBeLessThan(html.indexOf('XX-01 · Democrat'));
+    expect(html).toContain('Not decided yet');
+    expect(html).toContain('>—<');
+  });
+
+  test('a seat with a candidate links to its member page, names escaped', () => {
+    const html = memberRows(named, noFilters(), 50);
+    expect(html).toContain('href="/receipts/app/member?id=H6XX01001"');
+    expect(html).toContain('Alex &#60;Placeholder&#62; ›');
+  });
+
+  test('shows a page at a time', () => {
+    const html = memberRows(named, noFilters(), 1);
+    expect(html).toContain('Show 2 more of 3');
   });
 });
