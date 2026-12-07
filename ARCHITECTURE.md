@@ -68,7 +68,9 @@ flowchart TD
 
 Every night, in GitHub Actions:
 
-1. Fetch the FEC, lobbying and vote sources.
+1. Fetch the FEC, lobbying and vote sources. An FEC file whose
+   date and size haven't changed since last night is restored
+   from last night's copy in R2 instead.
 2. Keep the raw files in R2, each with a checksum.
 3. Clean and match.
 4. Build the Parquet archive.

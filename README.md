@@ -72,6 +72,12 @@ and one per member's position. A roll call whose members don't
 add up to the totals its file prints blocks the publish. This is
 the votes step's first slice; votes.json feeds a hidden preview
 page, /receipts/votes, linked from the footer.
+Before each FEC download the fetch asks FEC for the file's
+Last-Modified date and size. When both match what the newest
+night's manifest in R2 recorded, that night's stored copy is
+restored from raw/ instead, its checksums checked, and the log
+lists the files skipped. A file FEC gives no date or size for,
+or whose copy has expired or fails its checksum, is downloaded.
 FEC's older cycles feed the career marks: a monthly workflow
 ("Closed FEC cycles (monthly)") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
