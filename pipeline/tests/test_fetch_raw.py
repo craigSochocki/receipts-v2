@@ -116,10 +116,15 @@ def test_a_races_file_that_disagrees_with_its_manifest_fails_naming_both_checksu
     assert requested.count(f"{CALL_THE_MAP}/races.csv") == 2  # one refetch, in case it published between downloads
 
 
-def test_the_legislators_roster_lands_under_its_key(tmp_path, monkeypatch):
-    roster = b'[{"id": {"bioguide": "P000001"}}]'
-    url = "https://unitedstates.github.io/congress-legislators/legislators-current.json"
-    monkeypatch.setattr("urllib.request.urlopen", lambda requested: io.BytesIO({url: roster}[requested]))
-    [entry] = fetch_raw(["legislators"], 2026, tmp_path)
-    assert (entry.key, entry.path, entry.url) == ("legislators", "2026/legislators/legislators-current.json", url)
-    assert (tmp_path / entry.path).read_bytes() == roster
+def test_the_legislators_roster_lands_under_its_key_with_the_members_who_left(tmp_path, monkeypatch):
+    base = "https://unitedstates.github.io/congress-legislators"
+    served = {
+        f"{base}/legislators-current.json": b'[{"id": {"bioguide": "P000001"}}]',
+        f"{base}/legislators-historical.json": b'[{"id": {"bioguide": "P000009"}}]',
+    }
+    monkeypatch.setattr("urllib.request.urlopen", lambda requested: io.BytesIO(served[requested]))
+    current, historical = fetch_raw(["legislators"], 2026, tmp_path)
+    assert (current.key, current.path) == ("legislators", "2026/legislators/legislators-current.json")
+    assert historical.path == "2026/legislators/legislators-historical.json"
+    for entry in (current, historical):
+        assert (tmp_path / entry.path).read_bytes() == served[entry.url]

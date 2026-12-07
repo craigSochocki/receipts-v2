@@ -169,6 +169,33 @@ class RaceResult:
     source_url: str
 
 
+@dataclass(frozen=True)
+class Seat:
+    """Every House and Senate seat in the 119th and 120th Congresses, and who holds or has won it.
+
+    chamber is H or S; a House seat has its district (00 at-large), a Senate seat its senate_class.
+    basis says how the holder got there: sworn (on the roster), certified or called (a Call the Map
+    winner before January 3, 2027), carried_over (a senator whose term runs on), not_decided (with
+    reason), or vacant. party is as the roster files it, or the winner's party spelled out. caucus is
+    set only for members who caucus with another party. race_id names the race a winner came from.
+    Delegates are left out: 435 House seats and 100 Senate seats each Congress.
+    """
+
+    congress: int
+    chamber: str
+    state: str
+    district: str | None
+    senate_class: int | None
+    bioguide_id: str | None
+    candidate_id: str | None
+    name: str | None
+    party: str | None
+    caucus: str | None
+    basis: str
+    reason: str | None
+    race_id: str | None
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -178,4 +205,5 @@ PUBLISHED: dict[str, type] = {
     "candidate_bloc_money": CandidateBlocMoney,
     "outside_spending": OutsideSpending,
     "race_results": RaceResult,
+    "seats": Seat,
 }

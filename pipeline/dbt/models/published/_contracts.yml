@@ -246,3 +246,39 @@ models:
       - name: source_url
         data_type: varchar
         data_tests: [not_null]
+  - name: seats
+    description: "Every House and Senate seat in the 119th and 120th Congresses, and who holds or has won it."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: state
+        data_type: varchar
+        data_tests: [not_null]
+      - name: district
+        data_type: varchar
+      - name: senate_class
+        data_type: bigint
+      - name: bioguide_id
+        data_type: varchar
+      - name: candidate_id
+        data_type: varchar
+      - name: name
+        data_type: varchar
+      - name: party
+        data_type: varchar
+      - name: caucus
+        data_type: varchar
+      - name: basis
+        data_type: varchar
+        data_tests: [not_null]
+      - name: reason
+        data_type: varchar
+      - name: race_id
+        data_type: varchar
