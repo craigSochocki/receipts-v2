@@ -94,3 +94,13 @@ def test_contributions_keep_their_filing_number(built):
 def test_individual_rows_keep_city_and_committee_rows_have_none(built):
     rows = set(query(built, "select donor_kind, city is null from house_contributions"))
     assert rows == {("individual", False), ("committee", True)}
+
+
+def test_a_candidate_filed_without_a_name_does_not_stop_the_build(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    with (raw / "2026" / "cn" / "cn.txt").open("a") as file:
+        file.write("H6XX09009||DEM|2026|MI|H|09|C|N||||||\n")
+    result = build(raw, tmp_path)
+    assert result.returncode == 0, result.stdout
+    names = dict(query(tmp_path, "select candidate_id, display_name from int_candidate_display_names"))
+    assert names["H6XX09009"] == ""
