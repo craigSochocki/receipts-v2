@@ -36,7 +36,7 @@ My pick is marked on each; Craig decides.
 
 1. **Decided Dec 7 (Craig picked "Yes, from funders' own letters" on the card): funder positions join this plan.** A funder's position on a bill comes from its own published words: signed key-vote letters and letters to Congress, and testimony, each saved with date, exact text and link. An AI finds them and proposes the bill and side; Craig reviews each in the blind queue; each call is public and disputable. This gives "Who got their way?", the verdict's voters vs funders line and the "sided with funders" reason their funder side. Not chosen: its own step later; licensing MapLight's archive (ends 2021). Scope addition was mine.
 2. **Decided Dec 7 (Craig picked "Every FEC filer" on the card): which challengers.** Every candidate who has filed with the FEC for the seat, primary and general, even with nothing raised. The list comes from the FEC candidate master the pipeline already reads. Challengers are listed by money raised, most first, with "$0 raised" shown as a dash per the empty-state rule (my call, so a long field stays readable). A candidate who has withdrawn or lost the primary drops off once the FEC or the official result shows it. Not chosen: money raisers, then the ballot (my pick); general-election nominees only.
-3. **Where challenger stances come from.** A (my pick): the candidate's own public words (campaign site, press releases, debates, social posts), found by an AI, each saved as a copy with its checksum plus an Internet Archive link. B: third-party questionnaires only (Vote Smart, Ballotpedia). C: A plus a questionnaire we send every candidate with the swipe bills (my invention; it contacts candidates).
+3. **Decided Dec 7 (Craig: "A for now, we can mock up a C option in the future work"): where challenger stances come from.** The candidate's own public words: campaign site, press releases, debates, social posts. An AI finds them; each is stored as filed (person, source, date, exact text, URL) with a saved copy and its SHA-256 in R2 plus an Internet Archive link, so the proof survives a deleted page. Not chosen: third-party questionnaires only (Vote Smart answers by issue; Ballotpedia's are paid). Future work: a survey we send every candidate on the swipe bills (my invention), to be mocked up later.
 4. **When a statement or poll question counts for a bill.** A: only when it names the bill (number or exact title). B (my pick): when it names the bill or takes a side on what the bill does; an AI proposes the match with its reasoning, Craig reviews blind, and each shows "named the bill" or "on what the bill does". C: issue-level stances count.
 5. **Changed or conflicting statements.** A (my pick): the newest counts; older ones stay listed, marked "changed". B: show "mixed" and count neither. C: the first counts.
 6. **Which polls count.** A (my pick): CES bill items plus polls from AAPOR Transparency Initiative members, full wording public. B: Transparency Initiative members only. C: any poll that publishes wording, dates and sample.
@@ -58,6 +58,10 @@ My pick is marked on each; Craig decides.
 ## Tasks
 
 Written once the open choices are decided.
+
+## Future work
+
+- **Our own candidate survey** (choice 3, Craig: mock it up later). Every candidate gets the swipe bills to answer For or Against; answers show dashed, sourced to the survey.
 
 ## Open risks
 
