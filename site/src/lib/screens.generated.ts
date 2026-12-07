@@ -202,3 +202,26 @@ export interface VotesScreen {
   filed_thru: string | null;
   roll_calls: RollCallLine[];
 }
+
+export interface ExploreSeat {
+  chamber: string;
+  seat: string;
+  party: string | null;
+  caucus: string | null;
+  name: string | null;
+  candidate_id: string | null;
+  individual_itemized_cents: number | null;
+  committee_contributions_cents: number | null;
+  blocs: BlocLine[];
+  current_mark: string | null;
+  career_mark: string | null;
+}
+
+export interface ExploreScreen {
+  schema: "explore/1";
+  filed_thru: string | null;
+  summary_as_of: string | null;
+  congress: number;
+  seats: ExploreSeat[];
+  figures: Figure[];
+}

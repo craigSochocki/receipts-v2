@@ -202,3 +202,7 @@ def test_the_preview_file_has_a_shard_of_its_own():
 
 def test_the_votes_file_has_a_shard_of_its_own():
     assert shard_keys("votes.json") == ["votes"]
+
+
+def test_the_explore_file_has_a_shard_of_its_own():
+    assert shard_keys("explore.json") == ["explore"]
