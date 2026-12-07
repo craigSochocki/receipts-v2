@@ -4,6 +4,7 @@ Everything is written create-once except latest.json. Nothing here deletes.
 """
 
 import json
+import os
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -18,6 +19,7 @@ from publish.snapshot import SnapshotPlan
 
 JSON = "application/json"
 LATEST = "latest.json"
+R2_VARIABLES = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 # A first snapshot holds about 185,000 blobs; one upload at a time takes hours.
 UPLOAD_WORKERS = 64
 
@@ -49,6 +51,10 @@ class ObjectStore(Protocol):
         ...
 
     def get(self, key: str) -> bytes | None: ...
+
+    def get_file(self, key: str, path: Path) -> bool:
+        """Stream the key to a file on disk. False when the key doesn't exist."""
+        ...
 
     def keys(self, prefix: str) -> set[str]: ...
 
@@ -91,6 +97,14 @@ class LocalStore:
     def get(self, key: str) -> bytes | None:
         path = self.path(key)
         return path.read_bytes() if path.exists() else None
+
+    def get_file(self, key: str, path: Path) -> bool:
+        source = self.path(key)
+        if not source.exists():
+            return False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, path)
+        return True
 
     def keys(self, prefix: str) -> set[str]:
         root = self.root.resolve()
@@ -155,6 +169,16 @@ class R2Store:
         body: bytes = response["Body"].read()
         return body
 
+    def get_file(self, key: str, path: Path) -> bool:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.client.download_file(self.bucket, key, str(path))
+        except ClientError as error:
+            if error.response.get("Error", {}).get("Code") in ("NoSuchKey", "404"):
+                return False
+            raise
+        return True
+
     def keys(self, prefix: str) -> set[str]:
         found: set[str] = set()
         for page in self.client.get_paginator("list_objects_v2").paginate(
@@ -162,6 +186,27 @@ class R2Store:
         ):
             found.update(item["Key"] for item in page.get("Contents", []))
         return found
+
+
+def open_store(spec: str) -> ObjectStore:
+    if spec.startswith("local:"):
+        return LocalStore(Path(spec.removeprefix("local:")))
+    if spec != "r2":
+        raise SystemExit(f"--store must be r2 or local:<dir>, not {spec}")
+    missing = [name for name in R2_VARIABLES if not os.environ.get(name)]
+    if missing:
+        raise SystemExit(f"--store r2 needs {', '.join(missing)} set")
+    return R2Store(*(os.environ[name] for name in R2_VARIABLES))
+
+
+def raw_key(entry: dict) -> str:
+    """Where a night's download is stored: the zip as served, or the file when unzipped."""
+    path, sha256 = (
+        (entry["zip_path"], entry["zip_sha256"])
+        if entry.get("zip_path")
+        else (entry["path"], entry["sha256"])
+    )
+    return f"raw/{sha256}{Path(path).suffix}"
 
 
 def snapshot_key(snapshot_id: str) -> str:

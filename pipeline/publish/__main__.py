@@ -29,27 +29,15 @@ from publish.snapshot import SNAPSHOT_ID, next_snapshot_id, plan, referenced_has
 from publish.store import (
     JSON,
     LATEST,
-    LocalStore,
     ObjectDiffers,
     ObjectStore,
-    R2Store,
+    open_store,
     publish_snapshot,
+    raw_key,
     snapshot_key,
 )
 
-R2_VARIABLES = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 PARQUET = "application/vnd.apache.parquet"
-
-
-def open_store(spec: str) -> ObjectStore:
-    if spec.startswith("local:"):
-        return LocalStore(Path(spec.removeprefix("local:")))
-    if spec != "r2":
-        raise SystemExit(f"--store must be r2 or local:<dir>, not {spec}")
-    missing = [name for name in R2_VARIABLES if not os.environ.get(name)]
-    if missing:
-        raise SystemExit(f"--store r2 needs {', '.join(missing)} set")
-    return R2Store(*(os.environ[name] for name in R2_VARIABLES))
 
 
 def snapshot_ids(store: ObjectStore) -> set[str]:
@@ -69,9 +57,7 @@ def publish_raw(store: ObjectStore, raw_dir: Path, snapshot_id: str | None) -> s
             path, sha256 = raw_dir / entry["path"], entry["sha256"]
         if file_digest(path) != sha256:
             raise SystemExit(f"{path} does not match its checksum in the manifest")
-        written = store.put_file_once(
-            f"raw/{sha256}{path.suffix}", path, sha256, "application/octet-stream"
-        )
+        written = store.put_file_once(raw_key(entry), path, sha256, "application/octet-stream")
         logging.info(f"{entry['key']}: {'stored' if written else 'already stored'}")
     key = f"manifests/{snapshot_id}.json"
     if not store.put_once(key, manifest, JSON) and store.get(key) != manifest:

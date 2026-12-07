@@ -54,8 +54,18 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install the pipeline
         run: pip install -e '.[pipeline]'
+      # An FEC file whose date and size match last night's manifest is restored from its stored copy
+      # instead of downloaded. A PR's dry run reads last night's copies from R2 too; it never writes there.
       - name: Fetch
-        run: python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw

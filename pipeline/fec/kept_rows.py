@@ -18,7 +18,7 @@ from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 
-from fec.fetch_raw import RawFile, describe, download
+from fec.fetch_raw import RawFile, describe, download_from
 from fec.files import FILES
 from fec.seeds import named_committee_id
 
@@ -59,7 +59,8 @@ def fetch_kept_rows(key: str, cycle: int, raw_dir: Path) -> RawFile:
     target = raw_dir / str(cycle) / key / fec_file.inner_name
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=raw_dir) as temp:
-        fec_zip = download(fec_file.url(cycle), Path(temp) / fec_file.zip_name(cycle))
+        fec_zip = Path(temp) / fec_file.zip_name(cycle)
+        source = download_from(fec_file.url(cycle), fec_zip)
         with (
             zipfile.ZipFile(fec_zip) as archive,
             archive.open(fec_file.inner_name) as rows,
@@ -68,7 +69,7 @@ def fetch_kept_rows(key: str, cycle: int, raw_dir: Path) -> RawFile:
             kept.writelines(row for row in rows if keep(row))
     zip_path = target.with_name(f"{prefix}-{fec_file.zip_name(cycle)}")
     zip_deterministically(target, zip_path)
-    return describe(key, fec_file.url(cycle), target, raw_dir, zip_path)
+    return describe(key, fec_file.url(cycle), target, raw_dir, zip_path, source)
 
 
 def zip_deterministically(path: Path, zip_path: Path) -> None:

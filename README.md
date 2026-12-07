@@ -72,6 +72,12 @@ and one per member's position. A roll call whose members don't
 add up to the totals its file prints blocks the publish. This is
 the votes step's first slice; votes.json feeds a hidden preview
 page, /receipts/votes, linked from the footer.
+Before each FEC download the fetch asks FEC for the file's
+Last-Modified date and size. When both match what the newest
+night's manifest in R2 recorded, that night's stored copy is
+restored from raw/ instead, its checksums checked, and the log
+lists the files skipped. A file FEC gives no date or size for,
+or whose copy has expired or fails its checksum, is downloaded.
 FEC's older cycles feed the career marks: a monthly workflow
 ("Closed FEC cycles (monthly)") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
@@ -158,10 +164,13 @@ step is done and Craig cuts over: today its home page with the
 two front doors (the verdict waits for votes) and the funding
 story's first three steps at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
-and shaded by party. /receipts/app/member?id= shows one member's
-money this cycle, their bloc money with each rule, and the
-evidence ledger: each filing opens to its gifts, one row each with
-FEC's own ID for it. Ledger rows show FEC image numbers as text
+and shaded by party. explore.json carries each seat of the
+current Congress with this cycle's money, its blocs and both
+clean marks, for the app's money steps and its filter chips,
+which run in the browser. /receipts/app/member?id= shows one
+member's money this cycle, their bloc money with each rule, and
+the evidence ledger: each filing opens to its gifts, one row each
+with FEC's own ID for it. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and

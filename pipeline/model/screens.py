@@ -279,6 +279,41 @@ class VotesScreen:
     roll_calls: tuple[RollCallLine, ...]
 
 
+@dataclass(frozen=True)
+class ExploreSeat:
+    """One seat of the current Congress, with this cycle's money to the candidate who holds or won it.
+
+    Sums stay null when nothing is filed, and for a seat with no winner yet, so the site can show dashes.
+    """
+
+    chamber: str  # H or S
+    seat: str  # as on the story's seat lines: MI-01, or MI-S2
+    party: str | None
+    caucus: str | None
+    name: str | None
+    candidate_id: str | None
+    individual_itemized_cents: int | None
+    committee_contributions_cents: int | None
+    blocs: tuple[BlocLine, ...]  # gifts from committees matched to a bloc, by the bloc's published rule
+    current_mark: str | None  # clean, not_clean or no_money: Clean, the current term
+    career_mark: str | None  # the same, for Career Clean: all FEC history
+
+
+@dataclass(frozen=True)
+class ExploreScreen:
+    """Every seat of the current Congress with its money, for the explore screen's filter chips,
+    which run in the browser (live-layer plan, choice 1). The current Congress is the newest one
+    in the seats table: the 120th, from Call the Map's winners until it is sworn in on January 3.
+    """
+
+    schema: Literal["explore/1"]
+    filed_thru: date | None  # the latest gift date among the seats' rows
+    summary_as_of: date | None  # the latest FEC report date among them
+    congress: int
+    seats: tuple[ExploreSeat, ...]
+    figures: tuple[Figure, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -286,4 +321,5 @@ SCREENS: dict[str, type] = {
     "story_screen": StoryScreen,
     "preview_screen": PreviewScreen,
     "votes_screen": VotesScreen,
+    "explore_screen": ExploreScreen,
 }

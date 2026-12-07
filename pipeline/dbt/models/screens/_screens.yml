@@ -43,3 +43,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: explore_screen
+    description: "Every seat of the current Congress with its money, for the explore screen's filter chips, shaped like model.screens.ExploreScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
