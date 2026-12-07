@@ -4,7 +4,7 @@
 
 **Goal:** The end of the funding story becomes something a visitor can question. Filter chips light up seats; the ask box takes a typed question, has an AI write one read-only query, runs it on D1 and lights up the answer on the chamber, with the query shown and every row tapping through to its filing. A visitor who shares an answer gets a link that opens exactly what they saw, with "figures changed since" when today's data reads differently. Building starts after the Congress turnover step lands (due January 3), because D1 loads the seat, money and clean-mark tables that step makes.
 
-**Architecture:** The trusted core stays the only writer of the record. After each nightly publish, a loader reads the snapshot's archived Parquet (step 3 choice 14) and brings D1 up to that snapshot, writing only rows that changed. A Pages Function at `/api` answers the ask box: the AI turns the question into one SQL `SELECT`, a guard checks it against an allowlist of views, D1 runs it, and the Function returns the rows, the query and the snapshot they came from. The AI never sees the rows and writes no words the visitor reads as an answer. Share is the live layer's one write: the Function reruns the query itself and stores question, query, rows and date as a small create-once file in its own bucket.
+**Architecture:** The trusted core stays the only writer of the record. After each nightly publish, a loader reads the snapshot's archived Parquet (step 3 choice 14) and brings D1 up to that snapshot, writing only rows that changed. A Pages Function at `/api` answers the ask box: the AI turns the question into one SQL `SELECT`, a guard checks it against an allowlist of views, D1 runs it, and the Function returns the rows, the query and the snapshot they came from. The AI never sees the rows and writes no words the visitor reads as an answer. The live layer writes only to its own bucket: Share, where the Function reruns the query itself and stores question, query, rows and date as a small create-once file, and the text of unanswered questions, deleted after 30 days (choice 12).
 
 **Tech Stack:** as steps 3 and the Congress step, plus Cloudflare D1, Workers AI through AI Gateway, and one SQL parser in the Function (pinned with `==` when its task starts). D1 is SQLite, so the loader's tests run against Python's own `sqlite3` with no new Python dependency.
 
@@ -17,7 +17,7 @@ All Craig's, Dec 6 unless dated.
 - Three layers: trusted core, CDN serving, and a live layer that reads the record and never writes it.
 - Designed screens are prebuilt files on the CDN. D1 and a Worker serve only the explore filters and the ask box (the filters part replaced by choice 1, Dec 7). The Parquet archive is the source of truth; D1 can be rebuilt from it at any time.
 - Ask box option B: an AI writes a read-only query, the visitor sees that query, and the answer is the records it returns. An AI prose answer with citations stays an open question for later.
-- Ask box and filter answers freeze on Share: query, rows and date saved as a small file, the only write the live layer makes. The link reruns the query for the "changed since" note.
+- Ask box and filter answers freeze on Share: query, rows and date saved as a small file, the only write the live layer makes (choice 12, Dec 7, adds unanswered questions kept 30 days in the same bucket). The link reruns the query for the "changed since" note.
 - The nightly pipeline loads D1 after the checks pass. A Cloudflare cron patches roll calls hourly on vote days.
 - D1 loads from each snapshot's archive (step 3 choice 14). D1's `CREATE TABLE` is generated from the published dataclasses, like the dbt contracts and TypeScript types (step 3, "Prepares for step 4").
 - Hidden pages are linked from the footer's preview group until public launch (Congress step choice 12, Dec 7).
@@ -30,12 +30,12 @@ All Craig's, Dec 6 unless dated.
 - **Pages Functions take every binding this needs.** D1, Workers AI and R2 bind to a Pages Function from the dashboard (Settings, Bindings), as `RECEIPTS_DATA` already does. Only one Workers AI binding per Pages project. The Workers rate-limiting binding isn't listed for Pages Functions; AI Gateway has its own rate limits and spend limits for Workers AI calls.
 - **Workers AI's free allocation is 10,000 Neurons a day** on both plans, then $0.011 per 1,000 Neurons on Paid only. Since July 28, 2026 a few large models require Workers Paid; several mid-size models remain on Free. How many questions a day 10,000 Neurons covers depends on the model and the prompt's length, measured in Task 7.
 - **D1 has no read-only connection.** A D1 binding can write. D1 itself only detects read-only queries (`SELECT`, `EXPLAIN`, `WITH`) for retries. So the guard in the Function is what keeps the AI's query read-only, and the binding should reach nothing worth writing to (choice 8).
-- **Votes aren't in the pipeline yet.** No roll-call source is fetched today (SPEC.md's data table lists roll calls as layer 2, "designed as a later layer"), so the vote-day cron has nothing to patch (choice 14).
+- **Votes aren't in the pipeline yet.** No roll-call source is fetched today (SPEC.md's data table lists roll calls as layer 2, "designed as a later layer"), so the vote-day cron has nothing to patch yet (choice 14). Workers Free allows 5 cron triggers per account, and a cron-only Worker needs no route.
 - **The site has no React yet.** Step 3's proof page builds HTML in plain TypeScript; the explore page follows the same pattern unless its island needs more (Task 11).
 
-## Open choices
+## Choices
 
-Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settles them one at a time; each settled one is marked **Decided** with his words.
+All 14 were decided by Craig on Dec 7, one at a time; each is marked **Decided** with his answer and what was not chosen. The tasks are written to these answers.
 
 1. **Decided Dec 7 (Craig: "In the browser"): where the filter chips run.** In the browser, from one prebuilt explore file: 535 seats with party, chamber, bloc and both clean marks is a few dozen KB, so chips cost no request and work offline. D1 serves only the ask box, donor search and shares. This replaces the Dec 6 call that D1 serves the filters; ARCHITECTURE.md changes with Task 12. Tasks 4, 11.
 2. **Decided Dec 7 (Craig: "Add employer rollups"): what D1 holds.** The published tables except individual gifts (seats, candidates, committees, totals, bloc money, both clean marks, outside spending, race results and committee gifts to candidates), plus one new table, `employer_gifts`: individual gifts summed by candidate and employer as filed (Task 1a). The rollup was my proposal. A question about one person's gifts gets "We can't answer that from the filings yet" with a link to the member's ledger. Not chosen: everything, individual gifts included, which needs Workers Paid. Tasks 1, 1a, 2.
@@ -50,7 +50,7 @@ Each has a default, marked "lean", that the tasks are written to. Change a defau
 11. **Decided Dec 7 (Craig: "Own bucket"): where shared answers live.** A new bucket, `receipts-shared`, bound as `RECEIPTS_SHARED`. The record bucket keeps no write path and can take step 3's bucket lock as planned. Each share is stored once by its content hash and kept forever. Not chosen: a `shared/` prefix in `receipts-data`, since a Pages binding can't be limited to a prefix. Task 9.
 12. **Decided Dec 7 (Craig: "Keep misses 30 days"): what the live layer keeps about questions.** Counts (asked, answered, refused, not answerable), plus the text of each question the ask box couldn't answer, kept 30 days with no IP, visitor ID or other request data. Misses go to `RECEIPTS_SHARED/misses/<date>/<random id>.json` (`{question, reason, snapshot_id, asked_on}`, the date only), and a lifecycle rule on that prefix deletes them after 30 days; the record and D1 stay unwritten. A line under the box says unanswered questions are kept 30 days to improve it. Answered questions are stored only inside a share the visitor chose to make. Not chosen: counts only. Tasks 8, 11.
 13. **Decided Dec 7 (Craig: "Own hidden page"): what ships.** One hidden page, `/receipts/explore`, `noindex`, linked from the footer's preview group: the chamber with chips, the ask box with sample questions, the answer and Share. Tabs (Members, Donors, Bills) wait for their own steps. Not chosen: the ask box on the congress proof page. Tasks 10, 11.
-14. **The vote-day roll-call cron.** (a) **Lean:** left for the votes layer, since nothing fetches roll calls yet. (b) An empty Worker with the cron now. Not in the tasks.
+14. **Decided Dec 7 (Craig: "Build it now"): the vote-day roll-call cron.** An empty Worker in `worker/` with an hourly cron, built now (Task 13). Its handler does nothing yet because no roll calls are fetched; the votes layer fills it in. It has no route and no `workers.dev` address, so it needs no domain, and it uses 1 of the free plan's 5 cron triggers. Not chosen: leaving it for the votes layer. Task 13.
 
 ## Setup only Craig can do
 
@@ -64,6 +64,7 @@ Exact names matter: the code reads them. Nothing here is needed until the task t
 6. **Create an AI Gateway** named `receipts-ask` (AI, AI Gateway) with a rate limit and a daily spend limit; numbers come from Task 7's measurements. Task 8.
 7. **Choice 11:** create R2 bucket `receipts-shared` (public access off) and bind it to the Pages project as `RECEIPTS_SHARED`, Production and Preview. Task 9.
 8. **Choice 12:** on `receipts-shared`, add a lifecycle rule deleting objects under `misses/` 30 days after upload (Settings, Object lifecycle rules). Task 8.
+9. **Choice 14:** create a second API token with only **Account, Workers Scripts, Edit**, on this account only, and add it as GitHub secret `CLOUDFLARE_WORKERS_TOKEN`; add the account ID as variable `CLOUDFLARE_ACCOUNT_ID`. Kept apart from the D1 token so the nightly run can't deploy code. Task 13.
 
 ## Global Constraints
 
@@ -71,7 +72,7 @@ Exact names matter: the code reads them. Nothing here is needed until the task t
 - D1 is a copy. Nothing reads D1 to build a screen file, a figure or a check; the archive stays the source of truth, and D1 can be dropped and reloaded from it.
 - The AI sees the question, the view schema and the written examples, never a row. Nothing it writes reaches the visitor except the query, shown as a query.
 - Every answer carries the snapshot ID it ran on. A share pins it.
-- The Function's only write is a create-once put to `RECEIPTS_SHARED`. It has no code path that writes `RECEIPTS_DATA` or D1; its tests use stores that throw on write.
+- The Function writes only to `RECEIPTS_SHARED`: create-once shares, and unanswered questions under `misses/` (choice 12). It has no code path that writes `RECEIPTS_DATA` or D1; its tests use stores that throw on write.
 - A share stores rows the Function produced by rerunning the query. It never stores rows sent by the browser.
 - The ask box's prompt, view list and test set are public files in the repo, like the bloc rules, so anyone can see what the AI is told.
 - Craig's rule (Dec 7): before Craig is asked to merge any PR that touches the pipeline, Pipeline (nightly) runs as a dry run on the PR branch with real data, and the ask comes only when it's green.
@@ -102,6 +103,8 @@ Exact names matter: the code reads them. Nothing here is needed until the task t
 | `site/functions/api/ask.ts` | question to query to rows |
 | `site/functions/api/share.ts`, `site/functions/api/shared/[hash].ts` | freeze and reopen an answer |
 | `site/src/pages/receipts/explore.astro` | the hidden explore page |
+| `worker/src/index.ts`, `worker/wrangler.toml` | the vote-day cron Worker, empty until the votes layer (choice 14) |
+| `.github/workflows/worker-deploy.yml` | tests the Worker on PRs and deploys it from `master` |
 
 ### Task 1: D1 schema from the dataclasses (choices 2, 4)
 
@@ -217,9 +220,22 @@ Chips from the explore file; the ask box; answers light seats, list rows with fi
 
 **Done when:** Craig asks a question on his phone and sees seats light up with rows that tap through.
 
+### Task 13: The empty vote-day cron Worker (choice 14)
+
+**Files:** `worker/package.json`, `worker/wrangler.toml`, `worker/src/index.ts`, `worker/test/index.test.ts`, `.github/workflows/worker-deploy.yml`.
+
+`wrangler.toml` names the Worker `receipts-votes`, sets `workers_dev = false`, no routes, and `[triggers] crons = ["0 * * * *"]`. `index.ts` exports only a `scheduled` handler that logs "roll calls not fetched yet" and returns; it has no `fetch` handler and no bindings, so it can reach nothing. Hourly on every day, not just vote days, until the votes layer knows the House and Senate schedules.
+
+- [ ] **Step 1: Failing test:** calling `scheduled` with a fake controller resolves, makes no network call (global `fetch` stubbed to throw), and logs the one line.
+- [ ] **Step 2 to 4:** Run (FAIL), write, run (PASS).
+- [ ] **Step 5: Deploy workflow.** On PRs touching `worker/`, run the tests. On push to `master` touching `worker/`, and on manual dispatch, run the tests and then `wrangler deploy` with secret `CLOUDFLARE_WORKERS_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`.
+- [ ] **Commit.** `Add the empty vote-day cron Worker`.
+
+**Done when:** the Worker shows in Craig's dashboard with one hourly cron trigger, and its log shows the line once an hour.
+
 ### Task 12: Docs
 
-ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket), README status, SPEC.md's "Needs a server or AI" table (D1 in place of Neon), and a Methodology section on how the ask box works, linking the prompt and test set. One commit with the last code task it describes.
+ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket, the cron Worker), README status, SPEC.md's "Needs a server or AI" table (D1 in place of Neon), and a Methodology section on how the ask box works, linking the prompt and test set. One commit with the last code task it describes.
 
 ---
 
@@ -237,4 +253,4 @@ ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket)
 
 ## After this plan
 
-The votes layer: roll calls, bills and lobbying positions, with the vote-day cron in `worker/`. Then the Members, Donors and Bills tabs on top of this page, and the ask box's open question 1 (AI prose with citations) if Craig wants it.
+The votes layer: roll calls, bills and lobbying positions, filling in the vote-day cron Worker from Task 13 and narrowing it to vote days. Then the Members, Donors and Bills tabs on top of this page, and the ask box's open question 1 (AI prose with citations) if Craig wants it.
