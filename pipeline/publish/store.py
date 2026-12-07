@@ -5,10 +5,12 @@ Everything is written create-once except latest.json. Nothing here deletes.
 
 import json
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Protocol
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from publish.canonical import file_digest
@@ -16,6 +18,8 @@ from publish.snapshot import SnapshotPlan
 
 JSON = "application/json"
 LATEST = "latest.json"
+# A first snapshot holds about 185,000 blobs; one upload at a time takes hours.
+UPLOAD_WORKERS = 64
 
 
 class SnapshotExists(RuntimeError):
@@ -107,6 +111,7 @@ class R2Store:
             aws_access_key_id=access_key_id,
             aws_secret_access_key=secret_access_key,
             region_name="auto",
+            config=Config(max_pool_connections=UPLOAD_WORKERS, retries={"mode": "standard"}),
         )
 
     def put_once(self, key: str, data: bytes, content_type: str) -> bool:
@@ -166,8 +171,17 @@ def snapshot_key(snapshot_id: str) -> str:
 def publish_snapshot(store: ObjectStore, plan: SnapshotPlan) -> None:
     """Blobs first, then the root, then latest.json, so a reader never meets a half snapshot."""
     try:
-        for hash_, body in sorted(plan.blobs.items()):
-            store.put_once(f"blobs/{hash_}.json", body, JSON)
+        with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS) as pool:
+            uploads = [
+                pool.submit(store.put_once, f"blobs/{hash_}.json", body, JSON)
+                for hash_, body in plan.blobs.items()
+            ]
+            try:
+                for upload in uploads:
+                    upload.result()
+            except BaseException:
+                pool.shutdown(cancel_futures=True)
+                raise
         written = store.put_once(snapshot_key(plan.snapshot_id), plan.root, JSON)
     except Exception as error:
         raise UploadFailed(

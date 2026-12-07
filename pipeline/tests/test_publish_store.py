@@ -1,5 +1,7 @@
 import json
 import os
+import threading
+import time
 import uuid
 from datetime import date
 
@@ -82,6 +84,31 @@ def test_root_is_written_after_every_blob(tmp_path):
     last_blob = max(i for i, key in enumerate(store.order) if key.startswith("blobs/"))
     assert store.order.index("snapshots/2026-12-07.json") > last_blob
     assert store.order[-1] == "latest.json"
+    assert json.loads(store.get("latest.json") or b"") == {"snapshot": "2026-12-07"}
+
+
+class CountingConcurrency(RecordingStore):
+    def __init__(self, inner: LocalStore) -> None:
+        super().__init__(inner)
+        self.lock = threading.Lock()
+        self.in_flight = 0
+        self.most_in_flight = 0
+
+    def put_once(self, key: str, data: bytes, content_type: str) -> bool:
+        with self.lock:
+            self.in_flight += 1
+            self.most_in_flight = max(self.most_in_flight, self.in_flight)
+        time.sleep(0.01)
+        with self.lock:
+            self.in_flight -= 1
+        return super().put_once(key, data, content_type)
+
+
+def test_blobs_upload_side_by_side(tmp_path):
+    files = [ScreenFile(f"donors/C{n:08d}.json", canonical({"n": n})) for n in range(50)]
+    store = CountingConcurrency(LocalStore(tmp_path))
+    publish_snapshot(store, plan("2026-12-07", FILES + files, None, {}, frozenset()))
+    assert store.most_in_flight > 1
     assert json.loads(store.get("latest.json") or b"") == {"snapshot": "2026-12-07"}
 
 

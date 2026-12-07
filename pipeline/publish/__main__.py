@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import sys
+from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -116,7 +117,12 @@ def publish_screens(
         previous_hashes(store),
     )
     publish_snapshot(store, snapshot)
-    logging.info(f"snapshot {snapshot_id}: {len(files):,} files, {len(snapshot.blobs):,} new blobs")
+    kinds = Counter(file.path.split("/")[0].removesuffix(".json") for file in files)
+    by_kind = ", ".join(f"{kind} {count:,}" for kind, count in sorted(kinds.items()))
+    logging.info(
+        f"snapshot {snapshot_id}: {len(files):,} files ({by_kind}), "
+        f"{len(snapshot.blobs):,} new blobs"
+    )
 
 
 def snapshot_arg(value: str) -> str:
