@@ -15,8 +15,10 @@ UNIQUE = "unique"
 
 
 @dataclass(frozen=True)
-class HouseCandidate:
-    """Each House candidate who owns a committee, with the name as the site shows it.
+class Candidate:
+    """Each candidate who owns a committee, with the name as the site shows it.
+
+    office is FEC's office code: H for the House, S for the Senate.
 
     filed_name is the name as filed and never changes; display_name is how it is shown.
     is_incumbent is FEC's incumbent/challenger/open-seat code read as incumbent or not.
@@ -25,6 +27,7 @@ class HouseCandidate:
     """
 
     candidate_id: Annotated[str, UNIQUE]
+    office: str
     filed_name: str | None
     display_name: str | None
     party: str | None
@@ -34,22 +37,23 @@ class HouseCandidate:
 
 
 @dataclass(frozen=True)
-class HouseCommittee:
-    """Each House committee, principal (P) or authorized (A), under the candidate ID that owns it.
+class Committee:
+    """Each candidate committee, principal (P) or authorized (A), under the candidate ID that owns it.
 
     has_other_candidate_ids marks a committee FEC also links to other candidate IDs, usually the
     same person filed under several. Its money is counted once, under candidate_id.
     """
 
     candidate_id: str
+    office: str
     committee_id: Annotated[str, UNIQUE]
     designation: str
     has_other_candidate_ids: bool
 
 
 @dataclass(frozen=True)
-class HouseContribution:
-    """One row per filed contribution to a House candidate, from individuals and committees.
+class Contribution:
+    """One row per filed contribution to a candidate, from individuals and committees.
 
     A memo row (is_memo) is kept but left out of every total.
     """
@@ -57,6 +61,7 @@ class HouseContribution:
     source_id: Annotated[str, UNIQUE]  # FEC SUB_ID; publish-blocking check
     source_file: str
     candidate_id: str
+    office: str
     committee_id: str
     donor_kind: str
     donor_committee_id: str | None
@@ -71,8 +76,8 @@ class HouseContribution:
 
 
 @dataclass(frozen=True)
-class HouseCandidateTotals:
-    """Each House candidate's itemized money; null, not 0, when nothing is filed yet.
+class CandidateTotals:
+    """Each candidate's itemized money; null, not 0, when nothing is filed yet.
 
     fec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:
     matches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary
@@ -80,6 +85,7 @@ class HouseCandidateTotals:
     """
 
     candidate_id: str
+    office: str
     individual_itemized_cents: int | None
     fec_summary_status: str
     committee_contributions_cents: int | None
@@ -98,9 +104,10 @@ class DonorBloc:
 
 @dataclass(frozen=True)
 class CandidateBlocMoney:
-    """Committee money to each House candidate by bloc, memo rows left out."""
+    """Committee money to each candidate by bloc, memo rows left out."""
 
     candidate_id: str
+    office: str
     bloc: str
     rule: str
     amount_cents: int
@@ -108,10 +115,10 @@ class CandidateBlocMoney:
 
 
 PUBLISHED: dict[str, type] = {
-    "house_candidates": HouseCandidate,
-    "house_committees": HouseCommittee,
-    "house_contributions": HouseContribution,
-    "house_candidate_totals": HouseCandidateTotals,
+    "candidates": Candidate,
+    "committees": Committee,
+    "contributions": Contribution,
+    "candidate_totals": CandidateTotals,
     "donor_blocs": DonorBloc,
-    "house_candidate_bloc_money": CandidateBlocMoney,
+    "candidate_bloc_money": CandidateBlocMoney,
 }

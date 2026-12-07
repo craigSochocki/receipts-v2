@@ -1,0 +1,338 @@
+{
+ "candidates": {
+  "columns": [
+   "candidate_id",
+   "filed_name",
+   "display_name",
+   "party",
+   "state",
+   "district",
+   "is_incumbent"
+  ],
+  "rows": [
+   [
+    "H6XX01001",
+    "PLACEHOLDER, ALEX",
+    "Alex Placeholder",
+    "DEM",
+    "MI",
+    "01",
+    "True"
+   ],
+   [
+    "H6XX02002",
+    "PLACEHOLDER, BLAIR",
+    "Blair Placeholder",
+    "REP",
+    "MI",
+    "02",
+    "False"
+   ],
+   [
+    "H6XX03003",
+    "PLACEHOLDER, CASEY",
+    "Casey Placeholder",
+    "DEM",
+    "MI",
+    "03",
+    "False"
+   ],
+   [
+    "H6XX04004",
+    "PLACEHOLDER, DANA",
+    "Dana Placeholder",
+    "DEM",
+    "MI",
+    "04",
+    "False"
+   ]
+  ]
+ },
+ "committees": {
+  "columns": [
+   "candidate_id",
+   "committee_id",
+   "designation",
+   "has_other_candidate_ids"
+  ],
+  "rows": [
+   [
+    "H6XX01001",
+    "C90000001",
+    "P",
+    "False"
+   ],
+   [
+    "H6XX01001",
+    "C90000002",
+    "A",
+    "False"
+   ],
+   [
+    "H6XX02002",
+    "C90000003",
+    "P",
+    "False"
+   ],
+   [
+    "H6XX03003",
+    "C90000004",
+    "P",
+    "False"
+   ],
+   [
+    "H6XX04004",
+    "C90000006",
+    "P",
+    "True"
+   ]
+  ]
+ },
+ "contributions": {
+  "columns": [
+   "source_id",
+   "source_file",
+   "candidate_id",
+   "committee_id",
+   "donor_kind",
+   "donor_committee_id",
+   "contributor_name",
+   "city",
+   "employer",
+   "contribution_date",
+   "amount_cents",
+   "is_memo",
+   "image_number",
+   "file_number"
+  ],
+  "rows": [
+   [
+    "4000000000000000001",
+    "indiv",
+    "H6XX01001",
+    "C90000001",
+    "individual",
+    null,
+    "O\"BRIEN, PAT",
+    "PLACEHOLDER CITY",
+    "PLACEHOLDER EMPLOYER",
+    "2026-03-15",
+    "250050",
+    "False",
+    "202604159000000001",
+    "9000001"
+   ],
+   [
+    "4000000000000000002",
+    "indiv",
+    "H6XX01001",
+    "C90000001",
+    "individual",
+    null,
+    "PLACEHOLDER, JORDAN",
+    "PLACEHOLDER CITY",
+    "PLACEHOLDER EMPLOYER",
+    "2026-03-16",
+    "-10000",
+    "False",
+    "202604159000000002",
+    "9000001"
+   ],
+   [
+    "4000000000000000003",
+    "indiv",
+    "H6XX01001",
+    "C90000001",
+    "individual",
+    null,
+    "PLACEHOLDER, MORGAN",
+    "PLACEHOLDER CITY",
+    "PLACEHOLDER EMPLOYER",
+    "2026-03-17",
+    "50000",
+    "True",
+    "202604159000000003",
+    "9000001"
+   ],
+   [
+    "4000000000000000004",
+    "indiv",
+    "H6XX01001",
+    "C90000002",
+    "individual",
+    null,
+    "PLACEHOLDER, RILEY",
+    "PLACEHOLDER CITY",
+    "PLACEHOLDER EMPLOYER",
+    "2026-03-18",
+    "30000",
+    "False",
+    "202604159000000004",
+    "9000002"
+   ],
+   [
+    "4000000000000000007",
+    "indiv",
+    "H6XX04004",
+    "C90000006",
+    "individual",
+    null,
+    "PLACEHOLDER, SAM",
+    "PLACEHOLDER CITY",
+    "PLACEHOLDER EMPLOYER",
+    "2026-03-21",
+    "40000",
+    "False",
+    "202604159000000007",
+    "9000006"
+   ],
+   [
+    "4100000000000000001",
+    "pas2",
+    "H6XX01001",
+    "C90000001",
+    "committee",
+    "C00797670",
+    "PLACEHOLDER TRACKED PAC",
+    null,
+    null,
+    "2026-03-20",
+    "500000",
+    "False",
+    "202604159000000101",
+    "9000101"
+   ],
+   [
+    "4100000000000000002",
+    "pas2",
+    "H6XX01001",
+    "C90000001",
+    "committee",
+    "C90000101",
+    "PLACEHOLDER CORPORATION PAC",
+    null,
+    null,
+    "2026-03-21",
+    "100000",
+    "False",
+    "202604159000000102",
+    "9000102"
+   ],
+   [
+    "4100000000000000003",
+    "pas2",
+    "H6XX03003",
+    "C90000004",
+    "committee",
+    "C90000101",
+    "PLACEHOLDER CORPORATION PAC",
+    null,
+    null,
+    "2026-03-22",
+    "200000",
+    "False",
+    "202604159000000103",
+    "9000102"
+   ],
+   [
+    "4100000000000000005",
+    "pas2",
+    "H6XX04004",
+    "C90000006",
+    "committee",
+    "C90000101",
+    "PLACEHOLDER CORPORATION PAC",
+    null,
+    null,
+    "2026-03-24",
+    "150000",
+    "False",
+    "202604159000000105",
+    "9000102"
+   ]
+  ]
+ },
+ "candidate_totals": {
+  "columns": [
+   "candidate_id",
+   "individual_itemized_cents",
+   "fec_summary_status",
+   "committee_contributions_cents",
+   "as_of",
+   "rows_thru"
+  ],
+  "rows": [
+   [
+    "H6XX01001",
+    "280050",
+    "matches",
+    "600000",
+    "2026-03-31",
+    "2026-03-21"
+   ],
+   [
+    "H6XX02002",
+    null,
+    "matches",
+    null,
+    null,
+    null
+   ],
+   [
+    "H6XX03003",
+    "0",
+    "matches",
+    "200000",
+    "2026-03-31",
+    "2026-03-22"
+   ],
+   [
+    "H6XX04004",
+    "40000",
+    "matches",
+    "150000",
+    "2026-03-31",
+    "2026-03-24"
+   ]
+  ]
+ },
+ "candidate_bloc_money": {
+  "columns": [
+   "candidate_id",
+   "bloc",
+   "rule",
+   "amount_cents",
+   "contribution_count"
+  ],
+  "rows": [
+   [
+    "H6XX01001",
+    "aipac",
+    "listed as AIPAC in named_committees",
+    "500000",
+    "1"
+   ],
+   [
+    "H6XX01001",
+    "corporate_pac",
+    "PAC sponsored by a corporation",
+    "100000",
+    "1"
+   ],
+   [
+    "H6XX03003",
+    "corporate_pac",
+    "PAC sponsored by a corporation",
+    "200000",
+    "1"
+   ],
+   [
+    "H6XX04004",
+    "corporate_pac",
+    "PAC sponsored by a corporation",
+    "150000",
+    "1"
+   ]
+  ]
+ }
+}

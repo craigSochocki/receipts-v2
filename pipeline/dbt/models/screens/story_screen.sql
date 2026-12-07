@@ -9,8 +9,8 @@ with members as (
         totals.committee_contributions_cents,
         totals.rows_thru,
         totals.as_of
-    from {{ ref('house_candidates') }} as candidates
-    inner join {{ ref('house_candidate_totals') }} as totals using (candidate_id)
+    from {{ ref('candidates') }} as candidates
+    inner join {{ ref('candidate_totals') }} as totals using (candidate_id)
 ),
 
 parties as (
@@ -26,7 +26,7 @@ parties as (
 
 blocs as (
     select bloc, rule, cast(sum(amount_cents) as bigint) as amount_cents, cast(sum(contribution_count) as bigint) as contribution_count
-    from {{ ref('house_candidate_bloc_money') }}
+    from {{ ref('candidate_bloc_money') }}
     group by bloc, rule
 ),
 

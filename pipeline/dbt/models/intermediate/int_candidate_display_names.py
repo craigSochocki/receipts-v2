@@ -1,7 +1,7 @@
 """The name as the site shows it, for each House candidate in FEC's candidate file.
 
 display_name comes from fec.candidate, so the casing rules and Craig's override list
-live in one place. dbt enforces contracts on SQL models only, so house_candidates
+live in one place. dbt enforces contracts on SQL models only, so candidates
 publishes this.
 """
 

@@ -10,7 +10,7 @@ pytestmark = pytest.mark.dbt
 
 def test_refunds_and_memos_stay_out_of_the_itemized_total(built):
     [(cents,)] = query(
-        built, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
+        built, "select individual_itemized_cents from candidate_totals where candidate_id = 'H6XX01001'"
     )
     assert cents == 250050 + 30000
 
@@ -21,7 +21,7 @@ def test_candidate_money_stays_out_of_the_itemized_total(tmp_path):
     result = build(raw, tmp_path)
     assert result.returncode == 0, result.stdout
     [(cents,)] = query(
-        tmp_path, "select individual_itemized_cents from house_candidate_totals where candidate_id = 'H6XX01001'"
+        tmp_path, "select individual_itemized_cents from candidate_totals where candidate_id = 'H6XX01001'"
     )
     assert cents == 250050 + 30000
 
@@ -30,13 +30,13 @@ def test_no_money_is_null_not_zero(built):
     [(individual, committee)] = query(
         built,
         "select individual_itemized_cents, committee_contributions_cents"
-        " from house_candidate_totals where candidate_id = 'H6XX02002'",
+        " from candidate_totals where candidate_id = 'H6XX02002'",
     )
     assert individual is None and committee is None
 
 
 def test_committee_money_per_candidate(built):
-    rows = set(query(built, "select candidate_id, committee_contributions_cents from house_candidate_totals"))
+    rows = set(query(built, "select candidate_id, committee_contributions_cents from candidate_totals"))
     assert rows == {
         ("H6XX01001", 600000),
         ("H6XX02002", None),
@@ -50,7 +50,7 @@ def test_the_gap_audit_is_zero_on_clean_filings(built):
 
 
 def test_clean_filings_match_fec(built):
-    rows = set(query(built, "select candidate_id, fec_summary_status from house_candidate_totals"))
+    rows = set(query(built, "select candidate_id, fec_summary_status from candidate_totals"))
     assert {status for _, status in rows} == {"matches"}
 
 
@@ -74,7 +74,7 @@ def test_rows_without_a_summary_publish_marked_as_missing(tmp_path):
 
 def test_a_double_counted_gift_blocks_the_build(tmp_path):
     project = copy_project(tmp_path)
-    model = project / "models" / "published" / "house_contributions.sql"
+    model = project / "models" / "published" / "contributions.sql"
     sql = model.read_text()
     assert "select * from individual_rows\nunion all\n" in sql
     model.write_text(sql.replace(
@@ -88,7 +88,7 @@ def test_a_double_counted_gift_blocks_the_build(tmp_path):
 
 def test_a_dropped_gift_blocks_the_build(tmp_path):
     project = copy_project(tmp_path)
-    model = project / "models" / "published" / "house_contributions.sql"
+    model = project / "models" / "published" / "contributions.sql"
     sql = model.read_text()
     assert "select * from individual_rows\n" in sql
     model.write_text(sql.replace(
@@ -103,7 +103,7 @@ def status_after_build(raw: Path, work_dir: Path, candidate_id: str) -> str:
     result = build(raw, work_dir)
     assert result.returncode == 0, result.stdout
     [(status,)] = query(
-        work_dir, f"select fec_summary_status from house_candidate_totals where candidate_id = '{candidate_id}'"
+        work_dir, f"select fec_summary_status from candidate_totals where candidate_id = '{candidate_id}'"
     )
     return status
 
@@ -143,7 +143,7 @@ def drop_summary_row(raw: Path, committee_id: str) -> None:
 
 
 def test_rows_thru_is_the_latest_gift_counted(built):
-    [(rows_thru,)] = query(built, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX01001'")
+    [(rows_thru,)] = query(built, "select rows_thru from candidate_totals where candidate_id = 'H6XX01001'")
     assert rows_thru == date(2026, 3, 21)
 
 
@@ -153,12 +153,12 @@ def test_memos_refunds_and_candidate_money_do_not_move_rows_thru(tmp_path):
     append_dated_individual_row(raw, "22Y", "12302026", memo=False, source_id="4000000000000000098")
     append_dated_individual_row(raw, "15C", "12292026", memo=False, source_id="4000000000000000099")
     assert build(raw, tmp_path).returncode == 0
-    [(rows_thru,)] = query(tmp_path, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX01001'")
+    [(rows_thru,)] = query(tmp_path, "select rows_thru from candidate_totals where candidate_id = 'H6XX01001'")
     assert rows_thru == date(2026, 3, 21)
 
 
 def test_no_money_has_no_rows_thru(built):
-    [(rows_thru,)] = query(built, "select rows_thru from house_candidate_totals where candidate_id = 'H6XX02002'")
+    [(rows_thru,)] = query(built, "select rows_thru from candidate_totals where candidate_id = 'H6XX02002'")
     assert rows_thru is None
 
 

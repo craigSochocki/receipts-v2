@@ -16,7 +16,7 @@ numbered as (
             partition by candidate_id, committee_id, file_number
             order by length(source_id), source_id
         ) as position
-    from {{ ref('house_contributions') }} as contributions
+    from {{ ref('contributions') }} as contributions
     left join blocs using (donor_committee_id)
 ),
 

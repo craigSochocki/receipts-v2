@@ -79,10 +79,10 @@ def test_same_input_same_root():
 
 
 def test_root_names_the_snapshot_its_date_its_shards_and_archive():
-    root = json.loads(plan("2026-12-07", FILES, D, {"house_contributions": "ab12"}, NONE).root)
+    root = json.loads(plan("2026-12-07", FILES, D, {"contributions": "ab12"}, NONE).root)
     assert root["snapshot"] == "2026-12-07" and root["filed_thru"] == "2026-03-31"
     assert set(root["shards"]) == {"members-XX", "members-YY", "donors-56", "story"}
-    assert root["archive"] == {"house_contributions": "ab12"}
+    assert root["archive"] == {"contributions": "ab12"}
 
 
 def test_first_snapshot_uploads_every_file_and_shard():

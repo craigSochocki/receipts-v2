@@ -26,17 +26,19 @@ committee as (
         candidate_id,
         cast(sum(amount_cents) as bigint) as committee_contributions_cents,
         max(contribution_date) as committee_rows_thru
-    from {{ ref('house_contributions') }}
+    from {{ ref('contributions') }}
     where donor_kind = 'committee' and not is_memo
     group by candidate_id
 )
 
 select
     individual.candidate_id,
+    candidates.office,
     individual.individual_itemized_cents,
     individual.fec_summary_status,
     committee.committee_contributions_cents,
     individual.as_of,
     greatest(individual.itemized_rows_thru, committee.committee_rows_thru) as rows_thru
 from individual
+inner join {{ ref('candidates') }} as candidates using (candidate_id)
 left join committee using (candidate_id)

@@ -2,7 +2,7 @@
 -- shaped like model.screens.DonorScreen. Memo rows are left out of the money.
 with gifts as (
     select donor_committee_id, candidate_id, amount_cents, contribution_date
-    from {{ ref('house_contributions') }}
+    from {{ ref('contributions') }}
     where donor_kind = 'committee' and not is_memo
 ),
 
@@ -23,7 +23,7 @@ recipients as (
         from gifts
         group by donor_committee_id, candidate_id
     ) as gifts
-    inner join {{ ref('house_candidates') }} as candidates using (candidate_id)
+    inner join {{ ref('candidates') }} as candidates using (candidate_id)
     group by gifts.donor_committee_id
 ),
 

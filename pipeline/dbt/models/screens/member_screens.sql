@@ -10,7 +10,7 @@ with bloc_lines as (
             {'key': 'bloc:' || bloc, 'label': 'Gifts matched to ' || bloc, 'value': amount_cents}
             order by bloc
         ) as bloc_figures
-    from {{ ref('house_candidate_bloc_money') }}
+    from {{ ref('candidate_bloc_money') }}
     group by candidate_id
 ),
 
@@ -45,7 +45,7 @@ select
         'blocs': coalesce(bloc_lines.blocs, []),
         'ledger_pages': coalesce(ledger_refs.ledger_pages, [])
     }) as body
-from {{ ref('house_candidates') }} as candidates
-inner join {{ ref('house_candidate_totals') }} as totals using (candidate_id)
+from {{ ref('candidates') }} as candidates
+inner join {{ ref('candidate_totals') }} as totals using (candidate_id)
 left join bloc_lines using (candidate_id)
 left join ledger_refs using (candidate_id)
