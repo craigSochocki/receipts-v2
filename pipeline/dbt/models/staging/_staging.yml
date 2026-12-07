@@ -77,3 +77,33 @@ models:
         data_tests: [not_null]
       - name: ballot_name
         data_tests: [not_null]
+  - name: stg_house__roll_calls
+    description: The House Clerk's roll calls fetched this cycle, one row per roll call, totals as filed.
+    config:
+      cycle: "{{ var('cycle') }}"
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '|' || session || '|' || roll_number"
+    columns:
+      - name: roll_number
+        data_tests: [not_null]
+      - name: vote_date
+        data_tests: [not_null]
+      - name: source_url
+        data_tests: [not_null]
+  - name: stg_house__positions
+    description: Each member's position on each House roll call fetched this cycle, as filed.
+    config:
+      cycle: "{{ var('cycle') }}"
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '|' || session || '|' || roll_number || '|' || member_id"
+    columns:
+      - name: member_id
+        data_tests: [not_null]
+      - name: position
+        data_tests: [not_null]
