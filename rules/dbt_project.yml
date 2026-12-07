@@ -11,6 +11,8 @@ models:
     blocs:
       +materialized: view
       +tags: [bloc_rule]
+    clean:
+      +materialized: table
 
 seeds:
   receipts_rules:
@@ -29,3 +31,5 @@ seeds:
       seats: integer
       senate_class: integer
       party: varchar
+      committee_type: varchar
+      meaning: varchar

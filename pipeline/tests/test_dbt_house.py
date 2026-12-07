@@ -58,7 +58,7 @@ def test_committee_rows_name_the_giving_committee(built):
 
 def test_every_row_keeps_its_source(built):
     rows = query(built, "select source_file, count(*) from contributions group by 1 order by 1")
-    assert rows == [("indiv", 7), ("pas2", 4)]
+    assert rows == [("indiv", 7), ("oth", 1), ("pas2", 4)]
 
 
 def test_published_tables_are_written_as_parquet(built):
@@ -95,7 +95,7 @@ def test_contributions_keep_their_filing_number(built):
 
 def test_individual_rows_keep_city_and_committee_rows_have_none(built):
     rows = set(query(built, "select donor_kind, city is null from contributions"))
-    assert rows == {("individual", False), ("committee", True)}
+    assert rows == {("individual", False), ("committee", True), ("refund", True)}
 
 
 def test_blanks_fec_filed_stay_null_and_the_build_passes(tmp_path):
