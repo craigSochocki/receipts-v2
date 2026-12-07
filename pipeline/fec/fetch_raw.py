@@ -2,7 +2,10 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv --raw-dir pipeline/.raw
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv callthemap
+
+callthemap fetches Call the Map's races file and its manifest, and
+fails the run if the races file's SHA-256 isn't the one listed.
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
 data/fec/, and {raw_dir}/manifest.json records each file's source,
@@ -22,8 +25,11 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from fec.files import DIRECT_FILES, FILES, DirectFecFile, FecFile
+from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import download_inner, fingerprint
+from results.files import FILES as RESULT_FILES
+
+CALL_THE_MAP = "callthemap"
 
 
 @dataclass(frozen=True)
@@ -39,20 +45,66 @@ class RawFile:
     zip_bytes: int | None = None
 
 
+class ChecksumMismatch(Exception):
+    """A download disagrees with the checksum its publisher listed for it."""
+
+
 def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
     raw_dir.mkdir(parents=True, exist_ok=True)
-    raw_files = [fetch_one(key, cycle, raw_dir) for key in keys]
+    raw_files = [raw_file for key in keys for raw_file in fetch_key(key, cycle, raw_dir)]
     write_manifest(raw_dir, cycle, raw_files)
     return raw_files
 
 
+def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
+    if key == CALL_THE_MAP:
+        return fetch_call_the_map(cycle, raw_dir)
+    return [fetch_one(key, cycle, raw_dir)]
+
+
 def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
-    zip_path: Path | None = None
     if key in FILES:
-        url = FILES[key].url(cycle)
         path, zip_path = fetch_zipped(FILES[key], cycle, raw_dir)
-    else:
-        url, path = DIRECT_FILES[key].url(cycle), fetch_direct(DIRECT_FILES[key], cycle, raw_dir)
+        return describe(key, FILES[key].url(cycle), path, raw_dir, zip_path)
+    url = DIRECT_FILES[key].url(cycle)
+    target = raw_dir / str(cycle) / key / DIRECT_FILES[key].file_name
+    return describe(key, url, download(url, target), raw_dir)
+
+
+def fetch_call_the_map(cycle: int, raw_dir: Path) -> list[RawFile]:
+    """The races file and Call the Map's own manifest, checked against each other.
+
+    Call the Map can publish between the two downloads, so a
+    mismatch is fetched once more before it fails.
+    """
+    races = RESULT_FILES["general"]
+    races_url, manifest_url = races.url(cycle), races.manifest_url(cycle)
+    folder = raw_dir / str(cycle) / CALL_THE_MAP
+    for attempt in (1, 2):
+        manifest_path = download(manifest_url, folder / "manifest.json")
+        races_path = download(races_url, folder / races.file_name)
+        listed = listed_sha256(manifest_path, races.file_name)
+        fetched = fingerprint(races_path)
+        if listed == fetched:
+            return [
+                describe(CALL_THE_MAP, races_url, races_path, raw_dir),
+                describe(f"{CALL_THE_MAP}_manifest", manifest_url, manifest_path, raw_dir),
+            ]
+        logging.warning(f"Call the Map try {attempt}: races is {fetched}, its manifest lists {listed}")
+    raise ChecksumMismatch(
+        f"{races.file_name} is {fetched} but Call the Map's manifest lists {listed}"
+    )
+
+
+def listed_sha256(manifest_path: Path, file_name: str) -> str:
+    files = json.loads(manifest_path.read_text())["files"]
+    [entry] = [entry for entry in files if entry["path"] == file_name]
+    return str(entry["sha256"])
+
+
+def describe(
+    key: str, url: str, path: Path, raw_dir: Path, zip_path: Path | None = None
+) -> RawFile:
     raw_file = RawFile(
         key=key,
         url=url,
@@ -64,7 +116,7 @@ def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
         zip_sha256=fingerprint(zip_path) if zip_path else None,
         zip_bytes=zip_path.stat().st_size if zip_path else None,
     )
-    logging.info(f"{key} {cycle}: {raw_file.rows:,} lines, {raw_file.sha256[:8]}...")
+    logging.info(f"{raw_file.path}: {raw_file.rows:,} lines, {raw_file.sha256[:8]}...")
     return raw_file
 
 
@@ -80,10 +132,9 @@ def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> tuple[Path, Pa
     return target, zip_target
 
 
-def fetch_direct(fec_file: DirectFecFile, cycle: int, raw_dir: Path) -> Path:
-    target = raw_dir / str(cycle) / fec_file.key / fec_file.file_name
+def download(url: str, target: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(fec_file.url(cycle)) as response, target.open("wb") as file:
+    with urllib.request.urlopen(url) as response, target.open("wb") as file:
         shutil.copyfileobj(response, file)
     return target
 
@@ -101,7 +152,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     args = parser.parse_args()
     fetch_raw(args.keys, args.cycle, args.raw_dir)

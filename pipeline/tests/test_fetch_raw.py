@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from fec.fetch_raw import fetch_raw
+from fec.fetch_raw import ChecksumMismatch, fetch_raw
 
 CN_TEXT = "H6XX01001|PLACEHOLDER, ALEX|DEM\nH6XX02002|PLACEHOLDER, BLAIR|REP\n"
 SUMMARY_TEXT = "CMTE_ID,INDV_ITEM_CONTB\nC90000001,2400.50\n"
@@ -73,3 +73,44 @@ def test_manifest_records_the_zip_as_downloaded(tmp_path, fake_fec):
     assert cn["zip_sha256"] == hashlib.sha256(zipped).hexdigest() and cn["zip_bytes"] == len(zipped)
     assert zipfile.ZipFile(tmp_path / cn["zip_path"]).read("cn.txt").decode() == fake_fec.cn_text
     assert (summary["zip_path"], summary["zip_sha256"], summary["zip_bytes"]) == (None, None, None)
+
+
+RACES_TEXT = "race_id,chamber,status\nH-MI-11,house,final\n"
+CALL_THE_MAP = "https://www.callthemap.com/results/data/2026"
+
+
+def publisher_manifest(races_sha256: str) -> bytes:
+    races = {"path": "races.csv", "url": "/results/data/2026/races.csv", "sha256": races_sha256}
+    return json.dumps({"schema_version": "ctm-results-open-data-v2", "files": [races]}).encode()
+
+
+def serve_call_the_map(monkeypatch, manifest: bytes) -> list[str]:
+    served = {f"{CALL_THE_MAP}/races.csv": RACES_TEXT.encode(), f"{CALL_THE_MAP}/manifest.json": manifest}
+    requested: list[str] = []
+
+    def urlopen(url):
+        requested.append(url)
+        return io.BytesIO(served[url])
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    return requested
+
+
+def test_call_the_map_races_land_beside_its_manifest_when_the_checksums_match(tmp_path, monkeypatch):
+    serve_call_the_map(monkeypatch, publisher_manifest(hashlib.sha256(RACES_TEXT.encode()).hexdigest()))
+    fetch_raw(["callthemap"], 2026, tmp_path)
+    races, manifest = json.loads((tmp_path / "manifest.json").read_text())["files"]
+    assert (tmp_path / "2026/callthemap/races.csv").read_text() == RACES_TEXT
+    assert (races["key"], races["path"], races["url"]) == (
+        "callthemap", "2026/callthemap/races.csv", f"{CALL_THE_MAP}/races.csv"
+    )
+    assert (manifest["key"], manifest["path"]) == ("callthemap_manifest", "2026/callthemap/manifest.json")
+
+
+def test_a_races_file_that_disagrees_with_its_manifest_fails_naming_both_checksums(tmp_path, monkeypatch):
+    requested = serve_call_the_map(monkeypatch, publisher_manifest("0" * 64))
+    with pytest.raises(ChecksumMismatch) as caught:
+        fetch_raw(["callthemap"], 2026, tmp_path)
+    assert "0" * 64 in str(caught.value)
+    assert hashlib.sha256(RACES_TEXT.encode()).hexdigest() in str(caught.value)
+    assert requested.count(f"{CALL_THE_MAP}/races.csv") == 2  # one refetch, in case it published between downloads

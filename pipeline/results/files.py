@@ -21,10 +21,18 @@ class ResultFile:
     title: str  # plain words: "General election results"
 
     def url(self, cycle: int) -> str:
-        return f"https://www.callthemap.com/results/data/{cycle}/{self.file_name}"
+        return f"{call_the_map_data(cycle)}/{self.file_name}"
+
+    def manifest_url(self, cycle: int) -> str:
+        """Call the Map's list of its files with their SHA-256, from its data page."""
+        return f"{call_the_map_data(cycle)}/manifest.json"
 
     def pinned_path(self, cycle: int) -> Path:
         return Path("data/results") / str(cycle) / self.key / self.file_name
+
+
+def call_the_map_data(cycle: int) -> str:
+    return f"https://www.callthemap.com/results/data/{cycle}"
 
 
 FILES = {
