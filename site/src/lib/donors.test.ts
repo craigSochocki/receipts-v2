@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { donorRows, HUB_SPOKES, renderDonor, renderHub, seatsById, spokeRadius } from './donors';
-import type { DonorIndexScreen, DonorScreen, SeatLine } from './screens.generated';
+import { type DonorIndexScreen, donorRows, HUB_SPOKES, renderDonor, renderHub, seatsById, spokeRadius } from './donors';
+import type { DonorScreen, SeatLine } from './screens.generated';
 import type { Dot } from './story';
 
 // Placeholder donors and seats, not real filings.

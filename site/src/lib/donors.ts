@@ -4,8 +4,24 @@
 
 import { money } from './format';
 import { escapeHtml } from './member-receipt';
-import type { DonorIndexLine, DonorIndexScreen, DonorScreen } from './screens.generated';
+import type { BlocMatch, DonorScreen } from './screens.generated';
 import { type Dot, partyShade } from './story';
+
+// Shape of donors.json. PR 56 adds this to the generated types; once both land, import it from there.
+export interface DonorIndexLine {
+  committee_id: string;
+  name: string | null;
+  blocs: BlocMatch[];
+  given_cents: number;
+  recipient_count: number;
+}
+
+export interface DonorIndexScreen {
+  schema: 'donors/1';
+  filed_thru: string | null;
+  donor_count: number;
+  donors: DonorIndexLine[];
+}
 
 export const DONOR_PAGE = 50;
 export const HUB_SPOKES = 24;
