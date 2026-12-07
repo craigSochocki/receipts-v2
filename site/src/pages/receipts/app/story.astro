@@ -1,0 +1,67 @@
+---
+// Door 1, the funding story: one picture of every seat, moved by scrolling (SPEC.md, Door 1).
+// Steps 1 to 3 so far; the money steps follow as their data lands.
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Who funds Congress? · The Receipts (preview)"
+  description="Every seat in Congress, and the money behind it, one step at a time."
+  path="/receipts/app/story"
+>
+  <div class="stk">
+    <div class="stepno" id="story-stepno">Step 1</div>
+    <div class="fig" id="story-figure"></div>
+  </div>
+  <div id="story-steps" aria-live="polite">
+    <section class="step"><div class="cap">You vote for these seats: 435 in the House and 100 in the Senate.</div></section>
+  </div>
+  <section class="step step-end">
+    <div class="cap">The money steps come next in this preview: how much these seats raised, from whom, and the blocs that fund them.</div>
+  </section>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+  import { loadScreen } from '../../../lib/data';
+  import { escapeHtml } from '../../../lib/member-receipt';
+  import type { StoryScreen } from '../../../lib/screens.generated';
+  import { applyStep, renderPicture, renderSteps, storyDots, storySteps } from '../../../lib/story';
+
+  const figure = document.getElementById('story-figure') as HTMLElement;
+  const stepsBox = document.getElementById('story-steps') as HTMLElement;
+  const stepNo = document.getElementById('story-stepno') as HTMLElement;
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+
+  function follow(screen: StoryScreen): void {
+    const dots = storyDots(screen);
+    if (dots.length === 0) {
+      stepsBox.innerHTML = `<p class="mut">${escapeHtml('The seats are not published yet. They appear after the next nightly run.')}</p>`;
+      return;
+    }
+    const steps = storySteps(dots);
+    figure.innerHTML = renderPicture(dots, steps[0]);
+    stepsBox.innerHTML = renderSteps(steps, 11);
+    const svg = figure.querySelector('svg') as SVGSVGElement;
+    let current = 0;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = Number((entry.target as HTMLElement).dataset.step);
+        if (index === current) continue;
+        current = index;
+        applyStep(svg, dots, steps[index]);
+        svg.dataset.step = String(index);
+        stepNo.textContent = `Step ${index + 1} of 11`;
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    stepsBox.querySelectorAll('.step').forEach((section) => observer.observe(section));
+    stepNo.textContent = 'Step 1 of 11';
+  }
+
+  loadScreen<StoryScreen>('story.json')
+    .then(({ screen }) => follow(screen))
+    .catch(() => {
+      stepsBox.innerHTML = `<p class="mut">${escapeHtml('The story did not load. Try again later.')}</p>`;
+    });
+</script>
