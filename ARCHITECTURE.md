@@ -10,9 +10,11 @@ pipeline reads pinned FEC files and exports JSON to `docs/`, and
 the Astro site builds from that JSON (see [README.md](README.md)).
 The pieces below get built one layer at a time, in the order
 VISION.md sets. The Python code now lives in `pipeline/` beside
-`site/`. The House money skeleton runs nightly beside the
+`site/`. The House and Senate money pipeline runs nightly beside the
 exporters: raw fetch with checksums, dbt staging, the bloc rules
-in `rules/`, Parquet tables, and the three checks below. It
+in `rules/`, Parquet tables, and the three checks below. It also
+builds every seat of the 119th and 120th Congresses and each
+member's Clean and Career Clean marks (see README.md). It
 publishes to R2: raw downloads, a Parquet archive, and a dated,
 deduplicated snapshot of screen files per night, which a Pages
 Function serves read-only at `/data`. `worker/` arrives with its first real file.

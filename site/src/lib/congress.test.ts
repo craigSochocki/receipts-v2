@@ -87,7 +87,7 @@ describe('renderCongress', () => {
   });
 
   test('lists each seat with its status, marks and years', () => {
-    expect(html).toContain('<td>Alex Placeholder</td><td>Democrat</td><td>sworn in</td><td>clean (2025-2026)</td><td>not clean</td>');
+    expect(html).toContain('<td><a href="/receipts/member?id=H6XX01001" rel="nofollow">Alex Placeholder</a></td><td>Democrat</td><td>sworn in</td><td>clean (2025-2026)</td><td>not clean</td>');
     expect(html).toContain('Drew &#60;Placeholder&#62; <i>money not matched yet</i>');
     expect(html).toContain('<td>XX-S2</td><td>—</td><td>—</td><td>not decided</td>');
     expect(html).toContain('0 winners certified, 1 called but not certified yet.');
