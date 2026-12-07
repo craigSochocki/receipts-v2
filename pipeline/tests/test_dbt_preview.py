@@ -70,6 +70,7 @@ def test_senators_serving_now_carry_pac_and_corporate_pac_gifts(tmp_path):
     roster.write_text(json.dumps(members))
     with (raw / "2026" / "pas2" / "itpas2.txt").open("a") as pas2:
         pas2.write("\n".join(PAC_GIFTS) + "\n")
+    also_filed_in_2024(raw, ("C90000101", "C90000102"))
     assert build(raw, tmp_path).returncode == 0
 
     screen = preview(tmp_path)
@@ -84,3 +85,10 @@ def test_senators_serving_now_carry_pac_and_corporate_pac_gifts(tmp_path):
         "pac_cents": 50000,
         "corporate_pac_cents": 30000,
     }
+
+
+def also_filed_in_2024(raw, committee_ids):
+    """The same PACs in 2024's committee master too, as long-lived PACs are."""
+    rows = (raw / "2026" / "cm" / "cm.txt").read_text().splitlines()
+    with (raw / "2024" / "cm" / "cm.txt").open("a") as older:
+        older.writelines(f"{row}\n" for row in rows if row.split("|")[0] in committee_ids)

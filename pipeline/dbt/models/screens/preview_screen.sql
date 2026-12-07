@@ -53,7 +53,7 @@ pac_gifts as (
         cast(sum(contributions.amount_cents) filter (where blocs.bloc is not null) as bigint) as corporate_pac_cents
     from {{ ref('contributions') }} as contributions
     inner join {{ ref('stg_fec__committees') }} as donors
-        on donors.committee_id = contributions.donor_committee_id
+        on donors.committee_id = contributions.donor_committee_id and {{ current_cycle('donors') }}
     left join {{ ref('donor_blocs') }} as blocs
         on blocs.donor_committee_id = contributions.donor_committee_id and blocs.bloc = 'corporate_pac'
     where contributions.donor_kind = 'committee'
