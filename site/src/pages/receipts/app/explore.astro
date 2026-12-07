@@ -1,5 +1,5 @@
 ---
-// The explore screen: the chamber seated by money group, colored by party or by the Clean mark, with filter
+// The explore screen: the chamber seated by money group, colored by party, by the Clean mark or by what breaks it, with filter
 // chips that run in the browser on explore.json (SPEC.md, end of the story; live-layer plan choice 1), and
 // the Members and Donors tabs under them. The ask box and Bills come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
@@ -7,13 +7,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <AppLayout
   title="Explore the chamber · The Receipts (preview)"
-  description="Every seat in Congress, seated by who funds it. Color it by party or the Clean mark, and filter it by chamber, party and money."
+  description="Every seat in Congress, seated by who funds it. Color it by party, the Clean mark or what breaks it, and filter it by chamber, party and money."
   path="/receipts/app/explore"
 >
   <h1>Explore the chamber</h1>
   <p class="sm mut">
     The chambers from the story, seated by money: seats that took money from AIPAC's PAC come first, then corporate
-    PACs, other money, and nothing filed. Color the seats by party or by the Clean mark, and pick chips to light them up.
+    PACs, other money, and nothing filed. Color the seats by party, by the Clean mark, or by the corporate PAC and AIPAC money that keeps a seat from it, and pick chips to light them up.
   </p>
   <div class="fig" id="explore-figure"></div>
   <p class="xs mut" id="explore-key"></p>
@@ -72,7 +72,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     colorSwitch.innerHTML = renderColorBy(colorBy);
 
     function draw(): void {
-      const shade = shadeFor(colorBy);
+      const shade = shadeFor(colorBy, dots);
       circles.forEach((circle, i) => {
         const off = anyFilter(filters) && !matches(dots[i], filters);
         circle.setAttribute('class', shade(dots[i]) + (off ? ' off' : ''));

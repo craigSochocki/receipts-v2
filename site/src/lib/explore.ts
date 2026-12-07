@@ -1,5 +1,5 @@
 // The explore screen (SPEC.md, end of the story): the chamber from story step 10, seated by money group,
-// colored by party or by the Clean mark, with filter chips that run in the browser on explore.json
+// colored by party, by the Clean mark or by how much keeps a seat from it, with filter chips that run in the browser on explore.json
 // (live-layer plan, choice 1). The ask box waits.
 
 import { money } from './format';
@@ -68,9 +68,13 @@ export function countLine(dots: Dot[], filters: Filters): string {
 }
 
 // The "Color by" switch: the dots keep their seats and only change color.
-export type ColorBy = 'party' | 'clean';
+export type ColorBy = 'party' | 'clean' | 'not_clean';
 
-export const COLOR_BY: Chip[] = [{ value: 'party', label: 'Party' }, { value: 'clean', label: 'Clean' }];
+export const COLOR_BY: Chip[] = [
+  { value: 'party', label: 'Party' },
+  { value: 'clean', label: 'Clean' },
+  { value: 'not_clean', label: 'Not Clean' },
+];
 
 export type CleanMark = 'career' | 'clean' | 'not_clean' | 'no_money';
 
@@ -88,8 +92,55 @@ export function cleanShade(dot: Dot): string {
   return { career: 'mark-career', clean: 'mark-clean', not_clean: 'mark-not', no_money: 'seat-empty' }[cleanMark(dot)];
 }
 
-export function shadeFor(colorBy: ColorBy): (dot: Dot) => string {
+// Not Clean (Craig's pick, Dec 7): not-clean seats shaded darker the more corporate PAC and AIPAC
+// money they took this cycle, in thirds; every other seat fades.
+const SHADED_BLOCS = new Set(['aipac', 'corporate_pac']);
+
+export function blocCents(dot: Dot): number {
+  return (dot.money?.blocs ?? [])
+    .filter((line) => SHADED_BLOCS.has(line.bloc))
+    .reduce((sum, line) => sum + line.amount_cents, 0);
+}
+
+export function notCleanCuts(dots: Dot[]): [number, number] {
+  const amounts = dots.filter((dot) => cleanMark(dot) === 'not_clean').map(blocCents).sort((a, b) => a - b);
+  const at = (share: number) => amounts[Math.floor(share * amounts.length)] ?? 0;
+  return [at(1 / 3), at(2 / 3)];
+}
+
+type NotCleanShade = 'nc-3' | 'nc-2' | 'nc-1' | 'nc-clean' | 'seat-empty';
+
+function notCleanShade([low, high]: [number, number]): (dot: Dot) => NotCleanShade {
+  return (dot) => {
+    const mark = cleanMark(dot);
+    if (mark === 'no_money') return 'seat-empty';
+    if (mark !== 'not_clean') return 'nc-clean';
+    const cents = blocCents(dot);
+    return cents > high ? 'nc-3' : cents > low ? 'nc-2' : 'nc-1';
+  };
+}
+
+export function shadeFor(colorBy: ColorBy, dots: Dot[]): (dot: Dot) => string {
+  if (colorBy === 'not_clean') return notCleanShade(notCleanCuts(dots));
   return colorBy === 'clean' ? cleanShade : partyShade;
+}
+
+const compact = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1,
+});
+
+function notCleanKey(dots: Dot[]): string {
+  const cuts = notCleanCuts(dots);
+  const shade = notCleanShade(cuts);
+  const counts = new Map<NotCleanShade, number>();
+  for (const dot of dots) counts.set(shade(dot), (counts.get(shade(dot)) ?? 0) + 1);
+  const n = (key: NotCleanShade) => counts.get(key) ?? 0;
+  const [low, high] = cuts.map((cents) => compact.format(cents / 100));
+  const light = cuts[0] === 0 ? '$0' : `${low} or less`;
+  return `Darker means more corporate PAC and AIPAC money this cycle: ${n('nc-3')} dark (over ${high}), ` +
+    `${n('nc-2')} middle (over ${low}), ${n('nc-1')} light (${light}), ${n('nc-clean')} faint: Clean, ` +
+    `${n('seat-empty')} outline: no money filed. A light seat may have lost Clean another way, ` +
+    'such as outside spending or an earlier cycle.';
 }
 
 export function renderColorBy(colorBy: ColorBy): string {
@@ -109,6 +160,7 @@ const KEY_LABELS: [CleanMark, string][] = [
 
 export function keyLine(dots: Dot[], colorBy: ColorBy): string {
   if (colorBy === 'party') return 'Blue Democrat, red Republican, grey Independent, outline not decided yet.';
+  if (colorBy === 'not_clean') return notCleanKey(dots);
   const counts = new Map<CleanMark, number>();
   for (const dot of dots) counts.set(cleanMark(dot), (counts.get(cleanMark(dot)) ?? 0) + 1);
   return KEY_LABELS.map(([mark, label]) => `${counts.get(mark) ?? 0} ${label}`).join(', ') + '.';

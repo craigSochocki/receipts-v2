@@ -96,6 +96,10 @@ button.lr { cursor: pointer; }
 .mark-career { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
 .mark-clean { fill: var(--ink); }
 .mark-not { fill: var(--line); }
+.nc-3 { fill: var(--ink); }
+.nc-2 { fill: var(--ink); fill-opacity: 0.6; }
+.nc-1 { fill: var(--ink); fill-opacity: 0.3; }
+.nc-clean { fill: none; stroke: var(--line); stroke-width: 0.8; }
 .row-sp { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; }
 .lnk { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-decoration-color: var(--strong); text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding: 0; }
 a.lr { text-decoration: none; }
