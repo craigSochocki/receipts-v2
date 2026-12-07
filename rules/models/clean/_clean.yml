@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: clean_marks
+    description: Craig's clean rule, two marks per member per Congress; a broken mark blocks the publish.
+    data_tests:
+      - unique:
+          column_name: "congress || '-' || candidate_id || '-' || mark_kind"
+    columns:
+      - name: mark
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['clean', 'not_clean', 'no_money']
+      - name: mark_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['current', 'career']
