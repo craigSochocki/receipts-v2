@@ -1,0 +1,224 @@
+# Live Layer Implementation Plan (step 4)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** The end of the funding story becomes something a visitor can question. Filter chips light up seats; the ask box takes a typed question, has an AI write one read-only query, runs it on D1 and lights up the answer on the chamber, with the query shown and every row tapping through to its filing. A visitor who shares an answer gets a link that opens exactly what they saw, with "figures changed since" when today's data reads differently. Building starts after the Congress turnover step lands (due January 3), because D1 loads the seat, money and clean-mark tables that step makes.
+
+**Architecture:** The trusted core stays the only writer of the record. After each nightly publish, a loader reads the snapshot's archived Parquet (step 3 choice 14) and brings D1 up to that snapshot, writing only rows that changed. A Pages Function at `/api` answers the ask box: the AI turns the question into one SQL `SELECT`, a guard checks it against an allowlist of views, D1 runs it, and the Function returns the rows, the query and the snapshot they came from. The AI never sees the rows and writes no words the visitor reads as an answer. Share is the live layer's one write: the Function reruns the query itself and stores question, query, rows and date as a small create-once file in its own bucket.
+
+**Tech Stack:** as steps 3 and the Congress step, plus Cloudflare D1, Workers AI through AI Gateway, and one SQL parser in the Function (pinned with `==` when its task starts). D1 is SQLite, so the loader's tests run against Python's own `sqlite3` with no new Python dependency.
+
+**Spec:** [ARCHITECTURE.md](../../ARCHITECTURE.md) (Three layers, Serving, Ask box, Versioning), [SPEC.md](../../SPEC.md) (Explore, States, Needs a server or AI), the [step 3 plan](2026-12-06-screen-files-and-snapshots.md) ("Prepares for step 4") and the [Congress turnover plan](2026-12-07-congress-turnover.md).
+
+## Decided before this plan
+
+All Craig's, Dec 6 unless dated.
+
+- Three layers: trusted core, CDN serving, and a live layer that reads the record and never writes it.
+- Designed screens are prebuilt files on the CDN. D1 and a Worker serve only the explore filters and the ask box. The Parquet archive is the source of truth; D1 can be rebuilt from it at any time.
+- Ask box option B: an AI writes a read-only query, the visitor sees that query, and the answer is the records it returns. An AI prose answer with citations stays an open question for later.
+- Ask box and filter answers freeze on Share: query, rows and date saved as a small file, the only write the live layer makes. The link reruns the query for the "changed since" note.
+- The nightly pipeline loads D1 after the checks pass. A Cloudflare cron patches roll calls hourly on vote days.
+- D1 loads from each snapshot's archive (step 3 choice 14). D1's `CREATE TABLE` is generated from the published dataclasses, like the dbt contracts and TypeScript types (step 3, "Prepares for step 4").
+- Hidden pages are linked from the footer's preview group until public launch (Congress step choice 12, Dec 7).
+- Pipeline PRs dry-run Pipeline (nightly) on the branch with real FEC data before Craig is asked to merge (Dec 7).
+
+## What I checked (Dec 7, Cloudflare's docs and this repo)
+
+- **The free plan's D1 write limit is the tight one.** Workers Free: 500 MB per database, 5 million rows read and 100,000 rows written a day, enforced since September 1, 2026 (queries fail until midnight UTC). Workers Paid ($5 a month): 10 GB per database, 25 billion reads and 50 million writes a month included. Indexes count as extra written rows.
+- **Today's tables are bigger than one free night of writes.** House committee gifts alone are 177,387 rows (step 3's real-pin run); the pinned independent expenditure file is 51,913 rows; the Congress step adds Senate money, seats, results and two marks per member. A first load is several hundred thousand rows, so on Free it takes several nights unless only small tables go in (choices 2 to 4). Individual gifts run to millions of rows for House and Senate committees and don't fit Free at all.
+- **Pages Functions take every binding this needs.** D1, Workers AI and R2 bind to a Pages Function from the dashboard (Settings, Bindings), as `RECEIPTS_DATA` already does. Only one Workers AI binding per Pages project. The Workers rate-limiting binding isn't listed for Pages Functions; AI Gateway has its own rate limits and spend limits for Workers AI calls.
+- **Workers AI's free allocation is 10,000 Neurons a day** on both plans, then $0.011 per 1,000 Neurons on Paid only. Since July 28, 2026 a few large models require Workers Paid; several mid-size models remain on Free. How many questions a day 10,000 Neurons covers depends on the model and the prompt's length, measured in Task 7.
+- **D1 has no read-only connection.** A D1 binding can write. D1 itself only detects read-only queries (`SELECT`, `EXPLAIN`, `WITH`) for retries. So the guard in the Function is what keeps the AI's query read-only, and the binding should reach nothing worth writing to (choice 8).
+- **Votes aren't in the pipeline yet.** No roll-call source is fetched today (SPEC.md's data table lists roll calls as layer 2, "designed as a later layer"), so the vote-day cron has nothing to patch (choice 14).
+- **The site has no React yet.** Step 3's proof page builds HTML in plain TypeScript; the explore page follows the same pattern unless its island needs more (Task 11).
+
+## Open choices
+
+Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it.
+
+1. **Where the filter chips run.** (a) **Lean:** in the browser, from one prebuilt explore file: 535 seats with party, chamber, bloc and both clean marks is a few dozen KB, so chips cost no request and work offline. D1 then serves only the ask box, donor search and shares. (b) As decided Dec 6, chips query D1 through the Function. This lean changes a Dec 6 decision, so it needs Craig's word. Tasks 4, 11.
+2. **What D1 holds.** (a) **Lean:** the published tables except individual gifts: seats, candidates, committees, totals, bloc money, both clean marks, outside spending, race results and committee gifts to candidates. Questions about individual donors get "We can't answer that from the filings yet" with a link to the member's ledger. (b) (a) plus one rollup of individual gifts by candidate and employer, a new table I'm proposing, so donor-by-employer questions work. (c) Everything, individual gifts included; needs Workers Paid and still costs on the first load. Tasks 1, 2.
+3. **Which Cloudflare plan.** No lean: it's Craig's money. (a) Stay on Workers Free: D1 loads changed rows only, the first load spreads over several nights (the tables land smallest first and the ask box says which are loaded), the ask box gets what 10,000 Neurons a day covers, and the Function stays under 100,000 requests a day. (b) Workers Paid at $5 a month: the first load fits one night, D1 has room for choice 2b or 2c, and AI use past 10,000 Neurons is billed per use, capped by AI Gateway's spend limit (choice 10). Tasks 2, 3, 7.
+4. **How D1 loads.** (a) **Lean:** versioned rows. Each row carries the snapshot it appeared in and the one it was replaced in; the loader writes only new and changed rows and closes replaced ones, then flips one pointer row last. The ask box reads views that show the pointer's snapshot, so a visitor never sees a half-loaded night, and a share can be rerun against the snapshot it was made on. Closed rows older than 30 days are pruned. (b) Change rows in place by key: fewest writes, but a question asked during the load can mix two nights. (c) Reload every table into new tables each night and swap: simplest code, but writes everything nightly, which Free can't hold. Tasks 1, 2.
+5. **When the D1 load fails.** (a) **Lean:** the files still publish; D1 keeps the last snapshot it finished, answers name that date, and the night's log marks the failure. (b) Block the publish until D1 loads, so files and D1 never differ. Task 3.
+6. **Where the API lives.** (a) **Lean:** a Pages Function at `site/functions/api/`, same origin as the site and `/data`, bound in the dashboard like `RECEIPTS_DATA`. (b) A standalone Worker in `worker/` with its own `wrangler.toml` and route, which needs a domain Craig owns. The vote-day cron needs a standalone Worker either way (Pages has no cron), so `worker/` arrives with that. Tasks 5 to 9.
+7. **Which AI writes the query.** (a) **Lean:** a public test set decides. Forty-odd real questions, each with the rows a correct query returns, run against D1 built from a fixture snapshot; a model ships only if it passes the set. Workers AI is tried first (no new account, free allocation); another provider is tried only if none passes and Craig agrees to its account and cost. (b) Workers AI, no test set. (c) Another provider's API from the start: needs Craig to open an account and pay per question. Task 7.
+8. **How the query is kept read-only.** (a) **Lean:** the Function parses the AI's SQL and accepts only one `SELECT` or `WITH` (no `RECURSIVE`) over an allowlist of `ask_*` views and their columns, with no `PRAGMA`, `ATTACH`, comments, extra statements or functions outside a short list; it adds `LIMIT 500`. After the run it checks D1's `rows_written` is 0 and alarms if not. (b) No free SQL: the AI picks one of a set of written query templates and fills its slots. Safer, answers fewer questions. (c) Templates first, guarded free SQL as fallback. Tasks 5, 6.
+9. **What the visitor sees with the rows.** (a) **Lean:** the lit chamber, the rows as a table with plain column labels from the schema, each row's filing link, the snapshot date, and the query behind "How we got this". No AI-written words. (b) Add one line from the AI restating what the query looks for, labeled as written by AI, since casual voters won't read SQL. That is AI prose, which option B ruled out, so it needs Craig's word. Task 11.
+10. **Abuse and cost limits.** (a) **Lean:** every AI call goes through AI Gateway with a per-visitor rate limit and a daily spend limit; when either is hit, the box shows the sample questions and says it's busy. (b) (a) plus a Cloudflare Turnstile check before the first question. (c) Nothing until public launch, since the page is hidden. Tasks 8, 9.
+11. **Where shared answers live.** (a) **Lean:** a new bucket, `receipts-shared`, bound as `RECEIPTS_SHARED`. The record bucket keeps no write path and can take step 3's bucket lock as planned. Each share is stored once by its content hash and kept forever. (b) A `shared/` prefix in `receipts-data`; a Pages binding can't be limited to a prefix, so the Function could then write anywhere in the record bucket. Task 9.
+12. **What the live layer keeps about questions.** (a) **Lean:** nothing but counts (asked, answered, refused, not answerable). Question text is stored only inside a share the visitor chose to make. (b) Also keep the text of unanswerable questions for 30 days, with no IP or visitor ID, to learn what people ask. Task 8.
+13. **What ships.** (a) **Lean:** one hidden page, `/receipts/explore`, `noindex`, linked from the footer's preview group: the chamber with chips, the ask box with sample questions, the answer and Share. Tabs (Members, Donors, Bills) wait for their own steps. (b) The ask box on the congress proof page instead of a new page. Tasks 10, 11.
+14. **The vote-day roll-call cron.** (a) **Lean:** left for the votes layer, since nothing fetches roll calls yet. (b) An empty Worker with the cron now. Not in the tasks.
+
+## Setup only Craig can do
+
+Exact names matter: the code reads them. Nothing here is needed until the task that names it.
+
+1. **Choice 3:** stay on Workers Free, or upgrade to Workers Paid (Workers & Pages, Plans).
+2. **Create the D1 database** `receipts` (Workers & Pages, D1, Create). Location: automatic. Task 2.
+3. **Create an API token** (My Profile, API Tokens, Custom token) with only **Account, D1, Edit**, on this account only. Add it as GitHub secret `CLOUDFLARE_API_TOKEN`, and the database's ID as variable (not secret) `D1_DATABASE_ID`. Task 3.
+4. **Bind D1 to the Pages project:** Settings, Bindings, Add, D1 database. Variable name `RECEIPTS_DB`, database `receipts`, Production and Preview. Task 5.
+5. **Bind Workers AI:** Settings, Bindings, Add, Workers AI. Variable name `AI`. Task 7.
+6. **Create an AI Gateway** named `receipts-ask` (AI, AI Gateway) with a rate limit and a daily spend limit; numbers come from Task 7's measurements. Task 8.
+7. **Choice 11:** create R2 bucket `receipts-shared` (public access off) and bind it to the Pages project as `RECEIPTS_SHARED`, Production and Preview. Task 9.
+
+## Global Constraints
+
+- Everything steps 3 and the Congress step require still holds: integer cents, `null` never `0`, `source_id` on every filed row, create-once publishing, generated types never edited by hand.
+- D1 is a copy. Nothing reads D1 to build a screen file, a figure or a check; the archive stays the source of truth, and D1 can be dropped and reloaded from it.
+- The AI sees the question, the view schema and the written examples, never a row. Nothing it writes reaches the visitor except the query, shown as a query.
+- Every answer carries the snapshot ID it ran on. A share pins it.
+- The Function's only write is a create-once put to `RECEIPTS_SHARED`. It has no code path that writes `RECEIPTS_DATA` or D1; its tests use stores that throw on write.
+- A share stores rows the Function produced by rerunning the query. It never stores rows sent by the browser.
+- The ask box's prompt, view list and test set are public files in the repo, like the bloc rules, so anyone can see what the AI is told.
+- Craig's rule (Dec 7): before Craig is asked to merge any PR that touches the pipeline, Pipeline (nightly) runs as a dry run on the PR branch with real data, and the ask comes only when it's green.
+- One change per commit; docs move with the code; US spelling; no em-dashes. Nothing merges and nothing goes public without Craig's go-ahead.
+
+## Review Focus
+
+1. **A query that tries to write or escape.** `DROP`, `INSERT`, `PRAGMA`, `ATTACH`, two statements, a statement hidden after a comment, a table outside the allowlist, `WITH RECURSIVE`. Each refused before D1 sees it. Pinned in Task 5.
+2. **A question asked while D1 loads.** The answer comes from the previous snapshot, whole, and names it. Pinned in Task 2.
+3. **A share opened after the data moved.** The frozen rows show as shared; "changed since" names what moved, or says the query no longer runs if a view changed shape. Pinned in Task 9.
+4. **The free allowance runs out.** D1 or Workers AI refuses; the box shows sample questions and says why in plain words, and nothing else on the page breaks. Pinned in Task 8.
+5. **A question the record can't answer.** "We can't answer that from the filings yet" with the sample questions, never an empty chart that reads as "none". Pinned in Task 6.
+6. **A huge answer.** A query returning every committee gift is cut at 500 rows and says so. Pinned in Task 5.
+
+---
+
+# The tasks
+
+## File structure after this step
+
+| Path | Responsibility |
+| --- | --- |
+| `pipeline/model/d1.py` | `CREATE TABLE` and `ask_*` views generated from the published dataclasses |
+| `pipeline/publish/d1.py` | loads a snapshot's archive into D1, changed rows only, pointer flipped last |
+| `pipeline/dbt/models/screens/explore_screen.sql` | `explore/1`: the seats and marks the chips filter (choice 1) |
+| `rules/ask/prompt.md`, `rules/ask/views.md`, `rules/ask/questions.yml` | what the AI is told, what it may query, and the public test set |
+| `site/functions/api/guard.ts` | parses and allows or refuses a query |
+| `site/functions/api/ask.ts` | question to query to rows |
+| `site/functions/api/share.ts`, `site/functions/api/shared/[hash].ts` | freeze and reopen an answer |
+| `site/src/pages/receipts/explore.astro` | the hidden explore page |
+
+### Task 1: D1 schema from the dataclasses (choices 2, 4)
+
+**Files:** `pipeline/model/d1.py`, generated `pipeline/d1/schema.sql`, `pipeline/tests/test_d1_schema.py`.
+
+**Interfaces:** one table per published table chosen in choice 2, each with the dataclass's columns plus `valid_from` and `valid_to` (snapshot IDs), a `loaded` table holding the current snapshot, and one `ask_<table>` view per table showing rows valid at that snapshot. Column comments come from the dataclass field docs and feed `rules/ask/views.md`.
+
+- [ ] **Step 1: Failing tests:** the committed `schema.sql` equals the generator's output; every money column is `INTEGER`; every view filters on `loaded`.
+- [ ] **Step 2:** Run `pytest pipeline/tests/test_d1_schema.py -q`. Expected: FAIL.
+- [ ] **Step 3:** Write the generator.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5: Commit.** `Generate D1's schema from the published tables`.
+
+### Task 2: Load a snapshot into D1 (choices 3, 4)
+
+**Files:** `pipeline/publish/d1.py`, `pipeline/tests/test_publish_d1.py`.
+
+**Interfaces:** `python3 -m publish d1 --snapshot ID` reads `archive/<ID>/*.parquet`, compares each row's hash by primary key with the rows valid in D1, inserts new and changed rows with `valid_from = ID`, closes replaced and vanished rows with `valid_to = ID`, then sets `loaded` to `ID` in a final batch. It sends batches through D1's REST API and stops before a day's write allowance if choice 3 is Free, resuming the next night, with tables loaded smallest first. Tests run the same SQL against Python's `sqlite3`.
+
+- [ ] **Step 1: Failing tests:** a first load then a second with one changed and one vanished row writes three rows, not the table; reading the views between the batches and the pointer flip still shows the first snapshot; a load stopped at the write allowance resumes where it stopped.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Write the loader.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5: Commit.** `Load each snapshot into D1, changed rows only`.
+
+### Task 3: Run the load nightly (choice 5)
+
+**Files:** `.github/workflows/pipeline-nightly.yml`, `pipeline/tests/test_workflow.py`.
+
+A step after the publish runs the loader with `CLOUDFLARE_API_TOKEN`. Its failure marks the run and leaves the files published (choice 5a). Then the nightly dry run on the branch; record rows written, time and D1's size.
+
+- [ ] **Commit.** `Load D1 after each nightly publish`.
+
+### Task 4: The explore file (choice 1)
+
+**Files:** `pipeline/model/screens.py` (`ExploreScreen`, `explore/1`), `explore_screen.sql`, generated TypeScript, tests.
+
+**Interfaces:** each seat of the current Congress with `chamber`, `party`, `caucus`, `candidate_id`, `blocs` (with amounts), `current_mark`, `career_mark`, and `figures`. Built from the Congress step's `seats` and `clean_marks`.
+
+- [ ] **Step 1: Failing tests:** 435 House and 100 Senate seats; a seat with no money has `null` amounts.
+- [ ] **Step 2 to 4:** Run (FAIL), build, run (PASS), then the nightly dry run.
+- [ ] **Step 5: Commit.** `Publish the explore file for the filter chips`.
+
+### Task 5: The query guard (choice 8)
+
+**Files:** `site/functions/api/guard.ts`, `guard.test.ts`.
+
+**Interfaces:** `guard(sql: string, views: AllowList): { ok: true; sql: string } | { ok: false; reason: string }`. Returns the query with `LIMIT 500` applied. The parser is picked here, the smallest maintained one that parses SQLite's `SELECT`, pinned with `==`.
+
+- [ ] **Step 1: Failing tests:** every case in Review Focus 1 refused with a reason; a valid join of two `ask_*` views passes; a `LIMIT 10000` becomes 500.
+- [ ] **Step 2 to 4:** Run (FAIL), write, run (PASS).
+- [ ] **Step 5: Commit.** `Refuse any query that isn't one read of the allowed views`.
+
+### Task 6: The ask endpoint
+
+**Files:** `site/functions/api/ask.ts`, `ask.test.ts`, `rules/ask/prompt.md`, `rules/ask/views.md`.
+
+**Interfaces:** `POST /api/ask` with `{question}` returns `{snapshot_id, query, columns, rows, truncated}` or `{unanswerable: true}`. Rows about members always carry `candidate_id`, so the chamber can light them. The AI may answer `UNANSWERABLE` instead of SQL. Tests use a fake AI and an in-memory D1 that throws on write.
+
+- [ ] **Step 1: Failing tests:** a fake AI's query runs and returns rows with the snapshot ID; a refused query returns the guard's reason, not D1's error; `UNANSWERABLE` gives Review Focus 5's state.
+- [ ] **Step 2 to 4:** Run (FAIL), write, run (PASS).
+- [ ] **Step 5: Commit.** `Answer ask-box questions with one guarded query`.
+
+### Task 7: Pick the model by the test set (choice 7)
+
+**Files:** `rules/ask/questions.yml`, `site/scripts/ask-eval.ts`.
+
+Each question names the rows a correct answer returns. The script runs every question through a model against D1 built from a fixture snapshot and reports passes, refusals and Neurons used. Craig sees the table before a model is set in the Function; the measured Neurons per question set the AI Gateway limits (setup item 6).
+
+- [ ] **Commit.** `Add the ask box's public test set`, then `Use <model> for the ask box` once one passes.
+
+### Task 8: Limits and counts (choices 10, 12)
+
+**Files:** `ask.ts`, tests.
+
+Calls go through AI Gateway `receipts-ask`. A gateway limit, a D1 daily limit or a Workers AI refusal returns `{busy: true}`. Counts only, per choice 12.
+
+- [ ] **Commit.** `Fall back to sample questions when the ask box is busy`.
+
+### Task 9: Share and reopen (choice 11)
+
+**Files:** `share.ts`, `shared/[hash].ts`, tests.
+
+**Interfaces:** `POST /api/share` with `{question, query, snapshot_id}` reruns the guarded query against that snapshot's rows, stores `{question, query, snapshot_id, columns, rows, shared_at}` at `RECEIPTS_SHARED/<sha256>.json` create-once, and returns the hash. `GET /api/shared/<hash>` returns the file plus a rerun on today's snapshot and the changes, per ARCHITECTURE.md's Versioning.
+
+- [ ] **Step 1: Failing tests:** sharing twice stores once; rows sent by the browser are ignored; a changed figure is named; a query that no longer passes the guard reopens frozen with "can't recheck".
+- [ ] **Step 2 to 4:** Run (FAIL), write, run (PASS).
+- [ ] **Step 5: Commit.** `Freeze shared answers in their own bucket`.
+
+### Task 10: Sample questions
+
+Six to ten sample questions with answers precomputed by the nightly pipeline into a screen file, so they cost no AI call and show when the box is busy or a question is unanswerable.
+
+- [ ] **Commit.** `Precompute the ask box's sample questions`.
+
+### Task 11: Hidden explore page (choices 1, 9, 13)
+
+**Files:** `site/src/pages/receipts/explore.astro`, the chamber drawing shared with `/receipts/congress`, the footer's preview group, tests.
+
+Chips from the explore file; the ask box; answers light seats, list rows with filing links, show the snapshot date, and keep the query behind "How we got this"; Share copies the link. `noindex`, linked from the footer's preview group.
+
+**Done when:** Craig asks a question on his phone and sees seats light up with rows that tap through.
+
+### Task 12: Docs
+
+ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket), README status, SPEC.md's "Needs a server or AI" table (D1 in place of Neon), and a Methodology section on how the ask box works, linking the prompt and test set. One commit with the last code task it describes.
+
+---
+
+## Open risks
+
+- **A correct query for the wrong question.** The guard keeps queries safe, not right. A model can answer a nearby question with real records. The test set, the shown query and Share's rerun are the defenses; choice 9b would help casual voters but adds AI words.
+- **Free plan ceilings.** 100,000 written rows a day and 10,000 Neurons a day are small. A busy day can exhaust the ask box by afternoon; Review Focus 4 keeps the page honest when it does.
+- **Model churn.** Workers AI moved some models to Paid in July 2026. The test set makes a swap a measured change, not a guess.
+- **D1 runs in one place.** Answers far from the database's region are slower; read replication can come later if it matters.
+- **Pruning versus shares.** A share older than 30 days reruns only against today's snapshot; its own frozen rows are still exact.
+- **The Congress step's tables may change shape** while it's built. Task 1 generates from whatever is merged, so this step starts after it lands.
+
+## After this plan
+
+The votes layer: roll calls, bills and lobbying positions, with the vote-day cron in `worker/`. Then the Members, Donors and Bills tabs on top of this page, and the ask box's open question 1 (AI prose with citations) if Craig wants it.
