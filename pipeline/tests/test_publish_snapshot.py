@@ -6,11 +6,12 @@ import duckdb
 import pytest
 
 from model.screens import SCREENS
-from publish.canonical import ScreenFile, canonical, digest, read_screens
+from publish.canonical import ScreenFile, canonical, checker_fingerprint, digest, read_screens
 from publish.check import ScreenFileInvalid
 from publish.snapshot import (
     SHARD_LIMIT,
     build_shards,
+    checked_files,
     find_shard,
     next_snapshot_id,
     plan,
@@ -189,6 +190,41 @@ def test_invalid_body_is_refused_with_its_path(tmp_path):
     )
     with pytest.raises(ScreenFileInvalid, match="members/X.json"):
         read_screens(tmp_path)
+
+
+def test_a_file_an_earlier_snapshot_checked_at_the_same_path_is_not_checked_again(tmp_path):
+    body = '{"schema": "member/1"}'  # would fail the check
+    write_screen_parquet(tmp_path, {"member_screens": [("members/X.json", body)]})
+    passed_before = frozenset({("members/X.json", digest(canonical(json.loads(body))))})
+    assert read_screens(tmp_path, passed_before) == [
+        ScreenFile("members/X.json", canonical(json.loads(body)))
+    ]
+
+
+def test_the_same_bytes_at_another_path_are_checked(tmp_path):
+    body = '{"schema": "member/1"}'
+    write_screen_parquet(tmp_path, {"member_screens": [("members/Y.json", body)]})
+    passed_before = frozenset({("members/X.json", digest(canonical(json.loads(body))))})
+    with pytest.raises(ScreenFileInvalid, match="members/Y.json"):
+        read_screens(tmp_path, passed_before)
+
+
+def test_a_root_records_the_check_its_files_passed():
+    snapshot = plan("2026-12-07", FILES, D, {}, NONE, "abc")
+    assert json.loads(snapshot.root)["checked_with"] == "abc"
+
+
+def test_files_count_as_checked_only_under_the_same_check():
+    snapshot = plan("2026-12-07", FILES, D, {}, NONE, "abc")
+    root = json.loads(snapshot.root)
+    shards = {hash_: snapshot.blobs[hash_] for hash_ in root["shards"].values()}
+    expected = {(file.path, digest(file.body)) for file in FILES}
+    assert checked_files(snapshot.root, shards, "abc") == expected
+    assert checked_files(snapshot.root, shards, "a newer check") == frozenset()
+
+
+def test_the_check_fingerprint_is_stable():
+    assert checker_fingerprint() == checker_fingerprint() and len(checker_fingerprint()) == 64
 
 
 def test_a_missing_screen_table_is_refused(tmp_path):

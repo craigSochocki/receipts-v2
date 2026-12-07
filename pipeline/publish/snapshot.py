@@ -108,6 +108,7 @@ def plan(
     filed_thru: date | None,
     archive: dict[str, str],
     previous_hashes: frozenset[str],
+    checked_with: str | None = None,
 ) -> SnapshotPlan:
     """Blobs the previous snapshot didn't reference, and the new root."""
     paths = [file.path for file in files]
@@ -121,6 +122,7 @@ def plan(
         "filed_thru": filed_thru.isoformat() if filed_thru else None,
         "shards": {key: digest(body) for key, body in shards.items()},
         "archive": archive,
+        "checked_with": checked_with,
     }
     blobs = {hash_: body for hash_, body in candidates.items() if hash_ not in previous_hashes}
     return SnapshotPlan(snapshot_id, blobs, canonical(root))
@@ -133,3 +135,12 @@ def referenced_hashes(root: bytes, read_blob: Callable[[str], bytes]) -> frozens
     for shard_hash in shard_hashes:
         hashes.update(json.loads(read_blob(shard_hash)).values())
     return frozenset(hashes)
+
+
+def checked_files(
+    root: bytes, shards: Mapping[str, bytes], checked_with: str
+) -> frozenset[tuple[str, str]]:
+    """The (path, hash) pairs a snapshot published, when it ran the same check; else none."""
+    if json.loads(root).get("checked_with") != checked_with:
+        return frozenset()
+    return frozenset(pair for body in shards.values() for pair in json.loads(body).items())

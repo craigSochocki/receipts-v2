@@ -123,8 +123,10 @@ funding story's money steps; every file passes the publish
 check in the dbt tests. When a check fails, the run log prints
 the rows it caught, and for a candidate the line FEC filed
 (python3 -m publish.failures). The publish package (pipeline/publish/)
-reads those files, checks each one again, writes it in canonical
-JSON named by its SHA-256, and plans a dated snapshot: the files
+reads those files, checks each one again (except a file the
+last snapshot published at the same path with the same bytes,
+when that snapshot's root records the same check), writes it in
+canonical JSON named by its SHA-256, and plans a dated snapshot: the files
 and index shards the last snapshot lacked, and a root that names
 them. It writes a snapshot create-once (files and shards first,
 then the root, then latest.json), to the R2 bucket or to a local

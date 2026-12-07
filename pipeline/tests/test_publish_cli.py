@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import logging
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -162,7 +163,8 @@ def test_screens_publish_a_snapshot_a_reader_can_follow(capsys, tmp_path, built)
 
 
 @pytest.mark.dbt
-def test_an_unchanged_night_uploads_only_a_new_root(capsys, tmp_path, built):
+def test_an_unchanged_night_uploads_only_a_new_root(capsys, caplog, tmp_path, built):
+    caplog.set_level(logging.INFO)
     bucket, published = f"local:{tmp_path / 'bucket'}", str(built / "published")
     archive = tmp_path / "archive.json"
     for snapshot in ("2026-12-07", "2026-12-08"):
@@ -185,6 +187,7 @@ def test_an_unchanged_night_uploads_only_a_new_root(capsys, tmp_path, built):
             str(archive),
         )
     assert LocalStore(tmp_path / "bucket").keys("blobs/") == blobs_before
+    assert "checked 0 of" in caplog.text  # the second night rechecks nothing
     assert LocalStore(tmp_path / "bucket").keys("snapshots/") == {
         "snapshots/2026-12-07.json",
         "snapshots/2026-12-08.json",
