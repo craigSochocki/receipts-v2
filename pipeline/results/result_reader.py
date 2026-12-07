@@ -10,6 +10,7 @@ Rows that share a race_id are one race: they share one Race.
 """
 
 import csv
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -36,7 +37,12 @@ PARTIES = {
 
 def read_results(path: Path) -> list[Result]:
     with path.open(encoding="utf-8", newline="") as file:
-        rows = [row for row in csv.DictReader(file) if row["office"] in OFFICES]
+        return results_from_rows(csv.DictReader(file))
+
+
+def results_from_rows(file_rows: Iterable[Mapping[str, str]]) -> list[Result]:
+    """The file's rows, as the csv module or the pipeline reads them, to House and Senate Results."""
+    rows = [row for row in file_rows if row["office"] in OFFICES]
     races: dict[str, Race] = {}
     results = []
     for row in rows:
@@ -94,7 +100,7 @@ def share_of(votes: int | None, total: int | None) -> Decimal | None:
     return share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def to_race(row: dict[str, str]) -> Race:
+def to_race(row: Mapping[str, str]) -> Race:
     return Race(
         race_id=row["race_id"],
         state=State.from_code(row["state"]),
@@ -106,7 +112,7 @@ def to_race(row: dict[str, str]) -> Race:
     )
 
 
-def to_result(race: Race, row: dict[str, str]) -> Result:
+def to_result(race: Race, row: Mapping[str, str]) -> Result:
     return Result(
         race=race,
         name=row["candidate"],
@@ -118,7 +124,7 @@ def to_result(race: Race, row: dict[str, str]) -> Result:
     )
 
 
-def district_of(row: dict[str, str]) -> str:
+def district_of(row: Mapping[str, str]) -> str:
     # Race IDs name the seat: SEN-TX for a Senate race, MI-12 for
     # a House district, AK-AL for an at-large House seat. The FEC
     # files Senate seats and at-large districts as "00".
