@@ -94,10 +94,14 @@ jobs:
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.build || true
+      # The bucket holds about 185,000 files, too many to attach one by one.
+      - name: Pack the dry-run bucket
+        if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
+        run: tar -czf pipeline/.build/bucket.tar.gz -C pipeline/.build bucket
       - name: Attach the dry-run bucket
         if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
         uses: actions/upload-artifact@v4
         with:
           name: bucket-${{ github.run_id }}
-          path: pipeline/.build/bucket/
+          path: pipeline/.build/bucket.tar.gz
           retention-days: 7
