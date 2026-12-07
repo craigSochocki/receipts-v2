@@ -187,7 +187,6 @@ models:
         data_type: date
       - name: file_number
         data_type: varchar
-        data_tests: [not_null]
       - name: transaction_id
         data_type: varchar
       - name: image_number

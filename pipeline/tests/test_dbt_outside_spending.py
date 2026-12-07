@@ -22,7 +22,7 @@ def test_an_original_and_its_amendment_count_once_at_the_amended_amount(built):
 
 
 def test_a_transaction_id_reused_in_another_filing_is_its_own_expenditure(built):
-    rows = spending(built, "candidate_id = 'H6XX02002'")
+    rows = spending(built, "candidate_id = 'H6XX02002' and cycle = 2026")
     assert rows == [
         (2026, "C90000201", False, "H6XX02002", "oppose", "primary", 50000, date(2026, 8, 3), "ie")
     ]
@@ -44,7 +44,8 @@ def test_a_party_committee_is_marked_as_one(built):
 def test_an_older_cycle_comes_from_pas2_with_its_source_id(built):
     rows = query(
         built,
-        f"select {COLUMNS}, source_id from outside_spending where cycle = 2024",
+        f"select {COLUMNS}, source_id from outside_spending"
+        " where source_id = '4100000000000002401'",
     )
     assert rows == [
         (
@@ -73,3 +74,12 @@ def test_each_spender_is_checked_against_its_pas2_rows(built):
         ("C90000201", 175000, 175000, "matches"),
         ("C90000301", 40000, 0, "differs"),
     ]
+
+
+def test_a_paper_filing_with_no_fec_file_number_still_counts(built):
+    rows = query(
+        built,
+        "select cycle, amount_cents, file_number, image_number from outside_spending"
+        " where source_id = '4100000000000002403'",
+    )
+    assert rows == [(2024, 20000, None, "80031514522")]

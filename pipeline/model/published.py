@@ -121,7 +121,8 @@ class OutsideSpending:
     This cycle comes from FEC's itemized file as last amended; older cycles from pas2's 24E and 24A rows.
     stance is support or oppose. election is the election the spender filed it under: primary, general,
     special, runoff, convention or other. spender_is_party marks a party committee (FEC types X and Y).
-    source_id is the itemized row's filing and transaction ID, or pas2's SUB_ID.
+    source_id is the itemized row's filing and transaction ID, or pas2's SUB_ID. Paper filings from
+    before electronic filing carry no FEC file number; image_number still links their page.
     """
 
     cycle: int
@@ -132,7 +133,7 @@ class OutsideSpending:
     election: str | None
     amount_cents: int
     expenditure_date: date | None
-    file_number: str
+    file_number: str | None
     transaction_id: str | None
     image_number: str | None
     source_id: Annotated[str, UNIQUE]
