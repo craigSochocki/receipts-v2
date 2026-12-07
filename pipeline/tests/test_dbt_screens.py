@@ -114,12 +114,6 @@ def append_gifts(raw: Path, count: int, file_number: str) -> None:
         file.write("\n".join(lines) + "\n")
 
 
-def test_story_seats_count_incumbents_running_by_party(built):
-    story = screen_file(built, "story_screen", "story.json")
-    assert story["seats_basis"] == "incumbents_running"
-    assert {line["party"]: line["seats"] for line in story["parties"]} == {"DEM": 1, "REP": 0}
-
-
 def test_story_money_adds_up_and_carries_both_dates(built):
     story = screen_file(built, "story_screen", "story.json")
     assert story["individual_cents"] == 280050 + 0 + 40000

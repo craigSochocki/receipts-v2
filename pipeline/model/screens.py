@@ -128,27 +128,56 @@ class DonorScreen:
 @dataclass(frozen=True)
 class PartyLine:
     party: str | None
-    seats: int
     amount_cents: int | None
 
 
 @dataclass(frozen=True)
-class StoryScreen:
-    """The funding story's money steps.
+class SeatLine:
+    """One seat, in seating order. party and name are null for a seat nobody holds or has won yet."""
 
-    Seats count incumbents running again, by party, until the next step's seats per Congress
-    replace them (Craig, Dec 6).
+    seat: str  # state and district (MI-01), or state and Senate class (MI-S2)
+    party: str | None
+    caucus: str | None
+    name: str | None
+    candidate_id: str | None
+    basis: str  # sworn, vacant, carried_over, certified, called or not_decided
+    money_matched: bool
+    current_mark: str | None  # clean, not_clean or no_money: Clean, the current term
+    career_mark: str | None  # the same, for Career Clean: all FEC history
+
+
+@dataclass(frozen=True)
+class CongressLine:
+    congress: int
+    chamber: str  # H or S
+    seats: tuple[SeatLine, ...]
+    figures: tuple[Figure, ...]
+
+
+@dataclass(frozen=True)
+class Credit:
+    text: str
+    url: str | None
+
+
+@dataclass(frozen=True)
+class StoryScreen:
+    """The funding story: the House's money steps, and every House and Senate seat in the 119th
+    and 120th Congresses with its party and both clean marks. results_as_of is Call the Map's
+    latest count update; credits are shown wherever its results appear.
     """
 
-    schema: Literal["story/1"]
+    schema: Literal["story/2"]
     filed_thru: date | None
     summary_as_of: date | None
-    seats_basis: Literal["incumbents_running"]
+    results_as_of: str | None
     figures: tuple[Figure, ...]
     parties: tuple[PartyLine, ...]
     individual_cents: int | None
     committee_cents: int | None
     blocs: tuple[BlocLine, ...]
+    congresses: tuple[CongressLine, ...]
+    credits: tuple[Credit, ...]
 
 
 @dataclass(frozen=True)

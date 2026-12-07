@@ -13,6 +13,7 @@ select
     share_pct,
     total_votes,
     called_utc,
+    count_updated_utc,
     source,
     source_url,
     'callthemap' as source_file
