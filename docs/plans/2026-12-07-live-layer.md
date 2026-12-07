@@ -48,7 +48,7 @@ Each has a default, marked "lean", that the tasks are written to. Change a defau
 9. **Decided Dec 7 (Craig: "Records only"): what the visitor sees with the rows.** The lit chamber, the rows as a table with plain column labels from the schema, each row's filing link, the snapshot date, and the query behind "How we got this". No AI-written words. Not chosen: one AI line restating what the query looks for, which option B ruled out. Task 11.
 10. **Decided Dec 7 (Craig: "Limits and cap"): abuse and cost limits.** Every AI call goes through AI Gateway with a per-visitor rate limit and a daily spend limit; when either is hit, the box shows the sample questions and says it's busy. Not chosen: adding a Cloudflare Turnstile check before the first question, or no limits until public launch. Tasks 8, 9.
 11. **Decided Dec 7 (Craig: "Own bucket"): where shared answers live.** A new bucket, `receipts-shared`, bound as `RECEIPTS_SHARED`. The record bucket keeps no write path and can take step 3's bucket lock as planned. Each share is stored once by its content hash and kept forever. Not chosen: a `shared/` prefix in `receipts-data`, since a Pages binding can't be limited to a prefix. Task 9.
-12. **What the live layer keeps about questions.** (a) **Lean:** nothing but counts (asked, answered, refused, not answerable). Question text is stored only inside a share the visitor chose to make. (b) Also keep the text of unanswerable questions for 30 days, with no IP or visitor ID, to learn what people ask. Task 8.
+12. **Decided Dec 7 (Craig: "Keep misses 30 days"): what the live layer keeps about questions.** Counts (asked, answered, refused, not answerable), plus the text of each question the ask box couldn't answer, kept 30 days with no IP, visitor ID or other request data. Misses go to `RECEIPTS_SHARED/misses/<date>/<random id>.json` (`{question, reason, snapshot_id, asked_on}`, the date only), and a lifecycle rule on that prefix deletes them after 30 days; the record and D1 stay unwritten. A line under the box says unanswered questions are kept 30 days to improve it. Answered questions are stored only inside a share the visitor chose to make. Not chosen: counts only. Tasks 8, 11.
 13. **What ships.** (a) **Lean:** one hidden page, `/receipts/explore`, `noindex`, linked from the footer's preview group: the chamber with chips, the ask box with sample questions, the answer and Share. Tabs (Members, Donors, Bills) wait for their own steps. (b) The ask box on the congress proof page instead of a new page. Tasks 10, 11.
 14. **The vote-day roll-call cron.** (a) **Lean:** left for the votes layer, since nothing fetches roll calls yet. (b) An empty Worker with the cron now. Not in the tasks.
 
@@ -63,6 +63,7 @@ Exact names matter: the code reads them. Nothing here is needed until the task t
 5. **Bind Workers AI:** Settings, Bindings, Add, Workers AI. Variable name `AI`. Task 7.
 6. **Create an AI Gateway** named `receipts-ask` (AI, AI Gateway) with a rate limit and a daily spend limit; numbers come from Task 7's measurements. Task 8.
 7. **Choice 11:** create R2 bucket `receipts-shared` (public access off) and bind it to the Pages project as `RECEIPTS_SHARED`, Production and Preview. Task 9.
+8. **Choice 12:** on `receipts-shared`, add a lifecycle rule deleting objects under `misses/` 30 days after upload (Settings, Object lifecycle rules). Task 8.
 
 ## Global Constraints
 
@@ -186,7 +187,9 @@ Each question names the rows a correct answer returns. The script runs every que
 
 **Files:** `ask.ts`, tests.
 
-Calls go through AI Gateway `receipts-ask`. A gateway limit, a D1 daily limit or a Workers AI refusal returns `{busy: true}`. Counts only, per choice 12.
+Calls go through AI Gateway `receipts-ask`. A gateway limit, a D1 daily limit or a Workers AI refusal returns `{busy: true}`. Per choice 12, counts are kept, and each unanswerable question is written to `RECEIPTS_SHARED/misses/<date>/<random id>.json` with only `{question, reason, snapshot_id, asked_on}`; nothing from the request headers is read into it.
+
+- [ ] **Failing tests:** a miss file holds exactly those four keys; an answered or refused question writes no miss; `asked_on` is a date with no time.
 
 - [ ] **Commit.** `Fall back to sample questions when the ask box is busy`.
 
@@ -222,12 +225,13 @@ ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket)
 
 ## Open risks
 
-- **A correct query for the wrong question.** The guard keeps queries safe, not right. A model can answer a nearby question with real records. The test set, the shown query and Share's rerun are the defenses; choice 9b would help casual voters but adds AI words.
+- **A correct query for the wrong question.** The guard keeps queries safe, not right. A model can answer a nearby question with real records. The test set, the shown query and Share's rerun are the defenses (choice 9 keeps AI words out). Kept misses (choice 12) show where the box falls short.
 - **Free plan ceilings.** 100,000 written rows a day and 10,000 Neurons a day are small. A busy day can exhaust the ask box by afternoon; Review Focus 4 keeps the page honest when it does.
 - **Model churn.** Workers AI moved some models to Paid in July 2026. The test set makes a swap a measured change, not a guess.
 - **D1 runs in one place.** Answers far from the database's region are slower; read replication can come later if it matters.
 - **The employer rollup's size.** Candidate-by-employer rows could run to hundreds of thousands or more once the Senate joins; Task 1a measures it. On Free it lands last, after the smaller tables, and the ask box says it isn't loaded until it is.
 - **Employer spellings.** "Lockheed Martin" and "LOCKHEED MARTIN CORP" stay separate rows as filed, so a query can undercount an employer. The rows shown make that visible; merging spellings is a later published rule.
+- **What visitors type.** A kept miss may hold a name or detail the visitor typed. No IP or ID is kept with it, the box says misses are kept, and they are deleted after 30 days.
 - **Pruning versus shares.** A share older than 30 days reruns only against today's snapshot; its own frozen rows are still exact.
 - **The Congress step's tables may change shape** while it's built. Task 1 generates from whatever is merged, so this step starts after it lands.
 
