@@ -79,7 +79,9 @@ stores each zip
 once by checksum under closed/ in R2, outside raw/'s seven-day
 rule. Each night python3 -m publish restore-closed puts them
 beside 2026's, checking every file against that month's
-manifest. dbt on DuckDB (pipeline/dbt/) stages every cycle it
+manifest. A PR's dry run reuses the older cycles restored
+earlier that day (GitHub's Actions cache, one key per day and
+per version of the fetch code); a scheduled run always restores. dbt on DuckDB (pipeline/dbt/) stages every cycle it
 finds, each row keeping its cycle, and writes Parquet tables
 from the current cycle: candidates with the names the
 site shows, their committees, their contributions with FEC
