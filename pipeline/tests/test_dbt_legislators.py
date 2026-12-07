@@ -53,3 +53,15 @@ def test_an_appointee_keeps_how_and_the_end_of_the_appointment(built):
 def test_an_independent_keeps_party_as_filed_and_notes_the_caucus(built):
     row = term(built, "P000002", "2025-01-03")
     assert (row[7], row[8]) == ("Independent", "Democrat")
+
+
+def test_a_member_who_left_is_staged_from_the_historical_roster(built):
+    rows = query(
+        built,
+        "select roster, chamber, state, district, cast(term_end as varchar)"
+        " from stg_legislators__terms where bioguide_id = 'P000009'",
+    )
+    assert rows == [("historical", "H", "XX", "02", "2026-02-01")]
+    assert query(built, "select distinct roster from stg_legislators__terms where bioguide_id = 'P000001'") == [
+        ("current",)
+    ]

@@ -38,8 +38,14 @@
     cast(strptime(nullif({{ raw }}, ''), '{{ format }}') as date)
 {%- endmacro %}
 
-{% macro raw_json(key, file_name) -%}
-    read_json('{{ env_var("RECEIPTS_RAW_DIR") }}/{{ var("cycle") }}/{{ key }}/{{ file_name }}')
+{#- columns, when given, fixes the schema instead of guessing it from the file. -#}
+{% macro raw_json(key, file_name, columns=none) -%}
+    read_json(
+        '{{ env_var("RECEIPTS_RAW_DIR") }}/{{ var("cycle") }}/{{ key }}/{{ file_name }}'
+        {%- if columns %},
+        columns = { {%- for name, type in columns.items() %}'{{ name }}': '{{ type }}'{{ "," if not loop.last }}{% endfor -%} }
+        {%- endif %}
+    )
 {%- endmacro %}
 
 {#- FEC's election codes (P2026, G, R...) in words; the first letter names the election. -#}

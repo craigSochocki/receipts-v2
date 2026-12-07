@@ -58,7 +58,7 @@ models:
         data_tests: [not_null]
   - name: stg_legislators__terms
     description: >
-      congress-legislators roster of members now serving, one row per member term,
+      congress-legislators rosters of members now serving and members who have left, one row per member term,
       with every FEC candidate ID the project lists for them. Party as filed; caucus
       only for members who caucus with another party.
     columns:
