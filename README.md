@@ -134,12 +134,33 @@ rules/, pyproject.toml or the workflow gets that dry run on
 real FEC data before merge.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
-waits for build step 4. One hidden proof page reads it:
+waits for build step 4. Three hidden pages read it, each
+noindex and linked only from the home page footer's previews
+(rel="nofollow") until public launch:
 /receipts/member?id=<candidate ID> shows a House or Senate candidate's
 money, marks, both FILED THRU dates and evidence ledger, with a
-share link pinned to the snapshot shown. No page links to it and
-it carries noindex. Ledger rows show FEC image numbers as text
+share link pinned to the snapshot shown; /receipts/preview shows
+the election calls and the 119th roster; and /receipts/congress
+draws the House and Senate of the 119th and 120th Congresses seat
+by seat, shaded by party, Clean or Career Clean, with a list of
+every seat. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
+
+The incoming Congress step builds every seat of the 119th and
+120th Congresses (pipeline/dbt/models/published/seats.sql): the
+119th from the congress-legislators roster as of the night (or
+January 2, 2027 once that has passed); the 120th from Call the
+Map's winners, called or certified, with senators whose terms run
+on carried over, until January 3, when the roster's sworn members
+take over with no code change. Each member gets two marks from
+rules/models/clean/clean_marks.sql: Clean, judged over their
+current term from the election that won it, and Career Clean,
+over every FEC cycle on record. A mark breaks on any corporate PAC
+or AIPAC money kept (refunds excuse it), or on outside spending
+for them or against their strongest opponent; party committees'
+spending doesn't count. The funding story file (story/2) carries
+both Congresses seat by seat with these marks and the results'
+credits.
 
 Checks run on every push: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
