@@ -8,7 +8,9 @@ publishes this.
 from fec.candidate import Candidate, CandidateId, Office, Party, State
 
 
-def display_name(candidate_id, name, party, state, office, district, year) -> str:
+def display_name(candidate_id, name, party, state, office, district, year) -> str | None:
+    if name is None:
+        return None
     candidate = Candidate(
         id=CandidateId(candidate_id),
         name=name,

@@ -94,3 +94,20 @@ def test_contributions_keep_their_filing_number(built):
 def test_individual_rows_keep_city_and_committee_rows_have_none(built):
     rows = set(query(built, "select donor_kind, city is null from house_contributions"))
     assert rows == {("individual", False), ("committee", True)}
+
+
+def test_blanks_fec_filed_stay_null_and_the_build_passes(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    candidates = raw / "2026" / "cn" / "cn.txt"
+    filed = candidates.read_text().replace(
+        "H6XX04004|PLACEHOLDER, DANA|DEM|2026|MI|H|04|", "H6XX04004|||2026|MI|H||"
+    )
+    candidates.write_text(filed)
+    result = build(raw, tmp_path)
+    assert result.returncode == 0, result.stdout
+    row = query(
+        tmp_path,
+        "select filed_name, display_name, party, state, district"
+        " from house_candidates where candidate_id = 'H6XX04004'",
+    )
+    assert row == [(None, None, None, "MI", None)]

@@ -44,14 +44,16 @@ class MemberScreen:
 
     filed_thru is the latest gift counted; summary_as_of is the end of FEC's summary coverage.
     The footer shows both (Craig, Dec 6). summary_status is the never-blocking mark.
+    display_name, party and district are None where FEC's filing leaves them blank; the site
+    shows "not filed".
     """
 
     schema: Literal["member/1"]
     candidate_id: str
-    display_name: str
-    party: str
+    display_name: str | None
+    party: str | None
     state: str
-    district: str
+    district: str | None
     is_incumbent: bool
     filed_thru: date | None
     summary_as_of: date | None
@@ -105,7 +107,7 @@ class BlocMatch:
 @dataclass(frozen=True)
 class DonorRecipient:
     candidate_id: str
-    display_name: str
+    display_name: str | None
     amount_cents: int
     contribution_count: int
 
@@ -125,7 +127,7 @@ class DonorScreen:
 
 @dataclass(frozen=True)
 class PartyLine:
-    party: str
+    party: str | None
     seats: int
     amount_cents: int | None
 
