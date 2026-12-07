@@ -38,9 +38,15 @@ export function blocName(bloc: string): string {
   return BLOC_NAMES[bloc] ?? bloc;
 }
 
+function districtName(district: string | null): string {
+  if (district === null) return 'district not filed';
+  return district === '00' ? 'at large' : `district ${Number(district)}`;
+}
+
 function seat(screen: MemberScreen): string {
-  const district = screen.district === '00' ? 'at large' : `district ${Number(screen.district)}`;
-  return `${screen.party} · ${screen.state} ${district}${screen.is_incumbent ? ' · incumbent' : ''}`;
+  const party = screen.party ?? 'Party not filed';
+  const incumbent = screen.is_incumbent ? ' · incumbent' : '';
+  return `${party} · ${screen.state} ${districtName(screen.district)}${incumbent}`;
 }
 
 function row(label: string, value: string): string {
@@ -102,7 +108,7 @@ export function renderMemberReceipt(screen: MemberScreen, options: ReceiptOption
     ? '<p class="receipt-stamp receipt-stamp-empty">NO RECEIPTS YET</p>'
     : '';
   return [
-    `<h1 class="receipt-name">${escapeHtml(screen.display_name)}</h1>`,
+    `<h1 class="receipt-name">${escapeHtml(screen.display_name ?? 'Name not filed')}</h1>`,
     `<p class="receipt-seat">${escapeHtml(seat(screen))}</p>`,
     '<div class="receipt-rule"></div>',
     changesBox(options.changes ?? [], options.pinned ?? null),

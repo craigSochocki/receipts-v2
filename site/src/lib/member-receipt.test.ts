@@ -80,6 +80,12 @@ describe('member receipt', () => {
     expect(html).toContain('<span>Individual gifts</span><span>—</span>');
   });
 
+  test('a name, party or district FEC left blank reads not filed', () => {
+    const html = renderMemberReceipt({ ...member, display_name: null, party: null, district: null });
+    expect(html).toContain('<h1 class="receipt-name">Name not filed</h1>');
+    expect(html).toContain('Party not filed · XX district not filed · incumbent');
+  });
+
   test('figures show as money, blocs with their rule', () => {
     const html = renderMemberReceipt(member);
     expect(html).toContain('<span>Individual gifts</span><span>$2,800.50</span>');
