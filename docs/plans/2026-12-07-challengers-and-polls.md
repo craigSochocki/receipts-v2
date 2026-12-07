@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Two parts of the verdict that have no data yet get it. Challengers get stated positions on the bills a visitor rated, each sourced and drawn dashed, so the challenger ledger compares them with the incumbent bill by bill. Polls give "Who got their way?" and the verdict's "when voters and funders disagreed" line their voters' side, cited and labeled apart from visitor reactions.
+**Goal:** Three parts of the verdict that have no data yet get it. Challengers get stated positions on the bills a visitor rated, each sourced and drawn dashed, so the challenger ledger compares them with the incumbent bill by bill. Polls give "Who got their way?" and the verdict's "when voters and funders disagreed" line their voters' side, cited and labeled apart from visitor reactions. Funders' own published letters give it the funders' side.
 
 **Status:** Draft. The open choices below are being decided with Craig one at a time; tasks are filled in once they are.
 
@@ -34,7 +34,7 @@ Craig's, Dec 6 unless dated.
 
 My pick is marked on each; Craig decides.
 
-1. **Funder positions in this plan (my addition to scope).** A (my pick): yes, from funders' own published positions (key-vote letters, letters to Congress, testimony), an AI finds them, Craig reviews blind. B: their own step later. C: license MapLight's archive (ends 2021).
+1. **Decided Dec 7 (Craig picked "Yes, from funders' own letters" on the card): funder positions join this plan.** A funder's position on a bill comes from its own published words: signed key-vote letters and letters to Congress, and testimony, each saved with date, exact text and link. An AI finds them and proposes the bill and side; Craig reviews each in the blind queue; each call is public and disputable. This gives "Who got their way?", the verdict's voters vs funders line and the "sided with funders" reason their funder side. Not chosen: its own step later; licensing MapLight's archive (ends 2021). Scope addition was mine.
 2. **Which challengers.** A (my pick): everyone who filed with the FEC for the seat and reported raising money, until the ballot is set; then every name on the primary and general ballot. B: general-election opponents only. C: every FEC filer, even with nothing raised.
 3. **Where challenger stances come from.** A (my pick): the candidate's own public words (campaign site, press releases, debates, social posts), found by an AI, each saved as a copy with its checksum plus an Internet Archive link. B: third-party questionnaires only (Vote Smart, Ballotpedia). C: A plus a questionnaire we send every candidate with the swipe bills (my invention; it contacts candidates).
 4. **When a statement or poll question counts for a bill.** A: only when it names the bill (number or exact title). B (my pick): when it names the bill or takes a side on what the bill does; an AI proposes the match with its reasoning, Craig reviews blind, and each shows "named the bill" or "on what the bill does". C: issue-level stances count.
