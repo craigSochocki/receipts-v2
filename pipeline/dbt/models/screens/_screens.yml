@@ -36,3 +36,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: votes_screen
+    description: "The hidden preview of the votes step's first slice, shaped like model.screens.VotesScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

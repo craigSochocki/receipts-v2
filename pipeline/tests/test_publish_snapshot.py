@@ -198,3 +198,7 @@ def test_a_missing_screen_table_is_refused(tmp_path):
 
 def test_the_preview_file_has_a_shard_of_its_own():
     assert shard_keys("preview.json") == ["preview"]
+
+
+def test_the_votes_file_has_a_shard_of_its_own():
+    assert shard_keys("votes.json") == ["votes"]
