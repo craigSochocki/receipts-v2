@@ -83,7 +83,8 @@ senator_money as (
             else coalesce(totals.individual_itemized_cents, 0) + coalesce(totals.committee_contributions_cents, 0)
         end as raised_cents,
         coalesce(pac_gifts.pac_cents, 0) as pac_cents,
-        coalesce(pac_gifts.corporate_pac_cents, 0) as corporate_pac_cents
+        coalesce(pac_gifts.corporate_pac_cents, 0) as corporate_pac_cents,
+        totals.rows_thru
     from senators_serving as serving
     inner join {{ ref('candidates') }} as candidates using (candidate_id)
     left join {{ ref('candidate_totals') }} as totals using (candidate_id)
@@ -96,7 +97,8 @@ senators as (
         'candidate_id': candidate_id, 'display_name': display_name, 'state': state, 'party': party,
         'raised_cents': raised_cents, 'pac_cents': pac_cents, 'corporate_pac_cents': corporate_pac_cents
     } order by pac_cents / nullif(raised_cents, 0) desc nulls last, raised_cents desc nulls last, candidate_id)
-        as senators
+        as senators,
+        max(rows_thru) as filed_thru
     from senator_money
 )
 
@@ -104,6 +106,7 @@ select
     'preview.json' as path,
     to_json({
         'schema': 'preview/1',
+        'filed_thru': senators.filed_thru,
         'race_counts': coalesce(race_counts.race_counts, []),
         'races': coalesce(race_lines.races, []),
         'roster': coalesce(roster.roster, []),

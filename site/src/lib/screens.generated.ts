@@ -131,10 +131,13 @@ export interface SenatorMoney {
   state: string;
   party: string | null;
   raised_cents: number | null;
+  pac_cents: number;
+  corporate_pac_cents: number;
 }
 
 export interface PreviewScreen {
   schema: "preview/1";
+  filed_thru: string | null;
   race_counts: RaceCount[];
   races: RaceLine[];
   roster: RosterLine[];

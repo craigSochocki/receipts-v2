@@ -200,6 +200,7 @@ class PreviewScreen:
     """
 
     schema: Literal["preview/1"]
+    filed_thru: date | None  # the latest gift date among the senators' rows
     race_counts: tuple[RaceCount, ...]
     races: tuple[RaceLine, ...]
     roster: tuple[RosterLine, ...]

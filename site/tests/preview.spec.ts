@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 // A placeholder preview file standing in for a published snapshot; not real results or filings.
 const preview = {
   schema: 'preview/1',
+  filed_thru: '2026-03-21',
   race_counts: [{ chamber: 'S', races: 1, decided: 1, still_open: 0 }],
   races: [
     { race_id: 'SEN-XX', chamber: 'S', title: 'Placeholder Senate', status: 'final', reason: null, winner: 'Drew Placeholder', party: 'R' },

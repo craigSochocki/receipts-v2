@@ -5,6 +5,7 @@ import type { PreviewScreen } from './screens.generated';
 // Placeholder people and figures, not real filings.
 const screen: PreviewScreen = {
   schema: 'preview/1',
+  filed_thru: '2026-03-21',
   race_counts: [
     { chamber: 'H', races: 2, decided: 1, still_open: 1 },
     { chamber: 'S', races: 1, decided: 1, still_open: 0 },
@@ -38,6 +39,7 @@ describe('renderPreview', () => {
     expect(html).toContain('<a href="/receipts/member?id=S6XX00001">Drew &#60;Placeholder&#62;</a>');
     expect(html).toContain('<b>41.7%</b> from PACs ($500 of $1,200; corporate PACs $300)');
     expect(html).toContain('not the Clean mark');
+    expect(html).toContain('FILED THRU 03/21/2026');
   });
 
   test('a senator with nothing filed shows dashes, not zero percent', () => {

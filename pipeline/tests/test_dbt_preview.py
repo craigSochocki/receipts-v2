@@ -72,7 +72,9 @@ def test_senators_serving_now_carry_pac_and_corporate_pac_gifts(tmp_path):
         pas2.write("\n".join(PAC_GIFTS) + "\n")
     assert build(raw, tmp_path).returncode == 0
 
-    [senator] = preview(tmp_path)["senators"]
+    screen = preview(tmp_path)
+    assert screen["filed_thru"] == "2026-03-21"  # the memo row on the 22nd is not a counted gift
+    [senator] = screen["senators"]
     assert senator == {
         "candidate_id": "S6XX00001",
         "display_name": "Drew Placeholder",

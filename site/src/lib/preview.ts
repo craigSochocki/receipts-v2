@@ -72,6 +72,7 @@ export function renderPreview(screen: PreviewScreen): string {
       'party committees and other campaigns are left out. Corporate PACs are the part sponsored by a corporation. ' +
       'Each name opens the member page with its filings.</p>',
     `<ol>${screen.senators.map(senatorLine).join('') || `<li>${DASH}</li>`}</ol>`,
+    `<p class="receipt-about">FILED THRU ${shortDate(screen.filed_thru)}</p>`,
     '<p class="receipt-about">Results: Call the Map (callthemap.com/results) and civicAPI (civicapi.org), ' +
       'compiled from state and county election offices. Roster: the congress-legislators project. Money: FEC filings.</p>',
   ].join('\n');
