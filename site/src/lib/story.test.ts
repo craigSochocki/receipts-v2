@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { arcPoints, gridPoints, partyCaption, partyShade, renderPicture, storyDots, storySteps, VIEW_HEIGHT, VIEW_WIDTH } from './story';
-import type { SeatLine, StoryScreen } from './screens.generated';
+import {
+  arcPoints, gridPoints, LARGEST_RADIUS, moneySize, partyCaption, partyMoney, partyShade, raised, renderFigure,
+  renderPicture, sourceShade, storyDots, storySteps, VIEW_HEIGHT, VIEW_WIDTH,
+} from './story';
+import type { ExploreScreen, ExploreSeat, SeatLine, StoryScreen } from './screens.generated';
 
 // Placeholder seats and people, not real filings.
 function seat(overrides: Partial<SeatLine>): SeatLine {
@@ -86,5 +89,86 @@ describe('renderPicture', () => {
       congresses: [{ congress: 120, chamber: 'H', seats: [seat({ name: 'Drew <Placeholder>' })], figures: [] }],
     });
     expect(renderPicture(dots, storySteps(dots)[0])).toContain('Drew &#60;Placeholder&#62;');
+  });
+});
+
+// Placeholder money for the placeholder seats, not real filings.
+const moneyScreen: StoryScreen = {
+  ...screen,
+  congresses: [
+    {
+      congress: 120, chamber: 'H',
+      seats: [
+        seat({ seat: 'XX-01' }),
+        seat({ seat: 'XX-02', party: 'Republican' }),
+        seat({ seat: 'XX-03', party: null, name: null, candidate_id: null }),
+      ],
+      figures: [],
+    },
+    { congress: 120, chamber: 'S', seats: [seat({ seat: 'XX-S1', party: 'Independent' })], figures: [] },
+  ],
+};
+
+function line(chamber: string, seatName: string, individual: number | null, committee: number | null): ExploreSeat {
+  return {
+    chamber, seat: seatName, party: null, caucus: null, name: null, candidate_id: null,
+    individual_itemized_cents: individual, committee_contributions_cents: committee, blocs: [],
+    current_mark: null, career_mark: null,
+  };
+}
+
+const explore: ExploreScreen = {
+  schema: 'explore/1', filed_thru: '2026-11-30', summary_as_of: null, congress: 120, figures: [],
+  seats: [
+    line('H', 'XX-01', 300_000_00, 100_000_00),
+    line('H', 'XX-02', 50_000_00, 350_000_00),
+    line('H', 'XX-03', null, null),
+    line('S', 'XX-S1', 1_600_000_00, null),
+  ],
+};
+
+describe('money steps', () => {
+  const dots = storyDots(moneyScreen, explore);
+
+  test('each dot takes its own seat line from explore.json, by chamber and seat', () => {
+    expect(dots.map(raised)).toEqual([400_000_00, 400_000_00, null, 1_600_000_00]);
+  });
+
+  test('explore.json for another Congress joins nothing, and the story stops at the party step', () => {
+    const other = storyDots(moneyScreen, { ...explore, congress: 119 });
+    expect(other.every((dot) => dot.money === null)).toBe(true);
+    expect(storySteps(other)).toHaveLength(3);
+    expect(storySteps(dots)).toHaveLength(6);
+  });
+
+  test('area follows money on one scale for both chambers, and nothing filed is a small ring', () => {
+    const size = moneySize(dots);
+    expect(size(dots[3]) * 2.9).toBeCloseTo(LARGEST_RADIUS, 1);
+    expect(size(dots[0]) * 2.4).toBeCloseTo(LARGEST_RADIUS / 2, 1);
+    expect(size(dots[2]) * 2.4).toBeCloseTo(1.4, 1);
+  });
+
+  test('step 4 totals every seat with money and never counts a blank as zero', () => {
+    const step = storySteps(dots)[3];
+    expect(step.caption).toContain('raised $2,400,000 in the 2025–26 cycle');
+    expect(step.shade(dots[2])).toBe('seat-empty');
+    expect(renderFigure(step)).toBe('<div>$2,400,000</div>');
+  });
+
+  test('step 5 adds up money by party as filed, independents apart', () => {
+    expect(partyMoney(dots)).toEqual([
+      { name: 'Democrats', cents: 400_000_00 },
+      { name: 'Republicans', cents: 400_000_00 },
+      { name: 'Independents', cents: 1_600_000_00 },
+    ]);
+  });
+
+  test('step 6 draws a ring for mostly people and a solid dot for mostly committees', () => {
+    expect(sourceShade(dots[0])).toBe('seat-dem hollow');
+    expect(sourceShade(dots[1])).toBe('seat-rep');
+    expect(sourceShade(dots[2])).toBe('seat-empty');
+    const step = storySteps(dots)[5];
+    expect(step.caption).toContain('1 of 3 seats with money raised more from committees.');
+    expect(step.figure).toEqual(['People $1,950,000', 'Committees $450,000']);
   });
 });

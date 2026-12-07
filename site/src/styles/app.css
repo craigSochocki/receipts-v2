@@ -54,3 +54,8 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .seat-rep { fill: var(--red); }
 .seat-other { fill: var(--ind); }
 .seat-empty { fill: none; stroke: var(--strong); stroke-width: 0.6; }
+.bigfig { font: 700 15px/1.35 var(--mono); font-variant-numeric: tabular-nums; text-align: center; min-height: 21px; }
+.seat-dem.hollow, .seat-rep.hollow, .seat-other.hollow { fill: var(--paper); stroke-width: 0.8; }
+.seat-dem.hollow { stroke: var(--blue); }
+.seat-rep.hollow { stroke: var(--red); }
+.seat-other.hollow { stroke: var(--ind); }

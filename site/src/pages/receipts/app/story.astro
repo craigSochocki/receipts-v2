@@ -1,6 +1,6 @@
 ---
 // Door 1, the funding story: one picture of every seat, moved by scrolling (SPEC.md, Door 1).
-// Steps 1 to 3 so far; the money steps follow as their data lands.
+// Steps 1 to 6 so far: the seats from story.json, the money from explore.json. The blocs and votes come next.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -11,30 +11,32 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 >
   <div class="stk">
     <div class="stepno" id="story-stepno">Step 1</div>
+    <div class="bigfig" id="story-big"></div>
     <div class="fig" id="story-figure"></div>
   </div>
   <div id="story-steps" aria-live="polite">
     <section class="step"><div class="cap">You vote for these seats: 435 in the House and 100 in the Senate.</div></section>
   </div>
   <section class="step step-end">
-    <div class="cap">The money steps come next in this preview: how much these seats raised, from whom, and the blocs that fund them.</div>
+    <div class="cap">Next in this preview: the blocs that fund these seats, and how they vote.</div>
   </section>
 </AppLayout>
 
 <script>
   import { showFiledThru } from '../../../lib/app';
-  import { loadScreen } from '../../../lib/data';
+  import { latestSnapshot, loadScreen } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { StoryScreen } from '../../../lib/screens.generated';
-  import { applyStep, renderPicture, renderSteps, storyDots, storySteps } from '../../../lib/story';
+  import type { ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
+  import { applyStep, renderFigure, renderPicture, renderSteps, storyDots, storySteps } from '../../../lib/story';
 
   const figure = document.getElementById('story-figure') as HTMLElement;
   const stepsBox = document.getElementById('story-steps') as HTMLElement;
   const stepNo = document.getElementById('story-stepno') as HTMLElement;
+  const big = document.getElementById('story-big') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
-  function follow(screen: StoryScreen): void {
-    const dots = storyDots(screen);
+  function follow(screen: StoryScreen, explore: ExploreScreen | null): void {
+    const dots = storyDots(screen, explore);
     if (dots.length === 0) {
       stepsBox.innerHTML = `<p class="mut">${escapeHtml('The seats are not published yet. They appear after the next nightly run.')}</p>`;
       return;
@@ -51,6 +53,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         if (index === current) continue;
         current = index;
         applyStep(svg, dots, steps[index]);
+        big.innerHTML = renderFigure(steps[index]);
         svg.dataset.step = String(index);
         stepNo.textContent = `Step ${index + 1} of 11`;
       }
@@ -59,8 +62,17 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     stepNo.textContent = 'Step 1 of 11';
   }
 
-  loadScreen<StoryScreen>('story.json')
-    .then(({ screen }) => follow(screen))
+  // Both files come from one snapshot. Without explore.json the story stops after the party step.
+  async function load(): Promise<void> {
+    const snapshot = await latestSnapshot();
+    const [{ screen }, explore] = await Promise.all([
+      loadScreen<StoryScreen>('story.json', snapshot),
+      loadScreen<ExploreScreen>('explore.json', snapshot).then(({ screen: file }) => file, () => null),
+    ]);
+    follow(screen, explore);
+  }
+
+  load()
     .catch(() => {
       stepsBox.innerHTML = `<p class="mut">${escapeHtml('The story did not load. Try again later.')}</p>`;
     });

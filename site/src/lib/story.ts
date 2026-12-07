@@ -2,9 +2,9 @@
 // Pure builders so the tests can read the layout and captions without a browser. One dot per seat (Craig, Dec 7).
 
 import { seatPoints } from './congress';
-import { number } from './format';
+import { money, number } from './format';
 import { escapeHtml } from './member-receipt';
-import type { CongressLine, SeatLine, StoryScreen } from './screens.generated';
+import type { CongressLine, ExploreScreen, ExploreSeat, SeatLine, StoryScreen } from './screens.generated';
 
 // The app goes public after January 3, so the story draws the Congress sworn in that day.
 export const STORY_CONGRESS = 120;
@@ -19,18 +19,26 @@ export interface Point {
 export interface Dot {
   chamber: 'H' | 'S';
   seat: SeatLine;
+  money: ExploreSeat | null; // the seat's line in explore.json, when that file loaded
 }
 
 export interface Step {
   caption: string;
   layout: (dots: Dot[]) => Point[];
   shade: (dot: Dot) => string;
+  size?: (dot: Dot) => number; // a scale on the dot's base radius; 1 when left out
+  figure?: string[]; // the big figures above the picture, one per line
 }
 
-export function storyDots(screen: StoryScreen, congress = STORY_CONGRESS): Dot[] {
+// explore.json only joins when it describes the same Congress as the story.
+export function storyDots(screen: StoryScreen, explore: ExploreScreen | null = null, congress = STORY_CONGRESS): Dot[] {
   const line = (chamber: 'H' | 'S'): CongressLine | undefined =>
     screen.congresses.find((item) => item.congress === congress && item.chamber === chamber);
-  return (['H', 'S'] as const).flatMap((chamber) => (line(chamber)?.seats ?? []).map((seat) => ({ chamber, seat })));
+  const seats = explore?.congress === congress ? explore.seats : [];
+  const money = new Map(seats.map((item) => [`${item.chamber}:${item.seat}`, item]));
+  return (['H', 'S'] as const).flatMap((chamber) =>
+    (line(chamber)?.seats ?? []).map((seat) => ({ chamber, seat, money: money.get(`${chamber}:${seat.seat}`) ?? null })),
+  );
 }
 
 export function gridPoints(count: number, columns: number, x0: number, y0: number, gap: number): Point[] {
@@ -97,6 +105,109 @@ export function partyCaption(dots: Dot[]): string {
     `${chamberCounts(dots, 'H', 'House')}. ${chamberCounts(dots, 'S', 'Senate')}.`;
 }
 
+// The money steps (4 to 6) read explore.json: this cycle's itemized gifts from people, and gifts from committees.
+
+function baseRadius(dot: Dot): number {
+  return dot.chamber === 'H' ? 2.4 : 2.9;
+}
+
+// What a seat's holder or winner raised this cycle; null when nothing is filed, so it never reads as $0.
+export function raised(dot: Dot): number | null {
+  const line = dot.money;
+  if (line === null) return null;
+  if (line.individual_itemized_cents === null && line.committee_contributions_cents === null) return null;
+  return (line.individual_itemized_cents ?? 0) + (line.committee_contributions_cents ?? 0);
+}
+
+export const LARGEST_RADIUS = 5;
+const SMALLEST_RADIUS = 0.6;
+const RING_RADIUS = 1.4;
+
+// A dot's area follows its money, House and Senate on one scale; the seat that raised most gets LARGEST_RADIUS.
+export function moneySize(dots: Dot[]): (dot: Dot) => number {
+  const top = Math.max(0, ...dots.map(raised).filter((total): total is number => total !== null));
+  return (dot) => {
+    const total = raised(dot);
+    const radius = total === null || top === 0 ? RING_RADIUS : Math.max(SMALLEST_RADIUS, LARGEST_RADIUS * Math.sqrt(total / top));
+    return Math.round((radius / baseRadius(dot)) * 100) / 100;
+  };
+}
+
+// A seat with nothing filed is a grey ring; the rest keep their party's color.
+export function moneyShade(dot: Dot): string {
+  return raised(dot) === null ? 'seat-empty' : partyShade(dot);
+}
+
+// Rings raised more from people than from committees; solid dots raised more from committees.
+export function sourceShade(dot: Dot): string {
+  if (raised(dot) === null) return 'seat-empty';
+  return mostlyPeople(dot) ? `${partyShade(dot)} hollow` : partyShade(dot);
+}
+
+function mostlyPeople(dot: Dot): boolean {
+  const line = dot.money as ExploreSeat;
+  return (line.individual_itemized_cents ?? 0) >= (line.committee_contributions_cents ?? 0);
+}
+
+function sum(values: (number | null)[]): number {
+  return values.reduce<number>((total, value) => total + (value ?? 0), 0);
+}
+
+const PARTY_NAMES: [string, string][] = [['Democrat', 'Democrats'], ['Republican', 'Republicans']];
+
+export function partyMoney(dots: Dot[]): { name: string; cents: number }[] {
+  const funded = dots.filter((dot) => raised(dot) !== null);
+  const lines = PARTY_NAMES.map(([party, name]) => ({
+    name,
+    cents: sum(funded.filter((dot) => dot.seat.party === party).map(raised)),
+  }));
+  const others = funded.filter((dot) => dot.seat.party !== 'Democrat' && dot.seat.party !== 'Republican');
+  if (others.length > 0) lines.push({ name: 'Independents', cents: sum(others.map(raised)) });
+  return lines;
+}
+
+function moneySteps(dots: Dot[]): Step[] {
+  const funded = dots.filter((dot) => raised(dot) !== null);
+  const total = sum(funded.map(raised));
+  const size = moneySize(dots);
+  const parties = partyMoney(dots);
+  const [democrats, republicans] = parties;
+  const ahead = democrats.cents >= republicans.cents ? democrats : republicans;
+  const behind = ahead === democrats ? republicans : democrats;
+  const people = sum(funded.map((dot) => dot.money?.individual_itemized_cents ?? null));
+  const committees = sum(funded.map((dot) => dot.money?.committee_contributions_cents ?? null));
+  const fromCommittees = funded.filter((dot) => !mostlyPeople(dot)).length;
+  return [
+    {
+      caption: `Together, the people who hold or won these seats raised ${money(total)} in the 2025–26 cycle, ` +
+        'from people listed by name in their filings and from committees. Bigger dots raised more. ' +
+        'Grey rings have nothing filed yet. Gifts under $200 aren\'t listed by name, so they aren\'t counted, ' +
+        'and senators not up until 2028 or 2030 raise less this cycle.',
+      layout: seated,
+      shade: moneyShade,
+      size,
+      figure: [money(total)],
+    },
+    {
+      caption: `Not evenly. ${parties.map((line) => `${line.name} raised ${money(line.cents)}`).join('; ')}. ` +
+        `${ahead.name} raised ${money(ahead.cents - behind.cents)} more.`,
+      layout: seated,
+      shade: moneyShade,
+      size,
+      figure: parties.map((line) => `${line.name} ${money(line.cents)}`),
+    },
+    {
+      caption: 'Where it came from. Rings raised more from people than from committees. Solid dots raised more ' +
+        'from committees, such as PACs (groups that pool money to give to candidates) and party committees. ' +
+        `${number(fromCommittees)} of ${number(funded.length)} seats with money raised more from committees.`,
+      layout: seated,
+      shade: sourceShade,
+      size,
+      figure: [`People ${money(people)}`, `Committees ${money(committees)}`],
+    },
+  ];
+}
+
 export function storySteps(dots: Dot[]): Step[] {
   const house = dots.filter((dot) => dot.chamber === 'H').length;
   const senate = dots.length - house;
@@ -109,18 +220,26 @@ export function storySteps(dots: Dot[]): Step[] {
     },
     { caption: 'This is how they sit: the House on the left, the Senate on the right.', layout: seated, shade: plain },
     { caption: partyCaption(dots), layout: seated, shade: partyShade },
+    // The money steps join only when explore.json loaded and something is filed.
+    ...(dots.some((dot) => raised(dot) !== null) ? moneySteps(dots) : []),
   ];
 }
 
 function dotTitle(dot: Dot): string {
-  return `${dot.seat.seat}: ${dot.seat.name ?? 'not decided yet'}${dot.seat.party ? `, ${dot.seat.party}` : ''}`;
+  const total = raised(dot);
+  return `${dot.seat.seat}: ${dot.seat.name ?? 'not decided yet'}${dot.seat.party ? `, ${dot.seat.party}` : ''}` +
+    (total === null ? '' : `, raised ${money(total)}`);
+}
+
+function transform(point: Point, scale: number): string {
+  return `translate(${point.x}px,${point.y}px)` + (scale === 1 ? '' : ` scale(${scale})`);
 }
 
 export function renderPicture(dots: Dot[], step: Step): string {
   const points = step.layout(dots);
   const circles = dots.map((dot, i) =>
-    `<circle r="${dot.chamber === 'H' ? 2.4 : 2.9}" class="${step.shade(dot)}" ` +
-      `style="transform:translate(${points[i].x}px,${points[i].y}px)"><title>${escapeHtml(dotTitle(dot))}</title></circle>`,
+    `<circle r="${baseRadius(dot)}" class="${step.shade(dot)}" ` +
+      `style="transform:${transform(points[i], step.size?.(dot) ?? 1)}"><title>${escapeHtml(dotTitle(dot))}</title></circle>`,
   );
   return `<svg id="story-picture" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" role="img" ` +
     `aria-label="Every seat in Congress, one dot each">${circles.join('')}</svg>`;
@@ -133,10 +252,14 @@ export function renderSteps(steps: Step[], total: number): string {
   ).join('');
 }
 
+export function renderFigure(step: Step): string {
+  return (step.figure ?? []).map((line) => `<div>${escapeHtml(line)}</div>`).join('');
+}
+
 export function applyStep(svg: SVGSVGElement, dots: Dot[], step: Step): void {
   const points = step.layout(dots);
   svg.querySelectorAll('circle').forEach((circle, i) => {
-    circle.style.transform = `translate(${points[i].x}px,${points[i].y}px)`;
+    circle.style.transform = transform(points[i], step.size?.(dots[i]) ?? 1);
     circle.setAttribute('class', step.shade(dots[i]));
   });
 }
