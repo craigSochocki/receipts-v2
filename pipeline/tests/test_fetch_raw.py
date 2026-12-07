@@ -114,3 +114,12 @@ def test_a_races_file_that_disagrees_with_its_manifest_fails_naming_both_checksu
     assert "0" * 64 in str(caught.value)
     assert hashlib.sha256(RACES_TEXT.encode()).hexdigest() in str(caught.value)
     assert requested.count(f"{CALL_THE_MAP}/races.csv") == 2  # one refetch, in case it published between downloads
+
+
+def test_the_legislators_roster_lands_under_its_key(tmp_path, monkeypatch):
+    roster = b'[{"id": {"bioguide": "P000001"}}]'
+    url = "https://unitedstates.github.io/congress-legislators/legislators-current.json"
+    monkeypatch.setattr("urllib.request.urlopen", lambda requested: io.BytesIO({url: roster}[requested]))
+    [entry] = fetch_raw(["legislators"], 2026, tmp_path)
+    assert (entry.key, entry.path, entry.url) == ("legislators", "2026/legislators/legislators-current.json", url)
+    assert (tmp_path / entry.path).read_bytes() == roster

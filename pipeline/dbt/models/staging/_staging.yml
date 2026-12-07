@@ -44,3 +44,13 @@ models:
     columns:
       - name: candidate_id
         data_tests: [not_null]
+  - name: stg_legislators__terms
+    description: >
+      congress-legislators roster of members now serving, one row per member term,
+      with every FEC candidate ID the project lists for them. Party as filed; caucus
+      only for members who caucus with another party.
+    columns:
+      - name: bioguide_id
+        data_tests: [not_null]
+      - name: chamber
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['H', 'S']}}}]

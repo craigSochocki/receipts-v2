@@ -25,3 +25,7 @@
 {% macro to_date(raw, format) -%}
     cast(strptime(nullif({{ raw }}, ''), '{{ format }}') as date)
 {%- endmacro %}
+
+{% macro raw_json(key, file_name) -%}
+    read_json('{{ env_var("RECEIPTS_RAW_DIR") }}/{{ var("cycle") }}/{{ key }}/{{ file_name }}')
+{%- endmacro %}

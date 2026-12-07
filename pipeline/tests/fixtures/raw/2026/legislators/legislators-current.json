@@ -1,0 +1,30 @@
+[
+  {
+    "id": {"bioguide": "P000001", "fec": ["H6XX01001"]},
+    "name": {"first": "Alex", "last": "Placeholder", "official_full": "Alex Placeholder"},
+    "terms": [
+      {"type": "rep", "start": "2023-01-03", "end": "2025-01-03", "state": "XX", "district": 1, "party": "Democrat"},
+      {"type": "rep", "start": "2025-01-03", "end": "2027-01-03", "state": "XX", "district": 1, "party": "Democrat"}
+    ]
+  },
+  {
+    "id": {"bioguide": "P000002", "fec": ["S0XX00011"]},
+    "name": {"first": "Blair", "last": "Placeholder", "official_full": "Blair Placeholder"},
+    "terms": [{"type": "sen", "start": "2025-01-03", "end": "2031-01-03", "state": "XX", "class": 1, "party": "Independent", "caucus": "Democrat"}]
+  },
+  {
+    "id": {"bioguide": "P000003", "fec": ["H2XX02002", "S0XX00022"]},
+    "name": {"first": "Casey", "last": "Placeholder", "official_full": "Casey Placeholder"},
+    "terms": [{"type": "sen", "start": "2021-01-03", "end": "2027-01-03", "state": "XX", "class": 2, "party": "Republican"}]
+  },
+  {
+    "id": {"bioguide": "P000004", "fec": ["S0YY00033"]},
+    "name": {"first": "Drew", "last": "Placeholder", "official_full": "Drew Placeholder"},
+    "terms": [{"type": "sen", "start": "2023-01-03", "end": "2029-01-03", "state": "YY", "class": 3, "party": "Democrat"}]
+  },
+  {
+    "id": {"bioguide": "P000005"},
+    "name": {"first": "Emery", "last": "Placeholder", "official_full": "Emery Placeholder"},
+    "terms": [{"type": "sen", "start": "2025-01-21", "end": "2026-11-03", "state": "YY", "class": 1, "party": "Republican", "how": "appointment", "end-type": "special-election"}]
+  }
+]
