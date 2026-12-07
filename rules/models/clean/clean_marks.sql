@@ -93,7 +93,8 @@ donor_blocs as (
 pac_gifts as (
     -- Checks and in-kind gifts (24K, 24Z) as the PAC filed them. A negative row is the PAC recording the
     -- money coming back. Earmarks a conduit passed on are the donors' money, not the conduit's, and are left out.
-    select candidate_id as fec_id, cycle, committee_id as donor_committee_id, amount_cents
+    select 'pas2' as source_file, source_id, candidate_id as fec_id, cycle, committee_id as donor_committee_id,
+        amount_cents
     from {{ ref('stg_fec__committee_contributions') }}
     where transaction_type in ('24K', '24Z')
         and not is_memo
@@ -102,8 +103,8 @@ pac_gifts as (
 
 aipac_earmarks as (
     -- Gifts AIPAC passed on, as the member's committee filed them (15E naming AIPAC).
-    select committee_candidates.candidate_id as fec_id, earmarks.cycle, earmarks.other_id as donor_committee_id,
-        earmarks.amount_cents
+    select 'indiv' as source_file, earmarks.source_id, committee_candidates.candidate_id as fec_id, earmarks.cycle,
+        earmarks.other_id as donor_committee_id, earmarks.amount_cents
     from {{ ref('stg_fec__individual_contributions') }} as earmarks
     join committee_candidates using (committee_id, cycle)
     where earmarks.transaction_type = '15E'
@@ -112,7 +113,7 @@ aipac_earmarks as (
 
 refunds_sent as (
     -- The member's committee sending money back to a PAC (22Z). A negative row voids an earlier refund.
-    select committee_candidates.candidate_id as fec_id, refunds.cycle,
+    select 'oth' as source_file, refunds.source_id, committee_candidates.candidate_id as fec_id, refunds.cycle,
         refunds.refunded_committee_id as donor_committee_id, refunds.amount_cents
     from {{ ref('stg_fec__committee_refunds') }} as refunds
     join committee_candidates using (committee_id, cycle)
@@ -120,26 +121,55 @@ refunds_sent as (
 ),
 
 donor_money as (
-    select fec_id, cycle, donor_committee_id,
+    select *,
         greatest(amount_cents, 0) as gift_cents,
         greatest(-amount_cents, 0) as returned_by_donor_cents,
         0 as refunded_by_member_cents
     from (select * from pac_gifts union all select * from aipac_earmarks)
     union all
-    select fec_id, cycle, donor_committee_id, 0, 0, amount_cents
+    select *, 0, 0, amount_cents
     from refunds_sent
 ),
 
-per_donor as (
+member_money as (
+    -- A committee tied to two of a member's FEC IDs would bring its rows twice; each filed row counts once.
+    select members_ids.congress, members_ids.candidate_id, donor_money.*
+    from (select distinct congress, candidate_id, fec_id from windows) as members_ids
+    join donor_money on donor_money.fec_id = members_ids.fec_id
+    qualify row_number() over (
+        partition by members_ids.congress, members_ids.candidate_id, donor_money.source_file, donor_money.source_id
+    ) = 1
+),
+
+per_donor_cycle as (
     -- Both sides often file the same refund, so the larger of the two counts, never their sum.
     select
-        windows.congress, windows.candidate_id, windows.mark_kind, donor_blocs.bloc,
-        sum(donor_money.gift_cents) as gift_cents,
-        greatest(sum(donor_money.returned_by_donor_cents), sum(donor_money.refunded_by_member_cents), 0)
+        member_money.congress, member_money.candidate_id, member_money.donor_committee_id, donor_blocs.bloc,
+        member_money.cycle,
+        sum(member_money.gift_cents) as gift_cents,
+        greatest(sum(member_money.returned_by_donor_cents), sum(member_money.refunded_by_member_cents), 0)
             as refund_cents
-    from windows
-    join donor_money on donor_money.fec_id = windows.fec_id and donor_money.cycle >= windows.first_cycle
-    join donor_blocs on donor_blocs.committee_id = donor_money.donor_committee_id
+    from member_money
+    join donor_blocs on donor_blocs.committee_id = member_money.donor_committee_id
+    group by all
+),
+
+per_donor as (
+    -- A donor's refunds pay back its oldest gifts first, so a refund in the window of a gift from before it
+    -- doesn't excuse a gift the member kept in the window.
+    select
+        windows.congress, windows.candidate_id, windows.mark_kind, gifts.donor_committee_id, gifts.bloc,
+        coalesce(sum(gifts.gift_cents) filter (where gifts.cycle >= windows.first_cycle), 0) as gift_cents,
+        greatest(
+            coalesce(sum(gifts.refund_cents) filter (where gifts.cycle >= windows.first_cycle), 0)
+                - greatest(
+                    coalesce(sum(gifts.gift_cents - gifts.refund_cents) filter (where gifts.cycle < windows.first_cycle), 0),
+                    0
+                ),
+            0
+        ) as refund_cents
+    from (select distinct congress, candidate_id, mark_kind, first_cycle from windows) as windows
+    join per_donor_cycle as gifts using (congress, candidate_id)
     group by all
 ),
 
@@ -156,7 +186,9 @@ gift_totals as (
 spending as (
     select
         outside.*,
-        outside.spender_committee_id in (select committee_id from tracked_committees where key = 'udp') as by_udp
+        coalesce(
+            outside.spender_committee_id in (select committee_id from tracked_committees where key = 'udp'), false
+        ) as by_udp
     from {{ ref('outside_spending') }} as outside
 ),
 
