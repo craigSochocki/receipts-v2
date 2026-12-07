@@ -80,12 +80,18 @@ fec.closed_cycles. It also fetches the individual-gift files for
 2022 and 2024, where gifts earmarked through AIPAC are filed,
 keeping only the rows that name another committee (earmarks,
 conduit passes, gifts from PACs) and leaving out plain individual
-gifts and ActBlue and WinRed traffic. python3 -m publish closed
+gifts and ActBlue and WinRed traffic, and the committee-to-committee
+files back to 1980, keeping only committees' refunds to other
+committees (22Z), so a PAC's gift a candidate sent back can be
+excused. The nightly fetch keeps 2026's committee-to-committee file
+the same way (fec.kept_rows). python3 -m publish closed
 stores each zip
 once by checksum under closed/ in R2, outside raw/'s seven-day
 rule. Each night python3 -m publish restore-closed puts them
 beside 2026's, checking every file against that month's
-manifest. dbt on DuckDB (pipeline/dbt/) stages every cycle it
+manifest. A PR's dry run reuses the older cycles restored
+earlier that day (GitHub's Actions cache, one key per day and
+per version of the fetch code); a scheduled run always restores. dbt on DuckDB (pipeline/dbt/) stages every cycle it
 finds, each row keeping its cycle, and writes Parquet tables
 from the current cycle: candidates with the names the
 site shows, their committees, their contributions with FEC
@@ -133,7 +139,8 @@ snapshot there. Running the workflow by hand with dry_run
 writes the same layout to a folder attached to the run as
 bucket.tar.gz instead, and every PR that changes pipeline/,
 rules/, pyproject.toml or the workflow gets that dry run on
-real FEC data before merge.
+real FEC data before merge; a PR's run attaches the folder only
+when it fails.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
 waits for build step 4. One hidden proof page reads it:
@@ -143,7 +150,7 @@ share link pinned to the snapshot shown. No page links to it and
 it carries noindex. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
-Checks run on every push: ruff, mypy, pytest (including the
+Checks run on every PR commit and every push to master: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
 and prove each blocking check fails the build), and a step that
 reruns every exporter and fails if the committed data differs.

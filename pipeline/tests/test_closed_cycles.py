@@ -10,7 +10,7 @@ from publish.closed import ClosedChecksumMismatch, restore_closed, store_closed
 from publish.store import LocalStore
 
 BULK = "https://www.fec.gov/files/bulk-downloads"
-INNER = {"cn": "cn.txt", "cm": "cm.txt", "ccl": "ccl.txt", "pas2": "itpas2.txt"}
+INNER = {"cn": "cn.txt", "cm": "cm.txt", "ccl": "ccl.txt", "pas2": "itpas2.txt", "oth": "itoth.txt"}
 AIPAC, ACTBLUE, WINRED = "C00797670", "C00401224", "C00694323"
 
 
@@ -40,6 +40,19 @@ ALL_INDIV_ROWS = (
 )
 
 
+def oth_row(committee: str, transaction: str, other_id: str, source_id: str) -> str:
+    """One itoth.txt line: 21 pipe-separated fields, the ones the filter reads filled in."""
+    fields = [""] * 21
+    fields[0], fields[5], fields[14], fields[15], fields[20] = committee, transaction, "500", other_id, source_id
+    return "|".join(fields) + "\n"
+
+
+REFUND_TO_A_PAC = oth_row("C00000001", "22Z", "C00000009", "11")
+TRANSFER_IN = oth_row("C00000001", "18K", "C00000009", "12")
+PAC_GETS_ITS_REFUND = oth_row("C00000009", "17R", "C00000001", "13")
+ALL_OTH_ROWS = REFUND_TO_A_PAC + TRANSFER_IN + PAC_GETS_ITS_REFUND
+
+
 def zipped(name: str, text: str) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -67,6 +80,8 @@ def fake_fec(monkeypatch):
         key = zip_name.removesuffix(".zip")[:-2]
         if key == "indiv":
             return io.BytesIO(zipped_indiv(ALL_INDIV_ROWS))
+        if key == "oth":
+            return io.BytesIO(zipped("itoth.txt", ALL_OTH_ROWS))
         return io.BytesIO(zipped(INNER[key], f"{key} {folder}\n"))
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
@@ -81,6 +96,16 @@ def test_linkages_start_in_2000_and_the_rest_in_1980():
 
 def test_individual_gifts_start_with_aipacs_first_cycle():
     assert list(closed_cycles("indiv", 2026)) == [2022, 2024]
+
+
+def test_committee_to_committee_files_start_in_1980():
+    assert closed_cycles("oth", 2026)[0] == 1980
+
+
+def test_closed_committee_to_committee_files_keep_only_refunds_to_committees(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path)
+    assert (tmp_path / "1980/oth/itoth.txt").read_text() == REFUND_TO_A_PAC
+    assert (tmp_path / "1980/oth/refunds-oth80.zip").exists()
 
 
 def test_closed_individual_files_keep_only_gifts_that_name_another_committee(tmp_path, fake_fec):
@@ -111,7 +136,7 @@ def test_the_closed_manifest_lists_every_file_with_its_cycle(tmp_path, fake_fec)
     manifest = json.loads((tmp_path / MANIFEST).read_text())
     assert manifest["before_cycle"] == 2026
     paths = {entry["path"] for entry in manifest["files"]}
-    assert len(paths) == 3 * 23 + 13 + 2
+    assert len(paths) == 4 * 23 + 13 + 2
     assert "2024/pas2/itpas2.txt" in paths
 
 

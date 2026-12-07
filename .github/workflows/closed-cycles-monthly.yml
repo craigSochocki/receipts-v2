@@ -11,6 +11,7 @@ on:
     paths:
       - "pipeline/fec/closed_cycles.py"
       - "pipeline/fec/fetch_raw.py"
+      - "pipeline/fec/kept_rows.py"
       - "pipeline/publish/closed.py"
       - "rules/seeds/named_committees.csv"
       - ".github/workflows/closed-cycles-monthly.yml"
@@ -30,6 +31,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install the pipeline
         run: pip install -e '.[pipeline]'
       - name: Fetch every closed cycle

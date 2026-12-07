@@ -10,6 +10,8 @@ from fec.fetch_raw import ChecksumMismatch, fetch_raw
 
 CN_TEXT = "H6XX01001|PLACEHOLDER, ALEX|DEM\nH6XX02002|PLACEHOLDER, BLAIR|REP\n"
 SUMMARY_TEXT = "CMTE_ID,INDV_ITEM_CONTB\nC90000001,2400.50\n"
+REFUND_ROW = "C90000001|N|Q1|P2026|1|22Z|PAC|PLACEHOLDER PAC|||||||500|C90000009|T1|1||||41\n"
+TRANSFER_ROW = "C90000001|N|Q1|P2026|1|18K|PAC|PLACEHOLDER PAC|||||||500|C90000009|T2|1||||42\n"
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,7 @@ def fake_fec(monkeypatch):
     served = {
         "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip": zipped("cn.txt", CN_TEXT),
         "https://www.fec.gov/files/bulk-downloads/2026/committee_summary_2026.csv": SUMMARY_TEXT.encode(),
+        "https://www.fec.gov/files/bulk-downloads/2026/oth26.zip": zipped("itoth.txt", REFUND_ROW + TRANSFER_ROW),
     }
     requested: list[str] = []
 
@@ -128,3 +131,9 @@ def test_the_legislators_roster_lands_under_its_key_with_the_members_who_left(tm
     assert historical.path == "2026/legislators/legislators-historical.json"
     for entry in (current, historical):
         assert (tmp_path / entry.path).read_bytes() == served[entry.url]
+
+
+def test_the_committee_to_committee_file_keeps_only_refunds_to_committees(tmp_path, fake_fec):
+    [oth] = fetch_raw(["oth"], 2026, tmp_path)
+    assert (tmp_path / "2026/oth/itoth.txt").read_text() == REFUND_ROW
+    assert oth.zip_path == "2026/oth/refunds-oth26.zip"
