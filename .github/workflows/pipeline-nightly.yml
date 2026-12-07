@@ -69,9 +69,10 @@ jobs:
           echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       # The key names the code that fetches the older cycles and the day, so a PR's later pushes that day
       # reuse what its first run (or that night's scheduled run) restored. A scheduled run never reuses.
+      # Only .py files: the .pyc files Python writes during the run carry checkout times and would change it.
       - name: Name today's older-cycles cache
         id: closed_key
-        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/**', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/**/*.py', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Reuse today's older cycles
         id: closed_cache
         if: ${{ github.event_name == 'pull_request' }}
