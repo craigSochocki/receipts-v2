@@ -138,3 +138,55 @@ def test_a_member_serving_in_a_seat_the_grid_lacks_blocks_the_publish(tmp_path):
         result = build(raw, tmp_path)
     assert result.returncode != 0
     assert "assert_seat_counts" in result.stdout
+
+
+# January 3 (choice 2): the roster lists the 120th's members and the seats switch to it with no code change.
+SWORN_IN_CURRENT = [
+    CURRENT[0], CURRENT[1], CURRENT[3],
+    member("T000005", "Michigan First", ["H6XX01001"],
+           rep("MI", 1, "2025-01-03", "2027-01-03", "Democrat"), rep("MI", 1, "2027-01-03", "2029-01-03", "Democrat")),
+    member("T000011", "Michigan Newcomer", ["S6MI00011"], sen("MI", 2, "2027-01-03", "2033-01-03", "Democrat")),
+]
+SWORN_IN_HISTORICAL = [*HISTORICAL, CURRENT[2], CURRENT[4], CURRENT[5]]
+
+
+@pytest.fixture(scope="module")
+def sworn_in_world(tmp_path_factory):
+    work = tmp_path_factory.mktemp("sworn_in")
+    raw = copy_fixtures(work)
+    legislators = raw / "2026" / "legislators"
+    (legislators / "legislators-current.json").write_text(json.dumps(SWORN_IN_CURRENT))
+    (legislators / "legislators-historical.json").write_text(json.dumps(SWORN_IN_HISTORICAL))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("RECEIPTS_AS_OF", "2027-01-04")
+        result = build(raw, work)
+    assert result.returncode == 0, result.stdout[-3000:]
+    return work
+
+
+def test_on_january_3_the_120th_seats_come_from_the_sworn_roster(sworn_in_world):
+    assert seat(sworn_in_world, 120, "H", "MI", "01")[:5] == (
+        "T000005", "H6XX01001", "Michigan First", "Democrat", "sworn"
+    )
+    assert seat(sworn_in_world, 120, "S", "MI", "2")[:5] == (
+        "T000011", "S6MI00011", "Michigan Newcomer", "Democrat", "sworn"
+    )
+    assert seat(sworn_in_world, 120, "S", "FL", "1")[4] == "sworn"
+    assert seat(sworn_in_world, 120, "H", "LA", "05")[4] == "vacant"
+    assert query(sworn_in_world, "select distinct basis from seats where congress = 120 order by 1") == [
+        ("sworn",), ("vacant",)
+    ]
+
+
+def test_on_january_3_the_119th_keeps_who_served_on_its_last_day(sworn_in_world):
+    assert seat(sworn_in_world, 119, "S", "MI", "2")[:2] == ("T000003", "S8MI00003")
+    assert seat(sworn_in_world, 119, "H", "LA", "05")[0] == "T000006"
+    assert seat(sworn_in_world, 119, "S", "FL", "3")[0] == "T000001"
+
+
+def test_on_january_3_the_120th_members_are_judged_from_the_election_that_won_their_term(sworn_in_world):
+    marks = query(
+        sworn_in_world,
+        "select mark_kind, years from clean_marks where congress = 120 and candidate_id = 'H6XX01001' order by 1",
+    )
+    assert marks == [("career", "career"), ("current", "2025-2026")]
