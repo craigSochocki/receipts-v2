@@ -88,3 +88,14 @@ button.lr { cursor: pointer; }
 .bloc-corporate { fill: var(--strong); }
 .bloc-other { fill: var(--paper); stroke: var(--strong); stroke-width: 0.6; }
 .bloc-none { fill: none; stroke: var(--line); stroke-width: 0.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.chip-row { margin-top: 10px; }
+.chip { min-height: 36px; padding: 4px 13px; border: 1.5px solid var(--strong); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.fig circle.off { opacity: 0.1; }
+.mark-career { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
+.mark-clean { fill: var(--ink); }
+.mark-not { fill: var(--line); }
+.row-sp { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; }
+.lnk { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-decoration-color: var(--strong); text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding: 0; }
+a.lr { text-decoration: none; }

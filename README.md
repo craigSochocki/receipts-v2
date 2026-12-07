@@ -167,7 +167,11 @@ the 120th Congress, one dot each, lined up, seated in its chamber
 and shaded by party. explore.json carries each seat of the
 current Congress with this cycle's money, its blocs and both
 clean marks, for the app's money steps and its filter chips,
-which run in the browser. /receipts/app/member?id= shows one
+which run in the browser. /receipts/app/explore seats both
+chambers by money group, colors them by party or by Clean mark,
+and lights up the seats matching its chips (chamber, party, money
+group); its Members tab lists those seats, most money first, each
+opening its member page. /receipts/app/member?id= shows one
 member's money this cycle, their bloc money with each rule, and
 the evidence ledger: each filing opens to its gifts, one row each
 with FEC's own ID for it. Ledger rows show FEC image numbers as text

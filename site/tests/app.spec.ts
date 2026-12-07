@@ -105,3 +105,27 @@ test('the bloc steps label their placeholders and pack the groups', async ({ pag
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
+
+test('the explore screen lights up the seats that match its chips', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/explore.html');
+  const dots = page.locator('#explore-figure circle');
+  await expect(dots).toHaveCount(4);
+  await expect(page.locator('#explore-count')).toHaveText('4 seats. Pick chips to light up the seats that match.');
+  await page.getByRole('button', { name: 'Republican' }).click();
+  await expect(page.locator('#explore-count')).toHaveText('1 of 4 seats match.');
+  await expect(page.getByRole('button', { name: 'Republican' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#explore-figure circle.off')).toHaveCount(3);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(1);
+  await expect(page.locator('#explore-members')).toContainText('Placeholder 2');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.locator('#explore-figure circle.off')).toHaveCount(0);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(4);
+  await expect(dots.nth(0)).toHaveClass('seat-dem');
+  await page.getByRole('button', { name: 'Clean', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Clean', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dots.nth(0)).toHaveClass('seat-empty');
+  await expect(page.locator('#explore-key')).toContainText('4 outline: no money filed');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
