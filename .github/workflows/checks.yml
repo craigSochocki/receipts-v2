@@ -1,7 +1,9 @@
 name: checks
 
 on:
+  # A PR commit gets one run from pull_request; push covers master after a merge.
   push:
+    branches: [master]
   pull_request:
 
 jobs:

@@ -137,7 +137,7 @@ share link pinned to the snapshot shown. No page links to it and
 it carries noindex. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
-Checks run on every push: ruff, mypy, pytest (including the
+Checks run on every PR commit and every push to master: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
 and prove each blocking check fails the build), and a step that
 reruns every exporter and fails if the committed data differs.
