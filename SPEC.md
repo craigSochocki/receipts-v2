@@ -451,3 +451,4 @@ Recommendation: adapt receipts-v2, don't rebuild. Its data layer and stack alrea
 10. What exact wording labels the anti-democracy box as a fixed rule?
 11. Which forecast method ships first?
 12. Does the funding story ship in stages as layers land (steps 1 to 8 need layer 1 plus members; steps 9 and 10 need votes), or wait until it can ship whole?
+13. Explore later (Craig, Dec 7): Democracy Engine, a conduit the FEC lists as a corporate PAC, passed on $13.0M of earmarks in 2022 and $8.1M in 2024. The Clean rule counts that money as its donors' and not against the member. Some of those donors are PACs, which the conduit's rows name only by name, so telling corporate PACs from the rest needs a name match first. Should earmarks from corporate PACs through a conduit count against Clean?
