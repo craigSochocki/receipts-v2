@@ -29,6 +29,7 @@ def test_contracts_are_enforced_with_dbt_types():
         "fec_summary_status": "varchar",
         "committee_contributions_cents": "bigint",
         "as_of": "date",
+        "rows_thru": "date",
     }
 
 

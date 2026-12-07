@@ -9,6 +9,7 @@ select
     nullif(OTHER_ID, '') as other_id,
     nullif(CAND_ID, '') as candidate_id,
     coalesce(MEMO_CD = 'X', false) as is_memo,
+    FILE_NUM as file_number,
     SUB_ID as source_id,
     'pas2' as source_file
 from {{ raw_fec_file('pas2', 'itpas2.txt', [

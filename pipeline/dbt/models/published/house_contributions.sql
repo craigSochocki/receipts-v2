@@ -7,11 +7,13 @@ with individual_rows as (
         'individual' as donor_kind,
         cast(null as varchar) as donor_committee_id,
         contributions.contributor_name,
+        nullif(contributions.city, '') as city,
         contributions.employer,
         contributions.contribution_date,
         contributions.amount_cents,
         contributions.is_memo,
-        contributions.image_number
+        contributions.image_number,
+        contributions.file_number
     from {{ ref('stg_fec__individual_contributions') }} as contributions
     inner join {{ ref('house_committees') }} as committees using (committee_id)
 ),
@@ -33,11 +35,13 @@ committee_rows as (
         'committee' as donor_kind,
         contributions.committee_id as donor_committee_id,
         donors.name as contributor_name,
+        cast(null as varchar) as city,
         cast(null as varchar) as employer,
         contributions.contribution_date,
         contributions.amount_cents,
         contributions.is_memo,
-        contributions.image_number
+        contributions.image_number,
+        contributions.file_number
     from {{ ref('stg_fec__committee_contributions') }} as contributions
     inner join candidate_owners as owners using (candidate_id)
     left join {{ ref('stg_fec__committees') }} as donors

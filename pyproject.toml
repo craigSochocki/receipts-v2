@@ -18,14 +18,15 @@ pipeline = [
     "dbt-core==1.12.8",
     "dbt-duckdb==1.11.1",
     "duckdb==2.0.1",
+    "pydantic==2.14.4",
 ]
 
 [tool.setuptools]
 package-dir = {"" = "pipeline"}
-packages = ["fec", "results", "exporters", "model"]
+packages = ["fec", "results", "exporters", "model", "publish"]
 
 [tool.mypy]
-files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model"
+files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish"
 mypy_path = "pipeline"
 
 [tool.pytest.ini_options]

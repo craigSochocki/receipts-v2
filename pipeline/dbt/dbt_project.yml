@@ -25,3 +25,5 @@ models:
       +materialized: external
     audit:
       +materialized: table
+    screens:
+      +materialized: external

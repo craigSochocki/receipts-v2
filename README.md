@@ -62,11 +62,20 @@ Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
 in Actions) builds House money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
 checksum manifest, and dbt on DuckDB (pipeline/dbt/) stages
-them and writes Parquet tables: House committees, House
-contributions with their FEC source IDs, member totals, donor
-blocs, and bloc money by candidate. The published tables'
+them and writes Parquet tables: House candidates with the
+names the site shows, House committees, House contributions
+with their FEC source IDs, filing numbers and contributor
+cities, member totals, donor blocs, and bloc money by
+candidate. The published tables'
 schema is the dataclasses in pipeline/model/published.py; the
-dbt contracts are generated from them. The bloc rules and
+dbt contracts are generated from them. The screen files the
+site will load are dataclasses in pipeline/model/screens.py,
+and site/src/lib/screens.generated.ts is generated from them.
+dbt builds those files too (pipeline/dbt/models/screens/): a
+member file per House candidate, evidence ledger pages of up
+to 1,000 rows per filing, a file per donor committee, and the
+funding story's money steps; every file passes the publish
+check in the dbt tests. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the

@@ -72,3 +72,25 @@ def test_duplicate_source_id_blocks_the_build(tmp_path):
     result = build(raw, tmp_path)
     assert result.returncode != 0
     assert "unique_house_contributions_source_id" in result.stdout
+
+
+def test_house_candidates_show_names_as_the_site_does(built):
+    rows = query(
+        built,
+        "select candidate_id, filed_name, display_name, party, state, district, is_incumbent"
+        " from house_candidates order by 1",
+    )
+    assert rows[0] == ("H6XX01001", "PLACEHOLDER, ALEX", "Alex Placeholder", "DEM", "MI", "01", True)
+    assert [r[6] for r in rows[1:]] == [False, False, False]
+    assert [r[0] for r in rows] == ["H6XX01001", "H6XX02002", "H6XX03003", "H6XX04004"]
+
+
+def test_contributions_keep_their_filing_number(built):
+    rows = dict(query(built, "select source_id, file_number from house_contributions"))
+    assert rows["4000000000000000001"] == "9000001"
+    assert rows["4100000000000000001"] == "9000101"
+
+
+def test_individual_rows_keep_city_and_committee_rows_have_none(built):
+    rows = set(query(built, "select donor_kind, city is null from house_contributions"))
+    assert rows == {("individual", False), ("committee", True)}
