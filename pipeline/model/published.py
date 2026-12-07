@@ -20,14 +20,16 @@ class HouseCandidate:
 
     filed_name is the name as filed and never changes; display_name is how it is shown.
     is_incumbent is FEC's incumbent/challenger/open-seat code read as incumbent or not.
+    FEC files some candidates with a blank name, party or district. Those stay None and the
+    site shows "not filed" (Craig, Dec 6).
     """
 
     candidate_id: Annotated[str, UNIQUE]
-    filed_name: str
-    display_name: str
-    party: str
+    filed_name: str | None
+    display_name: str | None
+    party: str | None
     state: str
-    district: str
+    district: str | None
     is_incumbent: bool
 
 

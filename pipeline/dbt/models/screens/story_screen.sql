@@ -42,8 +42,8 @@ overall as (
 party_lines as (
     select
         list({'party': party, 'seats': seats, 'amount_cents': amount_cents} order by seats desc, party) as parties,
-        list({'key': 'seats:' || party, 'label': 'Seats held, ' || party, 'value': seats} order by seats desc, party)
-            || list({'key': 'party:' || party, 'label': 'Money to ' || party, 'value': amount_cents} order by seats desc, party)
+        list({'key': 'seats:' || coalesce(party, 'not-filed'), 'label': 'Seats held, ' || coalesce(party, 'party not filed'), 'value': seats} order by seats desc, party)
+            || list({'key': 'party:' || coalesce(party, 'not-filed'), 'label': 'Money to ' || coalesce(party, 'party not filed'), 'value': amount_cents} order by seats desc, party)
             as figures
     from parties
 ),

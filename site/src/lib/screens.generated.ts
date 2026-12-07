@@ -24,10 +24,10 @@ export interface LedgerPageRef {
 export interface MemberScreen {
   schema: "member/1";
   candidate_id: string;
-  display_name: string;
-  party: string;
+  display_name: string | null;
+  party: string | null;
   state: string;
-  district: string;
+  district: string | null;
   is_incumbent: boolean;
   filed_thru: string | null;
   summary_as_of: string | null;
@@ -69,7 +69,7 @@ export interface BlocMatch {
 
 export interface DonorRecipient {
   candidate_id: string;
-  display_name: string;
+  display_name: string | null;
   amount_cents: number;
   contribution_count: number;
 }
@@ -85,7 +85,7 @@ export interface DonorScreen {
 }
 
 export interface PartyLine {
-  party: string;
+  party: string | null;
   seats: number;
   amount_cents: number | null;
 }
