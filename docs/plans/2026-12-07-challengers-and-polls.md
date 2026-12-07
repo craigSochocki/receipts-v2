@@ -42,7 +42,7 @@ My pick is marked on each; Craig decides.
 6. **Decided Dec 7 (Craig picked "CES plus pollsters in AAPOR's Transparency Initiative" on the card): which polls count.** CES items that ask about a real roll call, plus polls from AAPOR Transparency Initiative members that publish full question wording, field dates and sample. Each counted poll is listed in a poll registry seed with its pollster, dates, sample size, population and a saved copy of its release. Not chosen: Transparency Initiative members only; any poll that publishes wording, dates and sample.
 7. **Decided Dec 7 (Craig picked "Every counted poll shows a majority" on the card): when voters' side is clear.** Voters' side on a bill is clear only when every counted poll fielded between the bill's introduction and its vote shows a majority of all respondents, unsure included, on the same side. One counted poll is enough if it is the only one. Otherwise the bill shows "Voters split" or "No poll found" and leaves the voters vs funders tally (my labels). Not chosen: the average of counted polls over 50% among those with an opinion; the latest poll's larger side.
 8. **Decided Dec 7 (Craig asked "Is there a way to somehow include all 3?", then picked "Show all three, nationwide decides" on the card): whose voters.** Each bill shows three voters lines. Nationwide is solid and is the only line that feeds the tally, so every member is judged against the same voters. The member's state is solid, shown and not counted, where CES has at least 400 respondents in that state (the 400 is my number). The district is a modeled estimate, drawn dotted, shown and not counted. Not chosen: the most local reliable line decides; nationwide only.
-9. **Visitor reactions in the tally.** A (my pick): the verdict's tally uses polls only; visitor ratings show only on the Decided tab, labeled apart, once the opt-in tally exists. B: both, as two lines. C: build the opt-in visitor tally in this step.
+9. **Decided Dec 7 (Craig picked "Polls only" on the card): visitor reactions.** The verdict's voters vs funders tally uses polls only. Visitor reactions show on the Decided tab, labeled "Visitors here" apart from polls, once the opt-in visitor tally from the architecture plan exists; they never feed the tally. Not chosen: both counting, as two lines; building the opt-in visitor tally in this step.
 10. **Build order.** A (my pick): polls and funder positions right after votes, since they finish the verdict; challenger stances join step 5 with promises, which share the statement machinery. B: all of it after step 4. C: challengers and polls as one step right after votes.
 11. **What ships.** A (my pick): hidden pages for "Who got their way?" and a race's challenger ledger, plus the review queue. B: data files only. C: "Who got their way?" only.
 
@@ -60,8 +60,7 @@ My pick is marked on each; Craig decides.
 Written once the open choices are decided.
 
 ## Future work
-
-- District voter estimates (choice 8): a published model from CES responses, drawn dotted, with its method and error shown. Built after the nationwide and state lines ship.
+- **District voter estimates** (choice 8): a published model from CES responses, drawn dotted, with its method and error shown. Built after the nationwide and state lines ship.
 
 - **Our own candidate survey** (choice 3, Craig: mock it up later). Every candidate gets the swipe bills to answer For or Against; answers show dashed, sourced to the survey.
 
