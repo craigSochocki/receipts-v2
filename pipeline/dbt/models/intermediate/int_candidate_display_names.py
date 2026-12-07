@@ -28,7 +28,7 @@ def model(dbt, session):
     dbt.config(materialized="table")
     candidates = (
         dbt.ref("stg_fec__candidates")
-        .filter("office in ('H', 'S')")
+        .filter(f"cycle = {dbt.config.get('cycle')} and office in ('H', 'S')")
         .project("candidate_id, name, party, office_state, office, district, election_year")
     )
     names = [(row[0], display_name(*row)) for row in candidates.fetchall()]

@@ -53,4 +53,5 @@ select
 from totals
 inner join recipients using (donor_committee_id)
 left join blocs using (donor_committee_id)
-left join {{ ref('stg_fec__committees') }} as committees on committees.committee_id = totals.donor_committee_id
+left join {{ ref('stg_fec__committees') }} as committees
+    on committees.committee_id = totals.donor_committee_id and {{ current_cycle('committees') }}

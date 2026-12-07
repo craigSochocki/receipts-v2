@@ -9,8 +9,10 @@ with linkages as (
         linkages.committee_id,
         linkages.designation
     from {{ ref('stg_fec__linkages') }} as linkages
-    inner join {{ ref('stg_fec__candidates') }} as candidates using (candidate_id)
-    where linkages.designation in ('P', 'A')
+    inner join {{ ref('stg_fec__candidates') }} as candidates using (cycle, candidate_id)
+    where {{ current_cycle('linkages') }}
+        and {{ current_cycle('candidates') }}
+        and linkages.designation in ('P', 'A')
         and (
             (candidates.office = 'H' and linkages.candidate_election_year = {{ var('cycle') }})
             -- A senator not up this cycle (Sanders, election year 2030) still raises money now; FEC links
@@ -28,7 +30,8 @@ owners as (
         ) as owner_candidate_id,
         count(distinct linkages.candidate_id) as linked_candidate_count
     from linkages
-    left join {{ ref('stg_fec__committees') }} as committees using (committee_id)
+    left join {{ ref('stg_fec__committees') }} as committees
+        on committees.committee_id = linkages.committee_id and {{ current_cycle('committees') }}
     group by linkages.committee_id
 )
 

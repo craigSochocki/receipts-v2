@@ -65,6 +65,18 @@ jobs:
         run: |
           snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
           echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
+      # Older cycles feed the career marks. The monthly workflow stores them in R2; a PR's dry run reads
+      # them from there too, and before the first monthly run they come from FEC.
+      - name: Restore older cycles
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          python3 -m publish restore-closed --store "$store" 2026
       - name: Build and check
         id: build
         run: |
@@ -93,7 +105,7 @@ jobs:
         run: python3 -m publish screens --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" --archive pipeline/.build/archive.json
       - name: Disk and time used
         if: always()
-        run: df -h . && du -sh pipeline/.raw pipeline/.build || true
+        run: df -h . && du -sh pipeline/.raw pipeline/.raw/*/ pipeline/.build || true
       # The bucket holds about 185,000 files, too many to attach one by one.
       - name: Pack the dry-run bucket
         if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
