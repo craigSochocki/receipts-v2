@@ -1,0 +1,66 @@
+# Challenger Stances and Polls Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Two parts of the verdict that have no data yet get it. Challengers get stated positions on the bills a visitor rated, each sourced and drawn dashed, so the challenger ledger compares them with the incumbent bill by bill. Polls give "Who got their way?" and the verdict's "when voters and funders disagreed" line their voters' side, cited and labeled apart from visitor reactions.
+
+**Status:** Draft. The open choices below are being decided with Craig one at a time; tasks are filled in once they are.
+
+**Spec:** [SPEC.md](../../SPEC.md) (Challengers, Voters vs funders, Scoring rules, Data rules), the [votes plan](2026-12-07-votes.md) and the [Congress turnover plan](2026-12-07-congress-turnover.md).
+
+## Decided before this plan
+
+Craig's, Dec 6 unless dated.
+
+- **Challengers:** one ledger, two columns, bill by bill; stated positions in dashed boxes, each linked to where it was said, plus top funder and exact amount; a challenger's match is a count ("3 of 4 stated positions match you"), never a percent; a bill with no known position shows "No stance found", never hidden.
+- **Voters vs funders:** cited polls and visitor reactions, always labeled apart; "Who got their way?" split bar on decided bills where voters and funders wanted opposite things; the verdict shows "When voters and funders disagreed: Funders X, Voters Y".
+- **Visual language:** solid = vote, dashed = statement, dotted = forecast.
+- **Statements are stored as filed:** person, source, date, exact text, URL; a paraphrase is never stored as a quote (SPEC.md data rules). Polls are stored with pollster, dates, sample, question wording and link.
+- **Review:** judgment calls go through Craig's blind queue (name and party hidden), each call public and disputable, a second reviewer once volunteers exist (promises, Dec 6; reused for the anti-democracy list, votes plan choice 11).
+- **Visitor tally:** ratings never leave the phone; a shared visitor tally comes later, opt-in.
+- **Votes plan (Dec 7):** swipe bills from the 115th Congress on, current and previous Congress first; a funder is a lobbying client whose PAC backed the member or spent for them or against their strongest opponent.
+- **Hard line:** never tune verdicts toward far-right authoritarian ends.
+
+## What I checked (Dec 7, on each publisher's own pages)
+
+- **Lobbying filings never say for or against** (votes plan). So "Who got their way?" needs a funder's position from somewhere else as well as a poll. Polls alone light up nothing.
+- **Funders do publish positions themselves.** Groups send Congress signed "key vote" letters naming a bill and saying support or oppose; the U.S. Chamber of Commerce keeps every one on its "Letters to Congress" page. These are the funder's own words with a date and a link, which fits "a position counts only when the disclosure states it".
+- **MapLight's bill-positions dataset has ended.** It covers 2007 to 2021 (225,000 positions on 14,000 bills), is no longer updated, and is offered for research use for a licensing fee.
+- **The Cooperative Election Study (CES) asks about real roll calls.** Each year its 50,000-plus respondents are asked "If you were in Congress would you have voted FOR or AGAINST each of the following?" on a handful of actual votes (2018: Gorsuch, Kavanaugh, two sanctions bills). Responses are public on Harvard Dataverse through CES 2025, each respondent with state and district. The items include nominations, so only the bill items can match a swipe card.
+- **Candidate questionnaires are thin and mostly closed.** Vote Smart's Political Courage Test data is free through its API, but answers are by issue, not bill, and many candidates skip it. Ballotpedia's Candidate Connection answers are sold as a paid data product.
+- **AAPOR's Transparency Initiative** lists pollsters that agree to publish their methods, wording and sample, which gives a published bar for "which polls count".
+
+## Open choices
+
+My pick is marked on each; Craig decides.
+
+1. **Funder positions in this plan (my addition to scope).** A (my pick): yes, from funders' own published positions (key-vote letters, letters to Congress, testimony), an AI finds them, Craig reviews blind. B: their own step later. C: license MapLight's archive (ends 2021).
+2. **Which challengers.** A (my pick): everyone who filed with the FEC for the seat and reported raising money, until the ballot is set; then every name on the primary and general ballot. B: general-election opponents only. C: every FEC filer, even with nothing raised.
+3. **Where challenger stances come from.** A (my pick): the candidate's own public words (campaign site, press releases, debates, social posts), found by an AI, each saved as a copy with its checksum plus an Internet Archive link. B: third-party questionnaires only (Vote Smart, Ballotpedia). C: A plus a questionnaire we send every candidate with the swipe bills (my invention; it contacts candidates).
+4. **When a statement or poll question counts for a bill.** A: only when it names the bill (number or exact title). B (my pick): when it names the bill or takes a side on what the bill does; an AI proposes the match with its reasoning, Craig reviews blind, and each shows "named the bill" or "on what the bill does". C: issue-level stances count.
+5. **Changed or conflicting statements.** A (my pick): the newest counts; older ones stay listed, marked "changed". B: show "mixed" and count neither. C: the first counts.
+6. **Which polls count.** A (my pick): CES bill items plus polls from AAPOR Transparency Initiative members, full wording public. B: Transparency Initiative members only. C: any poll that publishes wording, dates and sample.
+7. **When voters' side is clear.** A (my pick): every counted poll fielded between the bill's introduction and its vote shows a majority of all respondents on the same side. B: the average of counted polls is over 50% among those with an opinion. C: the latest poll's larger side.
+8. **Nationwide or local.** A (my pick): nationwide only, labeled "nationwide". B: state or district from CES where enough respondents answered, else nationwide. C: modeled district estimates, drawn dotted.
+9. **Visitor reactions in the tally.** A (my pick): the verdict's tally uses polls only; visitor ratings show only on the Decided tab, labeled apart, once the opt-in tally exists. B: both, as two lines. C: build the opt-in visitor tally in this step.
+10. **Build order.** A (my pick): polls and funder positions right after votes, since they finish the verdict; challenger stances join step 5 with promises, which share the statement machinery. B: all of it after step 4. C: challengers and polls as one step right after votes.
+11. **What ships.** A (my pick): hidden pages for "Who got their way?" and a race's challenger ledger, plus the review queue. B: data files only. C: "Who got their way?" only.
+
+## Global Constraints
+
+- Everything earlier steps require still holds: integer cents, `null` never `0`, a source ID on every row, create-once publishing, pinned files feed the dataset and APIs only audit.
+- A statement row keeps person, source, date, exact text, URL, a saved copy's SHA-256 and an archive link. A poll row keeps pollster, field dates, population, sample size, exact question wording, response shares and link.
+- No URL is guessed (AGENTS.md).
+- Every match of a statement, poll or funder position to a bill shows the rule or the reasoning behind it, and is disputable.
+- Pipeline PRs dry-run Pipeline (nightly) on the branch with real data before Craig is asked to merge (Dec 7).
+- One change per commit; docs move with the code; US spelling; no em-dashes.
+
+## Tasks
+
+Written once the open choices are decided.
+
+## Open risks
+
+- **Few bills qualify.** A bill needs a poll and a funder's stated position on opposite sides. Most will have neither; the tally says how many bills it rests on.
+- **Poll wording leans.** Two polls on one bill can disagree because of wording; the exact wording always shows beside the figure.
+- **Campaign sites change and vanish.** Only the saved copy and the archive link prove what was said.
