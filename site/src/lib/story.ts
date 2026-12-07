@@ -220,7 +220,7 @@ function moneySteps(dots: Dot[]): Step[] {
 
 export type Group = 'aipac' | 'corporate' | 'other' | 'none';
 export const GROUPS: Group[] = ['aipac', 'corporate', 'other', 'none'];
-const GROUP_LABELS: Record<Group, string> = {
+export const GROUP_LABELS: Record<Group, string> = {
   aipac: 'AIPAC', corporate: 'Corporate PACs', other: 'Other money', none: 'Nothing filed',
 };
 
@@ -272,7 +272,7 @@ export function clusters(dots: Dot[]): { points: Point[]; labels: Label[]; gap: 
 }
 
 // The seated chambers again, each in group order instead of party order, so each group fills a wedge.
-const wedges = (dots: Dot[]): Point[] => {
+export const wedges = (dots: Dot[]): Point[] => {
   const seats = seated(dots);
   const rank = (chamber: 'H' | 'S'): number[] =>
     dots.flatMap((dot, i) => (dot.chamber === chamber ? [i] : []))
