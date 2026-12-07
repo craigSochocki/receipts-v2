@@ -1,0 +1,37 @@
+---
+// The new app's frame: wordmark header, a preview tag, and the FILED THRU footer filled in by the page.
+// Every page in it is noindex and linked only from the footer's previews until Craig's cutover.
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+}
+
+const { title, description, path } = Astro.props;
+
+import '../styles/app.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={`https://receipts-v2.pages.dev${path}`} />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="bar"><a class="wm" href="/receipts/app">The Receipts<i>.</i></a></div>
+        <div class="preview-tag">Preview · not public yet</div>
+      </header>
+      <main>
+        <slot />
+        <p class="app-foot" id="filed-thru">Filed thru —</p>
+      </main>
+    </div>
+  </body>
+</html>

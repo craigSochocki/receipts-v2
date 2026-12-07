@@ -152,7 +152,11 @@ share link pinned to the snapshot shown; /receipts/preview shows
 the election calls and the 119th roster; and /receipts/congress
 draws the House and Senate of the 119th and 120th Congresses seat
 by seat, shaded by party, Clean or Career Clean, with a list of
-every seat. Ledger rows show FEC image numbers as text
+every seat. /receipts/app is the new app,
+built on the same snapshot and kept hidden until every roadmap
+step is done and Craig cuts over: today its home page with the
+two front doors (the funding story is being built; the verdict
+waits for votes). Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and
