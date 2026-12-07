@@ -38,7 +38,7 @@ All Craig's, Dec 6 unless dated.
 Each has a default, marked "lean", that the tasks are written to. Change a default before its task starts; the task names it. Craig settles them one at a time; each settled one is marked **Decided** with his words.
 
 1. **Decided Dec 7 (Craig: "In the browser"): where the filter chips run.** In the browser, from one prebuilt explore file: 535 seats with party, chamber, bloc and both clean marks is a few dozen KB, so chips cost no request and work offline. D1 serves only the ask box, donor search and shares. This replaces the Dec 6 call that D1 serves the filters; ARCHITECTURE.md changes with Task 12. Tasks 4, 11.
-2. **What D1 holds.** (a) **Lean:** the published tables except individual gifts: seats, candidates, committees, totals, bloc money, both clean marks, outside spending, race results and committee gifts to candidates. Questions about individual donors get "We can't answer that from the filings yet" with a link to the member's ledger. (b) (a) plus one rollup of individual gifts by candidate and employer, a new table I'm proposing, so donor-by-employer questions work. (c) Everything, individual gifts included; needs Workers Paid and still costs on the first load. Tasks 1, 2.
+2. **Decided Dec 7 (Craig: "Add employer rollups"): what D1 holds.** The published tables except individual gifts (seats, candidates, committees, totals, bloc money, both clean marks, outside spending, race results and committee gifts to candidates), plus one new table, `employer_gifts`: individual gifts summed by candidate and employer as filed (Task 1a). The rollup was my proposal. A question about one person's gifts gets "We can't answer that from the filings yet" with a link to the member's ledger. Not chosen: everything, individual gifts included, which needs Workers Paid. Tasks 1, 1a, 2.
 3. **Which Cloudflare plan.** No lean: it's Craig's money. (a) Stay on Workers Free: D1 loads changed rows only, the first load spreads over several nights (the tables land smallest first and the ask box says which are loaded), the ask box gets what 10,000 Neurons a day covers, and the Function stays under 100,000 requests a day. (b) Workers Paid at $5 a month: the first load fits one night, D1 has room for choice 2b or 2c, and AI use past 10,000 Neurons is billed per use, capped by AI Gateway's spend limit (choice 10). Tasks 2, 3, 7.
 4. **How D1 loads.** (a) **Lean:** versioned rows. Each row carries the snapshot it appeared in and the one it was replaced in; the loader writes only new and changed rows and closes replaced ones, then flips one pointer row last. The ask box reads views that show the pointer's snapshot, so a visitor never sees a half-loaded night, and a share can be rerun against the snapshot it was made on. Closed rows older than 30 days are pruned. (b) Change rows in place by key: fewest writes, but a question asked during the load can mix two nights. (c) Reload every table into new tables each night and swap: simplest code, but writes everything nightly, which Free can't hold. Tasks 1, 2.
 5. **When the D1 load fails.** (a) **Lean:** the files still publish; D1 keeps the last snapshot it finished, answers name that date, and the night's log marks the failure. (b) Block the publish until D1 loads, so files and D1 never differ. Task 3.
@@ -106,13 +106,23 @@ Exact names matter: the code reads them. Nothing here is needed until the task t
 
 **Files:** `pipeline/model/d1.py`, generated `pipeline/d1/schema.sql`, `pipeline/tests/test_d1_schema.py`.
 
-**Interfaces:** one table per published table chosen in choice 2, each with the dataclass's columns plus `valid_from` and `valid_to` (snapshot IDs), a `loaded` table holding the current snapshot, and one `ask_<table>` view per table showing rows valid at that snapshot. Column comments come from the dataclass field docs and feed `rules/ask/views.md`.
+**Interfaces:** one table per published table chosen in choice 2 (with `employer_gifts`), each with the dataclass's columns plus `valid_from` and `valid_to` (snapshot IDs), a `loaded` table holding the current snapshot, and one `ask_<table>` view per table showing rows valid at that snapshot. Column comments come from the dataclass field docs and feed `rules/ask/views.md`.
 
 - [ ] **Step 1: Failing tests:** the committed `schema.sql` equals the generator's output; every money column is `INTEGER`; every view filters on `loaded`.
 - [ ] **Step 2:** Run `pytest pipeline/tests/test_d1_schema.py -q`. Expected: FAIL.
 - [ ] **Step 3:** Write the generator.
 - [ ] **Step 4:** Run. Expected: PASS.
 - [ ] **Step 5: Commit.** `Generate D1's schema from the published tables`.
+
+### Task 1a: Gifts by employer (choice 2)
+
+**Files:** `pipeline/dbt/models/published/employer_gifts.sql`, `pipeline/model/published.py`, `_contracts.yml` (regenerated), tests.
+
+**Interfaces:** `employer_gifts`: `candidate_id`, `employer` (as filed, trimmed and upper-cased, nothing else merged), `amount_cents`, `contribution_count`, `rows_thru`. Non-memo itemized individual gifts (types 15 and 15E), the same rows the member totals count. Blank employers group as `null`, shown as "not filed". A test checks each candidate's rollup sums to their itemized individual total. "RETIRED", "SELF-EMPLOYED" and "NONE" stay as filed; any merging of spellings would be a published rule like the bloc rules, and none is in this step.
+
+- [ ] **Step 1: Failing tests:** sums match the member total; memo rows are left out; a blank employer groups as `null`.
+- [ ] **Step 2 to 4:** Run (FAIL), build, run (PASS), then the nightly dry run; record the row count, which sets how long the first D1 load takes on Free (choice 3).
+- [ ] **Step 5: Commit.** `Publish individual gifts summed by employer`.
 
 ### Task 2: Load a snapshot into D1 (choices 3, 4)
 
@@ -216,6 +226,8 @@ ARCHITECTURE.md (what D1 holds, where filters run, the guard, the shared bucket)
 - **Free plan ceilings.** 100,000 written rows a day and 10,000 Neurons a day are small. A busy day can exhaust the ask box by afternoon; Review Focus 4 keeps the page honest when it does.
 - **Model churn.** Workers AI moved some models to Paid in July 2026. The test set makes a swap a measured change, not a guess.
 - **D1 runs in one place.** Answers far from the database's region are slower; read replication can come later if it matters.
+- **The employer rollup's size.** Candidate-by-employer rows could run to hundreds of thousands or more once the Senate joins; Task 1a measures it. On Free it lands last, after the smaller tables, and the ask box says it isn't loaded until it is.
+- **Employer spellings.** "Lockheed Martin" and "LOCKHEED MARTIN CORP" stay separate rows as filed, so a query can undercount an employer. The rows shown make that visible; merging spellings is a later published rule.
 - **Pruning versus shares.** A share older than 30 days reruns only against today's snapshot; its own frozen rows are still exact.
 - **The Congress step's tables may change shape** while it's built. Task 1 generates from whatever is merged, so this step starts after it lands.
 
