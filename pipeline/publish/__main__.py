@@ -4,6 +4,11 @@
     python3 -m publish archive --store r2 --snapshot ID     # prints {table: sha256}
     python3 -m publish screens --store r2 --snapshot ID --archive archive.json
 
+FEC's closed cycles are stored once a month and restored every night:
+
+    python3 -m publish closed --store r2                    # after fec.closed_cycles
+    python3 -m publish restore-closed --store r2 2026       # before the build
+
 --store r2 reads R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET;
 --store local:<dir> writes the same layout to a folder for a dry run.
 """
@@ -19,6 +24,7 @@ from pathlib import Path
 
 from model.published import PUBLISHED
 from publish.canonical import file_digest, read_screens
+from publish.closed import restore_closed, store_closed
 from publish.snapshot import SNAPSHOT_ID, next_snapshot_id, plan, referenced_hashes
 from publish.store import (
     JSON,
@@ -155,9 +161,20 @@ def main(argv: list[str] | None = None) -> None:
             default=Path(os.environ.get("RECEIPTS_OUT_DIR", "pipeline/.build/published")),
         )
     commands.choices["screens"].add_argument("--archive", type=Path, required=True)
+    for name in ("closed", "restore-closed"):
+        command = commands.add_parser(name)
+        command.add_argument("--store", required=True, help="r2 or local:<dir>")
+        command.add_argument(
+            "--raw-dir", type=Path, default=Path(os.environ.get("RECEIPTS_RAW_DIR", "pipeline/.raw"))
+        )
+    commands.choices["restore-closed"].add_argument("current_cycle", type=int)
     args = parser.parse_args(argv)
     store = open_store(args.store)
-    if args.command == "raw":
+    if args.command == "closed":
+        print(store_closed(store, args.raw_dir))
+    elif args.command == "restore-closed":
+        restore_closed(store, args.raw_dir, args.current_cycle)
+    elif args.command == "raw":
         print(publish_raw(store, args.raw_dir, args.snapshot))
     elif args.command == "archive":
         print(json.dumps(publish_archive(store, args.out_dir, args.snapshot), sort_keys=True))

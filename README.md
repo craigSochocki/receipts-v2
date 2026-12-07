@@ -65,8 +65,18 @@ checksum manifest, keeping each zip as FEC served it, and Call
 the Map's races file with its own manifest, failing the run when
 the races file's SHA-256 isn't the one Call the Map lists, and
 the @unitedstates congress-legislators roster of members now
-serving (public domain), staged one row per member term. dbt on DuckDB (pipeline/dbt/) stages
-them and writes Parquet tables: candidates with the names the
+serving (public domain), staged one row per member term.
+FEC's older cycles feed the career marks: a monthly workflow
+("Closed FEC cycles (monthly)") fetches the committee files
+(candidate and committee masters, linkages and pas2) for every
+cycle back to 1980 (linkages to 2000) with python3 -m
+fec.closed_cycles, and python3 -m publish closed stores each zip
+once by checksum under closed/ in R2, outside raw/'s seven-day
+rule. Each night python3 -m publish restore-closed puts them
+beside 2026's, checking every file against that month's
+manifest. dbt on DuckDB (pipeline/dbt/) stages every cycle it
+finds, each row keeping its cycle, and writes Parquet tables
+from the current cycle: candidates with the names the
 site shows, their committees, their contributions with FEC
 source IDs, filing numbers and contributor cities, member
 totals, donor blocs, and bloc money by candidate. Every money

@@ -24,7 +24,10 @@ def test_a_committee_filed_in_two_cycles_stages_once_per_cycle(built):
         built,
         "select cycle, name from stg_fec__committees where committee_id = 'C90000001' order by cycle",
     )
-    assert rows == [(2024, "PLACEHOLDER ALEX FOR CONGRESS"), (2026, "PLACEHOLDER ALEX FOR CONGRESS")]
+    assert rows == [
+        (2024, "PLACEHOLDER ALEX FOR CONGRESS"),
+        (2026, "PLACEHOLDER ALEX FOR CONGRESS"),
+    ]
 
 
 def test_an_old_independent_expenditure_keeps_its_cycle_and_source_id(built):
@@ -41,7 +44,9 @@ def test_the_current_cycle_files_are_the_only_ones_with_individual_gifts(built):
 
 
 def test_the_money_tables_read_only_the_current_cycle(built):
-    assert query(built, "select count(*) from committees where committee_id = 'C90000024'") == [(0,)]
+    assert query(built, "select count(*) from committees where committee_id = 'C90000024'") == [
+        (0,)
+    ]
     assert query(
         built, "select count(*) from contributions where source_id = '4100000000000002401'"
     ) == [(0,)]

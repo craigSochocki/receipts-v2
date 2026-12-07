@@ -1,0 +1,110 @@
+import hashlib
+import io
+import json
+import zipfile
+
+import pytest
+
+from fec.closed_cycles import MANIFEST, closed_cycles, fetch_closed
+from publish.closed import ClosedChecksumMismatch, restore_closed, store_closed
+from publish.store import LocalStore
+
+BULK = "https://www.fec.gov/files/bulk-downloads"
+INNER = {"cn": "cn.txt", "cm": "cm.txt", "ccl": "ccl.txt", "pas2": "itpas2.txt"}
+
+
+def zipped(name: str, text: str) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(name, text)
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def fake_fec(monkeypatch):
+    """FEC serving every closed cycle's committee files, each with its own placeholder text."""
+    requested: list[str] = []
+
+    def urlopen(url):
+        requested.append(url)
+        folder, zip_name = url.removeprefix(f"{BULK}/").split("/")
+        key = zip_name.removesuffix(".zip")[:-2]
+        return io.BytesIO(zipped(INNER[key], f"{key} {folder}\n"))
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    return requested
+
+
+def test_linkages_start_in_2000_and_the_rest_in_1980():
+    assert list(closed_cycles("ccl", 2026)) == list(range(2000, 2026, 2))
+    assert closed_cycles("pas2", 2026)[0] == 1980
+    assert closed_cycles("cn", 2026)[-1] == 2024
+
+
+def test_fetch_closed_lays_out_every_cycle_beside_the_current_one(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path)
+    assert (tmp_path / "1980/pas2/itpas2.txt").read_text() == "pas2 1980\n"
+    assert (tmp_path / "2000/ccl/ccl.txt").read_text() == "ccl 2000\n"
+    assert not (tmp_path / "1998/ccl").exists()
+    assert not (tmp_path / "2026").exists()
+    assert f"{BULK}/1980/cn80.zip" in fake_fec
+
+
+def test_the_closed_manifest_lists_every_file_with_its_cycle(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path)
+    manifest = json.loads((tmp_path / MANIFEST).read_text())
+    assert manifest["before_cycle"] == 2026
+    paths = {entry["path"] for entry in manifest["files"]}
+    assert len(paths) == 3 * 23 + 13
+    assert "2024/pas2/itpas2.txt" in paths
+
+
+def test_stored_cycles_restore_byte_for_byte(tmp_path, fake_fec):
+    fetched, restored = tmp_path / "fetched", tmp_path / "restored"
+    fetch_closed(2026, fetched)
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, fetched)
+    fake_fec.clear()
+    restore_closed(store, restored, 2026)
+    assert fake_fec == []
+    assert (restored / "1992/cm/cm.txt").read_bytes() == (fetched / "1992/cm/cm.txt").read_bytes()
+    assert (restored / MANIFEST).read_bytes() == (fetched / MANIFEST).read_bytes()
+
+
+def test_a_stored_zip_that_changed_fails_the_restore(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path / "fetched")
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, tmp_path / "fetched")
+    [entry] = [
+        entry
+        for entry in json.loads((tmp_path / "fetched" / MANIFEST).read_text())["files"]
+        if entry["path"] == "2024/pas2/itpas2.txt"
+    ]
+    store.put(
+        f"closed/{entry['zip_sha256']}.zip", zipped("itpas2.txt", "tampered\n"), "application/zip"
+    )
+    with pytest.raises(ClosedChecksumMismatch, match="2024/pas2"):
+        restore_closed(store, tmp_path / "restored", 2026)
+
+
+def test_with_nothing_stored_yet_the_restore_fetches_from_fec(tmp_path, fake_fec):
+    restore_closed(LocalStore(tmp_path / "bucket"), tmp_path / "restored", 2026)
+    assert (tmp_path / "restored/2010/cn/cn.txt").read_text() == "cn 2010\n"
+
+
+def test_storing_the_same_month_twice_keeps_one_copy(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path / "fetched")
+    store = LocalStore(tmp_path / "bucket")
+    first = store_closed(store, tmp_path / "fetched")
+    assert store_closed(store, tmp_path / "fetched") == first
+    assert hashlib.sha256(store.get(first) or b"").hexdigest() in first
+
+
+def test_the_publish_cli_stores_and_restores_closed_cycles(tmp_path, fake_fec):
+    from publish.__main__ import main
+
+    fetch_closed(2026, tmp_path / "fetched")
+    bucket = f"local:{tmp_path / 'bucket'}"
+    main(["closed", "--store", bucket, "--raw-dir", str(tmp_path / "fetched")])
+    main(["restore-closed", "--store", bucket, "--raw-dir", str(tmp_path / "restored"), "2026"])
+    assert (tmp_path / "restored/2024/ccl/ccl.txt").read_text() == "ccl 2024\n"
