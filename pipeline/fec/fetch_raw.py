@@ -2,12 +2,13 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv ie callthemap legislators
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators
 
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
-serving and members who have left.
+serving and members who have left. oth keeps only committees'
+refunds to other committees (fec.kept_rows).
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
 data/fec/, and {raw_dir}/manifest.json records each file's source,
@@ -33,6 +34,8 @@ from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
 
 CALL_THE_MAP = "callthemap"
+# The committee-to-committee file, kept only for its refunds to committees.
+REFUNDS_KEY = "oth"
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,11 @@ def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
             for roster in ROSTER_FILES
         ]
+    if key == REFUNDS_KEY:
+        # Imported here: fec.kept_rows builds on this module.
+        from fec.kept_rows import fetch_kept_rows
+
+        return [fetch_kept_rows(key, cycle, raw_dir)]
     return [fetch_one(key, cycle, raw_dir)]
 
 
