@@ -17,6 +17,7 @@ with individual_rows as (
         contributions.file_number
     from {{ ref('stg_fec__individual_contributions') }} as contributions
     inner join {{ ref('committees') }} as committees using (committee_id)
+    where {{ current_cycle('contributions') }}
 ),
 
 -- pas2 names the candidate ID the filer wrote down, which may be one of several IDs for the same person.
@@ -47,8 +48,9 @@ committee_rows as (
     from {{ ref('stg_fec__committee_contributions') }} as contributions
     inner join candidate_owners as owners using (candidate_id)
     left join {{ ref('stg_fec__committees') }} as donors
-        on donors.committee_id = contributions.committee_id
-    where contributions.transaction_type in ('24K', '24Z')
+        on donors.committee_id = contributions.committee_id and {{ current_cycle('donors') }}
+    where {{ current_cycle('contributions') }}
+        and contributions.transaction_type in ('24K', '24Z')
 )
 
 select * from individual_rows

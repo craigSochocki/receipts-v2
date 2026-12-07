@@ -5,6 +5,7 @@ select
     CMTE_DSGN as designation,
     ORG_TP as organization_type,
     nullif(CAND_ID, '') as candidate_id,
+    {{ file_cycle() }} as cycle,
     'cm' as source_file
 from {{ raw_fec_file('cm', 'cm.txt', [
     'CMTE_ID', 'CMTE_NM', 'TRES_NM', 'CMTE_ST1', 'CMTE_ST2', 'CMTE_CITY', 'CMTE_ST', 'CMTE_ZIP',
