@@ -21,6 +21,6 @@ select
         - coalesce(summaries.individual_itemized_cents, 0) as gap_cents,
     summaries.committee_id is not null as has_summary,
     summaries.coverage_end_date
-from {{ ref('house_committees') }} as committees
+from {{ ref('committees') }} as committees
 left join itemized_rows using (committee_id)
 left join {{ ref('stg_fec__committee_summaries') }} as summaries using (committee_id)

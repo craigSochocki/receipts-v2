@@ -1,5 +1,6 @@
 select
     candidates.candidate_id,
+    candidates.office,
     candidates.name as filed_name,
     names.display_name,
     candidates.party,
@@ -8,5 +9,5 @@ select
     coalesce(candidates.incumbency = 'I', false) as is_incumbent
 from {{ ref('stg_fec__candidates') }} as candidates
 inner join {{ ref('int_candidate_display_names') }} as names using (candidate_id)
-where candidates.candidate_id in (select candidate_id from {{ ref('house_committees') }})
+where candidates.candidate_id in (select candidate_id from {{ ref('committees') }})
 order by candidates.candidate_id

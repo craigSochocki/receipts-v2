@@ -11,7 +11,7 @@ pytestmark = pytest.mark.dbt
 
 
 def test_every_house_candidate_has_a_member_file(built):
-    candidates = {row[0] for row in query(built, "select candidate_id from house_candidates")}
+    candidates = {row[0] for row in query(built, "select candidate_id from candidates")}
     assert paths(built, "member_screens") == {f"members/{candidate}.json" for candidate in candidates}
 
 

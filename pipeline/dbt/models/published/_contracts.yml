@@ -3,8 +3,8 @@
 version: 2
 
 models:
-  - name: house_candidates
-    description: "Each House candidate who owns a committee, with the name as the site shows it."
+  - name: candidates
+    description: "Each candidate who owns a committee, with the name as the site shows it."
     config:
       contract:
         enforced: true
@@ -12,6 +12,9 @@ models:
       - name: candidate_id
         data_type: varchar
         data_tests: [not_null, unique]
+      - name: office
+        data_type: varchar
+        data_tests: [not_null]
       - name: filed_name
         data_type: varchar
       - name: display_name
@@ -26,13 +29,16 @@ models:
       - name: is_incumbent
         data_type: boolean
         data_tests: [not_null]
-  - name: house_committees
-    description: "Each House committee, principal (P) or authorized (A), under the candidate ID that owns it."
+  - name: committees
+    description: "Each candidate committee, principal (P) or authorized (A), under the candidate ID that owns it."
     config:
       contract:
         enforced: true
     columns:
       - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: office
         data_type: varchar
         data_tests: [not_null]
       - name: committee_id
@@ -44,8 +50,8 @@ models:
       - name: has_other_candidate_ids
         data_type: boolean
         data_tests: [not_null]
-  - name: house_contributions
-    description: "One row per filed contribution to a House candidate, from individuals and committees."
+  - name: contributions
+    description: "One row per filed contribution to a candidate, from individuals and committees."
     config:
       contract:
         enforced: true
@@ -57,6 +63,9 @@ models:
         data_type: varchar
         data_tests: [not_null]
       - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: office
         data_type: varchar
         data_tests: [not_null]
       - name: committee_id
@@ -86,13 +95,16 @@ models:
       - name: file_number
         data_type: varchar
         data_tests: [not_null]
-  - name: house_candidate_totals
-    description: "Each House candidate's itemized money; null, not 0, when nothing is filed yet."
+  - name: candidate_totals
+    description: "Each candidate's itemized money; null, not 0, when nothing is filed yet."
     config:
       contract:
         enforced: true
     columns:
       - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: office
         data_type: varchar
         data_tests: [not_null]
       - name: individual_itemized_cents
@@ -121,13 +133,16 @@ models:
       - name: rule
         data_type: varchar
         data_tests: [not_null]
-  - name: house_candidate_bloc_money
-    description: "Committee money to each House candidate by bloc, memo rows left out."
+  - name: candidate_bloc_money
+    description: "Committee money to each candidate by bloc, memo rows left out."
     config:
       contract:
         enforced: true
     columns:
       - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: office
         data_type: varchar
         data_tests: [not_null]
       - name: bloc

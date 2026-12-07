@@ -1,8 +1,8 @@
 version: 2
 
 models:
-  - name: int_house_linkages
-    description: House P and A linkages this cycle, each with the candidate ID that owns the committee.
+  - name: int_linkages
+    description: Candidate P and A linkages this cycle (House only until the Senate joins), each with the candidate ID that owns the committee.
     columns:
       - name: candidate_id
         data_tests: [not_null]

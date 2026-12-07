@@ -25,7 +25,7 @@ def test_corporate_pac_rule_matches_the_python_rule(built):
 
 
 def test_bloc_money_per_candidate(built):
-    rows = set(query(built, "select candidate_id, bloc, amount_cents, contribution_count from house_candidate_bloc_money"))
+    rows = set(query(built, "select candidate_id, bloc, amount_cents, contribution_count from candidate_bloc_money"))
     assert rows == {
         ("H6XX01001", "aipac", 500000, 1),
         ("H6XX01001", "corporate_pac", 100000, 1),

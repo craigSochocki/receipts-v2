@@ -5,7 +5,7 @@ pytestmark = pytest.mark.dbt
 
 
 def test_house_committees_are_principal_and_authorized_only(built):
-    rows = set(query(built, "select candidate_id, committee_id, designation, has_other_candidate_ids from house_committees"))
+    rows = set(query(built, "select candidate_id, committee_id, designation, has_other_candidate_ids from committees"))
     assert rows == {
         ("H6XX01001", "C90000001", "P", False),
         ("H6XX01001", "C90000002", "A", False),
@@ -18,21 +18,21 @@ def test_house_committees_are_principal_and_authorized_only(built):
 def test_a_committee_under_several_candidate_ids_counts_once_under_fecs_owner(built):
     rows = query(
         built,
-        "select candidate_id, donor_kind, amount_cents from house_contributions"
+        "select candidate_id, donor_kind, amount_cents from contributions"
         " where committee_id = 'C90000006' order by donor_kind",
     )
     assert rows == [("H6XX04004", "committee", 150000), ("H6XX04004", "individual", 40000)]
 
 
 def test_joint_and_senate_committees_are_out(built):
-    committees = {r[0] for r in query(built, "select distinct committee_id from house_contributions")}
+    committees = {r[0] for r in query(built, "select distinct committee_id from contributions")}
     assert "C90000009" not in committees and "C90000005" not in committees
 
 
 def test_two_committees_one_candidate(built):
     [(n,)] = query(
         built,
-        "select count(distinct committee_id) from house_contributions"
+        "select count(distinct committee_id) from contributions"
         " where candidate_id = 'H6XX01001' and donor_kind = 'individual'",
     )
     assert n == 2
@@ -43,7 +43,7 @@ def test_committee_rows_name_the_giving_committee(built):
         query(
             built,
             "select donor_committee_id, committee_id, candidate_id, amount_cents, contributor_name"
-            " from house_contributions where donor_kind = 'committee'",
+            " from contributions where donor_kind = 'committee'",
         )
     )
     assert rows == {
@@ -55,12 +55,12 @@ def test_committee_rows_name_the_giving_committee(built):
 
 
 def test_every_row_keeps_its_source(built):
-    rows = query(built, "select source_file, count(*) from house_contributions group by 1 order by 1")
+    rows = query(built, "select source_file, count(*) from contributions group by 1 order by 1")
     assert rows == [("indiv", 5), ("pas2", 4)]
 
 
 def test_published_tables_are_written_as_parquet(built):
-    assert (built / "published" / "house_contributions.parquet").exists()
+    assert (built / "published" / "contributions.parquet").exists()
 
 
 def test_duplicate_source_id_blocks_the_build(tmp_path):
@@ -71,14 +71,14 @@ def test_duplicate_source_id_blocks_the_build(tmp_path):
         file.write(first_row + "\n")
     result = build(raw, tmp_path)
     assert result.returncode != 0
-    assert "unique_house_contributions_source_id" in result.stdout
+    assert "unique_contributions_source_id" in result.stdout
 
 
 def test_house_candidates_show_names_as_the_site_does(built):
     rows = query(
         built,
         "select candidate_id, filed_name, display_name, party, state, district, is_incumbent"
-        " from house_candidates order by 1",
+        " from candidates order by 1",
     )
     assert rows[0] == ("H6XX01001", "PLACEHOLDER, ALEX", "Alex Placeholder", "DEM", "MI", "01", True)
     assert [r[6] for r in rows[1:]] == [False, False, False]
@@ -86,13 +86,13 @@ def test_house_candidates_show_names_as_the_site_does(built):
 
 
 def test_contributions_keep_their_filing_number(built):
-    rows = dict(query(built, "select source_id, file_number from house_contributions"))
+    rows = dict(query(built, "select source_id, file_number from contributions"))
     assert rows["4000000000000000001"] == "9000001"
     assert rows["4100000000000000001"] == "9000101"
 
 
 def test_individual_rows_keep_city_and_committee_rows_have_none(built):
-    rows = set(query(built, "select donor_kind, city is null from house_contributions"))
+    rows = set(query(built, "select donor_kind, city is null from contributions"))
     assert rows == {("individual", False), ("committee", True)}
 
 
@@ -108,6 +108,6 @@ def test_blanks_fec_filed_stay_null_and_the_build_passes(tmp_path):
     row = query(
         tmp_path,
         "select filed_name, display_name, party, state, district"
-        " from house_candidates where candidate_id = 'H6XX04004'",
+        " from candidates where candidate_id = 'H6XX04004'",
     )
     assert row == [(None, None, None, "MI", None)]

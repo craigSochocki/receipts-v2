@@ -4,13 +4,13 @@
 with raw_rows as (
     select committee_id, count(*) as row_count, sum(amount_cents) as amount_cents
     from {{ ref('stg_fec__individual_contributions') }}
-    where committee_id in (select committee_id from {{ ref('house_committees') }})
+    where committee_id in (select committee_id from {{ ref('committees') }})
     group by committee_id
 ),
 
 published_rows as (
     select committee_id, count(*) as row_count, sum(amount_cents) as amount_cents
-    from {{ ref('house_contributions') }}
+    from {{ ref('contributions') }}
     where donor_kind = 'individual'
     group by committee_id
 )

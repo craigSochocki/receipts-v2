@@ -66,11 +66,12 @@ the Map's races file with its own manifest, failing the run when
 the races file's SHA-256 isn't the one Call the Map lists, and
 the @unitedstates congress-legislators roster of members now
 serving (public domain), staged one row per member term. dbt on DuckDB (pipeline/dbt/) stages
-them and writes Parquet tables: House candidates with the
-names the site shows, House committees, House contributions
-with their FEC source IDs, filing numbers and contributor
-cities, member totals, donor blocs, and bloc money by
-candidate. The published tables'
+them and writes Parquet tables: candidates with the names the
+site shows, their committees, their contributions with FEC
+source IDs, filing numbers and contributor cities, member
+totals, donor blocs, and bloc money by candidate. Every money
+table carries an office column (H or S); only House rows are
+built so far. The published tables'
 schema is the dataclasses in pipeline/model/published.py; the
 dbt contracts are generated from them. The screen files the
 site will load are dataclasses in pipeline/model/screens.py,

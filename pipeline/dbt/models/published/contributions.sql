@@ -3,6 +3,7 @@ with individual_rows as (
         contributions.source_id,
         contributions.source_file,
         committees.candidate_id,
+        committees.office,
         contributions.committee_id,
         'individual' as donor_kind,
         cast(null as varchar) as donor_committee_id,
@@ -15,13 +16,13 @@ with individual_rows as (
         contributions.image_number,
         contributions.file_number
     from {{ ref('stg_fec__individual_contributions') }} as contributions
-    inner join {{ ref('house_committees') }} as committees using (committee_id)
+    inner join {{ ref('committees') }} as committees using (committee_id)
 ),
 
 -- pas2 names the candidate ID the filer wrote down, which may be one of several IDs for the same person.
 candidate_owners as (
-    select candidate_id, min(owner_candidate_id) as owner_candidate_id
-    from {{ ref('int_house_linkages') }}
+    select candidate_id, min(owner_candidate_id) as owner_candidate_id, max(office) as office
+    from {{ ref('int_linkages') }}
     group by candidate_id
 ),
 
@@ -31,6 +32,7 @@ committee_rows as (
         contributions.source_id,
         contributions.source_file,
         owners.owner_candidate_id as candidate_id,
+        owners.office,
         contributions.other_id as committee_id,
         'committee' as donor_kind,
         contributions.committee_id as donor_committee_id,
