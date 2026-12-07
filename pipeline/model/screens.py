@@ -143,6 +143,7 @@ class SeatLine:
     basis: str  # sworn, vacant, carried_over, certified, called or not_decided
     money_matched: bool
     current_mark: str | None  # clean, not_clean or no_money: Clean, the current term
+    current_years: str | None  # the years Clean judged, such as 2023-2026
     career_mark: str | None  # the same, for Career Clean: all FEC history
 
 

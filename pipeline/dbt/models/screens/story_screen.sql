@@ -69,6 +69,7 @@ seats as (
         seats.basis,
         seats.candidate_id is not null as money_matched,
         current_marks.mark as current_mark,
+        current_marks.years as current_years,
         career_marks.mark as career_mark,
         case
             when seats.name is null and seats.bioguide_id is null then 5
@@ -117,7 +118,7 @@ congresses as (
         select congress, chamber, list({
             'seat': seat, 'party': party, 'caucus': caucus, 'name': name, 'candidate_id': candidate_id,
             'basis': basis, 'money_matched': money_matched, 'current_mark': current_mark,
-            'career_mark': career_mark
+            'current_years': current_years, 'career_mark': career_mark
         } order by side, seat) as seats
         from seats
         group by all

@@ -70,7 +70,7 @@ def test_a_won_seat_carries_its_winner_and_both_marks(story):
     assert seat == {
         "seat": "MI-01", "party": "Democrat", "caucus": None, "name": "Alex Placeholder",
         "candidate_id": "H6XX01001", "basis": "certified", "money_matched": True,
-        "current_mark": "not_clean", "career_mark": "not_clean",
+        "current_mark": "not_clean", "current_years": "2025-2026", "career_mark": "not_clean",
     }
 
 

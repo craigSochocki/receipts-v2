@@ -98,6 +98,7 @@ export interface SeatLine {
   basis: string;
   money_matched: boolean;
   current_mark: string | null;
+  current_years: string | null;
   career_mark: string | null;
 }
 
