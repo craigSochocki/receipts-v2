@@ -242,3 +242,8 @@ def test_the_votes_file_has_a_shard_of_its_own():
 
 def test_the_explore_file_has_a_shard_of_its_own():
     assert shard_keys("explore.json") == ["explore"]
+
+
+def test_the_donor_list_has_a_shard_apart_from_each_donors_file():
+    assert shard_keys("donors.json") == ["donor-index"]
+    assert shard_keys("donors/C90000101.json")[0] == "donors-01"
