@@ -1,21 +1,23 @@
 ---
-// The explore screen: the chamber seated by money group, with filter chips that run in the browser on
-// explore.json (SPEC.md, end of the story; live-layer plan choice 1), and the Members tab under them.
-// The ask box, Donors and Bills come later.
+// The explore screen: the chamber seated by money group, colored by party or by the Clean mark, with filter
+// chips that run in the browser on explore.json (SPEC.md, end of the story; live-layer plan choice 1), and
+// the Members tab under them. The ask box, Donors and Bills come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
 <AppLayout
   title="Explore the chamber · The Receipts (preview)"
-  description="Every seat in Congress, seated by who funds it. Filter it by chamber, party, money and the Clean mark."
+  description="Every seat in Congress, seated by who funds it. Color it by party or the Clean mark, and filter it by chamber, party and money."
   path="/receipts/app/explore"
 >
   <h1>Explore the chamber</h1>
   <p class="sm mut">
-    The chambers from the story, seated by money: the boldest dots took money from AIPAC's PAC, grey ones from
-    corporate PACs, white ones other money, and faint outlines have nothing filed yet. Pick chips to light up seats.
+    The chambers from the story, seated by money: seats that took money from AIPAC's PAC come first, then corporate
+    PACs, other money, and nothing filed. Color the seats by party or by the Clean mark, and pick chips to light them up.
   </p>
   <div class="fig" id="explore-figure"></div>
+  <p class="xs mut" id="explore-key"></p>
+  <div id="explore-color"></div>
   <div class="row-sp sm"><span id="explore-count" aria-live="polite">Loading…</span><button type="button" class="lnk" id="explore-clear" hidden>Clear</button></div>
   <div id="explore-chips"></div>
   <div class="tabs" role="tablist">
@@ -30,7 +32,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { showFiledThru } from '../../../lib/app';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import {
-    anyFilter, chamberStep, countLine, type ChipRow, matches, MEMBER_PAGE, memberRows, noFilters, renderChips,
+    anyFilter, chamberStep, type ColorBy, countLine, type ChipRow, keyLine, matches, MEMBER_PAGE, memberRows, noFilters,
+    renderChips, renderColorBy, shadeFor,
   } from '../../../lib/explore';
   import type { ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
   import { renderPicture, storyDots } from '../../../lib/story';
@@ -40,6 +43,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   const clear = document.getElementById('explore-clear') as HTMLButtonElement;
   const chips = document.getElementById('explore-chips') as HTMLElement;
   const members = document.getElementById('explore-members') as HTMLElement;
+  const key = document.getElementById('explore-key') as HTMLElement;
+  const colorSwitch = document.getElementById('explore-color') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
   async function load(): Promise<void> {
@@ -57,11 +62,21 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const circles = [...figure.querySelectorAll('circle')];
     let filters = noFilters();
     let shown = MEMBER_PAGE;
+    let colorBy: ColorBy = 'party';
 
     chips.innerHTML = renderChips(filters);
+    colorSwitch.innerHTML = renderColorBy(colorBy);
 
     function draw(): void {
-      circles.forEach((circle, i) => circle.classList.toggle('off', anyFilter(filters) && !matches(dots[i], filters)));
+      const shade = shadeFor(colorBy);
+      circles.forEach((circle, i) => {
+        const off = anyFilter(filters) && !matches(dots[i], filters);
+        circle.setAttribute('class', shade(dots[i]) + (off ? ' off' : ''));
+      });
+      key.textContent = keyLine(dots, colorBy);
+      for (const option of colorSwitch.querySelectorAll<HTMLButtonElement>('.chip')) {
+        option.setAttribute('aria-pressed', String(option.dataset.colorBy === colorBy));
+      }
       count.textContent = countLine(dots, filters);
       clear.hidden = !anyFilter(filters);
       for (const chip of chips.querySelectorAll<HTMLButtonElement>('.chip')) {
@@ -84,6 +99,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       if (picked.has(value)) picked.delete(value);
       else picked.add(value);
       shown = MEMBER_PAGE;
+      draw();
+    });
+    colorSwitch.addEventListener('click', (event) => {
+      const option = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+      if (option === null) return;
+      colorBy = option.dataset.colorBy as ColorBy;
       draw();
     });
     clear.addEventListener('click', () => {

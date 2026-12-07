@@ -1,11 +1,12 @@
 // The explore screen (SPEC.md, end of the story): the chamber from story step 10, seated by money group,
-// with filter chips that run in the browser on explore.json (live-layer plan, choice 1). The ask box waits.
+// colored by party or by the Clean mark, with filter chips that run in the browser on explore.json
+// (live-layer plan, choice 1). The ask box waits.
 
 import { money } from './format';
 import { escapeHtml } from './member-receipt';
-import { type Dot, GROUP_LABELS, GROUPS, groupOf, groupShade, raised, type Step, wedges } from './story';
+import { type Dot, GROUP_LABELS, GROUPS, groupOf, partyShade, raised, type Step, wedges } from './story';
 
-export type ChipRow = 'chamber' | 'party' | 'group' | 'clean';
+export type ChipRow = 'chamber' | 'party' | 'group';
 
 export interface Chip {
   value: string;
@@ -19,16 +20,12 @@ export const CHIP_ROWS: { row: ChipRow; label: string; chips: Chip[] }[] = [
     chips: [{ value: 'Democrat', label: 'Democrat' }, { value: 'Republican', label: 'Republican' }, { value: 'other', label: 'Independent' }],
   },
   { row: 'group', label: 'Money', chips: GROUPS.map((group) => ({ value: group, label: GROUP_LABELS[group] })) },
-  {
-    row: 'clean', label: 'Clean mark, this term',
-    chips: [{ value: 'clean', label: 'Clean' }, { value: 'not_clean', label: 'Not clean' }, { value: 'no_money', label: 'No money filed' }],
-  },
 ];
 
 export type Filters = Record<ChipRow, Set<string>>;
 
 export function noFilters(): Filters {
-  return { chamber: new Set(), party: new Set(), group: new Set(), clean: new Set() };
+  return { chamber: new Set(), party: new Set(), group: new Set() };
 }
 
 function valueOf(dot: Dot, row: ChipRow): string | null {
@@ -37,8 +34,7 @@ function valueOf(dot: Dot, row: ChipRow): string | null {
     const party = dot.seat.party;
     return party === null ? null : party === 'Democrat' || party === 'Republican' ? party : 'other';
   }
-  if (row === 'group') return groupOf(dot);
-  return dot.money?.current_mark ?? dot.seat.current_mark;
+  return groupOf(dot);
 }
 
 // Chips in one row widen the match (House or Senate); rows narrow it (House and Democrat).
@@ -71,11 +67,58 @@ export function countLine(dots: Dot[], filters: Filters): string {
   return n === 0 ? 'No seats match these chips.' : `${n} of ${dots.length} seats match.`;
 }
 
+// The "Color by" switch: the dots keep their seats and only change color.
+export type ColorBy = 'party' | 'clean';
+
+export const COLOR_BY: Chip[] = [{ value: 'party', label: 'Party' }, { value: 'clean', label: 'Clean' }];
+
+export type CleanMark = 'career' | 'clean' | 'not_clean' | 'no_money';
+
+// Career Clean (all FEC history) is the stricter mark, so it wins over Clean (this term).
+export function cleanMark(dot: Dot): CleanMark {
+  const current = dot.money?.current_mark ?? dot.seat.current_mark;
+  const career = dot.money?.career_mark ?? dot.seat.career_mark;
+  if (career === 'clean') return 'career';
+  if (current === 'clean') return 'clean';
+  if (current === 'not_clean') return 'not_clean';
+  return 'no_money';
+}
+
+export function cleanShade(dot: Dot): string {
+  return { career: 'mark-career', clean: 'mark-clean', not_clean: 'mark-not', no_money: 'seat-empty' }[cleanMark(dot)];
+}
+
+export function shadeFor(colorBy: ColorBy): (dot: Dot) => string {
+  return colorBy === 'clean' ? cleanShade : partyShade;
+}
+
+export function renderColorBy(colorBy: ColorBy): string {
+  return '<div class="kick chip-row">Color by</div><div class="chips" role="group" aria-label="Color by">' +
+    COLOR_BY.map((option) =>
+      `<button type="button" class="chip" data-color-by="${option.value}" ` +
+        `aria-pressed="${option.value === colorBy}">${escapeHtml(option.label)}</button>`,
+    ).join('') + '</div>';
+}
+
+const KEY_LABELS: [CleanMark, string][] = [
+  ['career', 'ringed: Career Clean'],
+  ['clean', 'solid: Clean this term'],
+  ['not_clean', 'grey: not clean'],
+  ['no_money', 'outline: no money filed'],
+];
+
+export function keyLine(dots: Dot[], colorBy: ColorBy): string {
+  if (colorBy === 'party') return 'Blue Democrat, red Republican, grey Independent, outline not decided yet.';
+  const counts = new Map<CleanMark, number>();
+  for (const dot of dots) counts.set(cleanMark(dot), (counts.get(cleanMark(dot)) ?? 0) + 1);
+  return KEY_LABELS.map(([mark, label]) => `${counts.get(mark) ?? 0} ${label}`).join(', ') + '.';
+}
+
 // The picture: story step 10's chambers, each seated in money-group order.
 export const chamberStep: Step = {
   caption: '',
   layout: wedges,
-  shade: groupShade,
+  shade: partyShade,
   labels: [{ x: 108, y: 187, text: 'House' }, { x: 268, y: 187, text: 'Senate' }],
 };
 

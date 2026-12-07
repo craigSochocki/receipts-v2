@@ -162,10 +162,10 @@ and shaded by party. explore.json carries each seat of the
 current Congress with this cycle's money, its blocs and both
 clean marks, for the app's money steps and its filter chips,
 which run in the browser. /receipts/app/explore seats both
-chambers by money group and lights up the seats matching its chips
-(chamber, party, money group, Clean mark); its Members tab lists
-those seats, most money first, each opening its member page.
-Ledger rows show FEC image numbers as text
+chambers by money group, colors them by party or by Clean mark,
+and lights up the seats matching its chips (chamber, party, money
+group); its Members tab lists those seats, most money first, each
+opening its member page. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and
