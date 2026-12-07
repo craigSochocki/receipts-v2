@@ -116,8 +116,11 @@ test('the explore screen lights up the seats that match its chips', async ({ pag
   await expect(page.locator('#explore-count')).toHaveText('1 of 4 seats match.');
   await expect(page.getByRole('button', { name: 'Republican' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#explore-figure circle.off')).toHaveCount(3);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(1);
+  await expect(page.locator('#explore-members')).toContainText('Placeholder 2');
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.locator('#explore-figure circle.off')).toHaveCount(0);
+  await expect(page.locator('#explore-members .lr')).toHaveCount(4);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });

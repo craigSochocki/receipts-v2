@@ -1,6 +1,7 @@
 ---
 // The explore screen: the chamber seated by money group, with filter chips that run in the browser on
-// explore.json (SPEC.md, end of the story; live-layer plan choice 1). The ask box and the tabs come later.
+// explore.json (SPEC.md, end of the story; live-layer plan choice 1), and the Members tab under them.
+// The ask box, Donors and Bills come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -17,12 +18,20 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div class="fig" id="explore-figure"></div>
   <div class="row-sp sm"><span id="explore-count" aria-live="polite">Loading…</span><button type="button" class="lnk" id="explore-clear" hidden>Clear</button></div>
   <div id="explore-chips"></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true">Members</button>
+    <button type="button" role="tab" aria-selected="false" aria-disabled="true" title="Comes next">Donors</button>
+    <button type="button" role="tab" aria-selected="false" aria-disabled="true" title="Comes with votes">Bills</button>
+  </div>
+  <div id="explore-members" role="tabpanel"></div>
 </AppLayout>
 
 <script>
   import { showFiledThru } from '../../../lib/app';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
-  import { anyFilter, chamberStep, countLine, type ChipRow, matches, noFilters, renderChips } from '../../../lib/explore';
+  import {
+    anyFilter, chamberStep, countLine, type ChipRow, matches, MEMBER_PAGE, memberRows, noFilters, renderChips,
+  } from '../../../lib/explore';
   import type { ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
   import { renderPicture, storyDots } from '../../../lib/story';
 
@@ -30,6 +39,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   const count = document.getElementById('explore-count') as HTMLElement;
   const clear = document.getElementById('explore-clear') as HTMLButtonElement;
   const chips = document.getElementById('explore-chips') as HTMLElement;
+  const members = document.getElementById('explore-members') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
   async function load(): Promise<void> {
@@ -46,6 +56,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     figure.innerHTML = renderPicture(dots, chamberStep);
     const circles = [...figure.querySelectorAll('circle')];
     let filters = noFilters();
+    let shown = MEMBER_PAGE;
 
     chips.innerHTML = renderChips(filters);
 
@@ -56,7 +67,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       for (const chip of chips.querySelectorAll<HTMLButtonElement>('.chip')) {
         chip.setAttribute('aria-pressed', String(filters[chip.dataset.row as ChipRow].has(chip.dataset.value ?? '')));
       }
+      members.innerHTML = memberRows(dots, filters, shown);
     }
+
+    members.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).id !== 'members-more') return;
+      shown += MEMBER_PAGE;
+      draw();
+    });
 
     chips.addEventListener('click', (event) => {
       const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('.chip');
@@ -65,10 +83,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       const value = chip.dataset.value ?? '';
       if (picked.has(value)) picked.delete(value);
       else picked.add(value);
+      shown = MEMBER_PAGE;
       draw();
     });
     clear.addEventListener('click', () => {
       filters = noFilters();
+      shown = MEMBER_PAGE;
       draw();
     });
     draw();
