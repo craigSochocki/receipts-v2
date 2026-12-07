@@ -1,0 +1,34 @@
+---
+// A hidden preview of the votes step, read from the latest published snapshot at /data.
+// Linked from the home page footer for Craig's preview; noindex until he says it can be found.
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+  title="Votes preview · The Receipts"
+  description="A hidden preview of the votes step: the newest House roll calls."
+  url="https://receipts-v2.pages.dev/receipts/votes"
+  noindex
+>
+  <main class="receipt member-receipt">
+    <div id="votes" aria-live="polite"><p class="receipt-about">Loading…</p></div>
+  </main>
+</Layout>
+
+<script>
+  import { loadScreen } from '../../lib/data';
+  import { escapeHtml } from '../../lib/member-receipt';
+  import { renderVotes } from '../../lib/votes';
+  import type { VotesScreen } from '../../lib/screens.generated';
+
+  const target = document.getElementById('votes') as HTMLElement;
+  loadScreen<VotesScreen>('votes.json')
+    .then(({ screen }) => {
+      target.innerHTML = renderVotes(screen);
+    })
+    .catch(() => {
+      target.innerHTML = `<p class="receipt-about">${escapeHtml(
+        'The votes preview is not published yet. It appears after the next nightly run.',
+      )}</p>`;
+    });
+</script>

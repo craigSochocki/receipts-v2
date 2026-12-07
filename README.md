@@ -65,7 +65,13 @@ checksum manifest, keeping each zip as FEC served it, and Call
 the Map's races file with its own manifest, failing the run when
 the races file's SHA-256 isn't the one Call the Map lists, and
 the @unitedstates congress-legislators roster of members now
-serving (public domain), staged one row per member term.
+serving (public domain), staged one row per member term, and
+the House Clerk's 25 newest roll calls of the year (one XML file
+each, read by pipeline/votes/), staged as one row per roll call
+and one per member's position. A roll call whose members don't
+add up to the totals its file prints blocks the publish. This is
+the votes step's first slice; votes.json feeds a hidden preview
+page, /receipts/votes, linked from the footer.
 FEC's older cycles feed the career marks: a monthly workflow
 ("Closed FEC cycles (monthly)") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
