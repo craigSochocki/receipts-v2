@@ -2,6 +2,8 @@
 select
     CMTE_ID as committee_id,
     TRANSACTION_TP as transaction_type,
+    TRANSACTION_PGI as election_code,
+    TRAN_ID as transaction_id,
     IMAGE_NUM as image_number,
     NAME as recipient_name,
     {{ to_date('TRANSACTION_DT', '%m%d%Y') }} as contribution_date,
