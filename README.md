@@ -97,7 +97,10 @@ pair. Each night the raw downloads go to the R2 bucket
 receipts-data first, even if a check later fails; a green run
 then archives the Parquet and publishes a dated screen-file
 snapshot there. Running the workflow by hand with dry_run
-writes the same layout to a folder attached to the run instead.
+writes the same layout to a folder attached to the run as
+bucket.tar.gz instead,
+and every PR that changes pipeline/, rules/, pyproject.toml or
+the workflow gets that dry run on real FEC data before merge.
 Nothing reads the bucket yet, and D1 waits for build step 4.
 
 Checks run on every push: ruff, mypy, pytest (including the
