@@ -18,17 +18,27 @@ import json
 import logging
 import os
 import sys
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from model.published import PUBLISHED
-from publish.canonical import file_digest, read_screens
+from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
-from publish.snapshot import SNAPSHOT_ID, next_snapshot_id, plan, referenced_hashes
+from publish.snapshot import (
+    SNAPSHOT_ID,
+    checked_files,
+    next_snapshot_id,
+    plan,
+    referenced_hashes,
+)
 from publish.store import (
     JSON,
     LATEST,
+    UPLOAD_WORKERS,
     ObjectDiffers,
     ObjectStore,
     open_store,
@@ -74,10 +84,16 @@ def publish_archive(store: ObjectStore, out_dir: Path, snapshot_id: str) -> dict
     return archive
 
 
-def previous_hashes(store: ObjectStore) -> frozenset[str]:
+@dataclass(frozen=True)
+class PreviousSnapshot:
+    hashes: frozenset[str]  # every blob it points at, so they aren't uploaded again
+    checked: frozenset[tuple[str, str]]  # (path, hash) of files it checked with today's check
+
+
+def previous_snapshot(store: ObjectStore, checked_with: str) -> PreviousSnapshot:
     latest = store.get(LATEST)
     if latest is None:
-        return frozenset()
+        return PreviousSnapshot(frozenset(), frozenset())
     root = store.get(snapshot_key(json.loads(latest)["snapshot"]))
     if root is None:
         raise SystemExit("latest.json names a snapshot the bucket doesn't have")
@@ -88,7 +104,13 @@ def previous_hashes(store: ObjectStore) -> frozenset[str]:
             raise SystemExit(f"the latest snapshot points at a missing blob {hash_}")
         return blob
 
-    return referenced_hashes(root, read_blob)
+    shard_hashes = sorted(set(json.loads(root)["shards"].values()))
+    # A root points at thousands of shards; one read at a time takes minutes.
+    with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS) as pool:
+        shards = dict(zip(shard_hashes, pool.map(read_blob, shard_hashes), strict=True))
+    return PreviousSnapshot(
+        referenced_hashes(root, shards.__getitem__), checked_files(root, shards, checked_with)
+    )
 
 
 def publish_screens(
@@ -96,7 +118,13 @@ def publish_screens(
 ) -> None:
     if set(archive) != set(PUBLISHED):
         raise SystemExit("the archive list must name every published table")
-    files = read_screens(out_dir)
+    started = time.monotonic()
+    checked_with = checker_fingerprint()
+    previous = previous_snapshot(store, checked_with)
+    logging.info(f"read the latest snapshot's index in {time.monotonic() - started:.0f}s")
+    started = time.monotonic()
+    files = read_screens(out_dir, previous.checked)
+    logging.info(f"read the screen files in {time.monotonic() - started:.0f}s")
     story = next((file for file in files if file.path == "story.json"), None)
     if story is None:
         raise SystemExit("no story.json among the screen files")
@@ -106,9 +134,12 @@ def publish_screens(
         files,
         date.fromisoformat(filed_thru) if filed_thru else None,
         archive,
-        previous_hashes(store),
+        previous.hashes,
+        checked_with,
     )
+    started = time.monotonic()
     publish_snapshot(store, snapshot)
+    logging.info(f"uploaded in {time.monotonic() - started:.0f}s")
     kinds = Counter(file.path.split("/")[0].removesuffix(".json") for file in files)
     by_kind = ", ".join(f"{kind} {count:,}" for kind, count in sorted(kinds.items()))
     logging.info(
