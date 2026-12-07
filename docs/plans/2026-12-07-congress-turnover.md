@@ -4,7 +4,7 @@
 
 **Goal:** The funding story shows Congress turning over, House and Senate, from the outgoing 119th to the incoming 120th (sworn in January 3, 2027): who holds every seat in each, by party, and how many members of each Congress are "clean" by Craig's definition. Winners come from Call the Map until the 120th is sworn in. This step sits between step 3 (screen files and snapshots, done) and step 4 (live layer); Craig decided Dec 6 that it is its own step.
 
-**Architecture:** Three new inputs join the nightly fetch: Call the Map's results file, the congress-legislators roster, and FEC's itemized independent expenditures. Senate money joins House money by making the money tables office-agnostic, as ARCHITECTURE.md's shared model asks. dbt builds a `seats` table, one row per seat per Congress, and a `clean_marks` table, one row per member per Congress, from published SQL rules. The matcher that already joins ballot names to FEC candidates runs as a dbt Python model. The story file moves to `story/2`, carrying both Congresses seat by seat. One hidden proof page draws the two chambers side by side.
+**Architecture:** Three new inputs join the nightly fetch: Call the Map's results file, the congress-legislators roster, and FEC's itemized independent expenditures. Older FEC cycles join by a monthly fetch for the career and current-term marks. Senate money joins House money by making the money tables office-agnostic, as ARCHITECTURE.md's shared model asks. dbt builds a `seats` table, one row per seat per Congress, and a `clean_marks` table, two marks per member per Congress (currently clean and career clean), from published SQL rules. The matcher that already joins ballot names to FEC candidates runs as a dbt Python model. The story file moves to `story/2`, carrying both Congresses seat by seat. One hidden proof page draws the two chambers side by side, linked from a footer preview group until launch.
 
 **Tech Stack:** as step 3. Python fetches and holds per-item logic (the matcher, display names); dbt on DuckDB does the set logic; constants live in CSV seeds read by both; dataclasses are the schema. No new dependency.
 
@@ -30,21 +30,26 @@
 
 ## Open choices
 
-Each has a lean, and the tasks are written to it. Craig answers them one at a time; a task waits only for the choices it names.
+Craig settled all 13 on Dec 7, one at a time in the channel; each is marked **Decided** with his words. Where his answer added to the lean, the addition is spelled out and the tasks follow it.
 
-1. **Where the outgoing 119th comes from.** Lean: the @unitedstates congress-legislators dataset (README.md already names it the crosswalk seed), fetched nightly and frozen as the 119th from the last copy before January 3. It carries Bioguide IDs, FEC candidate IDs, party, state, district and Senate class, so members join to their money without matching names. A seat vacant at the end shows as vacant. Alternative: the House Clerk's and Senate's own member lists, which are official but carry no FEC IDs, so every member would need the matcher. Tasks 2, 7.
-2. **What the 120th shows before and after January 3.** Lean: before, Call the Map's winners, each marked "called" or "certified" from its status; after, the sworn roster from congress-legislators replaces them, and Call the Map stays only for votes and margins. A seat with no winner yet (the Louisiana runoffs until Dec 12) shows "not decided" with Call the Map's reason. Alternative: keep Call the Map as the 120th's source until every state certifies. Tasks 7, 12.
-3. **Money window for "clean".** Lean: 2025-26 money (the 2026 cycle files we already fetch) for every member of both Congresses, labeled "2025-26 money". A member with no money activity in that window gets no mark, never "clean", as the ladder's rung 5 already says. Alternative: judge each Congress by the election that seated it (the 119th by 2024 money, senators by 2020, 2022 or 2024), which is fairer to members who retired but needs three more cycles of bulk files. Task 8.
-4. **Which outside spending counts against clean.** Craig named no limit, so the lean is all of it: any independent expenditure for the member, or against their opponent, by anyone, party committees included. This likely leaves few winners of competitive seats clean, and the story shows the counts either way. Alternatives: (b) everyone except the party committees (DCCC, NRCC, DSCC, NRSC and state parties); (c) only the tracked kinds, which is today's ladder. Electioneering communications and communication costs don't count in any option, because they don't name support or oppose. Task 8.
-5. **Spending against an opponent: which race, and who gets it.** Lean: as `results.benefit` already does it (Craig, Dec 4 and 5), credited to the target's strongest opponent, the one with the most votes, in the election the spender filed it under. The general election counts everywhere; a primary counts only where its results are loaded (today, Michigan), and the story says so. Task 8.
-6. **Thresholds.** Lean: any dollar breaks clean, as Craig's "No" says, and the amount is always shown. SPEC.md's ladder gets Craig's definition in the same commit, so "clean" means one thing everywhere. Alternative: apply the ladder's Strict, Balanced and Lenient tiers, which aren't built yet. Task 8, docs.
-7. **AIPAC earmarks.** Lean: AIPAC counts its own gifts plus individual gifts earmarked through AIPAC, as `fec.candidate_money` does today (Craig, Dec 3). Task 8.
-8. **Party shown for independents.** Lean: the party as filed (Independent), with the chamber totals saying "caucuses with" where congress-legislators records it. Alternative: shade independents by caucus. Task 9.
-9. **Senate money's shape.** Lean: rename the `house_*` tables to office-agnostic ones (`candidates`, `committees`, `contributions`, `candidate_totals`, `candidate_bloc_money`) with an `office` column, as ARCHITECTURE.md's shared model says. Screen paths don't change, since member files are keyed by candidate ID. Alternative: add `senate_*` siblings, which is less churn now and two copies of every rule later. Tasks 3, 4.
-10. **Specials and the seat they fill.** Lean: no hand list. A senator whose term ends before January 3, 2027 leaves their seat to that state's 2026 race winner; everyone else carries over. A check blocks the publish unless every state has exactly two senators in each Congress. A special's winner who is sworn in before January 3 appears in the 120th only. Alternative: a seed listing each Senate race's class, kept by hand. Task 7.
-11. **Delegates.** Lean: left out, as SPEC.md's "435 House, 100 Senate" says. The six non-voting delegates come later with a label. Task 7.
-12. **What ships.** Lean: one hidden proof page, `/receipts/congress`, `noindex` and unlinked, drawing the two chambers for each Congress with party shading and clean marks, in the locked look, so Craig can check it on his phone. The funding story page itself waits for its own step. Alternative: story file only, no page. Task 11.
-13. **A winner the matcher can't place.** Lean: a mark, not a block. The seat shows its winner by ballot name with "money not matched yet", and the nightly log lists it for an override PR. A wrong count of seats does block (choice 10). Alternative: block the publish until every winner is matched. Task 6.
+1. **Decided Dec 7 (Craig: "Congress-legislators"): where the outgoing 119th comes from.** The @unitedstates congress-legislators dataset (README.md already names it the crosswalk seed), fetched nightly and frozen as the 119th from the last copy before January 3. It carries Bioguide IDs, FEC candidate IDs, party, state, district and Senate class, so members join to their money without matching names. A seat vacant at the end shows as vacant. Tasks 2, 7.
+2. **Decided Dec 7 (Craig: "Switch on Jan 3"): what the 120th shows before and after January 3.** Before, Call the Map's winners, each marked "called" or "certified" from its status. From January 3, the sworn roster from congress-legislators replaces them, and Call the Map stays only for votes and margins. A seat with no winner yet (the Louisiana runoffs until Dec 12) shows "not decided" with Call the Map's reason. Tasks 7, 12.
+3. **Decided Dec 7 (Craig: "We can consider currently clean using current term but also want to consider career clean"): two marks, not one.**
+   - **Currently clean** judges the money of the member's current term: two years for the House, up to six for a senator (a class 2 senator in the 119th, 2021 to 2026; class 3, 2023 to 2026; class 1, 2025 to 2026).
+   - A member of the 120th whose new term hasn't started is judged on the campaign that won the seat: 2025-26 for the House and for the Florida and Ohio specials, and the six years since the seat was last up, 2021 to 2026, for a class 2 senator. This reading is mine, not Craig's words; it keeps a newcomer from showing clean only because their term hasn't begun.
+   - **Career clean** judges all of a member's FEC history, every candidate ID the crosswalk gives them, back to the earliest bulk files.
+   - Either mark is left blank, never "clean", for a member with no money activity in its window.
+   - The older cycles come from FEC's small committee files (committee master, candidate master, linkages and pas2, which also carries outside spending as 24E and 24A rows), which go back decades. AIPAC's PAC and UDP were founded in 2021, so earmarks through AIPAC need the large individual-gift files only for 2022 and 2024, beside 2026, which the pipeline already fetches. FEC's itemized independent expenditure file covers recent cycles only; before it, pas2 is the record. Tasks 4a, 8.
+4. **Decided Dec 7 (Craig: "Leave party out"): which outside spending breaks clean.** Independent expenditures for the member, or against their opponent, by anyone except party committees (the DCCC, NRCC, DSCC, NRSC and state and national parties, FEC committee types X and Y, listed in a seed). Party spending still shows on the ledger; it just doesn't break clean. Electioneering communications and communication costs don't count, because they don't name support or oppose. Task 8.
+5. **Decided Dec 7 (Craig: "Strongest opponent"): spending against an opponent.** As `results.benefit` already does it (Craig, Dec 4 and 5): credited only to the target's strongest opponent, the one with the most votes, in the election the spender filed it under. The general election counts everywhere; a primary counts only where its results are loaded (today, Michigan), and the story says so. Task 8.
+6. **Decided Dec 7 (Craig: "Refunds excuse it"): thresholds and refunds.** Any dollar kept breaks clean, and the amount is always shown. A gift the candidate's committee refunded in full, with the refund on file, is excused; a partial refund leaves the kept part, which still breaks clean. Both the gift and the refund show on the ledger. Pledged candidates are still mailed corporate PAC checks and send them back; without this rule they would lose clean for a gift they refused. SPEC.md's ladder takes this definition in the same commit, so "clean" means one thing everywhere. Task 8.
+7. **Decided Dec 7 (Craig: "Earmarks count"): AIPAC earmarks.** AIPAC counts its own gifts plus individual gifts earmarked through AIPAC, as `fec.candidate_money` does today (Craig, Dec 3). Task 8.
+8. **Decided Dec 7 (Craig: "As filed, caucus noted"): independents.** Shown with the party as filed (Independent), with who they caucus with noted where congress-legislators records it. Task 9.
+9. **Decided Dec 7 (Craig: "One table"): Senate money's shape.** The `house_*` tables become office-agnostic (`candidates`, `committees`, `contributions`, `candidate_totals`, `candidate_bloc_money`) with an `office` column, as ARCHITECTURE.md's shared model says. Screen paths don't change, since member files are keyed by candidate ID. Tasks 3, 4.
+10. **Decided Dec 7 (Craig: "From term dates"): specials and the seat they fill.** No hand list. A senator whose term ends before January 3, 2027 leaves their seat to that state's 2026 race winner; everyone else carries over. A check blocks the publish unless every state has exactly two senators in each Congress. A special's winner sworn in before January 3 appears in the 120th only. Task 7.
+11. **Decided Dec 7 (Craig: "Leave them out"): delegates.** The six non-voting delegates are left out, so the House counts 435, as SPEC.md says. They come later with a label. Task 7.
+12. **Decided Dec 7 (Craig: "Hidden page first but link the hidden pages in the footer so i can preview them until we launch publicly"): what ships.** One hidden proof page, `/receipts/congress`, `noindex`, drawing both chambers for each Congress with party shading and both clean marks, in the locked look. The site footer gains a preview section linking the hidden pages (this one and step 3's member page) until public launch; they stay `noindex`. This replaces step 3's "unlinked" for the member page. The funding story page waits for its own step. Tasks 11, 13.
+13. **Decided Dec 7 (Craig: "Mark it"): a winner the matcher can't place.** A mark, not a block. The seat shows its winner by ballot name with "money not matched yet" and dashes, never $0.00, and the nightly log lists it for an override PR. A wrong count of seats does block (choice 10). Task 6.
 
 ## Setup only Craig can do
 
@@ -67,6 +72,7 @@ None. Call the Map, congress-legislators and FEC's bulk files are public downloa
 3. **A member with zero money.** No clean mark and no dollar figures, only dashes. Pinned in Task 8.
 4. **Spending against a candidate in a race with one candidate.** No opponent, so nobody is credited and nobody loses clean for it. Pinned in Task 8.
 5. **An amended independent expenditure.** The original and its amendment count once, at the amended amount. Pinned in Task 5.
+6. **A refunded corporate PAC check.** A pledged candidate who sent the check back stays clean, and the ledger shows both rows. A refund that covers only part of the gift doesn't excuse it. Pinned in Task 8.
 
 ---
 
@@ -85,7 +91,7 @@ None. Call the Map, congress-legislators and FEC's bulk files are public downloa
 | `pipeline/dbt/models/published/race_results.sql` | each ballot row with its FEC candidate ID where matched |
 | `pipeline/dbt/models/published/seats.sql` | one row per seat per Congress |
 | `rules/models/clean/clean_marks.sql` | Craig's clean rule, public, beside the bloc rules |
-| `rules/seeds/outside_spending_counts.csv` | which spenders count against clean (choice 4) |
+| `rules/seeds/party_committee_types.csv` | FEC committee types counted as party committees, whose spending doesn't break clean (choice 4) |
 | `pipeline/dbt/models/screens/story_screen.sql` | `story/2` |
 | `site/src/pages/receipts/congress.astro` | the hidden proof page |
 
@@ -136,11 +142,23 @@ None. Call the Map, congress-legislators and FEC's bulk files are public downloa
 - [ ] **Step 4:** Run, then the nightly dry run on the branch. Expected: PASS; Senate member files appear.
 - [ ] **Step 5: Commit.** `Add Senate money to the nightly pipeline`.
 
+### Task 4a: Older cycles for the clean marks (choice 3)
+
+**Files:** the raw fetch (a cycle list per file key), `stg_fec__*` models read every fetched cycle with a `cycle` column, tests.
+
+**Interfaces:** committee master, candidate master, linkages and pas2 for every cycle FEC publishes, back to the earliest; individual contributions for 2022 and 2024 beside 2026 (AIPAC earmarks only need cycles since its PAC was founded in 2021). Closed cycles change rarely, so they are fetched by their own monthly workflow, stored in R2 with checksums like the nightly files, and read by the nightly build from there; only 2026 is fetched every night. Every row keeps its cycle and source ID.
+
+- [ ] **Step 1: Failing tests:** a fixture with two cycles stages both, each row carrying its cycle; a 24E row in an old pas2 file reaches `outside_spending` with its source ID.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Take each cycle's file addresses from FEC's bulk data page; add the monthly fetch and the cycle column.
+- [ ] **Step 4:** Run, then the nightly dry run. Expected: PASS; record the older files' sizes and the build's time and memory.
+- [ ] **Step 5: Commit.** `Fetch older FEC cycles for career and current-term marks`.
+
 ### Task 5: Independent expenditures
 
 **Files:** add `ie` to the nightly fetch; `stg_fec__independent_expenditures.sql`; `published/outside_spending.sql`; tests.
 
-**Interfaces:** `outside_spending`: `spender_committee_id`, `candidate_id`, `stance` (`support`, `oppose`), `election` (`primary`, `general`, other kinds kept as filed), `amount_cents`, `expenditure_date`, `file_number`, `transaction_id`, `image_number`. An amended row replaces the row it amends (by filer and transaction ID, latest filing wins). A non-blocking mark compares each spender's totals with pas2's 24E and 24A rows.
+**Interfaces:** `outside_spending`: `cycle`, `spender_committee_id`, `spender_is_party` (committee type X or Y), `candidate_id`, `stance` (`support`, `oppose`), `election` (`primary`, `general`, other kinds kept as filed), `amount_cents`, `expenditure_date`, `file_number`, `transaction_id`, `image_number`. An amended row replaces the row it amends (by filer and transaction ID, latest filing wins). A non-blocking mark compares each spender's totals with pas2's 24E and 24A rows. Cycles before the itemized file exists come from pas2's 24E and 24A rows (Task 4a).
 
 - [ ] **Step 1: Failing tests:** an original and its amendment count once at the amended amount; a row with no candidate ID is kept out and counted in the log.
 - [ ] **Step 2:** Run. Expected: FAIL.
@@ -174,11 +192,11 @@ None. Call the Map, congress-legislators and FEC's bulk files are public downloa
 
 ### Task 8: Clean marks (choices 3 to 7)
 
-**Files:** `rules/models/clean/clean_marks.sql`, `rules/seeds/outside_spending_counts.csv`, `rules/README.md`, SPEC.md's ladder, tests.
+**Files:** `rules/models/clean/clean_marks.sql`, `rules/seeds/party_committee_types.csv`, `rules/README.md`, SPEC.md's ladder, tests.
 
-**Interfaces:** `clean_marks`: `congress`, `candidate_id`, `window` (`2025-26`), `corporate_pac_cents`, `aipac_cents`, `udp_for_cents`, `outside_for_cents`, `outside_against_opponents_cents`, `mark` (`clean`, `not_clean`, `no_money`), `reasons` (which of the kinds broke it). Corporate PAC, AIPAC and UDP use the seeds the bloc rules already read. Spending against an opponent is credited by `results.benefit`'s rule, moved into SQL.
+**Interfaces:** `clean_marks`: one row per `congress`, `candidate_id` and `mark_kind` (`current`, `career`), with the `window` it judged (such as `2021-2026` or `career`), `corporate_pac_kept_cents`, `aipac_kept_cents` (own gifts and earmarks), `refunded_cents`, `udp_for_cents`, `outside_for_cents` and `outside_against_opponents_cents` (both without party committees), `party_outside_cents` (shown, never counted), `mark` (`clean`, `not_clean`, `no_money`) and `reasons` (which kinds broke it). Corporate PAC, AIPAC and UDP use the seeds the bloc rules already read. A gift is excused when the candidate's committee filed refunds to that donor committee that add up to the gift; Step 3 confirms the refund transaction types against FEC's data dictionary before the rule reads them. Spending against an opponent is credited by `results.benefit`'s rule, moved into SQL.
 
-- [ ] **Step 1: Failing tests:** one corporate PAC dollar breaks clean; an AIPAC earmark breaks clean; a party committee's spending for the member breaks clean under lean 4; spending against the only candidate in a race credits nobody; a member with no money gets `no_money`.
+- [ ] **Step 1: Failing tests:** one corporate PAC dollar kept breaks clean; the same gift refunded in full doesn't, and both rows reach the ledger; a partial refund breaks clean for the kept part; an AIPAC earmark breaks clean; a party committee's spending for the member doesn't break clean but shows; a super PAC's spending against the opponent breaks clean for the strongest opponent only; spending against the only candidate in a race credits nobody; a member with no money in a window gets `no_money`; a 2023 AIPAC gift breaks a class 3 senator's current and career marks, and a 2019 one breaks only the career mark.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Write the rule, its seed and its plain-words description, shown beside every mark.
 - [ ] **Step 4:** Run. Expected: PASS.
@@ -188,7 +206,7 @@ None. Call the Map, congress-legislators and FEC's bulk files are public downloa
 
 **Files:** `pipeline/model/screens.py` (`StoryScreen` to `story/2`), `story_screen.sql`, generated TypeScript, tests.
 
-**Interfaces:** `story/2` drops `seats_basis` and adds `congresses`: for 119 and 120, each chamber's seats in seating order (`seat`, `party`, `caucus`, `name`, `candidate_id`, `basis`, `clean`), with `figures` for seats by party, clean, not clean and no money per Congress and chamber. It carries `results_as_of` (latest `count_updated_utc`) and the credit lines.
+**Interfaces:** `story/2` drops `seats_basis` and adds `congresses`: for 119 and 120, each chamber's seats in seating order (`seat`, `party`, `caucus`, `name`, `candidate_id`, `basis`, `money_matched`, `current_mark`, `career_mark`), with `figures` for seats by party and for clean, not clean and no money under each mark, per Congress and chamber. It carries `results_as_of` (latest `count_updated_utc`) and the credit lines.
 
 - [ ] **Step 1: Failing tests:** both Congresses present; a seat's figures change when its party changes; the credit lines are present.
 - [ ] **Step 2:** Run. Expected: FAIL.
@@ -204,7 +222,7 @@ README status, ARCHITECTURE.md's "what's built", the data sources page (Call the
 
 **Files:** `site/src/pages/receipts/congress.astro` and an island, tests.
 
-Two chamber pictures per Congress (House arc, Senate arc), party shading, a mark on clean seats, a toggle between the 119th and the 120th, "called" and "certified" labels, FILED THRU and results dates, the credit line. `noindex`, unlinked.
+Two chamber pictures per Congress (House arc, Senate arc), party shading, both marks (currently clean and career clean, each with its window), a toggle between the 119th and the 120th, "called" and "certified" labels, FILED THRU and results dates, the credit line. `noindex`; linked only from the footer's preview group (Task 13).
 
 **Done when:** Craig opens it on his phone and sees both Congresses with real seats.
 
@@ -212,16 +230,31 @@ Two chamber pictures per Congress (House arc, Senate arc), party shading, a mark
 
 Before January 3, a test with a fixture roster showing 120th terms proves the seats move from `called` or `certified` to `sworn` with no code change on the day. After the first nightly run on January 3 or later, the thread checks the 120th's seats against the roster.
 
+### Task 13: Preview links in the footer (choice 12)
+
+**Files:** the site footer component, tests.
+
+A "Previews" group in the footer links `/receipts/congress` and the member page for one real member; each seat on the congress page also links to its member page. The pages stay `noindex`, and the links carry `rel="nofollow"`. The group comes out at public launch, on Craig's word.
+
+- [ ] **Step 1: Failing test:** the footer shows both preview links; both pages still carry `noindex`.
+- [ ] **Step 2:** Run `cd site && npm test`. Expected: FAIL.
+- [ ] **Step 3:** Add the group.
+- [ ] **Step 4:** Run. Expected: PASS.
+- [ ] **Step 5: Commit.** `Link the preview pages from the footer until launch`.
+
 ---
 
 ## Open risks
 
 - **The date.** The 120th is sworn in January 3, 2027. Tasks 1 to 9 must merge before then for the story file to show winners while they're news; Task 12 proves the switch beforehand.
 - **Uncalled seats.** Call the Map has no stated update schedule. The Louisiana runoffs are December 12; if its file lags, those seats stay "not decided" until it catches up.
-- **A special's winner sworn in early.** If Florida's or Ohio's winner is sworn in before January 3, the 119th's last copy shows them, not the appointee. Choice 10's lean puts them in the 120th only; the check still needs exactly two per state.
+- **A special's winner sworn in early.** If Florida's or Ohio's winner is sworn in before January 3, the 119th's last copy shows them, not the appointee. Choice 10 puts them in the 120th only; the check still needs exactly two per state.
 - **Outside spending duplicates.** FEC's itemized file mixes 24- and 48-hour reports with later regular filings. The amendment rule in Task 5 may not catch every repeat; the mark against pas2 shows where totals differ.
 - **Unmatched winners.** The matcher left 581 ballot rows unmatched on Dec 4, mostly losing minor candidates. Any unmatched winner shows "money not matched yet" until an override lands.
-- **Lean 4 may leave few members clean.** That is the data's answer, not a bug. The story shows the counts as they come out.
+- **Few members may come out clean.** That is the data's answer, not a bug. The story shows the counts as they come out.
+- **Older cycles' size.** The committee files are small, but the 2022 and 2024 individual-gift files are each tens of millions of rows, like 2026's. Task 4a records time and memory; if the nightly build can't hold three cycles, the older ones are reduced once to AIPAC earmark rows and kept as Parquet.
+- **Refund rows.** Refunds to a PAC are filed by the candidate's committee; the transaction types are confirmed in Task 8, not here. A refund filed in a later cycle than its gift still excuses it in the career mark, but not in a current-term window that ended first.
+- **Career history needs every candidate ID.** congress-legislators lists a member's FEC IDs; one it misses leaves part of a career out. The member page lists the IDs it counted.
 - **congress-legislators' license and address** are confirmed in Task 2, not here.
 
 ## After this plan
