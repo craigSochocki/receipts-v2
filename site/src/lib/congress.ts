@@ -90,7 +90,12 @@ function figureLines(line: CongressLine, prefix: string): string {
 }
 
 function seatRow(seat: SeatLine): string {
-  const name = seat.name === null ? DASH : escapeHtml(seat.name);
+  const linked = seat.candidate_id !== null && seat.money_matched;
+  const name = seat.name === null
+    ? DASH
+    : linked
+      ? `<a href="/receipts/member?id=${escapeHtml(seat.candidate_id ?? '')}" rel="nofollow">${escapeHtml(seat.name)}</a>`
+      : escapeHtml(seat.name);
   const matched = seat.name !== null && !seat.money_matched ? ' <i>money not matched yet</i>' : '';
   const clean = seat.current_mark === null
     ? DASH
