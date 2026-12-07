@@ -9,19 +9,29 @@ on:
         description: "Publish to a folder and attach it to the run instead of writing to R2"
         type: boolean
         default: false
+  # A PR that changes the pipeline gets a dry run on real FEC data before merge.
+  pull_request:
+    paths:
+      - "pipeline/**"
+      - "rules/**"
+      - "pyproject.toml"
+      - ".github/workflows/pipeline-nightly.yml"
 
-concurrency: pipeline
+# A PR's dry run gets its own group, so it never holds up the nightly run.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pipeline-pr-{0}', github.ref) || 'pipeline' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
       RECEIPTS_RAW_DIR: pipeline/.raw
-      # A scheduled run has no inputs, so it always publishes to R2.
-      PUBLISH_STORE: ${{ inputs.dry_run && 'local:pipeline/.build/bucket' || 'r2' }}
+      # A scheduled run has no inputs, so it always publishes to R2. A PR run is always a dry run.
+      PUBLISH_STORE: ${{ (github.event_name == 'pull_request' || inputs.dry_run) && 'local:pipeline/.build/bucket' || 'r2' }}
     steps:
       - name: Check the R2 settings
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name != 'pull_request' && !inputs.dry_run }}
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -85,7 +95,7 @@ jobs:
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.build || true
       - name: Attach the dry-run bucket
-        if: ${{ always() && inputs.dry_run }}
+        if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
         uses: actions/upload-artifact@v4
         with:
           name: bucket-${{ github.run_id }}
