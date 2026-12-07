@@ -17,20 +17,29 @@ SHA-256, line count and size. A zipped file's zip is kept beside it,
 as FEC served it, with its own checksum, so the publish can store
 the download in R2. Nothing is committed: pinning files in git stays
 fec.refresh's job.
+
+With --reuse-store, each FEC bulk file is checked first: if FEC's
+Last-Modified (or ETag) and size match what last night's manifest
+recorded, last night's stored copy is restored from the bucket in
+place of a download. A file FEC gives no date and size for, or whose
+stored copy has expired or fails its checksum, is downloaded as before.
 """
 
 import argparse
 import json
 import logging
 import shutil
-import tempfile
+import urllib.error
 import urllib.request
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
+from typing import Protocol
+from zipfile import ZipFile
 
 from fec.files import DIRECT_FILES, FILES, FecFile
-from fec.refresh import download_inner, fingerprint
+from fec.refresh import fingerprint
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
 from votes import house
@@ -44,6 +53,19 @@ REFUNDS_KEY = "oth"
 
 
 @dataclass(frozen=True)
+class Source:
+    """What the server said about a file: enough to tell, without downloading, that it hasn't changed."""
+
+    last_modified: str | None
+    etag: str | None
+    bytes: int | None
+
+    @property
+    def comparable(self) -> bool:
+        return self.bytes is not None and (self.last_modified is not None or self.etag is not None)
+
+
+@dataclass(frozen=True)
 class RawFile:
     key: str
     url: str
@@ -54,20 +76,132 @@ class RawFile:
     zip_path: str | None = None  # the zip as downloaded; None for files FEC serves unzipped
     zip_sha256: str | None = None
     zip_bytes: int | None = None
+    source: Source | None = None  # FEC's headers for the download; None for other publishers
+    reused_from: str | None = None  # the snapshot whose stored copy stood in for a download
+
+
+class LastNight(Protocol):
+    """The previous night's manifest and the stored copies it points at."""
+
+    snapshot_id: str
+
+    def find(self, key: str, url: str) -> dict | None:
+        """The manifest entry for this key and URL, if last night fetched it."""
+        ...
+
+    def restore(self, entry: dict, raw_dir: Path) -> bool:
+        """Put the entry's stored copy back at its path, checksums checked. False if it can't."""
+        ...
 
 
 class ChecksumMismatch(Exception):
     """A download disagrees with the checksum its publisher listed for it."""
 
 
-def fetch_raw(keys: list[str], cycle: int, raw_dir: Path) -> list[RawFile]:
+class IncompleteDownload(Exception):
+    """A download ended short of the size its server announced."""
+
+
+def fetch_raw(
+    keys: list[str], cycle: int, raw_dir: Path, last_night: LastNight | None = None
+) -> list[RawFile]:
     raw_dir.mkdir(parents=True, exist_ok=True)
-    raw_files = [raw_file for key in keys for raw_file in fetch_key(key, cycle, raw_dir)]
+    raw_files = [
+        raw_file for key in keys for raw_file in fetch_key(key, cycle, raw_dir, last_night)
+    ]
     write_manifest(raw_dir, cycle, raw_files)
+    if last_night is not None:
+        log_reuse(raw_files)
     return raw_files
 
 
-def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
+def fetch_key(
+    key: str, cycle: int, raw_dir: Path, last_night: LastNight | None = None
+) -> list[RawFile]:
+    if key in FILES or key in DIRECT_FILES:
+        return [fetch_fec(key, cycle, raw_dir, last_night)]
+    return fetch_other(key, cycle, raw_dir)
+
+
+def fetch_fec(key: str, cycle: int, raw_dir: Path, last_night: LastNight | None) -> RawFile:
+    if last_night is not None:
+        url = fec_url(key, cycle)
+        reused = reuse(key, url, head(url), raw_dir, last_night)
+        if reused is not None:
+            return reused
+    if key == REFUNDS_KEY:
+        # Imported here: fec.kept_rows builds on this module.
+        from fec.kept_rows import fetch_kept_rows
+
+        return fetch_kept_rows(key, cycle, raw_dir)
+    return fetch_one(key, cycle, raw_dir)
+
+
+def fec_url(key: str, cycle: int) -> str:
+    return FILES[key].url(cycle) if key in FILES else DIRECT_FILES[key].url(cycle)
+
+
+def reuse(
+    key: str, url: str, now: Source, raw_dir: Path, last_night: LastNight
+) -> RawFile | None:
+    """Last night's copy of an FEC file, when FEC says the file hasn't changed since."""
+    entry = last_night.find(key, url)
+    if not now.comparable:
+        logging.info(f"{key}: FEC gave no date and size, so downloading")
+        return None
+    if entry is None or entry.get("source") is None:
+        logging.info(f"{key}: no comparable copy in {last_night.snapshot_id}, so downloading")
+        return None
+    if Source(**entry["source"]) != now:
+        logging.info(f"{key}: changed at FEC since {last_night.snapshot_id}, so downloading")
+        return None
+    if not last_night.restore(entry, raw_dir):
+        logging.warning(f"{key}: unchanged, but the stored copy is gone or damaged, so downloading")
+        return None
+    path = raw_dir / entry["path"]
+    zip_path = raw_dir / entry["zip_path"] if entry.get("zip_path") else None
+    raw_file = describe(key, url, path, raw_dir, zip_path, now)
+    logging.info(
+        f"{key}: skipped, unchanged at FEC since {last_night.snapshot_id} "
+        f"(Last-Modified {now.last_modified}, {now.bytes:,} bytes)"
+    )
+    return replace(raw_file, reused_from=last_night.snapshot_id)
+
+
+def head(url: str) -> Source:
+    """FEC's headers for the file now; an empty Source, so a download, when FEC won't say."""
+    request = urllib.request.Request(url, method="HEAD")
+    try:
+        with urllib.request.urlopen(request) as response:
+            return source_of(response.headers, None)
+    except urllib.error.URLError as error:
+        logging.warning(f"{url}: HEAD failed ({error})")
+        return Source(last_modified=None, etag=None, bytes=None)
+
+
+def source_of(headers: Mapping[str, str], received: int | None) -> Source:
+    """The headers that identify a version of a file; received, when given, is the bytes read."""
+    length = headers.get("Content-Length")
+    announced = int(length) if length is not None else None
+    if received is not None and announced is not None and received != announced:
+        raise IncompleteDownload(f"got {received:,} of {announced:,} bytes")
+    return Source(
+        last_modified=headers.get("Last-Modified"),
+        etag=headers.get("ETag"),
+        bytes=announced if received is None else received,
+    )
+
+
+def log_reuse(raw_files: list[RawFile]) -> None:
+    checked = [raw_file for raw_file in raw_files if raw_file.source is not None]
+    skipped = sorted({raw_file.key for raw_file in checked if raw_file.reused_from})
+    logging.info(
+        f"skipped {len(skipped)} of {len({raw_file.key for raw_file in checked})} FEC downloads"
+        + (f": {', '.join(skipped)}" if skipped else "")
+    )
+
+
+def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
     if key == house.KEY:
@@ -78,21 +212,17 @@ def fetch_key(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
             for roster in ROSTER_FILES
         ]
-    if key == REFUNDS_KEY:
-        # Imported here: fec.kept_rows builds on this module.
-        from fec.kept_rows import fetch_kept_rows
-
-        return [fetch_kept_rows(key, cycle, raw_dir)]
-    return [fetch_one(key, cycle, raw_dir)]
+    raise ValueError(f"{key}: not a file this fetch knows")
 
 
 def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
     if key in FILES:
-        path, zip_path = fetch_zipped(FILES[key], cycle, raw_dir)
-        return describe(key, FILES[key].url(cycle), path, raw_dir, zip_path)
+        path, zip_path, source = fetch_zipped(FILES[key], cycle, raw_dir)
+        return describe(key, FILES[key].url(cycle), path, raw_dir, zip_path, source)
     url = DIRECT_FILES[key].url(cycle)
     target = raw_dir / str(cycle) / key / DIRECT_FILES[key].file_name
-    return describe(key, url, download(url, target), raw_dir)
+    source = download_from(url, target)
+    return describe(key, url, target, raw_dir, source=source)
 
 
 def fetch_call_the_map(cycle: int, raw_dir: Path) -> list[RawFile]:
@@ -131,7 +261,12 @@ def listed_sha256(manifest_path: Path, file_name: str) -> str:
 
 
 def describe(
-    key: str, url: str, path: Path, raw_dir: Path, zip_path: Path | None = None
+    key: str,
+    url: str,
+    path: Path,
+    raw_dir: Path,
+    zip_path: Path | None = None,
+    source: Source | None = None,
 ) -> RawFile:
     raw_file = RawFile(
         key=key,
@@ -143,28 +278,34 @@ def describe(
         zip_path=zip_path.relative_to(raw_dir).as_posix() if zip_path else None,
         zip_sha256=fingerprint(zip_path) if zip_path else None,
         zip_bytes=zip_path.stat().st_size if zip_path else None,
+        source=source,
     )
     logging.info(f"{raw_file.path}: {raw_file.rows:,} lines, {raw_file.sha256[:8]}...")
     return raw_file
 
 
-def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> tuple[Path, Path]:
-    """The extracted file and the zip it came in, side by side."""
+def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> tuple[Path, Path, Source]:
+    """The extracted file and the zip it came in, side by side, and FEC's headers for the zip."""
     target = raw_dir / str(cycle) / fec_file.key / fec_file.inner_name
     zip_target = target.with_name(fec_file.zip_name(cycle))
-    target.parent.mkdir(parents=True, exist_ok=True)
-    # The temp folder sits inside raw_dir so each move is a rename.
-    with tempfile.TemporaryDirectory(dir=raw_dir) as temp:
-        shutil.move(download_inner(fec_file, cycle, Path(temp)), target)
-        shutil.move(Path(temp) / fec_file.zip_name(cycle), zip_target)
-    return target, zip_target
+    source = download_from(fec_file.url(cycle), zip_target)
+    with ZipFile(zip_target) as archive:
+        archive.extract(fec_file.inner_name, target.parent)
+    return target, zip_target, source
 
 
 def download(url: str, target: Path) -> Path:
+    download_from(url, target)
+    return target
+
+
+def download_from(url: str, target: Path) -> Source:
+    """Download to target; the server's headers for what was downloaded."""
     target.parent.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(url) as response, target.open("wb") as file:
         shutil.copyfileobj(response, file)
-    return target
+        headers = getattr(response, "headers", {})
+    return source_of(headers, target.stat().st_size)
 
 
 def write_manifest(raw_dir: Path, cycle: int, raw_files: list[RawFile]) -> None:
@@ -182,8 +323,18 @@ def main() -> None:
     parser.add_argument("cycle", type=int)
     parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
+    parser.add_argument(
+        "--reuse-store",
+        help="r2 or local:<dir>: restore an FEC file from last night's copy there when unchanged",
+    )
     args = parser.parse_args()
-    fetch_raw(args.keys, args.cycle, args.raw_dir)
+    last_night = None
+    if args.reuse_store:
+        # Imported here: publish builds on fec, and a plain fetch needs no bucket.
+        from publish.reuse import last_night_in
+
+        last_night = last_night_in(args.reuse_store)
+    fetch_raw(args.keys, args.cycle, args.raw_dir, last_night)
 
 
 if __name__ == "__main__":
