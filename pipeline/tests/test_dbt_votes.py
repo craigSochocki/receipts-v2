@@ -1,0 +1,65 @@
+"""The votes skeleton: House roll calls staged from the Clerk's files and published as votes.json."""
+
+import json
+import shutil
+
+from dbt_runner import build, copy_fixtures, query
+
+ROLL_002 = "https://clerk.house.gov/evs/2026/roll002.xml"
+
+
+def votes(built) -> dict:
+    [(body,)] = query(built, "select body from votes_screen where path = 'votes.json'")
+    return json.loads(body)
+
+
+def test_roll_calls_come_newest_first_with_the_newest_date_as_filed_thru(built):
+    screen = votes(built)
+    assert [line["roll_number"] for line in screen["roll_calls"]] == [3, 2, 1]
+    assert screen["filed_thru"] == "2026-01-07"
+
+
+def test_a_roll_call_keeps_its_file_totals_and_splits_by_party(built):
+    [line] = [line for line in votes(built)["roll_calls"] if line["source_url"] == ROLL_002]
+    assert line == {
+        "congress": 119,
+        "session": 2,
+        "chamber": "H",
+        "roll_number": 2,
+        "vote_date": "2026-01-07",
+        "question": "On Passage",
+        "result": "Passed",
+        "legis_num": "H R 9999",
+        "description": "Placeholder Act of 2026",
+        "yea": 2,
+        "nay": 1,
+        "present": 0,
+        "not_voting": 0,
+        "by_party": [
+            {"party": "D", "yea": 1, "nay": 1, "present": 0, "not_voting": 0},
+            {"party": "R", "yea": 1, "nay": 0, "present": 0, "not_voting": 0},
+        ],
+        "source_url": ROLL_002,
+    }
+
+
+def test_aye_and_no_count_as_yea_and_nay_in_the_party_split(built):
+    [line] = [line for line in votes(built)["roll_calls"] if line["roll_number"] == 3]
+    assert [(tally["party"], tally["yea"], tally["nay"]) for tally in line["by_party"]] == [("D", 0, 2), ("R", 1, 0)]
+
+
+def test_a_roll_call_whose_members_do_not_add_up_blocks_the_build(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    roll = raw / "2026" / "house_votes" / "2026" / "roll002.xml"
+    roll.write_text(roll.read_text().replace("<yea-total>2</yea-total>", "<yea-total>3</yea-total>"))
+    result = build(raw, tmp_path / "work")
+    assert result.returncode != 0
+    assert "assert_house_positions_match_totals" in result.stdout
+
+
+def test_a_cycle_with_no_roll_calls_yet_publishes_an_empty_list(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    shutil.rmtree(raw / "2026" / "house_votes")
+    work = tmp_path / "work"
+    assert build(raw, work).returncode == 0
+    assert votes(work) == {"schema": "votes/1", "filed_thru": None, "roll_calls": []}

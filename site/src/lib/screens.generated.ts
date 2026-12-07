@@ -170,3 +170,35 @@ export interface PreviewScreen {
   roster_as_of: string;
   senators: SenatorMoney[];
 }
+
+export interface PartyTally {
+  party: string;
+  yea: number;
+  nay: number;
+  present: number;
+  not_voting: number;
+}
+
+export interface RollCallLine {
+  congress: number;
+  session: number;
+  chamber: string;
+  roll_number: number;
+  vote_date: string;
+  question: string;
+  result: string | null;
+  legis_num: string | null;
+  description: string | null;
+  yea: number | null;
+  nay: number | null;
+  present: number | null;
+  not_voting: number | null;
+  by_party: PartyTally[];
+  source_url: string;
+}
+
+export interface VotesScreen {
+  schema: "votes/1";
+  filed_thru: string | null;
+  roll_calls: RollCallLine[];
+}

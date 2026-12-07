@@ -65,7 +65,13 @@ checksum manifest, keeping each zip as FEC served it, and Call
 the Map's races file with its own manifest, failing the run when
 the races file's SHA-256 isn't the one Call the Map lists, and
 the @unitedstates congress-legislators roster of members now
-serving (public domain), staged one row per member term.
+serving (public domain), staged one row per member term, and
+the House Clerk's 25 newest roll calls of the year (one XML file
+each, read by pipeline/votes/), staged as one row per roll call
+and one per member's position. A roll call whose members don't
+add up to the totals its file prints blocks the publish. This is
+the votes step's first slice; votes.json feeds a hidden preview
+page, /receipts/votes, linked from the footer.
 FEC's older cycles feed the career marks: a monthly workflow
 ("Closed FEC cycles (monthly)") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
@@ -83,7 +89,9 @@ stores each zip
 once by checksum under closed/ in R2, outside raw/'s seven-day
 rule. Each night python3 -m publish restore-closed puts them
 beside 2026's, checking every file against that month's
-manifest. dbt on DuckDB (pipeline/dbt/) stages every cycle it
+manifest. A PR's dry run reuses the older cycles restored
+earlier that day (GitHub's Actions cache, one key per day and
+per version of the fetch code); a scheduled run always restores. dbt on DuckDB (pipeline/dbt/) stages every cycle it
 finds, each row keeping its cycle, and writes Parquet tables
 from the current cycle: candidates with the names the
 site shows, their committees, their contributions with FEC
@@ -131,7 +139,8 @@ snapshot there. Running the workflow by hand with dry_run
 writes the same layout to a folder attached to the run as
 bucket.tar.gz instead, and every PR that changes pipeline/,
 rules/, pyproject.toml or the workflow gets that dry run on
-real FEC data before merge.
+real FEC data before merge; a PR's run attaches the folder only
+when it fails.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
 waits for build step 4. Three hidden pages read it, each
@@ -162,7 +171,7 @@ spending doesn't count. The funding story file (story/2) carries
 both Congresses seat by seat with these marks and the results'
 credits.
 
-Checks run on every push: ruff, mypy, pytest (including the
+Checks run on every PR commit and every push to master: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
 and prove each blocking check fails the build), and a step that
 reruns every exporter and fails if the committed data differs.
