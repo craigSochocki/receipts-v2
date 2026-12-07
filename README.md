@@ -158,7 +158,10 @@ step is done and Craig cuts over: today its home page with the
 two front doors (the verdict waits for votes) and the funding
 story's first three steps at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
-and shaded by party. Ledger rows show FEC image numbers as text
+and shaded by party. /receipts/app/member?id= shows one member's
+money this cycle, their bloc money with each rule, and the
+evidence ledger: each filing opens to its gifts, one row each with
+FEC's own ID for it. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and

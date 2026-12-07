@@ -1,0 +1,92 @@
+import { describe, expect, test } from 'vitest';
+import { renderAppLedger, renderAppMember } from './app-member';
+import type { LedgerPage, MemberScreen } from './screens.generated';
+
+// Placeholder people and figures, not real filings.
+const member: MemberScreen = {
+  schema: 'member/1', candidate_id: 'H6XX01001', display_name: 'Alex <Placeholder>', party: 'DEM', state: 'XX',
+  district: '01', is_incumbent: true, filed_thru: '2026-03-21', summary_as_of: '2026-03-31', summary_status: 'behind',
+  figures: [
+    { key: 'individual_itemized_cents', label: 'Individual gifts', value: 280050 },
+    { key: 'committee_contributions_cents', label: 'Committee gifts', value: 600000 },
+    { key: 'bloc:aipac', label: 'Gifts matched to aipac', value: 500000 },
+  ],
+  blocs: [{ bloc: 'aipac', rule: 'listed as AIPAC in named_committees', amount_cents: 500000, contribution_count: 1 }],
+  ledger_pages: [{ path: 'ledger/H6XX01001/C90000001-1000001-1.json', committee_id: 'C90000001', file_number: '1000001', page: 1, rows: 2 }],
+};
+
+const empty: MemberScreen = {
+  ...member, summary_status: 'matches', filed_thru: null, summary_as_of: null, blocs: [], ledger_pages: [],
+  figures: member.figures.slice(0, 2).map((figure) => ({ ...figure, value: null })),
+};
+
+const page: LedgerPage = {
+  schema: 'ledger/1', candidate_id: 'H6XX01001', committee_id: 'C90000001', file_number: '1000001', page: 1,
+  filed_thru: '2026-03-21',
+  rows: [
+    {
+      source_id: '4032620261234567890', source_file: 'indiv', image_number: '202603219000000001', file_number: '1000001',
+      contributor_name: 'PLACEHOLDER, JAMIE', city: 'DETROIT', employer: 'SELF', contribution_date: '2026-03-21',
+      amount_cents: 2500_00, is_memo: false, donor_committee_id: null, blocs: [],
+    },
+    {
+      source_id: '4032620261234567891', source_file: 'pas2', image_number: null, file_number: '1000001',
+      contributor_name: null, city: null, employer: null, contribution_date: null,
+      amount_cents: 5000_00, is_memo: true, donor_committee_id: 'C00797670', blocs: ['aipac'],
+    },
+  ],
+};
+
+describe('renderAppMember', () => {
+  const html = renderAppMember(member);
+
+  test('names the seat with the party in words and escapes the name', () => {
+    expect(html).toContain('Democrat · XX district 1 · incumbent');
+    expect(html).toContain('Alex &#60;Placeholder&#62;');
+  });
+
+  test('lists both money figures with a total, and each bloc with its rule', () => {
+    expect(html).toContain('$2,800.50');
+    expect(html).toContain('$8,800.50');
+    expect(html).toContain('AIPAC · 1 gift');
+    expect(html).toContain('Rule: listed as AIPAC in named_committees');
+  });
+
+  test("marks a member behind FEC's summary", () => {
+    expect(html).toContain("Behind FEC&#39;s own summary");
+  });
+
+  test('opens each filing from a button, with votes and promises waiting', () => {
+    expect(html).toContain('data-path="ledger/H6XX01001/C90000001-1000001-1.json"');
+    expect(html).toContain('aria-disabled="true"');
+  });
+
+  test('a member with nothing filed gets the grey stamp and dashes, never $0', () => {
+    const blank = renderAppMember(empty);
+    expect(blank).toContain('No receipts yet');
+    expect(blank).not.toContain('$0');
+    expect(blank).toContain('No filed gifts yet.');
+  });
+
+  test('shows what changed since a shared snapshot', () => {
+    const changed = renderAppMember(member, {
+      pinned: '2026-12-01', changes: [{ key: 'individual_itemized_cents', label: 'Individual gifts', was: 100, now: 280050 }],
+    });
+    expect(changed).toContain('Changed since 2026-12-01');
+  });
+});
+
+describe('renderAppLedger', () => {
+  const html = renderAppLedger(page);
+
+  test("every gift carries FEC's own row ID and its image number", () => {
+    expect(html).toContain('FEC row 4032620261234567890 · image 202603219000000001');
+    expect(html).toContain('FEC row 4032620261234567891 · image not filed');
+  });
+
+  test('a committee gift names the committee, flags its bloc and marks a memo as not counted', () => {
+    expect(html).toContain('C00797670');
+    expect(html).toContain('memo, not counted · AIPAC');
+    expect(html).toContain('lr paid memo');
+  });
+});

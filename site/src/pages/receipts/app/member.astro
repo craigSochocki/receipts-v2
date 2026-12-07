@@ -1,0 +1,85 @@
+---
+// A member's page in the new app: their money this cycle and the evidence ledger, every filed gift with
+// FEC's ID for it (SPEC.md, evidence screen). Votes and promises wait for their steps.
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Member · The Receipts (preview)"
+  description="One member's money this cycle, traced to every filed gift."
+  path="/receipts/app/member"
+>
+  <div id="member" aria-live="polite"><p class="mut">Loading…</p></div>
+  <button type="button" class="share" id="share" hidden>Copy a link to these figures</button>
+  <p id="share-note" class="xs mut" hidden></p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+  import { renderAppLedger, renderAppMember } from '../../../lib/app-member';
+  import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../../lib/data';
+  import { escapeHtml } from '../../../lib/member-receipt';
+  import type { LedgerPage, MemberScreen } from '../../../lib/screens.generated';
+
+  const target = document.getElementById('member') as HTMLElement;
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+
+  function fail(message: string): void {
+    target.innerHTML = `<p class="mut">${escapeHtml(message)}</p>`;
+  }
+
+  async function show(): Promise<void> {
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get('id') ?? '';
+    if (!/^[HS]\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House or Senate candidate ID in the link.');
+    const path = `members/${id}.json`;
+    const latest = await latestSnapshot();
+    const pinned = pinnedSnapshot(url);
+    const snapshot = pinned ?? latest;
+    const { screen } = await loadScreen<MemberScreen>(path, snapshot);
+    let changes = undefined;
+    if (pinned !== null && pinned !== latest) {
+      const now = await loadScreen<MemberScreen>(path, latest).catch(() => null);
+      changes = figuresChangedSince(screen.figures, now?.screen.figures ?? []);
+    }
+    document.title = `${screen.display_name ?? 'Member'} · The Receipts (preview)`;
+    target.innerHTML = renderAppMember(screen, { changes, pinned });
+    for (const button of target.querySelectorAll<HTMLButtonElement>('.ledger-open')) {
+      button.addEventListener('click', () => toggleLedger(button, snapshot));
+    }
+    const share = document.getElementById('share') as HTMLButtonElement;
+    share.hidden = false;
+    share.addEventListener('click', () => copyShareLink(id, snapshot));
+  }
+
+  // A filing opens in place; tapping it again folds it. A failed load can be tried again.
+  async function toggleLedger(button: HTMLButtonElement, snapshot: string): Promise<void> {
+    const slot = button.nextElementSibling as HTMLElement;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    slot.hidden = !open;
+    if (!open || slot.dataset.loaded === 'true') return;
+    slot.innerHTML = '<p class="xs mut">Loading the filing…</p>';
+    try {
+      const { screen } = await loadScreen<LedgerPage>(button.dataset.path ?? '', snapshot);
+      slot.innerHTML = renderAppLedger(screen);
+      slot.dataset.loaded = 'true';
+    } catch {
+      slot.innerHTML = '<p class="xs mut">This filing did not load. Tap it twice to try again.</p>';
+    }
+  }
+
+  async function copyShareLink(id: string, snapshot: string): Promise<void> {
+    const link = new URL(shareUrl(`/receipts/app/member?id=${id}`, snapshot), window.location.origin).toString();
+    const note = document.getElementById('share-note') as HTMLElement;
+    note.hidden = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      note.textContent = 'Link copied. It opens these exact figures.';
+    } catch {
+      note.textContent = link;
+    }
+  }
+
+  show().catch(() => fail('These receipts did not load. Try again later.'));
+</script>

@@ -54,3 +54,27 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .seat-rep { fill: var(--red); }
 .seat-other { fill: var(--ind); }
 .seat-empty { fill: none; stroke: var(--strong); stroke-width: 0.6; }
+.sm { font-size: 14px; }
+.xs { font-size: 12px; }
+.mut { color: var(--mut); }
+.tabs { display: flex; border-bottom: 1.5px solid var(--ink); margin: 16px 0 10px; }
+.tabs button { flex: 1; min-height: 44px; border: 0; background: none; color: var(--mut); font: 600 13px/1 var(--mono); letter-spacing: 0.8px; text-transform: uppercase; border-bottom: 3px solid transparent; margin-bottom: -1.5px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabs button[aria-disabled="true"] { opacity: 0.5; }
+.ledger { border-top: 1.5px solid var(--ink); margin: 8px 0 14px; }
+.lr { display: block; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: start; padding: 10px 0 8px; margin: 0; border-radius: 0; }
+.lr .ln { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.lr .ln > :last-child:not(:first-child) { font-family: var(--mono); white-space: nowrap; text-align: end; }
+.lr.paid { border-left: 3px solid var(--red); padding-left: 9px; }
+.lr.tot { border-bottom: 1.5px solid var(--ink); font-weight: 700; }
+.lr.memo { color: var(--mut); }
+button.lr { cursor: pointer; }
+.ledger-slot { padding-left: 12px; }
+.fid { color: var(--mut); font: 11px/1.4 var(--mono); letter-spacing: 0.2px; }
+.fid a { color: inherit; }
+.box { border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin: 8px 0; background: var(--paper); }
+.box.dashed { border-style: dashed; }
+.stamp { display: inline-block; font: 900 15px/1 var(--mono); letter-spacing: 2px; text-transform: uppercase; padding: 6px 10px; border: 3px solid currentColor; border-radius: 3px; transform: rotate(-6deg); }
+.stamp.grey { color: var(--mut); transform: rotate(-3deg); }
+.flag { border: 1px solid var(--red); color: var(--red); font: 12px/1.4 var(--mono); text-transform: uppercase; padding: 4px 8px; }
+.share { min-height: 44px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: 600 14px var(--sans); padding: 0 16px; }
