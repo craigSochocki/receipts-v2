@@ -29,3 +29,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: preview_screen
+    description: "The hidden preview of the incoming Congress step, shaped like model.screens.PreviewScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

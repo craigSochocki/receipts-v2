@@ -101,3 +101,46 @@ export interface StoryScreen {
   committee_cents: number | null;
   blocs: BlocLine[];
 }
+
+export interface RaceCount {
+  chamber: string;
+  races: number;
+  decided: number;
+  still_open: number;
+}
+
+export interface RaceLine {
+  race_id: string;
+  chamber: string;
+  title: string;
+  status: string;
+  reason: string | null;
+  winner: string | null;
+  party: string | null;
+}
+
+export interface RosterLine {
+  chamber: string;
+  party: string;
+  members: number;
+}
+
+export interface SenatorMoney {
+  candidate_id: string;
+  display_name: string | null;
+  state: string;
+  party: string | null;
+  raised_cents: number | null;
+  pac_cents: number;
+  corporate_pac_cents: number;
+}
+
+export interface PreviewScreen {
+  schema: "preview/1";
+  filed_thru: string | null;
+  race_counts: RaceCount[];
+  races: RaceLine[];
+  roster: RosterLine[];
+  roster_as_of: string;
+  senators: SenatorMoney[];
+}

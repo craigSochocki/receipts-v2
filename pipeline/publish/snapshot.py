@@ -18,6 +18,7 @@ SNAPSHOT_ID = re.compile(r"\d{4}-\d{2}-\d{2}(\.\d+)?")
 
 MEMBER = re.compile(r"members/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json")
 LEDGER = re.compile(r"ledger/([HS]\d([A-Z]{2})(\d{2})\w{3})/(C\d{8})-\d+-\d+\.json")
+SINGLE_FILES = {"story.json": "story", "preview.json": "preview"}
 DONOR = re.compile(r"donors/(C\d{5}(\d)(\d{2}))\.json")
 
 
@@ -30,8 +31,8 @@ class SnapshotPlan:
 
 def shard_keys(path: str) -> list[str]:
     """Shard keys for a path, broadest first."""
-    if path == "story.json":
-        return ["story"]
+    if path in SINGLE_FILES:
+        return [SINGLE_FILES[path]]
     if match := MEMBER.fullmatch(path):
         candidate, state, district = match.groups()
         return [

@@ -194,3 +194,7 @@ def test_invalid_body_is_refused_with_its_path(tmp_path):
 def test_a_missing_screen_table_is_refused(tmp_path):
     with pytest.raises(FileNotFoundError, match="member_screens"):
         read_screens(tmp_path)
+
+
+def test_the_preview_file_has_a_shard_of_its_own():
+    assert shard_keys("preview.json") == ["preview"]

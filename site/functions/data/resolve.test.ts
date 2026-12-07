@@ -72,6 +72,7 @@ describe('resolve', () => {
     expect(shardKeys('ledger/S4VT00033/C00411330-1234567-1.json')?.[0]).toBe('ledger-VT');
     expect(shardKeys('donors/C00123456.json')?.[0]).toBe('donors-56');
     expect(shardKeys('story.json')).toEqual(['story']);
+    expect(shardKeys('preview.json')).toEqual(['preview']);
     expect(shardKeys('blobs/abc.json')).toBeNull();
   });
 });
