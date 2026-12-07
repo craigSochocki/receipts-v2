@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  cleanShade, countLine, keyLine, matches, memberRows, noFilters, renderChips, renderColorBy,
+  blocCents, cleanShade, countLine, keyLine, matches, memberRows, noFilters, renderChips, renderColorBy, shadeFor,
 } from './explore';
 import type { ExploreSeat, SeatLine } from './screens.generated';
 import type { Dot } from './story';
@@ -52,6 +52,26 @@ describe('the Color by switch', () => {
     expect(marks.map(cleanShade)).toEqual(['mark-not', 'mark-not', 'mark-career', 'seat-empty', 'mark-clean']);
     expect(keyLine(marks, 'clean')).toBe(
       '1 ringed: Career Clean, 1 solid: Clean this term, 2 grey: not clean, 1 outline: no money filed.',
+    );
+  });
+
+  test('Not Clean shades not-clean seats in thirds by corporate PAC and AIPAC money, and fades the rest', () => {
+    const cents = (amount: number, blocs: string[]): Dot => {
+      const seat = dot('H', 'Democrat', blocs, 'not_clean');
+      return { ...seat, money: { ...(seat.money as ExploreSeat), blocs: blocs.map((bloc) => ({
+        bloc, rule: 'placeholder', amount_cents: amount, contribution_count: 1,
+      })) } };
+    };
+    const seats = [
+      cents(0, []), cents(500_000, ['aipac']), cents(10_000_000, ['corporate_pac', 'aipac']),
+      cents(900_000, ['actblue']), dots[2], dots[3],
+    ];
+    expect(seats.map(blocCents)).toEqual([0, 500_000, 20_000_000, 0, 0, 0]);
+    expect(seats.map(shadeFor('not_clean', seats))).toEqual(['nc-1', 'nc-2', 'nc-3', 'nc-1', 'nc-clean', 'seat-empty']);
+    expect(keyLine(seats, 'not_clean')).toBe(
+      'Darker means more corporate PAC and AIPAC money this cycle: 1 dark (over $5K), 1 middle (over $0), ' +
+      '2 light ($0), 1 faint: Clean, 1 outline: no money filed. ' +
+      'A light seat may have lost Clean another way, such as outside spending or an earlier cycle.',
     );
   });
 

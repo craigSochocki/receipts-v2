@@ -126,6 +126,9 @@ test('the explore screen lights up the seats that match its chips', async ({ pag
   await expect(page.getByRole('button', { name: 'Clean', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(dots.nth(0)).toHaveClass('seat-empty');
   await expect(page.locator('#explore-key')).toContainText('4 outline: no money filed');
+  await page.getByRole('button', { name: 'Not Clean', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Not Clean', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#explore-key')).toContainText('Darker means more corporate PAC and AIPAC money');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
