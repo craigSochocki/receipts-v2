@@ -86,20 +86,46 @@ export interface DonorScreen {
 
 export interface PartyLine {
   party: string | null;
-  seats: number;
   amount_cents: number | null;
 }
 
+export interface SeatLine {
+  seat: string;
+  party: string | null;
+  caucus: string | null;
+  name: string | null;
+  candidate_id: string | null;
+  basis: string;
+  money_matched: boolean;
+  current_mark: string | null;
+  current_years: string | null;
+  career_mark: string | null;
+}
+
+export interface CongressLine {
+  congress: number;
+  chamber: string;
+  seats: SeatLine[];
+  figures: Figure[];
+}
+
+export interface Credit {
+  text: string;
+  url: string | null;
+}
+
 export interface StoryScreen {
-  schema: "story/1";
+  schema: "story/2";
   filed_thru: string | null;
   summary_as_of: string | null;
-  seats_basis: "incumbents_running";
+  results_as_of: string | null;
   figures: Figure[];
   parties: PartyLine[];
   individual_cents: number | null;
   committee_cents: number | null;
   blocs: BlocLine[];
+  congresses: CongressLine[];
+  credits: Credit[];
 }
 
 export interface RaceCount {

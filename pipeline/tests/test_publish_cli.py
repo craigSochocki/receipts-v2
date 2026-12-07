@@ -158,7 +158,7 @@ def test_screens_publish_a_snapshot_a_reader_can_follow(capsys, tmp_path, built)
         store.get(f"blobs/{root['shards'][find_shard('story.json', root['shards'])]}.json") or b""
     )
     story = store.get(f"blobs/{shard['story.json']}.json") or b""
-    assert digest(story) == shard["story.json"] and json.loads(story)["schema"] == "story/1"
+    assert digest(story) == shard["story.json"] and json.loads(story)["schema"] == "story/2"
 
 
 @pytest.mark.dbt
