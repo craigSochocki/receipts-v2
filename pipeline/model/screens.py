@@ -40,7 +40,7 @@ class LedgerPageRef:
 
 @dataclass(frozen=True)
 class MemberScreen:
-    """A House candidate's money record.
+    """A House or Senate candidate's money record.
 
     filed_thru is the latest gift counted; summary_as_of is the end of FEC's summary coverage.
     The footer shows both (Craig, Dec 6). summary_status is the never-blocking mark.
@@ -114,7 +114,7 @@ class DonorRecipient:
 
 @dataclass(frozen=True)
 class DonorScreen:
-    """A committee that gave to House candidates, and who got its money."""
+    """A committee that gave to House or Senate candidates, and who got its money."""
 
     schema: Literal["donor/1"]
     committee_id: str

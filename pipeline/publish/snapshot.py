@@ -16,8 +16,8 @@ from publish.canonical import ScreenFile, canonical, digest
 SHARD_LIMIT = 100_000
 SNAPSHOT_ID = re.compile(r"\d{4}-\d{2}-\d{2}(\.\d+)?")
 
-MEMBER = re.compile(r"members/(H\d([A-Z]{2})(\d{2})\w{3})\.json")
-LEDGER = re.compile(r"ledger/(H\d([A-Z]{2})(\d{2})\w{3})/(C\d{8})-\d+-\d+\.json")
+MEMBER = re.compile(r"members/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json")
+LEDGER = re.compile(r"ledger/([HS]\d([A-Z]{2})(\d{2})\w{3})/(C\d{8})-\d+-\d+\.json")
 DONOR = re.compile(r"donors/(C\d{5}(\d)(\d{2}))\.json")
 
 

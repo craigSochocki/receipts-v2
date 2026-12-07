@@ -1,6 +1,7 @@
 -- The funding story's money steps: story.json, shaped like model.screens.StoryScreen.
 -- Seats count incumbents running again, by party, until seats per Congress replace them
 -- in the step after this one (Craig, Dec 6). A sum stays null when nothing is filed.
+-- story/1 is the House's story; story/2 carries both chambers.
 with members as (
     select
         candidates.party,
@@ -11,6 +12,7 @@ with members as (
         totals.as_of
     from {{ ref('candidates') }} as candidates
     inner join {{ ref('candidate_totals') }} as totals using (candidate_id)
+    where candidates.office = 'H'
 ),
 
 parties as (
@@ -27,6 +29,7 @@ parties as (
 blocs as (
     select bloc, rule, cast(sum(amount_cents) as bigint) as amount_cents, cast(sum(contribution_count) as bigint) as contribution_count
     from {{ ref('candidate_bloc_money') }}
+    where office = 'H'
     group by bloc, rule
 ),
 

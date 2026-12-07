@@ -1,4 +1,4 @@
--- One file per House candidate: members/<candidate_id>.json, shaped like model.screens.MemberScreen.
+-- One file per House or Senate candidate: members/<candidate_id>.json, shaped like model.screens.MemberScreen.
 with bloc_lines as (
     select
         candidate_id,

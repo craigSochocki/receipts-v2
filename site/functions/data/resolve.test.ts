@@ -68,6 +68,8 @@ describe('resolve', () => {
   test('shard keys match the pipeline', () => {
     expect(shardKeys('members/H6TX07123.json')?.[0]).toBe('members-TX');
     expect(shardKeys('ledger/H6TX07123/C00123456-1234567-1.json')?.[0]).toBe('ledger-TX');
+    expect(shardKeys('members/S4VT00033.json')).toEqual(['members-VT', 'members-VT-00', 'members-VT-00-S4VT00033']);
+    expect(shardKeys('ledger/S4VT00033/C00411330-1234567-1.json')?.[0]).toBe('ledger-VT');
     expect(shardKeys('donors/C00123456.json')?.[0]).toBe('donors-56');
     expect(shardKeys('story.json')).toEqual(['story']);
     expect(shardKeys('blobs/abc.json')).toBeNull();

@@ -42,6 +42,8 @@ def test_committee_money_per_candidate(built):
         ("H6XX02002", None),
         ("H6XX03003", 200000),
         ("H6XX04004", 150000),
+        ("S4MI00002", None),
+        ("S6XX00001", None),
     }
 
 

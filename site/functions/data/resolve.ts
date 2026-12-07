@@ -4,8 +4,8 @@
 export const SNAPSHOT_ID = /^\d{4}-\d{2}-\d{2}(\.\d+)?$/;
 const HASH = /^[0-9a-f]{64}$/;
 
-const MEMBER = /^members\/(H\d([A-Z]{2})(\d{2})\w{3})\.json$/;
-const LEDGER = /^ledger\/(H\d([A-Z]{2})(\d{2})\w{3})\/(C\d{8})-\d+-\d+\.json$/;
+const MEMBER = /^members\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
+const LEDGER = /^ledger\/([HS]\d([A-Z]{2})(\d{2})\w{3})\/(C\d{8})-\d+-\d+\.json$/;
 const DONOR = /^donors\/C\d{5}(\d)(\d{2})\.json$/;
 
 export interface TextStore {

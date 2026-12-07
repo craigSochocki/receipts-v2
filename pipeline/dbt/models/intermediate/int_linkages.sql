@@ -1,4 +1,4 @@
--- Every principal (P) or authorized (A) linkage of a candidate this cycle, with the one candidate ID
+-- Every principal (P) or authorized (A) linkage of a House or Senate candidate this cycle, with the one candidate ID
 -- that owns the committee. FEC can link a committee to several candidate IDs, usually one person who filed
 -- again for a new district or state. FEC's committee master (cm) names one candidate per committee, so that
 -- ID owns the money; when cm names none of the linked IDs, the lowest linked ID does.
@@ -10,9 +10,13 @@ with linkages as (
         linkages.designation
     from {{ ref('stg_fec__linkages') }} as linkages
     inner join {{ ref('stg_fec__candidates') }} as candidates using (candidate_id)
-    where candidates.office = 'H'
-        and linkages.candidate_election_year = {{ var('cycle') }}
-        and linkages.designation in ('P', 'A')
+    where linkages.designation in ('P', 'A')
+        and (
+            (candidates.office = 'H' and linkages.candidate_election_year = {{ var('cycle') }})
+            -- A senator not up this cycle (Sanders, election year 2030) still raises money now; FEC links
+            -- their committee under the cycle's FEC election year, not the candidate's election year.
+            or (candidates.office = 'S' and linkages.fec_election_year = {{ var('cycle') }})
+        )
 ),
 
 owners as (

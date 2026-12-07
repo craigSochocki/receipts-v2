@@ -4,9 +4,11 @@ from dbt_runner import build, copy_fixtures, query
 pytestmark = pytest.mark.dbt
 
 
-def test_house_committees_are_principal_and_authorized_only(built):
+def test_committees_are_principal_and_authorized_only(built):
     rows = set(query(built, "select candidate_id, committee_id, designation, has_other_candidate_ids from committees"))
     assert rows == {
+        ("S6XX00001", "C90000005", "P", False),
+        ("S4MI00002", "C90000007", "P", False),
         ("H6XX01001", "C90000001", "P", False),
         ("H6XX01001", "C90000002", "A", False),
         ("H6XX02002", "C90000003", "P", False),
@@ -24,9 +26,9 @@ def test_a_committee_under_several_candidate_ids_counts_once_under_fecs_owner(bu
     assert rows == [("H6XX04004", "committee", 150000), ("H6XX04004", "individual", 40000)]
 
 
-def test_joint_and_senate_committees_are_out(built):
+def test_joint_committees_are_out(built):
     committees = {r[0] for r in query(built, "select distinct committee_id from contributions")}
-    assert "C90000009" not in committees and "C90000005" not in committees
+    assert "C90000009" not in committees
 
 
 def test_two_committees_one_candidate(built):
@@ -56,7 +58,7 @@ def test_committee_rows_name_the_giving_committee(built):
 
 def test_every_row_keeps_its_source(built):
     rows = query(built, "select source_file, count(*) from contributions group by 1 order by 1")
-    assert rows == [("indiv", 5), ("pas2", 4)]
+    assert rows == [("indiv", 7), ("pas2", 4)]
 
 
 def test_published_tables_are_written_as_parquet(built):
@@ -81,8 +83,8 @@ def test_house_candidates_show_names_as_the_site_does(built):
         " from candidates order by 1",
     )
     assert rows[0] == ("H6XX01001", "PLACEHOLDER, ALEX", "Alex Placeholder", "DEM", "MI", "01", True)
-    assert [r[6] for r in rows[1:]] == [False, False, False]
-    assert [r[0] for r in rows] == ["H6XX01001", "H6XX02002", "H6XX03003", "H6XX04004"]
+    assert [r[6] for r in rows[1:]] == [False, False, False, True, False]
+    assert [r[0] for r in rows] == ["H6XX01001", "H6XX02002", "H6XX03003", "H6XX04004", "S4MI00002", "S6XX00001"]
 
 
 def test_contributions_keep_their_filing_number(built):

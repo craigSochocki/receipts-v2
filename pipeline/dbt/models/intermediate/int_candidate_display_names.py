@@ -1,4 +1,4 @@
-"""The name as the site shows it, for each House candidate in FEC's candidate file.
+"""The name as the site shows it, for each House and Senate candidate in FEC's candidate file.
 
 display_name comes from fec.candidate, so the casing rules and Craig's override list
 live in one place. dbt enforces contracts on SQL models only, so candidates
@@ -28,7 +28,7 @@ def model(dbt, session):
     dbt.config(materialized="table")
     candidates = (
         dbt.ref("stg_fec__candidates")
-        .filter("office = 'H'")
+        .filter("office in ('H', 'S')")
         .project("candidate_id, name, party, office_state, office, district, election_year")
     )
     names = [(row[0], display_name(*row)) for row in candidates.fetchall()]

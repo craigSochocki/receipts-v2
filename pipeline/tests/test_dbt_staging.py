@@ -23,7 +23,7 @@ def test_a_quote_in_a_name_is_data(built):
 
 
 def test_staging_keeps_every_row(built):
-    assert query(built, "select count(*) from stg_fec__individual_contributions") == [(7,)]
+    assert query(built, "select count(*) from stg_fec__individual_contributions") == [(8,)]
 
 
 def test_memo_rows_are_flagged(built):

@@ -89,8 +89,8 @@ test('an older pinned snapshot names the figure that moved', async ({ page }) =>
   await expect(page.locator('.receipt-changes')).not.toContainText('Committee gifts');
 });
 
-test('a link without a House candidate ID says so', async ({ page }) => {
+test('a link without a House or Senate candidate ID says so', async ({ page }) => {
   await serveSnapshot(page);
   await page.goto('/receipts/member.html');
-  await expect(page.locator('.receipt')).toContainText('No House candidate ID');
+  await expect(page.locator('.receipt')).toContainText('No House or Senate candidate ID');
 });

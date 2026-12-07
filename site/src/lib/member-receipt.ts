@@ -43,10 +43,16 @@ function districtName(district: string | null): string {
   return district === '00' ? 'at large' : `district ${Number(district)}`;
 }
 
+// An FEC candidate ID starts with the office it was filed for: H House, S Senate.
+function isSenator(screen: MemberScreen): boolean {
+  return screen.candidate_id.startsWith('S');
+}
+
 function seat(screen: MemberScreen): string {
   const party = screen.party ?? 'Party not filed';
   const incumbent = screen.is_incumbent ? ' · incumbent' : '';
-  return `${party} · ${screen.state} ${districtName(screen.district)}${incumbent}`;
+  const where = isSenator(screen) ? 'Senate' : districtName(screen.district);
+  return `${party} · ${screen.state} ${where}${incumbent}`;
 }
 
 function row(label: string, value: string): string {
