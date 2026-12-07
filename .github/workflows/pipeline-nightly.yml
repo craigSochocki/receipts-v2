@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Publish to a folder and attach it to the run instead of writing to R2"
+        type: boolean
+        default: false
 
 concurrency: pipeline
 
@@ -12,7 +17,25 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RECEIPTS_RAW_DIR: pipeline/.raw
+      # A scheduled run has no inputs, so it always publishes to R2.
+      PUBLISH_STORE: ${{ inputs.dry_run && 'local:pipeline/.build/bucket' || 'r2' }}
     steps:
+      - name: Check the R2 settings
+        if: ${{ !inputs.dry_run }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          missing=0
+          for name in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty. Set it under Settings, Secrets and variables, Actions (secret CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY; variable R2_BUCKET)."
+              missing=1
+            fi
+          done
+          exit $missing
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -21,21 +44,46 @@ jobs:
         run: pip install -e '.[pipeline]'
       - name: Fetch
         run: python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv
+      # Runs before the checks, so a night whose checks fail still keeps its input for a week.
+      - name: Store raw downloads
+        id: raw
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
+          echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       - name: Build and check
         run: |
           mkdir -p pipeline/.build/published
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           dbt build --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+      # A failed check fails "Build and check", so nothing below publishes on a failed build.
+      - name: Archive published tables
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: python3 -m publish archive --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" > pipeline/.build/archive.json
+      - name: Publish screen files
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: python3 -m publish screens --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" --archive pipeline/.build/archive.json
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.build || true
-      # A failed check fails "Build and check", so this step never runs on a failed build.
-      # Stand-in for publishing until build step 3 sends this to R2 and loads D1.
-      - name: Publish
+      - name: Attach the dry-run bucket
+        if: ${{ always() && inputs.dry_run }}
         uses: actions/upload-artifact@v4
         with:
-          name: published-${{ github.run_id }}
-          path: |
-            pipeline/.build/published/
-            pipeline/.raw/manifest.json
+          name: bucket-${{ github.run_id }}
+          path: pipeline/.build/bucket/
           retention-days: 7

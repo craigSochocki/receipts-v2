@@ -13,8 +13,9 @@ VISION.md sets. The Python code now lives in `pipeline/` beside
 `site/`. The House money skeleton runs nightly beside the
 exporters: raw fetch with checksums, dbt staging, the bloc rules
 in `rules/`, Parquet tables, and the three checks below. It
-publishes nothing yet. `worker/` arrives with its first real
-file.
+publishes to R2: raw downloads, a Parquet archive, and a dated,
+deduplicated snapshot of screen files per night. Nothing serves
+them yet. `worker/` arrives with its first real file.
 
 ## Priorities
 

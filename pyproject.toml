@@ -15,6 +15,7 @@ dev = [
     "ruff==0.17.6",
 ]
 pipeline = [
+    "boto3==1.44.19",
     "dbt-core==1.12.8",
     "dbt-duckdb==1.11.1",
     "duckdb==2.0.1",
@@ -29,12 +30,17 @@ packages = ["fec", "results", "exporters", "model", "publish"]
 files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish"
 mypy_path = "pipeline"
 
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 pythonpath = ["pipeline"]
 testpaths = ["pipeline/tests"]
 markers = [
     "local_pin: reads an FEC pin held only on the build machine; CI leaves these out",
     "dbt: runs dbt build on the fixture FEC files",
+    "r2: writes to a real R2 bucket; runs only when the R2_* variables are set",
 ]
 
 [tool.ruff]

@@ -61,7 +61,7 @@ pip install -e '.[dev,pipeline]'.
 Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
 in Actions) builds House money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
-checksum manifest, and dbt on DuckDB (pipeline/dbt/) stages
+checksum manifest, keeping each zip as FEC served it, and dbt on DuckDB (pipeline/dbt/) stages
 them and writes Parquet tables: House candidates with the
 names the site shows, House committees, House contributions
 with their FEC source IDs, filing numbers and contributor
@@ -75,16 +75,28 @@ dbt builds those files too (pipeline/dbt/models/screens/): a
 member file per House candidate, evidence ledger pages of up
 to 1,000 rows per filing, a file per donor committee, and the
 funding story's money steps; every file passes the publish
-check in the dbt tests. The bloc rules and
+check in the dbt tests. The publish package (pipeline/publish/)
+reads those files, checks each one again, writes it in canonical
+JSON named by its SHA-256, and plans a dated snapshot: the files
+and index shards the last snapshot lacked, and a root that names
+them. It writes a snapshot create-once (files and shards first,
+then the root, then latest.json), to the R2 bucket or to a local
+folder for dry runs. python3 -m publish raw stores each FEC
+download once by checksum plus the night's manifest, archive
+stores the published Parquet under the snapshot's ID, and screens
+publishes the screen files. The bloc rules and
 their seed lists live in rules/, and the Python reads the same
 seeds. Three checks fail the build and stop the publish: each
 House committee's itemized individual money, summed from the
 filed rows, must equal FEC's committee summary; every source
 ID must be unique and not null; and no donor may sit in two
 blocs unless rules/seeds/bloc_overlaps_allowed.csv lists the
-pair. Nothing publishes yet: a green run keeps the Parquet
-files as a workflow artifact for seven days, until build step
-3 sends them to R2 and D1.
+pair. Each night the raw downloads go to the R2 bucket
+receipts-data first, even if a check later fails; a green run
+then archives the Parquet and publishes a dated screen-file
+snapshot there. Running the workflow by hand with dry_run
+writes the same layout to a folder attached to the run instead.
+Nothing reads the bucket yet, and D1 waits for build step 4.
 
 Checks run on every push: ruff, mypy, pytest (including the
 dbt tests, which build the pipeline on a tiny fixture world
