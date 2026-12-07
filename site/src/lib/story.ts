@@ -28,6 +28,12 @@ export interface Step {
   shade: (dot: Dot) => string;
   size?: (dot: Dot) => number; // a scale on the dot's base radius; 1 when left out
   figure?: string[]; // the big figures above the picture, one per line
+  labels?: Label[]; // names written into the picture
+  placeholder?: boolean; // a step whose data isn't published yet: labeled, and the picture dimmed
+}
+
+export interface Label extends Point {
+  text: string;
 }
 
 // explore.json only joins when it describes the same Congress as the story.
@@ -208,6 +214,138 @@ function moneySteps(dots: Dot[]): Step[] {
   ];
 }
 
+
+// Steps 7 to 11: the blocs. Two are published so far: gifts from AIPAC's PAC, and from PACs a corporation sponsors.
+// The groups by shared top funders (step 7) and the votes (step 9) wait for their data and show as placeholders.
+
+export type Group = 'aipac' | 'corporate' | 'other' | 'none';
+export const GROUPS: Group[] = ['aipac', 'corporate', 'other', 'none'];
+const GROUP_LABELS: Record<Group, string> = {
+  aipac: 'AIPAC', corporate: 'Corporate PACs', other: 'Other money', none: 'Nothing filed',
+};
+
+// A seat that took any AIPAC PAC money joins that group, even when corporate PACs gave too.
+export function groupOf(dot: Dot): Group {
+  if (raised(dot) === null) return 'none';
+  const blocs = (dot.money as ExploreSeat).blocs.map((line) => line.bloc);
+  if (blocs.includes('aipac')) return 'aipac';
+  if (blocs.includes('corporate_pac')) return 'corporate';
+  return 'other';
+}
+
+export function groupShade(dot: Dot): string {
+  return `bloc-${groupOf(dot)}`;
+}
+
+const CLUSTER_TOP = 8;
+const CLUSTER_HEIGHT = 158;
+const CLUSTER_MIN_WIDTH = 46;
+const CLUSTER_SPACE = 6;
+const GOLDEN_ANGLE = 2.39996;
+
+// Each group packed in its own round cluster, left to right in GROUPS order, sized to fit the picture.
+export function clusters(dots: Dot[]): { points: Point[]; labels: Label[]; gap: number } {
+  const groups = GROUPS.map((group) => ({ group, members: dots.flatMap((dot, i) => (groupOf(dot) === group ? [i] : [])) }))
+    .filter((item) => item.members.length > 0);
+  const roots = groups.map((item) => Math.sqrt(item.members.length));
+  const widthFor = (gap: number): number[] => roots.map((root) => Math.max(CLUSTER_MIN_WIDTH, 2 * gap * root + 4));
+  let gap = Math.min(4, CLUSTER_HEIGHT / (2 * Math.max(...roots)));
+  while (gap > 0.5 && widthFor(gap).reduce((a, b) => a + b, 0) + CLUSTER_SPACE * (groups.length - 1) > VIEW_WIDTH - 4) {
+    gap -= 0.1;
+  }
+  const widths = widthFor(gap);
+  const used = widths.reduce((a, b) => a + b, 0) + CLUSTER_SPACE * (groups.length - 1);
+  let left = (VIEW_WIDTH - used) / 2;
+  const centerY = CLUSTER_TOP + CLUSTER_HEIGHT / 2;
+  const points: Point[] = new Array(dots.length);
+  const labels: Label[] = [];
+  groups.forEach((item, k) => {
+    const centerX = left + widths[k] / 2;
+    item.members.forEach((index, j) => {
+      const r = gap * Math.sqrt(j + 0.5);
+      points[index] = { x: round(centerX + r * Math.cos(j * GOLDEN_ANGLE)), y: round(centerY + r * Math.sin(j * GOLDEN_ANGLE)) };
+    });
+    labels.push({ x: round(centerX), y: round(centerY + gap * roots[k] + 12), text: GROUP_LABELS[item.group] });
+    left += widths[k] + CLUSTER_SPACE;
+  });
+  return { points, labels, gap };
+}
+
+// The seated chambers again, each in group order instead of party order, so each group fills a wedge.
+const wedges = (dots: Dot[]): Point[] => {
+  const seats = seated(dots);
+  const rank = (chamber: 'H' | 'S'): number[] =>
+    dots.flatMap((dot, i) => (dot.chamber === chamber ? [i] : []))
+      .sort((a, b) => GROUPS.indexOf(groupOf(dots[a])) - GROUPS.indexOf(groupOf(dots[b])) || a - b);
+  const points: Point[] = new Array(dots.length);
+  [...rank('H'), ...rank('S')].forEach((index, position) => {
+    points[index] = seats[position];
+  });
+  return points;
+};
+
+function seats(count: number): string {
+  return `${number(count)} ${count === 1 ? 'seat' : 'seats'}`;
+}
+
+function blocCents(dots: Dot[], bloc: string): number {
+  return sum(dots.flatMap((dot) => (dot.money?.blocs ?? []).filter((line) => line.bloc === bloc).map((line) => line.amount_cents)));
+}
+
+function blocSteps(dots: Dot[]): Step[] {
+  const packed = clusters(dots);
+  const clusterSize = (dot: Dot): number => Math.round(((packed.gap * 0.45) / baseRadius(dot)) * 100) / 100;
+  const count = (group: Group): number => dots.filter((dot) => groupOf(dot) === group).length;
+  const aipac = dots.filter((dot) => groupOf(dot) === 'aipac');
+  const byParty = (party: string): number => aipac.filter((dot) => dot.seat.party === party).length;
+  const clustered = (): Point[] => packed.points;
+  return [
+    {
+      caption: 'Money doesn\'t sit by party. Next, this step will group members who share the same top funders, ' +
+        'so Democrats and Republicans can land side by side. That grouping needs every member\'s donors, ' +
+        'which come in a later part of this preview.',
+      layout: seated,
+      shade: partyShade,
+      placeholder: true,
+    },
+    {
+      caption: `Some funders have names you can follow. ${seats(count('aipac'))} took money from AIPAC's PAC ` +
+        `(${number(byParty('Democrat'))} Democratic, ${number(byParty('Republican'))} Republican). ` +
+        `${seats(count('corporate'))} more took money from PACs a corporation sponsors, and ` +
+        `${number(count('other'))} took neither. This counts the PACs' own gifts; ` +
+        'gifts people send through AIPAC aren\'t counted here yet.',
+      layout: clustered,
+      shade: partyShade,
+      size: clusterSize,
+      labels: packed.labels,
+      figure: [`AIPAC's PAC ${money(blocCents(dots, 'aipac'))}`, `Corporate PACs ${money(blocCents(dots, 'corporate_pac'))}`],
+    },
+    {
+      caption: 'Then watch them vote: swipe through bills and see each group split into yes and no, often across ' +
+        'party lines. This step fills in once roll calls and bills are published.',
+      layout: clustered,
+      shade: partyShade,
+      size: clusterSize,
+      labels: packed.labels,
+      placeholder: true,
+    },
+    {
+      caption: 'Now seat them by who funds them: the same chambers, in groups instead of parties. The boldest ' +
+        'dots took money from AIPAC\'s PAC, grey ones from corporate PACs, white ones other money. ' +
+        'Faint outlines have nothing filed yet.',
+      layout: wedges,
+      shade: groupShade,
+    },
+    {
+      caption: 'Now, what about your politician? The verdict, which lines their votes up with what you care ' +
+        'about, opens once votes are published.',
+      layout: seated,
+      shade: partyShade,
+      placeholder: true,
+    },
+  ];
+}
+
 export function storySteps(dots: Dot[]): Step[] {
   const house = dots.filter((dot) => dot.chamber === 'H').length;
   const senate = dots.length - house;
@@ -221,7 +359,7 @@ export function storySteps(dots: Dot[]): Step[] {
     { caption: 'This is how they sit: the House on the left, the Senate on the right.', layout: seated, shade: plain },
     { caption: partyCaption(dots), layout: seated, shade: partyShade },
     // The money steps join only when explore.json loaded and something is filed.
-    ...(dots.some((dot) => raised(dot) !== null) ? moneySteps(dots) : []),
+    ...(dots.some((dot) => raised(dot) !== null) ? [...moneySteps(dots), ...blocSteps(dots)] : []),
   ];
 }
 
@@ -242,12 +380,18 @@ export function renderPicture(dots: Dot[], step: Step): string {
       `style="transform:${transform(points[i], step.size?.(dot) ?? 1)}"><title>${escapeHtml(dotTitle(dot))}</title></circle>`,
   );
   return `<svg id="story-picture" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" role="img" ` +
-    `aria-label="Every seat in Congress, one dot each">${circles.join('')}</svg>`;
+    `aria-label="Every seat in Congress, one dot each">${circles.join('')}` +
+    `<g id="story-labels">${renderLabels(step)}</g></svg>`;
+}
+
+function renderLabels(step: Step): string {
+  return (step.labels ?? []).map((label) => `<text x="${label.x}" y="${label.y}">${escapeHtml(label.text)}</text>`).join('');
 }
 
 export function renderSteps(steps: Step[], total: number): string {
   return steps.map((step, i) =>
-    `<section class="step" data-step="${i}"><div class="cap"><div class="stepno">Step ${i + 1} of ${total}</div>` +
+    `<section class="step" data-step="${i}"><div class="cap${step.placeholder ? ' placeholder' : ''}">` +
+      `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · placeholder' : ''}</div>` +
       `${escapeHtml(step.caption)}</div></section>`,
   ).join('');
 }
@@ -262,4 +406,7 @@ export function applyStep(svg: SVGSVGElement, dots: Dot[], step: Step): void {
     circle.style.transform = transform(points[i], step.size?.(dots[i]) ?? 1);
     circle.setAttribute('class', step.shade(dots[i]));
   });
+  svg.classList.toggle('dim', step.placeholder === true);
+  const labels = svg.querySelector('#story-labels');
+  if (labels) labels.innerHTML = renderLabels(step);
 }
