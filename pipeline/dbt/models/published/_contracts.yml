@@ -197,3 +197,52 @@ models:
       - name: source_file
         data_type: varchar
         data_tests: [not_null]
+  - name: race_results
+    description: "One row per candidate in each House and Senate race in Call the Map's general election file."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: race_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: state
+        data_type: varchar
+        data_tests: [not_null]
+      - name: district
+        data_type: varchar
+        data_tests: [not_null]
+      - name: ballot_name
+        data_type: varchar
+        data_tests: [not_null]
+      - name: party
+        data_type: varchar
+        data_tests: [not_null]
+      - name: votes
+        data_type: bigint
+      - name: share_pct
+        data_type: decimal(5, 2)
+      - name: outcome
+        data_type: varchar
+        data_tests: [not_null]
+      - name: status
+        data_type: varchar
+        data_tests: [not_null]
+      - name: reason
+        data_type: varchar
+        data_tests: [not_null]
+      - name: called_utc
+        data_type: timestamp
+      - name: candidate_id
+        data_type: varchar
+      - name: match_route
+        data_type: varchar
+      - name: source
+        data_type: varchar
+        data_tests: [not_null]
+      - name: source_url
+        data_type: varchar
+        data_tests: [not_null]
