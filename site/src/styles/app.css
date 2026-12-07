@@ -77,3 +77,5 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .row-sp { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; }
 .lnk { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-decoration-color: var(--strong); text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding: 0; }
 a.lr { text-decoration: none; }
+.hub line { stroke: var(--line); stroke-width: 0.8; }
+.hub-donor { fill: var(--ink); }

@@ -165,7 +165,8 @@ which run in the browser. /receipts/app/explore seats both
 chambers by money group, colors them by party or by Clean mark,
 and lights up the seats matching its chips (chamber, party, money
 group); its Members tab lists those seats, most money first, each
-opening its member page. Ledger rows show FEC image numbers as text
+opening its member page, and its Donors tab ranks the committees
+that gave the most, each opening a hub of where its money went. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and

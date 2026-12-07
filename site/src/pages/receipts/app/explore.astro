@@ -1,7 +1,7 @@
 ---
 // The explore screen: the chamber seated by money group, colored by party or by the Clean mark, with filter
 // chips that run in the browser on explore.json (SPEC.md, end of the story; live-layer plan choice 1), and
-// the Members tab under them. The ask box, Donors and Bills come later.
+// the Members and Donors tabs under them. The ask box and Bills come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -20,12 +20,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div id="explore-color"></div>
   <div class="row-sp sm"><span id="explore-count" aria-live="polite">Loading…</span><button type="button" class="lnk" id="explore-clear" hidden>Clear</button></div>
   <div id="explore-chips"></div>
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" aria-selected="true">Members</button>
-    <button type="button" role="tab" aria-selected="false" aria-disabled="true" title="Comes next">Donors</button>
+  <div class="tabs" role="tablist" id="explore-tabs">
+    <button type="button" role="tab" aria-selected="true" aria-controls="explore-members" data-tab="members">Members</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="explore-donors" data-tab="donors">Donors</button>
     <button type="button" role="tab" aria-selected="false" aria-disabled="true" title="Comes with votes">Bills</button>
   </div>
   <div id="explore-members" role="tabpanel"></div>
+  <div id="explore-donors" role="tabpanel" hidden></div>
 </AppLayout>
 
 <script>
@@ -35,8 +36,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     anyFilter, chamberStep, type ColorBy, countLine, type ChipRow, keyLine, matches, MEMBER_PAGE, memberRows, noFilters,
     renderChips, renderColorBy, shadeFor,
   } from '../../../lib/explore';
-  import type { ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
-  import { renderPicture, storyDots } from '../../../lib/story';
+  import { DONOR_PAGE, donorRows, renderDonor, seatsById } from '../../../lib/donors';
+  import type { DonorIndexScreen, DonorScreen, ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
+  import { type Dot, renderPicture, storyDots } from '../../../lib/story';
 
   const figure = document.getElementById('explore-figure') as HTMLElement;
   const count = document.getElementById('explore-count') as HTMLElement;
@@ -45,6 +47,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   const members = document.getElementById('explore-members') as HTMLElement;
   const key = document.getElementById('explore-key') as HTMLElement;
   const colorSwitch = document.getElementById('explore-color') as HTMLElement;
+  const tabs = document.getElementById('explore-tabs') as HTMLElement;
+  const donors = document.getElementById('explore-donors') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
   async function load(): Promise<void> {
@@ -113,6 +117,64 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       draw();
     });
     draw();
+    showDonorsTab(snapshot, dots);
+  }
+
+  // The Donors tab loads donors.json the first time it opens, and a donor's own file when one is tapped.
+  function showDonorsTab(snapshot: string, dots: Dot[]): void {
+    const seats = seatsById(dots);
+    let index: DonorIndexScreen | null = null;
+    let shownDonors = DONOR_PAGE;
+    let open: DonorScreen | null = null;
+
+    async function listDonors(): Promise<void> {
+      if (index === null) {
+        donors.innerHTML = '<p class="sm mut">Loading donors…</p>';
+        index = (await loadScreen<DonorIndexScreen>('donors.json', snapshot)).screen;
+      }
+      donors.innerHTML = donorRows(index, shownDonors);
+    }
+
+    async function openDonor(committee: string): Promise<void> {
+      donors.innerHTML = '<p class="sm mut">Loading this donor…</p>';
+      open = (await loadScreen<DonorScreen>(`donors/${committee}.json`, snapshot)).screen;
+      donors.innerHTML = renderDonor(open, seats);
+      donors.scrollIntoView({ block: 'start' });
+    }
+
+    function failed(retry: () => Promise<void>): void {
+      donors.innerHTML = '<p class="sm mut">That did not load. <button type="button" class="lnk" id="donors-retry">Try again</button></p>';
+      (document.getElementById('donors-retry') as HTMLButtonElement).addEventListener('click', () => retry().catch(() => failed(retry)));
+    }
+
+    tabs.addEventListener('click', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]');
+      if (tab === null) return;
+      const name = tab.dataset.tab;
+      for (const other of tabs.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+        other.setAttribute('aria-selected', String(other === tab));
+      }
+      members.hidden = name !== 'members';
+      donors.hidden = name !== 'donors';
+      if (name === 'donors' && donors.childElementCount === 0) listDonors().catch(() => failed(listDonors));
+    });
+
+    donors.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const row = target.closest<HTMLButtonElement>('.donor-open');
+      if (row !== null) {
+        const committee = row.dataset.committee ?? '';
+        openDonor(committee).catch(() => failed(() => openDonor(committee)));
+      } else if (target.id === 'donors-more') {
+        shownDonors += DONOR_PAGE;
+        listDonors().catch(() => failed(listDonors));
+      } else if (target.id === 'donor-back') {
+        open = null;
+        listDonors().catch(() => failed(listDonors));
+      } else if (target.id === 'donor-all' && open !== null) {
+        donors.innerHTML = renderDonor(open, seats, true);
+      }
+    });
   }
 
   load().catch(() => {

@@ -129,3 +129,36 @@ test('the explore screen lights up the seats that match its chips', async ({ pag
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
+
+test('the Donors tab ranks donors and opens a donor hub', async ({ page }) => {
+  await serveStory(page, true);
+  await page.route('**/data/2026-12-07/donors**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/donors.json')) {
+      return route.fulfill({
+        json: {
+          schema: 'donors/1', filed_thru: '2026-11-30', donor_count: 1,
+          donors: [{ committee_id: 'C00000001', name: 'Placeholder PAC', blocs: [], given_cents: 50_000_00, recipient_count: 1 }],
+        },
+      });
+    }
+    return route.fulfill({
+      json: {
+        schema: 'donor/1', committee_id: 'C00000001', name: 'Placeholder PAC', blocs: [], filed_thru: '2026-11-30',
+        figures: [{ key: 'given_cents', label: 'Given', value: 50_000_00 }],
+        recipients: [{ candidate_id: 'H6XX01001', display_name: 'Placeholder 1', amount_cents: 50_000_00, contribution_count: 1 }],
+      },
+    });
+  });
+  await page.goto('/receipts/app/explore.html');
+  await page.getByRole('tab', { name: 'Donors' }).click();
+  await expect(page.getByRole('tab', { name: 'Donors' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#explore-members')).toBeHidden();
+  await page.getByRole('button', { name: /Placeholder PAC/ }).click();
+  await expect(page.locator('#explore-donors svg.hub circle')).toHaveCount(1);
+  await expect(page.locator('#explore-donors a.lr')).toHaveCount(1);
+  await page.getByRole('button', { name: '‹ All donors' }).click();
+  await expect(page.locator('#explore-donors .donor-open')).toHaveCount(1);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
