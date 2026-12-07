@@ -171,10 +171,13 @@ which run in the browser. /receipts/app/explore seats both
 chambers by money group, colors them by party or by Clean mark,
 and lights up the seats matching its chips (chamber, party, money
 group); its Members tab lists those seats, most money first, each
-opening its member page. /receipts/app/member?id= shows one
-member's money this cycle, their bloc money with each rule, and
-the evidence ledger: each filing opens to its gifts, one row each
-with FEC's own ID for it. Ledger rows show FEC image numbers as text
+opening its member page, and its Donors tab ranks the committees
+that gave the most (donors.json, the top 500 this cycle), each
+opening a hub of where its money went. /receipts/app/member?id=
+shows one member's money this cycle, their bloc money with each
+rule, and the evidence ledger: each filing opens to its gifts, one
+row each with FEC's own ID for it. Ledger rows show FEC image
+numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and
