@@ -642,7 +642,7 @@ The Playwright test serves fixture JSON for `/data/*` and checks the page loads,
 
 ## After this plan
 
-The next step, before the live layer, is Craig's scope for the funding story (Dec 6, "Own step after"). It gets its own plan:
+The next step, before the live layer, is Craig's scope for the funding story (Dec 6, "Own step after"). It has its own plan, [Congress turnover](2026-12-07-congress-turnover.md), which picks Call the Map for winners (Craig, Dec 7). The scope as first written:
 
 - **Seats per Congress.** Store seats for the outgoing 119th and the incoming 120th Congress, so the story can show the change. This needs a seat source keyed to Congress, which likely means the Bioguide crosswalk.
 - **"Clean" candidates.** A clean candidate takes no corporate PAC money, AIPAC and UDP included. Losing clean also counts outside spending for them or against their opponent, so FEC's independent expenditure data has to be fetched, staged and matched to candidates.
