@@ -9,9 +9,10 @@ from fec.candidate import Candidate, CandidateId, Office, Party, State
 
 
 def display_name(candidate_id, name, party, state, office, district, year) -> str:
+    # read_csv turns an empty filed name into NULL; the Python reader keeps it as "".
     candidate = Candidate(
         id=CandidateId(candidate_id),
-        name=name,
+        name=name or "",
         office=Office.from_code(office),
         state=State.from_filing(state),
         district=district,
