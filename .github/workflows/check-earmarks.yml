@@ -1,0 +1,44 @@
+name: Check earmarks (one-off)
+
+# A one-off check on a scratch branch: compares AIPAC's earmarks in pas2 with the individual file for 2022 and 2024.
+on:
+  push:
+    branches: [claude/check-earmarks]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cycle: ["2022", "2024"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb
+      - name: Fetch and extract
+        env:
+          CYCLE: ${{ matrix.cycle }}
+        run: |
+          yy=${CYCLE:2:2}
+          base="https://www.fec.gov/files/bulk-downloads/$CYCLE"
+          mkdir -p data && cd data
+          for key in cm ccl pas2; do curl -fsSL --retry 3 -o "$key.zip" "$base/$key$yy.zip" && unzip -oq "$key.zip"; done
+          ls -la
+          curl -fsSL --retry 3 -o indiv.zip "$base/indiv$yy.zip"
+          unzip -l indiv.zip | head -5
+          unzip -p indiv.zip itcont.txt | awk -F'|' -v OFS='|' '
+            ($16 != "" && $16 != "C00401224" && $16 != "C00694323") || $1 == "C00797670" || toupper($20) ~ /AIPAC|AMERICAN ISRAEL/ { print > "earmarks.txt" }
+            $7 != "IND" && $7 != "" { n[$1 "|" $7 "|" $6]++; s[$1 "|" $7 "|" $6] += $15 }
+            { total++ }
+            END { for (k in n) print k, n[k], s[k] > "entities.txt"; print "indiv rows:", total }'
+          rm indiv.zip
+          wc -l earmarks.txt entities.txt
+      - name: Compare
+        run: python3 .github/check-earmarks/check.py "${{ matrix.cycle }}" data rules/seeds | tee report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earmarks-${{ matrix.cycle }}
+          path: report.txt
