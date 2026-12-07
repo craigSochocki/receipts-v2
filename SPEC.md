@@ -298,7 +298,7 @@ The objective money rating, kept beside the personal score. Proposed mapping to 
 1. **AIPAC/UDP:** any AIPAC direct dollar, or any UDP benefit (spending for them or against their opponent). Today these earn the AIPAC and TARGET pills. Any amount puts a member here.
 2. **Corporate PAC:** corporate PAC money above the active tier's thresholds (Strict, Balanced or Lenient). The tier presets are unblocked in v2 but not built yet.
 3. **Below threshold:** some corporate PAC money, below the thresholds. The amount is always shown.
-4. **Clean:** committee-money activity and none of the three tracked kinds, matching today's CLEAN mark.
+4. **Clean:** money on file and none of the tracked kinds kept: no dollar kept from a corporate PAC or AIPAC (earmarks included), and no outside spending for the member or against their strongest opponent by anyone but a party committee. A gift refunded in full is excused; party spending shows but never counts. Two marks use this one definition: Clean for the current term and Career Clean for all FEC history (rules/README.md).
 5. **No rung:** no money activity at all, shown today as a dash.
 
 The ladder reads the current cycle, labeled partial, until a second cycle lands and the cycle question in VISION.md is answered.

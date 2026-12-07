@@ -51,8 +51,35 @@ committee_rows as (
         on donors.committee_id = contributions.committee_id and {{ current_cycle('donors') }}
     where {{ current_cycle('contributions') }}
         and contributions.transaction_type in ('24K', '24Z')
+),
+
+-- A candidate committee's refund to a PAC (FEC's 22Z), shown beside the gift it returns as money going back out.
+refund_rows as (
+    select
+        refunds.source_id,
+        refunds.source_file,
+        committees.candidate_id,
+        committees.office,
+        refunds.committee_id,
+        'refund' as donor_kind,
+        refunds.refunded_committee_id as donor_committee_id,
+        donors.name as contributor_name,
+        cast(null as varchar) as city,
+        cast(null as varchar) as employer,
+        refunds.refund_date as contribution_date,
+        -refunds.amount_cents as amount_cents,
+        refunds.is_memo,
+        refunds.image_number,
+        refunds.file_number
+    from {{ ref('stg_fec__committee_refunds') }} as refunds
+    inner join {{ ref('committees') }} as committees using (committee_id)
+    left join {{ ref('stg_fec__committees') }} as donors
+        on donors.committee_id = refunds.refunded_committee_id and {{ current_cycle('donors') }}
+    where {{ current_cycle('refunds') }}
 )
 
 select * from individual_rows
 union all
 select * from committee_rows
+union all
+select * from refund_rows

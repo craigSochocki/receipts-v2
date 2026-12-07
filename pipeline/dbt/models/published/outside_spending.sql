@@ -45,7 +45,8 @@ expenditures as (
 select
     cast(expenditures.cycle as bigint) as cycle,
     expenditures.spender_committee_id,
-    coalesce(spenders.committee_type in ('X', 'Y'), false) as spender_is_party,
+    coalesce(spenders.committee_type in (select committee_type from {{ ref('party_committee_types') }}), false)
+        as spender_is_party,
     expenditures.candidate_id,
     expenditures.stance,
     expenditures.election,

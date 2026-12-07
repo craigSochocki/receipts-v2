@@ -11,6 +11,7 @@ select
     nullif(OTHER_ID, '') as other_id,
     nullif(CAND_ID, '') as candidate_id,
     coalesce(MEMO_CD = 'X', false) as is_memo,
+    MEMO_TEXT as memo_text,
     FILE_NUM as file_number,
     SUB_ID as source_id,
     {{ file_cycle() }} as cycle,

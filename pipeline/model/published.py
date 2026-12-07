@@ -56,7 +56,9 @@ class Committee:
 class Contribution:
     """One row per filed contribution to a candidate, from individuals and committees.
 
-    A memo row (is_memo) is kept but left out of every total.
+    donor_kind is individual, committee, or refund: the candidate committee's refund to a PAC,
+    shown as a negative amount beside the gift it returns. A memo row (is_memo) is kept but left
+    out of every total.
     """
 
     source_id: Annotated[str, UNIQUE]  # FEC SUB_ID; publish-blocking check
