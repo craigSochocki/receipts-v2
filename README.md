@@ -79,7 +79,13 @@ finds, each row keeping its cycle, and writes Parquet tables
 from the current cycle: candidates with the names the
 site shows, their committees, their contributions with FEC
 source IDs, filing numbers and contributor cities, member
-totals, donor blocs, and bloc money by candidate. Every money
+totals, donor blocs, bloc money by candidate, and outside
+spending: independent expenditures for or against each
+candidate, from FEC's itemized file as last amended for 2026
+and from pas2's 24E and 24A rows for older cycles, with party
+committees marked. Itemized rows that name no candidate ID are
+left out and listed in the nightly log, and each spender's
+total is compared with its pas2 rows (a mark, not a block). Every money
 table carries an office column (H or S). A senator not up this
 cycle keeps the money their committee raises now, through the
 linkage's FEC election year. The published tables'

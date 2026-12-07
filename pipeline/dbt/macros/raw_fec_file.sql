@@ -41,3 +41,15 @@
 {% macro raw_json(key, file_name) -%}
     read_json('{{ env_var("RECEIPTS_RAW_DIR") }}/{{ var("cycle") }}/{{ key }}/{{ file_name }}')
 {%- endmacro %}
+
+{#- FEC's election codes (P2026, G, R...) in words; the first letter names the election. -#}
+{% macro election_kind(code) -%}
+    case left({{ code }}, 1)
+        when 'P' then 'primary'
+        when 'G' then 'general'
+        when 'S' then 'special'
+        when 'R' then 'runoff'
+        when 'C' then 'convention'
+        when 'O' then 'other'
+    end
+{%- endmacro %}

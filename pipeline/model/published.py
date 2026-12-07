@@ -114,6 +114,31 @@ class CandidateBlocMoney:
     contribution_count: int
 
 
+@dataclass(frozen=True)
+class OutsideSpending:
+    """One row per independent expenditure for or against a House or Senate candidate, every cycle loaded.
+
+    This cycle comes from FEC's itemized file as last amended; older cycles from pas2's 24E and 24A rows.
+    stance is support or oppose. election is the election the spender filed it under: primary, general,
+    special, runoff, convention or other. spender_is_party marks a party committee (FEC types X and Y).
+    source_id is the itemized row's filing and transaction ID, or pas2's SUB_ID.
+    """
+
+    cycle: int
+    spender_committee_id: str
+    spender_is_party: bool
+    candidate_id: str
+    stance: str
+    election: str | None
+    amount_cents: int
+    expenditure_date: date | None
+    file_number: str
+    transaction_id: str | None
+    image_number: str | None
+    source_id: Annotated[str, UNIQUE]
+    source_file: str
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -121,4 +146,5 @@ PUBLISHED: dict[str, type] = {
     "candidate_totals": CandidateTotals,
     "donor_blocs": DonorBloc,
     "candidate_bloc_money": CandidateBlocMoney,
+    "outside_spending": OutsideSpending,
 }

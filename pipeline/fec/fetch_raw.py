@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv callthemap legislators
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 indiv ie callthemap legislators
 
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.

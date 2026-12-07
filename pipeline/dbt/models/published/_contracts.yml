@@ -157,3 +157,44 @@ models:
       - name: contribution_count
         data_type: bigint
         data_tests: [not_null]
+  - name: outside_spending
+    description: "One row per independent expenditure for or against a House or Senate candidate, every cycle loaded."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: cycle
+        data_type: bigint
+        data_tests: [not_null]
+      - name: spender_committee_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: spender_is_party
+        data_type: boolean
+        data_tests: [not_null]
+      - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: stance
+        data_type: varchar
+        data_tests: [not_null]
+      - name: election
+        data_type: varchar
+      - name: amount_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: expenditure_date
+        data_type: date
+      - name: file_number
+        data_type: varchar
+        data_tests: [not_null]
+      - name: transaction_id
+        data_type: varchar
+      - name: image_number
+        data_type: varchar
+      - name: source_id
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: source_file
+        data_type: varchar
+        data_tests: [not_null]
