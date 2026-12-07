@@ -1,0 +1,20 @@
+name: Check refunds (one-off)
+
+# A one-off check on a scratch branch: how candidate committees file refunds to the PACs that gave to them,
+# before the clean rule reads them.
+on:
+  push:
+    branches: [claude/check-earmarks]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: scratch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report
+        run: python3 scratch/.github/check-refunds/check.py
