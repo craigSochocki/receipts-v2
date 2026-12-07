@@ -80,6 +80,11 @@ describe('member receipt', () => {
     expect(html).toContain('<span>Individual gifts</span><span>—</span>');
   });
 
+  test('a senator is shown by state and Senate, not by district', () => {
+    const senator = { ...member, candidate_id: 'S4XX00033', district: '00', is_incumbent: false };
+    expect(renderMemberReceipt(senator)).toContain('DEM · XX Senate');
+  });
+
   test('a name, party or district FEC left blank reads not filed', () => {
     const html = renderMemberReceipt({ ...member, display_name: null, party: null, district: null });
     expect(html).toContain('<h1 class="receipt-name">Name not filed</h1>');

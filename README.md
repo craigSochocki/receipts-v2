@@ -59,7 +59,7 @@ from the repo root once it is installed with
 pip install -e '.[dev,pipeline]'.
 
 Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
-in Actions) builds House money for the 2026 cycle.
+in Actions) builds House and Senate money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
 checksum manifest, keeping each zip as FEC served it, and Call
 the Map's races file with its own manifest, failing the run when
@@ -70,14 +70,15 @@ them and writes Parquet tables: candidates with the names the
 site shows, their committees, their contributions with FEC
 source IDs, filing numbers and contributor cities, member
 totals, donor blocs, and bloc money by candidate. Every money
-table carries an office column (H or S); only House rows are
-built so far. The published tables'
+table carries an office column (H or S). A senator not up this
+cycle keeps the money their committee raises now, through the
+linkage's FEC election year. The published tables'
 schema is the dataclasses in pipeline/model/published.py; the
 dbt contracts are generated from them. The screen files the
 site will load are dataclasses in pipeline/model/screens.py,
 and site/src/lib/screens.generated.ts is generated from them.
 dbt builds those files too (pipeline/dbt/models/screens/): a
-member file per House candidate, evidence ledger pages of up
+member file per House or Senate candidate, evidence ledger pages of up
 to 1,000 rows per filing, a file per donor committee, and the
 funding story's money steps; every file passes the publish
 check in the dbt tests. When a check fails, the run log prints
@@ -109,7 +110,7 @@ real FEC data before merge.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
 waits for build step 4. One hidden proof page reads it:
-/receipts/member?id=<candidate ID> shows a House candidate's
+/receipts/member?id=<candidate ID> shows a House or Senate candidate's
 money, marks, both FILED THRU dates and evidence ledger, with a
 share link pinned to the snapshot shown. No page links to it and
 it carries noindex. Ledger rows show FEC image numbers as text

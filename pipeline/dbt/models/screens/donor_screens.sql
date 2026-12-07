@@ -1,4 +1,4 @@
--- One file per committee that gave to a House candidate: donors/<committee_id>.json,
+-- One file per committee that gave to a House or Senate candidate: donors/<committee_id>.json,
 -- shaped like model.screens.DonorScreen. Memo rows are left out of the money.
 with gifts as (
     select donor_committee_id, candidate_id, amount_cents, contribution_date
@@ -47,7 +47,7 @@ select
         'name': committees.name,
         'blocs': coalesce(blocs.blocs, []),
         'filed_thru': totals.filed_thru,
-        'figures': [{'key': 'given_cents', 'label': 'Given to House candidates', 'value': totals.given_cents}],
+        'figures': [{'key': 'given_cents', 'label': 'Given to House and Senate candidates', 'value': totals.given_cents}],
         'recipients': recipients.recipients
     }) as body
 from totals

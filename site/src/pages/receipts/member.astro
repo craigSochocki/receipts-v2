@@ -6,7 +6,7 @@ import Layout from '../../layouts/Layout.astro';
 
 <Layout
   title="Member receipt · The Receipts"
-  description="One House candidate's money, traced to the filings."
+  description="One House or Senate candidate's money, traced to the filings."
   url="https://receipts-v2.pages.dev/receipts/member"
   noindex
 >
@@ -32,7 +32,7 @@ import Layout from '../../layouts/Layout.astro';
   async function show(): Promise<void> {
     const url = new URL(window.location.href);
     const id = url.searchParams.get('id') ?? '';
-    if (!/^H\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House candidate ID in the link.');
+    if (!/^[HS]\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House or Senate candidate ID in the link.');
     const path = `members/${id}.json`;
     const latest = await latestSnapshot();
     const pinned = pinnedSnapshot(url);

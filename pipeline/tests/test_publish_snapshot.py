@@ -16,6 +16,7 @@ from publish.snapshot import (
     plan,
     referenced_hashes,
     shard_key,
+    shard_keys,
 )
 
 D = date(2026, 3, 31)
@@ -118,6 +119,8 @@ def test_a_snapshot_with_no_filed_thru_says_null():
 def test_shard_keys():
     assert shard_key("members/H6TX07123.json") == "members-TX"
     assert shard_key("ledger/H6TX07123/C00123456-1234567-1.json") == "ledger-TX"
+    assert shard_keys("members/S4VT00033.json") == ["members-VT", "members-VT-00", "members-VT-00-S4VT00033"]
+    assert shard_key("ledger/S4VT00033/C00411330-1234567-1.json") == "ledger-VT"
     assert shard_key("donors/C00123456.json") == "donors-56"
     assert shard_key("story.json") == "story"
 
