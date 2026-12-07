@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
-  arcPoints, gridPoints, LARGEST_RADIUS, moneySize, partyCaption, partyMoney, partyShade, raised, renderFigure,
-  renderPicture, sourceShade, storyDots, storySteps, VIEW_HEIGHT, VIEW_WIDTH,
+  arcPoints, clusters, gridPoints, groupOf, LARGEST_RADIUS, moneySize, partyCaption, partyMoney, partyShade, raised, renderFigure,
+  renderPicture, renderSteps, sourceShade, storyDots, storySteps, VIEW_HEIGHT, VIEW_WIDTH,
 } from './story';
 import type { ExploreScreen, ExploreSeat, SeatLine, StoryScreen } from './screens.generated';
 
@@ -138,7 +138,7 @@ describe('money steps', () => {
     const other = storyDots(moneyScreen, { ...explore, congress: 119 });
     expect(other.every((dot) => dot.money === null)).toBe(true);
     expect(storySteps(other)).toHaveLength(3);
-    expect(storySteps(dots)).toHaveLength(6);
+    expect(storySteps(dots)).toHaveLength(11);
   });
 
   test('area follows money on one scale for both chambers, and nothing filed is a small ring', () => {
@@ -170,5 +170,77 @@ describe('money steps', () => {
     const step = storySteps(dots)[5];
     expect(step.caption).toContain('1 of 3 seats with money raised more from committees.');
     expect(step.figure).toEqual(['People $1,950,000', 'Committees $450,000']);
+  });
+});
+
+function withBloc(base: ExploreSeat, ...blocs: string[]): ExploreSeat {
+  return {
+    ...base,
+    blocs: blocs.map((bloc) => ({ bloc, rule: 'placeholder rule', amount_cents: 5_000_00, contribution_count: 1 })),
+  };
+}
+
+describe('bloc steps', () => {
+  const blocExplore: ExploreScreen = {
+    ...explore,
+    seats: [
+      withBloc(line('H', 'XX-01', 300_000_00, 100_000_00), 'aipac', 'corporate_pac'),
+      withBloc(line('H', 'XX-02', 50_000_00, 350_000_00), 'corporate_pac'),
+      line('H', 'XX-03', null, null),
+      line('S', 'XX-S1', 1_600_000_00, null),
+    ],
+  };
+  const dots = storyDots(moneyScreen, blocExplore);
+
+  test('any AIPAC PAC money puts a seat in that group, ahead of corporate PACs', () => {
+    expect(dots.map(groupOf)).toEqual(['aipac', 'corporate', 'none', 'other']);
+  });
+
+  test('steps 7, 9 and 11 are labeled placeholders, and step 8 names both blocs with their totals', () => {
+    const steps = storySteps(dots);
+    expect(steps.map((step) => step.placeholder === true)).toEqual(
+      [false, false, false, false, false, false, true, false, true, false, true],
+    );
+    expect(steps[7].caption).toContain('1 seat took money from AIPAC\'s PAC (1 Democratic, 0 Republican)');
+    expect(steps[7].figure).toEqual(["AIPAC's PAC $5,000", 'Corporate PACs $10,000']);
+    expect(steps[7].labels?.map((label) => label.text)).toEqual(['AIPAC', 'Corporate PACs', 'Other money', 'Nothing filed']);
+    expect(renderSteps(steps, 11)).toContain('Step 7 of 11 · placeholder');
+  });
+
+  test('step 10 seats each chamber in group order', () => {
+    const step = storySteps(dots)[9];
+    expect(step.shade(dots[0])).toBe('bloc-aipac');
+    expect(step.shade(dots[2])).toBe('bloc-none');
+  });
+
+  test('a full Congress of mixed groups packs inside the picture, labels too', () => {
+    const groups = ['aipac', 'corporate_pac', '', ''];
+    const full: StoryScreen = {
+      ...screen,
+      congresses: [
+        { congress: 120, chamber: 'H', seats: Array.from({ length: 435 }, (_, i) => seat({ seat: `H-${i}` })), figures: [] },
+        { congress: 120, chamber: 'S', seats: Array.from({ length: 100 }, (_, i) => seat({ seat: `S-${i}` })), figures: [] },
+      ],
+    };
+    const money: ExploreScreen = {
+      ...explore,
+      seats: [
+        ...Array.from({ length: 435 }, (_, i) =>
+          i % 4 === 3 ? line('H', `H-${i}`, null, null) : withBloc(line('H', `H-${i}`, 1_00, 1_00), ...[groups[i % 4]].filter(Boolean))),
+        ...Array.from({ length: 100 }, (_, i) => withBloc(line('S', `S-${i}`, 1_00, 1_00), 'corporate_pac')),
+      ],
+    };
+    const fullDots = storyDots(full, money);
+    const steps = storySteps(fullDots);
+    expect(steps).toHaveLength(11);
+    for (const step of steps) {
+      for (const p of [...step.layout(fullDots), ...(step.labels ?? [])]) {
+        expect(p.x).toBeGreaterThanOrEqual(2);
+        expect(p.x).toBeLessThanOrEqual(VIEW_WIDTH - 2);
+        expect(p.y).toBeGreaterThanOrEqual(2);
+        expect(p.y).toBeLessThanOrEqual(VIEW_HEIGHT - 2);
+      }
+    }
+    expect(clusters(fullDots).gap).toBeGreaterThan(2);
   });
 });

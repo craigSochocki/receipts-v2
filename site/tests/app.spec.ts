@@ -78,7 +78,7 @@ test('without the money file the story stops after the party step', async ({ pag
 test('the money steps size dots by what each seat raised and split people from committees', async ({ page }) => {
   await serveStory(page, true);
   await page.goto('/receipts/app/story.html');
-  await expect(page.locator('.step[data-step]')).toHaveCount(6);
+  await expect(page.locator('.step[data-step]')).toHaveCount(11);
   await page.locator('.step[data-step="3"]').scrollIntoViewIfNeeded();
   await expect(page.locator('#story-stepno')).toHaveText('Step 4 of 11');
   await expect(page.locator('#story-big')).toHaveText('$220,000');
@@ -88,6 +88,20 @@ test('the money steps size dots by what each seat raised and split people from c
   await expect(dots.nth(0)).toHaveClass('seat-dem hollow');
   await expect(dots.nth(1)).toHaveClass('seat-rep');
   await expect(dots.nth(3)).toHaveClass('seat-empty');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
+
+test('the bloc steps label their placeholders and pack the groups', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/story.html');
+  await page.locator('.step[data-step="6"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 7 of 11');
+  await expect(page.locator('#story-picture')).toHaveClass(/dim/);
+  await expect(page.getByText('Step 7 of 11 · placeholder')).toBeVisible();
+  await page.locator('.step[data-step="7"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 8 of 11');
+  await expect(page.locator('#story-labels text')).toHaveCount(2);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
