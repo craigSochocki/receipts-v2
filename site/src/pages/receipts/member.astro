@@ -1,0 +1,153 @@
+---
+// The step 3 proof page: one member's money record and evidence ledger, read from a published
+// snapshot at /data. Unlinked and noindex until Craig says it can be found.
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+  title="Member receipt · The Receipts"
+  description="One House candidate's money, traced to the filings."
+  url="https://receipts-v2.pages.dev/receipts/member"
+  noindex
+>
+  <main class="receipt member-receipt">
+    <div id="member-receipt" aria-live="polite"><p class="receipt-about">Loading…</p></div>
+    <div class="receipt-rule"></div>
+    <button type="button" id="share" hidden>Share</button>
+    <p id="share-note" class="receipt-about" hidden></p>
+  </main>
+</Layout>
+
+<script>
+  import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../lib/data';
+  import { escapeHtml, renderLedgerPage, renderMemberReceipt } from '../../lib/member-receipt';
+  import type { LedgerPage, MemberScreen } from '../../lib/screens.generated';
+
+  const target = document.getElementById('member-receipt') as HTMLElement;
+
+  function fail(message: string): void {
+    target.innerHTML = `<p class="receipt-about">${escapeHtml(message)}</p>`;
+  }
+
+  async function show(): Promise<void> {
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get('id') ?? '';
+    if (!/^H\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House candidate ID in the link.');
+    const path = `members/${id}.json`;
+    const latest = await latestSnapshot();
+    const pinned = pinnedSnapshot(url);
+    const snapshot = pinned ?? latest;
+    const { screen } = await loadScreen<MemberScreen>(path, snapshot);
+    let changes = undefined;
+    if (pinned !== null && pinned !== latest) {
+      const now = await loadScreen<MemberScreen>(path, latest).catch(() => null);
+      changes = figuresChangedSince(screen.figures, now?.screen.figures ?? []);
+    }
+    target.innerHTML = renderMemberReceipt(screen, { changes, pinned });
+    for (const button of target.querySelectorAll<HTMLButtonElement>('.ledger-open')) {
+      button.addEventListener('click', () => openLedger(button, snapshot));
+    }
+    const share = document.getElementById('share') as HTMLButtonElement;
+    share.hidden = false;
+    share.addEventListener('click', () => copyShareLink(id, snapshot));
+  }
+
+  async function openLedger(button: HTMLButtonElement, snapshot: string): Promise<void> {
+    const ledgerPath = button.dataset.path ?? '';
+    const slot = target.querySelector<HTMLElement>(`.ledger-slot[data-path="${CSS.escape(ledgerPath)}"]`);
+    if (slot === null || slot.childElementCount > 0) return;
+    button.disabled = true;
+    try {
+      const { screen } = await loadScreen<LedgerPage>(ledgerPath, snapshot);
+      slot.innerHTML = renderLedgerPage(screen);
+    } catch {
+      slot.innerHTML = '<p class="receipt-about">This ledger page did not load. Try again.</p>';
+      button.disabled = false;
+    }
+  }
+
+  async function copyShareLink(id: string, snapshot: string): Promise<void> {
+    const link = new URL(shareUrl(`/receipts/member?id=${id}`, snapshot), window.location.origin).toString();
+    const note = document.getElementById('share-note') as HTMLElement;
+    note.hidden = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      note.textContent = 'Link copied. It opens these exact figures.';
+    } catch {
+      note.textContent = link;
+    }
+  }
+
+  show().catch(() => fail('These receipts did not load. Try again later.'));
+</script>
+
+<style is:global>
+  .member-receipt .receipt-name {
+    font-size: 1.3rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+  }
+  .member-receipt .receipt-seat {
+    text-align: center;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    margin: 0.25rem 0 0;
+  }
+  .member-receipt .receipt-stamp-empty {
+    border: 2px solid #888;
+    color: #888;
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    letter-spacing: 0.15em;
+    transform: rotate(-3deg);
+  }
+  .member-receipt .receipt-mark {
+    border: 1px solid #c62828;
+    color: #c62828;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    text-transform: uppercase;
+  }
+  .member-receipt .receipt-changes {
+    border: 1px dashed currentColor;
+    padding: 0.4rem 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .member-receipt .bloc-rule,
+  .member-receipt .ledger-note {
+    font-size: 0.7rem;
+    margin: 0.1rem 0 0.5rem;
+  }
+  .member-receipt .ledger-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .member-receipt .ledger-open {
+    font: inherit;
+    font-size: 0.75rem;
+    width: 100%;
+    text-align: left;
+    margin: 0.25rem 0;
+  }
+  .member-receipt .ledger {
+    width: 100%;
+    font-size: 0.7rem;
+    border-collapse: collapse;
+  }
+  .member-receipt .ledger td,
+  .member-receipt .ledger th {
+    padding: 0.2rem 0.25rem;
+    vertical-align: top;
+    text-align: left;
+  }
+  .member-receipt .ledger .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .member-receipt .ledger-memo {
+    color: #777;
+  }
+</style>
