@@ -260,4 +260,4 @@ A "Previews" group in the footer links `/receipts/congress` and the member page 
 
 ## After this plan
 
-Step 4, the live layer, as the step 3 plan describes it. Senate money and seats are then in the archive D1 loads from.
+Step 4, the live layer, planned in [Live layer](2026-12-07-live-layer.md). Senate money and seats are then in the archive D1 loads from.
