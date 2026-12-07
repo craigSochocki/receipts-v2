@@ -127,7 +127,8 @@ snapshot there. Running the workflow by hand with dry_run
 writes the same layout to a folder attached to the run as
 bucket.tar.gz instead, and every PR that changes pipeline/,
 rules/, pyproject.toml or the workflow gets that dry run on
-real FEC data before merge.
+real FEC data before merge; a PR's run attaches the folder only
+when it fails.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>, and D1
 waits for build step 4. One hidden proof page reads it:

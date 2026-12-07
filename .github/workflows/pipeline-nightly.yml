@@ -106,12 +106,13 @@ jobs:
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.raw/*/ pipeline/.build || true
-      # The bucket holds about 185,000 files, too many to attach one by one.
+      # The bucket holds about 185,000 files, too many to attach one by one. Packing and attaching it
+      # takes about four minutes, so a PR attaches it only when the run fails; a hand-run dry run always does.
       - name: Pack the dry-run bucket
-        if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
+        if: ${{ (failure() && github.event_name == 'pull_request') || (always() && inputs.dry_run) }}
         run: tar -czf pipeline/.build/bucket.tar.gz -C pipeline/.build bucket
       - name: Attach the dry-run bucket
-        if: ${{ always() && (github.event_name == 'pull_request' || inputs.dry_run) }}
+        if: ${{ (failure() && github.event_name == 'pull_request') || (always() && inputs.dry_run) }}
         uses: actions/upload-artifact@v4
         with:
           name: bucket-${{ github.run_id }}
