@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { countLine, matches, noFilters, renderChips } from './explore';
+import { cleanShade, countLine, keyLine, matches, noFilters, renderChips, renderColorBy } from './explore';
 import type { ExploreSeat, SeatLine } from './screens.generated';
 import type { Dot } from './story';
 
 // Placeholder seats, not real filings.
-function dot(chamber: 'H' | 'S', party: string | null, blocs: string[], mark: string | null): Dot {
+function dot(
+  chamber: 'H' | 'S', party: string | null, blocs: string[], mark: string | null, career: string | null = null,
+): Dot {
   const seat: SeatLine = {
     seat: 'XX-01', party, caucus: null, name: party ? 'Placeholder' : null, candidate_id: null, basis: 'called',
     money_matched: false, current_mark: mark, current_years: null, career_mark: null,
@@ -13,7 +15,7 @@ function dot(chamber: 'H' | 'S', party: string | null, blocs: string[], mark: st
     chamber, seat: 'XX-01', party, caucus: null, name: null, candidate_id: null,
     individual_itemized_cents: party ? 100 : null, committee_contributions_cents: null,
     blocs: blocs.map((bloc) => ({ bloc, rule: 'placeholder', amount_cents: 1, contribution_count: 1 })),
-    current_mark: mark, career_mark: null,
+    current_mark: mark, career_mark: career,
   };
   return { chamber, seat, money };
 }
@@ -21,7 +23,7 @@ function dot(chamber: 'H' | 'S', party: string | null, blocs: string[], mark: st
 const dots = [
   dot('H', 'Democrat', ['aipac'], 'not_clean'),
   dot('H', 'Republican', ['corporate_pac'], 'not_clean'),
-  dot('S', 'Independent', [], 'clean'),
+  dot('S', 'Independent', [], 'clean', 'clean'),
   dot('H', null, [], null),
 ];
 
@@ -40,10 +42,20 @@ describe('matches', () => {
     expect(dots.map((item) => matches(item, filters))).toEqual([false, false, true, false]);
   });
 
-  test('the Clean chips read the current term mark', () => {
-    const filters = noFilters();
-    filters.clean.add('clean');
-    expect(dots.map((item) => matches(item, filters))).toEqual([false, false, true, false]);
+});
+
+describe('the Color by switch', () => {
+  test('Clean colors each seat by its mark, with Career Clean winning over Clean', () => {
+    const marks = [...dots, dot('H', 'Democrat', [], 'clean', 'not_clean')];
+    expect(marks.map(cleanShade)).toEqual(['mark-not', 'mark-not', 'mark-career', 'seat-empty', 'mark-clean']);
+    expect(keyLine(marks, 'clean')).toBe(
+      '1 ringed: Career Clean, 1 solid: Clean this term, 2 grey: not clean, 1 outline: no money filed.',
+    );
+  });
+
+  test('the picked color is pressed', () => {
+    expect(renderColorBy('clean')).toContain('data-color-by="clean" aria-pressed="true"');
+    expect(renderColorBy('clean')).toContain('data-color-by="party" aria-pressed="false"');
   });
 });
 
