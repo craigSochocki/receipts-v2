@@ -11,12 +11,48 @@ from publish.store import LocalStore
 
 BULK = "https://www.fec.gov/files/bulk-downloads"
 INNER = {"cn": "cn.txt", "cm": "cm.txt", "ccl": "ccl.txt", "pas2": "itpas2.txt"}
+AIPAC, ACTBLUE, WINRED = "C00797670", "C00401224", "C00694323"
+
+
+def indiv_row(committee: str, transaction: str, entity: str, other_id: str, source_id: str) -> str:
+    """One itcont.txt line: 21 pipe-separated fields, the ones the filter reads filled in."""
+    fields = [""] * 21
+    fields[0], fields[5], fields[6], fields[7] = committee, transaction, entity, "PLACEHOLDER, DONOR"
+    fields[14], fields[15], fields[20] = "100", other_id, source_id
+    return "|".join(fields) + "\n"
+
+
+PLAIN_GIFT = indiv_row("C00000001", "15", "IND", "", "1")
+EARMARKED_THROUGH_AIPAC = indiv_row("C00000001", "15E", "IND", AIPAC, "2")
+AIPAC_PASSES_IT_ON = indiv_row(AIPAC, "24T", "IND", "C00000001", "3")
+EARMARKED_THROUGH_ACTBLUE = indiv_row("C00000001", "15E", "IND", ACTBLUE, "4")
+ACTBLUE_PASSES_IT_ON = indiv_row(ACTBLUE, "24T", "IND", "C00000001", "5")
+EARMARKED_THROUGH_WINRED = indiv_row("C00000002", "15E", "IND", WINRED, "6")
+FROM_A_PAC_NAMED_WITHOUT_ID = indiv_row("C00000001", "15E", "PAC", "", "7")
+ALL_INDIV_ROWS = (
+    PLAIN_GIFT
+    + EARMARKED_THROUGH_AIPAC
+    + AIPAC_PASSES_IT_ON
+    + EARMARKED_THROUGH_ACTBLUE
+    + ACTBLUE_PASSES_IT_ON
+    + EARMARKED_THROUGH_WINRED
+    + FROM_A_PAC_NAMED_WITHOUT_ID
+)
 
 
 def zipped(name: str, text: str) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr(name, text)
+    return buffer.getvalue()
+
+
+def zipped_indiv(text: str) -> bytes:
+    """FEC's individual-gift zip: itcont.txt plus by_date/ copies of the same rows."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("itcont.txt", text)
+        archive.writestr("by_date/itcont_2024_20240101_20240630.txt", text)
     return buffer.getvalue()
 
 
@@ -29,6 +65,8 @@ def fake_fec(monkeypatch):
         requested.append(url)
         folder, zip_name = url.removeprefix(f"{BULK}/").split("/")
         key = zip_name.removesuffix(".zip")[:-2]
+        if key == "indiv":
+            return io.BytesIO(zipped_indiv(ALL_INDIV_ROWS))
         return io.BytesIO(zipped(INNER[key], f"{key} {folder}\n"))
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
@@ -39,6 +77,24 @@ def test_linkages_start_in_2000_and_the_rest_in_1980():
     assert list(closed_cycles("ccl", 2026)) == list(range(2000, 2026, 2))
     assert closed_cycles("pas2", 2026)[0] == 1980
     assert closed_cycles("cn", 2026)[-1] == 2024
+
+
+def test_individual_gifts_start_with_aipacs_first_cycle():
+    assert list(closed_cycles("indiv", 2026)) == [2022, 2024]
+
+
+def test_closed_individual_files_keep_only_gifts_that_name_another_committee(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path)
+    kept = (tmp_path / "2024/indiv/itcont.txt").read_text()
+    assert kept == EARMARKED_THROUGH_AIPAC + AIPAC_PASSES_IT_ON + FROM_A_PAC_NAMED_WITHOUT_ID
+    assert not list((tmp_path / "2024/indiv").glob("by_date*"))
+    assert f"{BULK}/2022/indiv22.zip" in fake_fec
+
+
+def test_the_same_filtered_rows_make_the_same_zip(tmp_path, fake_fec):
+    first = {entry.path: entry.zip_sha256 for entry in fetch_closed(2026, tmp_path / "first")}
+    second = {entry.path: entry.zip_sha256 for entry in fetch_closed(2026, tmp_path / "second")}
+    assert first["2024/indiv/itcont.txt"] == second["2024/indiv/itcont.txt"]
 
 
 def test_fetch_closed_lays_out_every_cycle_beside_the_current_one(tmp_path, fake_fec):
@@ -55,7 +111,7 @@ def test_the_closed_manifest_lists_every_file_with_its_cycle(tmp_path, fake_fec)
     manifest = json.loads((tmp_path / MANIFEST).read_text())
     assert manifest["before_cycle"] == 2026
     paths = {entry["path"] for entry in manifest["files"]}
-    assert len(paths) == 3 * 23 + 13
+    assert len(paths) == 3 * 23 + 13 + 2
     assert "2024/pas2/itpas2.txt" in paths
 
 
@@ -68,6 +124,8 @@ def test_stored_cycles_restore_byte_for_byte(tmp_path, fake_fec):
     restore_closed(store, restored, 2026)
     assert fake_fec == []
     assert (restored / "1992/cm/cm.txt").read_bytes() == (fetched / "1992/cm/cm.txt").read_bytes()
+    indiv = "2022/indiv/itcont.txt"
+    assert (restored / indiv).read_bytes() == (fetched / indiv).read_bytes()
     assert (restored / MANIFEST).read_bytes() == (fetched / MANIFEST).read_bytes()
 
 

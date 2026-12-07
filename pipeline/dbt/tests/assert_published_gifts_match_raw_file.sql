@@ -1,10 +1,12 @@
 -- Publish-blocking check 1: for every House committee, the individual gifts we publish are exactly the rows
--- FEC's raw bulk file holds for it, in count and in dollars. A gap can only be our own bug: a dropped row or a
--- double count. Whether FEC's raw file agrees with FEC's summary is a separate question that marks, not blocks.
+-- FEC's raw bulk file holds for it this cycle, in count and in dollars. A gap can only be our own bug: a dropped
+-- row or a double count. Whether FEC's raw file agrees with FEC's summary is a separate question that marks,
+-- not blocks.
 with raw_rows as (
     select committee_id, count(*) as row_count, sum(amount_cents) as amount_cents
     from {{ ref('stg_fec__individual_contributions') }}
-    where committee_id in (select committee_id from {{ ref('committees') }})
+    where cycle = {{ var('cycle') }}
+        and committee_id in (select committee_id from {{ ref('committees') }})
     group by committee_id
 ),
 
