@@ -15,12 +15,14 @@ pytestmark = pytest.mark.dbt
 AS_OF = "2026-12-07"
 AIPAC = "C00797670"
 CORPORATE_PAC = "C90000101"
+SECOND_CORPORATE_PAC = "C90000109"
 SUPER_PAC = "C90000201"
 STATE_PARTY = "C90000301"
 
 
-def member(bioguide: str, name: str, fec: str, term: dict) -> dict:
-    return {"id": {"bioguide": bioguide, "fec": [fec]}, "name": {"official_full": name}, "terms": [term]}
+def member(bioguide: str, name: str, fec: str | list[str], term: dict) -> dict:
+    ids = fec if isinstance(fec, list) else [fec]
+    return {"id": {"bioguide": bioguide, "fec": ids}, "name": {"official_full": name}, "terms": [term]}
 
 
 def rep(district: int) -> dict:
@@ -44,6 +46,9 @@ ROSTER = [
     member("T100009", "No Money", "H6MI09109", rep(9)),
     member("T100010", "Ohio Class Three", "S2OH00110", sen("OH")),
     member("T100011", "Penn Class Three", "S2PA00111", sen("PA")),
+    member("T100012", "Two Pacs", "H6MI10110", rep(10)),
+    member("T100013", "Old Refund", "H6MI11111", rep(11)),
+    member("T100014", "Two Ids", ["H6MI12112", "S6MI00112"], rep(12)),
 ]
 
 COMMITTEES = {  # committee: (candidate, name)
@@ -52,7 +57,11 @@ COMMITTEES = {  # committee: (candidate, name)
     "C91000004": ("H6MI06104", "EARMARK ONLY FOR CONGRESS"),
     "C91000006": ("H6MI08308", "THIRD PLACE FOR CONGRESS"),
     "C91000011": ("S2PA00111", "PENN CLASS THREE FOR SENATE"),
+    "C91000012": ("H6MI10110", "TWO PACS FOR CONGRESS"),
+    "C91000014": ("H6MI12112", "TWO IDS FOR CONGRESS"),
 }
+SECOND_CORPORATE_PAC_ROW = (f"{SECOND_CORPORATE_PAC}|SECOND PLACEHOLDER CORPORATION PAC|PLACEHOLDER, TREASURER|||"
+                            "PLACEHOLDER CITY|MI|48220|B|Q||M|C|SECOND PLACEHOLDER CORPORATION|")
 
 
 def cm_row(committee_id: str, candidate_id: str, name: str) -> str:
@@ -111,26 +120,42 @@ def clean_world(tmp_path_factory):
     legislators = raw / "2026" / "legislators"
     (legislators / "legislators-current.json").write_text(json.dumps(ROSTER))
     (legislators / "legislators-historical.json").write_text("[]")
-    append(raw / "2026" / "cm" / "cm.txt", [cm_row(c, cand, name) for c, (cand, name) in COMMITTEES.items()])
-    append(raw / "2026" / "ccl" / "ccl.txt",
-           [ccl_row(c, cand, 900 + i) for i, (c, (cand, _)) in enumerate(COMMITTEES.items())])
+    append(raw / "2026" / "cm" / "cm.txt",
+           [*(cm_row(c, cand, name) for c, (cand, name) in COMMITTEES.items()), SECOND_CORPORATE_PAC_ROW])
+    append(raw / "2026" / "ccl" / "ccl.txt", [
+        *(ccl_row(c, cand, 900 + i) for i, (c, (cand, _)) in enumerate(COMMITTEES.items())),
+        ccl_row("C91000014", "S6MI00112", 990),
+    ])
     append(raw / "2026" / "cn" / "cn.txt", [
         cn_row("H6MI08108", "PLACEHOLDER, WINNIE"),
         cn_row("H6MI08208", "PLACEHOLDER, TARA", "REP"),
         cn_row("H6MI08308", "PLACEHOLDER, THEO", "IND"),
         *(cn_row(cand, f"PLACEHOLDER, {cand}") for cand, _ in COMMITTEES.values() if cand != "H6MI08308"),
+        cn_row("H6MI11111", "PLACEHOLDER, OLD REFUND"),
+        cn_row("S6MI00112", "PLACEHOLDER, TWO IDS"),
     ])
     append(raw / "2026" / "pas2" / "itpas2.txt", [
         pas2_row(CORPORATE_PAC, "C91000001", "H6MI04101", "05012026", 1, 1),
         pas2_row(CORPORATE_PAC, "C91000002", "H6MI05102", "05022026", 1000, 2),
+        pas2_row(CORPORATE_PAC, "C91000012", "H6MI10110", "05032026", 500, 9),
+        pas2_row(SECOND_CORPORATE_PAC, "C91000012", "H6MI10110", "05042026", 300, 10),
+        pas2_row(SECOND_CORPORATE_PAC, "C91000012", "H6MI10110", "07042026", -300, 11),
+        pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "05052026", 400, 12),
     ])
+    append(raw / "2022" / "pas2" / "itpas2.txt", [pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "05012022", 400, 13)])
+    append(raw / "2024" / "pas2" / "itpas2.txt", [pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "02012023", -400, 14)])
     append(raw / "2024" / "pas2" / "itpas2.txt", [pas2_row(AIPAC, "C91000010", "S2OH00110", "05012023", 1000, 3)])
     append(raw / "2020" / "pas2" / "itpas2.txt", [pas2_row(AIPAC, "C91000011", "S2PA00111", "06012019", 2000, 4)])
-    append(raw / "2026" / "oth" / "itoth.txt", [refund_row("C91000002", CORPORATE_PAC, "06012026", 1000, 5)])
+    append(raw / "2026" / "oth" / "itoth.txt", [
+        refund_row("C91000002", CORPORATE_PAC, "06012026", 1000, 5),
+        refund_row("C91000012", CORPORATE_PAC, "06032026", 500, 15),
+        refund_row("C91000014", AIPAC, "10012026", 100, 16),
+    ])
     append(raw / "2026" / "indiv" / "itcont.txt", [
         indiv_row("C91000004", "15E", AIPAC, 250, 6),
         indiv_row("C91000006", "15", "", 100, 7),
         indiv_row("C91000011", "15", "", 50, 8),
+        indiv_row("C91000014", "15E", AIPAC, 300, 17),
     ])
     append(raw / "2026" / "ie" / "independent_expenditure_2026.csv", [
         ie_row("H6MI07105", STATE_PARTY, "S", 3000, 3100001),
@@ -236,3 +261,31 @@ def test_a_2019_aipac_gift_breaks_only_the_career_mark(clean_world):
 
 def test_every_mark_carries_its_rule_in_plain_words(clean_world):
     assert query(clean_world, "select count(*) from clean_marks where coalesce(rule, '') = ''") == [(0,)]
+
+
+def test_each_pacs_refund_excuses_only_that_pacs_gift(clean_world):
+    two_pacs = mark(clean_world, "H6MI10110")
+    assert (two_pacs["mark"], two_pacs["corporate_pac_kept_cents"], two_pacs["refunded_cents"]) == (
+        "clean", 0, 80_000
+    )
+
+
+def test_a_refund_of_a_gift_from_before_the_term_does_not_excuse_a_gift_kept_in_it(clean_world):
+    current = mark(clean_world, "H6MI11111")
+    assert (current["mark"], current["corporate_pac_kept_cents"], current["refunded_cents"]) == (
+        "not_clean", 40_000, 0
+    )
+    career = mark(clean_world, "H6MI11111", "career")
+    assert (career["corporate_pac_kept_cents"], career["refunded_cents"]) == (40_000, 40_000)
+
+
+def test_a_committee_tied_to_two_of_a_members_ids_counts_its_rows_once(clean_world):
+    two_ids = mark(clean_world, "H6MI12112")
+    assert (two_ids["aipac_kept_cents"], two_ids["refunded_cents"]) == (20_000, 10_000)
+
+
+def test_each_member_has_one_mark_of_each_kind_per_congress(clean_world):
+    assert query(
+        clean_world,
+        "select count(*) from (select congress, candidate_id, mark_kind from clean_marks group by all having count(*) > 1)",
+    ) == [(0,)]
