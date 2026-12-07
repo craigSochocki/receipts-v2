@@ -70,7 +70,12 @@ FEC's older cycles feed the career marks: a monthly workflow
 ("Closed FEC cycles (monthly)") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
 cycle back to 1980 (linkages to 2000) with python3 -m
-fec.closed_cycles, and python3 -m publish closed stores each zip
+fec.closed_cycles. It also fetches the individual-gift files for
+2022 and 2024, where gifts earmarked through AIPAC are filed,
+keeping only the rows that name another committee (earmarks,
+conduit passes, gifts from PACs) and leaving out plain individual
+gifts and ActBlue and WinRed traffic. python3 -m publish closed
+stores each zip
 once by checksum under closed/ in R2, outside raw/'s seven-day
 rule. Each night python3 -m publish restore-closed puts them
 beside 2026's, checking every file against that month's

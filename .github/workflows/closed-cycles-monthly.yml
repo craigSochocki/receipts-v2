@@ -12,6 +12,7 @@ on:
       - "pipeline/fec/closed_cycles.py"
       - "pipeline/fec/fetch_raw.py"
       - "pipeline/publish/closed.py"
+      - "rules/seeds/named_committees.csv"
       - ".github/workflows/closed-cycles-monthly.yml"
 
 concurrency:
