@@ -192,3 +192,47 @@ def test_an_unchanged_night_uploads_only_a_new_root(capsys, caplog, tmp_path, bu
         "snapshots/2026-12-07.json",
         "snapshots/2026-12-08.json",
     }
+
+
+@pytest.mark.dbt
+def test_a_dry_run_reads_the_real_bucket_and_never_writes_to_it(capsys, caplog, tmp_path, built):
+    caplog.set_level(logging.INFO)
+    published = str(built / "published")
+    real, dry = tmp_path / "real", tmp_path / "dry"
+    archive = tmp_path / "archive.json"
+
+    def publish(snapshot: str, *stores: str) -> None:
+        run(
+            capsys,
+            "screens",
+            *stores,
+            "--snapshot",
+            snapshot,
+            "--out-dir",
+            published,
+            "--archive",
+            str(archive),
+        )
+
+    archive.write_text(
+        run(
+            capsys,
+            "archive",
+            "--store",
+            f"local:{real}",
+            "--snapshot",
+            "2026-12-07",
+            "--out-dir",
+            published,
+        )
+    )
+    publish("2026-12-07", "--store", f"local:{real}")
+    real_keys = LocalStore(real).keys("")
+    caplog.clear()
+
+    publish("2026-12-08", "--store", f"local:{dry}", "--previous-store", f"local:{real}")
+
+    assert LocalStore(real).keys("") == real_keys
+    assert "checked 0 of" in caplog.text
+    assert LocalStore(dry).keys("blobs/") == set()  # nothing changed, so nothing is copied
+    assert LocalStore(dry).keys("snapshots/") == {"snapshots/2026-12-08.json"}

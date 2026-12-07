@@ -114,13 +114,22 @@ def previous_snapshot(store: ObjectStore, checked_with: str) -> PreviousSnapshot
 
 
 def publish_screens(
-    store: ObjectStore, out_dir: Path, snapshot_id: str, archive: dict[str, str]
+    store: ObjectStore,
+    out_dir: Path,
+    snapshot_id: str,
+    archive: dict[str, str],
+    previous_store: ObjectStore | None = None,
 ) -> None:
+    """Publish the screen files as a snapshot in store.
+
+    previous_store, when given, is read for the latest snapshot in place of store and never
+    written to. A dry run uses it to skip rechecking and copying what the real bucket holds.
+    """
     if set(archive) != set(PUBLISHED):
         raise SystemExit("the archive list must name every published table")
     started = time.monotonic()
     checked_with = checker_fingerprint()
-    previous = previous_snapshot(store, checked_with)
+    previous = previous_snapshot(previous_store or store, checked_with)
     logging.info(f"read the latest snapshot's index in {time.monotonic() - started:.0f}s")
     started = time.monotonic()
     files = read_screens(out_dir, previous.checked)
@@ -178,6 +187,10 @@ def main(argv: list[str] | None = None) -> None:
             default=Path(os.environ.get("RECEIPTS_OUT_DIR", "pipeline/.build/published")),
         )
     commands.choices["screens"].add_argument("--archive", type=Path, required=True)
+    commands.choices["screens"].add_argument(
+        "--previous-store",
+        help="r2 or local:<dir> to read the latest snapshot from, never written; for dry runs",
+    )
     for name in ("closed", "restore-closed"):
         command = commands.add_parser(name)
         command.add_argument("--store", required=True, help="r2 or local:<dir>")
@@ -197,7 +210,8 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(publish_archive(store, args.out_dir, args.snapshot), sort_keys=True))
     else:
         archive = json.loads(args.archive.read_text())
-        publish_screens(store, args.out_dir, args.snapshot, archive)
+        previous_store = open_store(args.previous_store) if args.previous_store else None
+        publish_screens(store, args.out_dir, args.snapshot, archive, previous_store)
 
 
 if __name__ == "__main__":

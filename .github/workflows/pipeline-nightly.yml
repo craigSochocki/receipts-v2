@@ -140,7 +140,13 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
-        run: python3 -m publish screens --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" --archive pipeline/.build/archive.json
+        # A dry run reads the real bucket's latest snapshot, never writing to it, so it rechecks
+        # and copies only the files that changed; its folder then holds only those.
+        run: |
+          previous=()
+          if [ "$PUBLISH_STORE" != r2 ] && [ -n "$R2_ACCESS_KEY_ID" ]; then previous=(--previous-store r2); fi
+          python3 -m publish screens --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" \
+            --archive pipeline/.build/archive.json "${previous[@]}"
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.raw/*/ pipeline/.build || true
