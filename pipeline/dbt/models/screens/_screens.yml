@@ -50,3 +50,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: donor_index
+    description: "The committees that gave the most to House and Senate candidates this cycle, for the explore screen's Donors tab, shaped like model.screens.DonorIndexScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

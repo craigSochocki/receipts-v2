@@ -225,3 +225,18 @@ export interface ExploreScreen {
   seats: ExploreSeat[];
   figures: Figure[];
 }
+
+export interface DonorIndexLine {
+  committee_id: string;
+  name: string | null;
+  blocs: BlocMatch[];
+  given_cents: number;
+  recipient_count: number;
+}
+
+export interface DonorIndexScreen {
+  schema: "donors/1";
+  filed_thru: string | null;
+  donor_count: number;
+  donors: DonorIndexLine[];
+}

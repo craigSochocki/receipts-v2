@@ -314,6 +314,27 @@ class ExploreScreen:
     figures: tuple[Figure, ...]
 
 
+@dataclass(frozen=True)
+class DonorIndexLine:
+    committee_id: str
+    name: str | None
+    blocs: tuple[BlocMatch, ...]
+    given_cents: int  # to House and Senate candidates, this cycle
+    recipient_count: int
+
+
+@dataclass(frozen=True)
+class DonorIndexScreen:
+    """The committees that gave the most to House and Senate candidates this cycle, most first,
+    for the explore screen's Donors tab. Each one's own file is donors/<committee_id>.json.
+    """
+
+    schema: Literal["donors/1"]
+    filed_thru: date | None  # the latest gift date among the listed committees' rows
+    donor_count: int  # every committee that gave, listed or not
+    donors: tuple[DonorIndexLine, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -322,4 +343,5 @@ SCREENS: dict[str, type] = {
     "preview_screen": PreviewScreen,
     "votes_screen": VotesScreen,
     "explore_screen": ExploreScreen,
+    "donor_index": DonorIndexScreen,
 }

@@ -167,7 +167,9 @@ the 120th Congress, one dot each, lined up, seated in its chamber
 and shaded by party. explore.json carries each seat of the
 current Congress with this cycle's money, its blocs and both
 clean marks, for the app's money steps and its filter chips,
-which run in the browser. Ledger rows show FEC image numbers as text
+which run in the browser. donors.json lists the 500 committees
+that gave the most to House and Senate candidates this cycle, for
+the Donors tab; each opens its own donors/<id>.json. Ledger rows show FEC image numbers as text
 until a filing link is confirmed.
 
 The incoming Congress step builds every seat of the 119th and
