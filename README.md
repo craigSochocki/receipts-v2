@@ -61,7 +61,7 @@ and their tests) lives under pipeline/. Commands still run
 from the repo root once it is installed with
 pip install -e '.[dev,pipeline]'.
 
-Beside the exporters, a nightly pipeline ("Pipeline (nightly)"
+Beside the exporters, a nightly pipeline ("data.nightly.pipeline"
 in Actions) builds House and Senate money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
 checksum manifest, keeping each zip as FEC served it, and Call
@@ -82,7 +82,7 @@ restored from raw/ instead, its checksums checked, and the log
 lists the files skipped. A file FEC gives no date or size for,
 or whose copy has expired or fails its checksum, is downloaded.
 FEC's older cycles feed the career marks: a monthly workflow
-("Closed FEC cycles (monthly)") fetches the committee files
+("data.monthly.closed-cycles") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
 cycle back to 1980 (linkages to 2000) with python3 -m
 fec.closed_cycles. It also fetches the individual-gift files for
@@ -204,6 +204,23 @@ and the views show the last snapshot every table finished, so they
 never mix two. A failed load warns and leaves the run green; dry
 runs load a local SQLite file instead. The real load needs the
 CLOUDFLARE_API_TOKEN secret and the D1_DATABASE_ID variable.
+
+The ask box sits on /receipts/app/explore, above the tabs. POST
+/api/ask (a Pages Function) asks Workers AI for one SQLite query,
+and a guard passes it only if it is a single read of the ask_
+views, capped at 500 rows; the answer is the records themselves,
+named by their snapshot, with the query shown under "How this was
+found", and the seats of any candidates in it light up. A question
+the views can't answer keeps only its text, the reason, the
+snapshot and the date, for 30 days, in the receipts-shared bucket.
+"Share this answer" freezes an answer there; reopening the link
+reruns the query on today's snapshot and names each figure that
+moved. Each night the build writes ask-samples.json, eight sample
+questions already answered, shown as chips that cost no AI and
+offered again when the box is busy. The model is picked by a public
+test set (site/ask-eval/questions.json): the "site.manual.ask-eval"
+workflow, run by hand, scores each model's queries against
+reference queries on the same snapshot, cheapest model first.
 
 The blind review queue holds the AI's proposed matches (a funder
 letter, a poll question or a candidate statement matched to a
