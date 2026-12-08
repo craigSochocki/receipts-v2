@@ -4,8 +4,9 @@ Each table is diffed against the rows valid at the load in progress: rows the sn
 inserted with valid_from set to that load, and rows D1 has and the snapshot lacks get valid_to set to it. The
 table's pointer (loaded.current_load) moves last, and the ask_ views show the oldest load every table has
 finished, so they show the old snapshot whole until the last table flips. A run stops before the day's write
-allowance; the next run finishes the load it started before taking a newer one. Tables go smallest first, so
-on the very first load the small ones are usable after the first night.
+allowance and the next run resumes the load it started, unless a newer snapshot has superseded it: the
+unfinished load is then abandoned and its rows are left for the newer load's diff to settle. Tables go
+smallest first, so on the very first load the small ones are usable after the first night.
 
 D1 is only a copy: nothing here reads D1 to build a figure, and every table can be dropped and reloaded from
 the archive.
@@ -306,7 +307,7 @@ def load_snapshot(
     today: date,
     tables: dict[str, D1Table] = D1_TABLES,
 ) -> bool:
-    """Bring every table to snapshot_id, smallest first, finishing any load a past run left part done.
+    """Bring every table to snapshot_id, smallest first, resuming a part-done load of it where one is pending.
 
     True when every table reached it. Stops quietly at the write budget; the next run carries on.
     """
@@ -315,6 +316,9 @@ def load_snapshot(
     state = {row["table_name"]: row for row in d1.query("select * from loaded")}
     for name in sorted(tables, key=lambda table_name: sizes.get(table_name, 0)):
         pending = state.get(name, {}).get("pending_load")
+        if pending is not None and int(pending) < load:
+            logging.info(f"{name}: load {pending} is unfinished and {snapshot_id} supersedes it; abandoning it")
+            pending = None
         if pending not in (None, load) and not load_table(d1, name, tables[name], int(pending), rows_for, budget):
             return False
         behind = state.get(name, {}).get("current_load") != load

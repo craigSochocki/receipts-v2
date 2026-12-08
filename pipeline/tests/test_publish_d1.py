@@ -88,7 +88,7 @@ def test_the_views_show_the_old_snapshot_whole_until_the_pointer_flips(d1):
     assert shown(d1) == {"C3", "C4"}
 
 
-def test_a_load_stopped_at_the_budget_finishes_its_snapshot_before_a_newer_one(d1):
+def test_a_load_stopped_at_the_budget_is_abandoned_once_a_newer_snapshot_supersedes_it(d1):
     archive = Archive()
     archive.snapshots["2026-12-07"] = {"donor_blocs": [bloc(f"C{n}") for n in range(5)], "committees": []}
     archive.snapshots["2026-12-08"] = {"donor_blocs": [bloc("C9")], "committees": []}
@@ -99,8 +99,8 @@ def test_a_load_stopped_at_the_budget_finishes_its_snapshot_before_a_newer_one(d
     [row] = d1.query("select current_load, pending_load from loaded where table_name = 'donor_blocs'")
     assert row["pending_load"] is None
     assert shown(d1) == {"C9"}
-    old = d1.query("select count(*) as n from donor_blocs where valid_to is not null")
-    assert old[0]["n"] == 5  # the first snapshot was finished, then replaced
+    rows = d1.query("select count(*) as n from donor_blocs")
+    assert rows[0]["n"] == 1  # the superseded load's rows were never written at all
 
 
 def test_smallest_tables_load_first_so_they_are_usable_after_the_first_night(d1):
