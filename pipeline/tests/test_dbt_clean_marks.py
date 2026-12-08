@@ -8,7 +8,7 @@ ads against an opponent, nothing at all, and AIPAC checks to two class 3 senator
 import json
 
 import pytest
-from dbt_runner import build, copy_fixtures, query
+from dbt_runner import build, copy_fixtures, drop_votes, query
 
 pytestmark = pytest.mark.dbt
 
@@ -117,6 +117,7 @@ def append(path, rows: list[str]) -> None:
 def clean_world(tmp_path_factory):
     work = tmp_path_factory.mktemp("clean")
     raw = copy_fixtures(work)
+    drop_votes(raw)
     legislators = raw / "2026" / "legislators"
     (legislators / "legislators-current.json").write_text(json.dumps(ROSTER))
     (legislators / "legislators-historical.json").write_text("[]")

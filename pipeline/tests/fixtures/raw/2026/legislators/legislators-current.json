@@ -8,17 +8,17 @@
     ]
   },
   {
-    "id": {"bioguide": "P000002", "fec": ["S0XX00011"]},
+    "id": {"bioguide": "P000002", "lis": "S901", "fec": ["S0XX00011"]},
     "name": {"first": "Blair", "last": "Placeholder", "official_full": "Blair Placeholder"},
     "terms": [{"type": "sen", "start": "2025-01-03", "end": "2031-01-03", "state": "XX", "class": 1, "party": "Independent", "caucus": "Democrat"}]
   },
   {
-    "id": {"bioguide": "P000003", "fec": ["H2XX02002", "S0XX00022"]},
+    "id": {"bioguide": "P000003", "lis": "S902", "fec": ["H2XX02002", "S0XX00022"]},
     "name": {"first": "Casey", "last": "Placeholder", "official_full": "Casey Placeholder"},
     "terms": [{"type": "sen", "start": "2021-01-03", "end": "2027-01-03", "state": "XX", "class": 2, "party": "Republican"}]
   },
   {
-    "id": {"bioguide": "P000004", "fec": ["S0YY00033"]},
+    "id": {"bioguide": "P000004", "lis": "S903", "fec": ["S0YY00033"]},
     "name": {"first": "Drew", "last": "Placeholder", "official_full": "Drew Placeholder"},
     "terms": [{"type": "sen", "start": "2023-01-03", "end": "2029-01-03", "state": "YY", "class": 3, "party": "Democrat"}]
   },

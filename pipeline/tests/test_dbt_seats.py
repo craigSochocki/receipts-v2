@@ -8,7 +8,7 @@ going to a runoff, Michigan's House and Senate winners, and a delegate, who is l
 import json
 
 import pytest
-from dbt_runner import build, copy_fixtures, query
+from dbt_runner import build, copy_fixtures, drop_votes, query
 
 pytestmark = pytest.mark.dbt
 
@@ -55,6 +55,7 @@ LA_05 = [
 def seats_world(tmp_path_factory):
     work = tmp_path_factory.mktemp("seats")
     raw = copy_fixtures(work)
+    drop_votes(raw)
     legislators = raw / "2026" / "legislators"
     (legislators / "legislators-current.json").write_text(json.dumps(CURRENT))
     (legislators / "legislators-historical.json").write_text(json.dumps(HISTORICAL))
@@ -128,6 +129,7 @@ def test_delegates_are_left_out(seats_world):
 
 def test_a_member_serving_in_a_seat_the_grid_lacks_blocks_the_publish(tmp_path):
     raw = copy_fixtures(tmp_path)
+    drop_votes(raw)
     legislators = raw / "2026" / "legislators"
     michigan_14th = member("T000010", "Michigan Fourteenth", ["H6MI14010"],
                            rep("MI", 14, "2025-01-03", "2027-01-03", "Democrat"))
@@ -154,6 +156,7 @@ SWORN_IN_HISTORICAL = [*HISTORICAL, CURRENT[2], CURRENT[4], CURRENT[5]]
 def sworn_in_world(tmp_path_factory):
     work = tmp_path_factory.mktemp("sworn_in")
     raw = copy_fixtures(work)
+    drop_votes(raw)
     legislators = raw / "2026" / "legislators"
     (legislators / "legislators-current.json").write_text(json.dumps(SWORN_IN_CURRENT))
     (legislators / "legislators-historical.json").write_text(json.dumps(SWORN_IN_HISTORICAL))

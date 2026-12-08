@@ -46,12 +46,12 @@ def test_a_roll_call_keeps_its_file_totals_and_splits_by_party(built):
         "result": "Passed",
         "legis_num": "H R 9999",
         "description": "Placeholder Act of 2026",
-        "yea": 2,
+        "yea": 1,
         "nay": 1,
         "present": 0,
         "not_voting": 0,
         "by_party": [
-            {"party": "D", "yea": 1, "nay": 1, "present": 0, "not_voting": 0},
+            {"party": "D", "yea": 0, "nay": 1, "present": 0, "not_voting": 0},
             {"party": "R", "yea": 1, "nay": 0, "present": 0, "not_voting": 0},
         ],
         "source_url": ROLL_002,
@@ -60,13 +60,13 @@ def test_a_roll_call_keeps_its_file_totals_and_splits_by_party(built):
 
 def test_aye_and_no_count_as_yea_and_nay_in_the_party_split(built):
     [line] = [line for line in chamber(votes(built), "H") if line["roll_number"] == 3]
-    assert [(tally["party"], tally["yea"], tally["nay"]) for tally in line["by_party"]] == [("D", 0, 2), ("R", 1, 0)]
+    assert [(tally["party"], tally["yea"], tally["nay"]) for tally in line["by_party"]] == [("D", 0, 1), ("R", 1, 0)]
 
 
 def test_a_roll_call_whose_members_do_not_add_up_blocks_the_build(tmp_path):
     raw = copy_fixtures(tmp_path)
     roll = raw / "2026" / "house_votes" / "2026" / "roll002.xml"
-    roll.write_text(roll.read_text().replace("<yea-total>2</yea-total>", "<yea-total>3</yea-total>"))
+    roll.write_text(roll.read_text().replace("<yea-total>1</yea-total>", "<yea-total>3</yea-total>"))
     result = build(raw, tmp_path / "work")
     assert result.returncode != 0
     assert "assert_house_positions_match_totals" in result.stdout
@@ -93,3 +93,29 @@ def test_a_cycle_with_no_roll_calls_yet_publishes_an_empty_list(tmp_path):
     work = tmp_path / "work"
     assert build(raw, work).returncode == 0
     assert votes(work) == {"schema": "votes/1", "filed_thru": None, "roll_calls": []}
+
+
+def test_a_senators_vote_joins_to_their_bioguide_id_through_the_lis_id(built):
+    rows = query(
+        built,
+        "select member_id, bioguide_id from int_vote_positions"
+        " where chamber = 'S' and roll_number = 1 order by member_id",
+    )
+    assert rows == [("S901", "P000002"), ("S902", "P000003"), ("S903", "P000004")]
+
+
+def test_a_former_members_house_vote_joins_through_the_historical_roster(built):
+    [(bioguide_id,)] = query(
+        built, "select bioguide_id from int_vote_positions where chamber = 'H' and roll_number = 2 and party = 'R'"
+    )
+    assert bioguide_id == "P000009"
+
+
+def test_a_vote_whose_member_the_crosswalk_lacks_blocks_the_build_naming_the_roll_call(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    vote = raw / "2026" / "senate_votes" / "119_2" / "vote_119_2_00002.xml"
+    vote.write_text(vote.read_text().replace("<lis_member_id>S903</lis_member_id>", "<lis_member_id>S999</lis_member_id>"))
+    work = tmp_path / "work"
+    result = build(raw, work)
+    assert result.returncode != 0
+    assert "assert_vote_members_on_crosswalk" in result.stdout

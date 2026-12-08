@@ -18,20 +18,20 @@ def test_a_passage_vote_reads_with_its_totals_and_every_position():
     assert (roll_call.question, roll_call.result, roll_call.legis_num) == ("On Passage", "Passed", "H R 9999")
     assert roll_call.description == "Placeholder Act of 2026"
     assert (roll_call.yea_total, roll_call.nay_total, roll_call.present_total, roll_call.not_voting_total) == (
-        2, 1, 0, 0,
+        1, 1, 0, 0,
     )
-    assert roll_call.positions[2] == Position(member_id="X000003", party="D", state="YY", position="Nay")
+    assert roll_call.positions[1] == Position(member_id="P000001", party="D", state="XX", position="Nay")
 
 
 def test_a_quorum_call_has_no_measure_and_keeps_present_as_filed():
     roll_call = read_roll_call((ROLLS / "roll001.xml").read_bytes())
     assert (roll_call.legis_num, roll_call.description, roll_call.result) == (None, None, None)
-    assert [position.position for position in roll_call.positions] == ["Present", "Present", "Not Voting"]
+    assert [position.position for position in roll_call.positions] == ["Present", "Not Voting"]
 
 
 def test_aye_and_no_stay_as_the_file_words_them():
     roll_call = read_roll_call((ROLLS / "roll003.xml").read_bytes())
-    assert [position.position for position in roll_call.positions] == ["Aye", "No", "No"]
+    assert [position.position for position in roll_call.positions] == ["Aye", "No"]
 
 
 def test_a_page_that_is_not_a_vote_file_is_refused():

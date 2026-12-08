@@ -70,6 +70,12 @@ def copy_fixtures(work_dir: Path) -> Path:
     return raw
 
 
+def drop_votes(raw_dir: Path) -> None:
+    """For a test world with a roster of its own: the shared roll calls name members who are not on it."""
+    for folder in [*raw_dir.glob("*/house_votes"), *raw_dir.glob("*/senate_votes")]:
+        shutil.rmtree(folder)
+
+
 def copy_rules(work_dir: Path) -> Path:
     rules = work_dir / "rules"
     shutil.copytree(RULES, rules, ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"))
