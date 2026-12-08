@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: house_passages
+    description: House roll calls that pass a bill in the House itself, by an ordinary vote or under suspension.
+    columns:
+      - name: bill_key
+        data_tests: [not_null]
+  - name: forecast_starts
+    description: Where a House forecast starts, per scheduled bill, week and party (step 5 choice 5).
+    columns:
+      - name: start_side
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["yes", "no"]
+
+seeds:
+  - name: house_majority
+    description: Which party held the House majority, and which the minority, in each Congress since the 115th.
+    columns:
+      - name: congress
+        data_tests: [not_null, unique]

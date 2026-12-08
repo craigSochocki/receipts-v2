@@ -300,7 +300,7 @@ def fetch_congress_votes(
         if key == house.KEY:
             url, target = house.year_url(year), folder / str(year)
         else:
-            url, target = senate.session_url(sitting, session), folder / f"{sitting}_{session}"
+            url, target = senate.session_url(number, session), folder / f"{number}_{session}"
         restore_votes(key, url, raw_dir, last_night, VOTES_REFETCHED)
         if key == house.KEY:
             archive = house.fetch_year(year, target)
