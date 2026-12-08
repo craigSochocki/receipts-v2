@@ -1,4 +1,4 @@
-name: Match review queue
+name: data.change.match-review
 
 on:
   push:

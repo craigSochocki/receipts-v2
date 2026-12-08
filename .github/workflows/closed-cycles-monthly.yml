@@ -1,4 +1,4 @@
-name: Closed FEC cycles (monthly)
+name: data.monthly.closed-cycles
 
 # FEC's files for cycles before 2026 change rarely, so they are fetched once a month and stored in R2,
 # where the nightly build restores them from. They feed the career marks. Every roll call of the closed

@@ -1,4 +1,4 @@
-name: Refresh FEC data
+name: data.daily.refresh-fec
 
 on:
   schedule:

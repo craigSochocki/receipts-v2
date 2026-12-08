@@ -1,4 +1,4 @@
-name: Pipeline (nightly)
+name: data.nightly.pipeline
 
 on:
   schedule:

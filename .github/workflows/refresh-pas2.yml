@@ -1,4 +1,4 @@
-name: Refresh pas2 (weekly)
+name: data.weekly.refresh-pas2
 
 on:
   schedule:

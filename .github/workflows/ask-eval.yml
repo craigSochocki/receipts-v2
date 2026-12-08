@@ -1,4 +1,4 @@
-name: Ask box eval
+name: site.manual.ask-eval
 
 # Runs the ask box's public test set against Workers AI and D1, read-only, and writes the
 # results table to the run summary. Manual only: each run spends Neurons from the free
