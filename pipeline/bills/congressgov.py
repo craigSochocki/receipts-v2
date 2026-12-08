@@ -36,6 +36,7 @@ PAGE = 250
 # (PR 93's dry run, Dec 8, 2026), so its requests wait longer than the vote files' minute.
 TIMEOUT = 180  # seconds
 PARTS = ("summaries", "titles")
+SAMPLE_VARIABLE = "CONGRESS_GOV_SAMPLE"  # set on PR dry runs: how many bills to fetch
 USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
 
 
@@ -106,16 +107,32 @@ def is_current(path: Path, listed: dict | None) -> bool:
     return listed is not None and path.exists() and json.loads(path.read_text())["listed"] == listed
 
 
-def fetch_congress(congress: int, keys: set[BillKey], folder: Path, api_key: str) -> Path:
+def sample_of(keys: set[BillKey], size: int) -> list[BillKey]:
+    """Bills spread evenly through the sorted keys, so a sample holds several bill types."""
+    ordered = sorted(keys)
+    return ordered[:: max(1, len(ordered) // size)][:size]
+
+
+def fetch_congress(
+    congress: int, keys: set[BillKey], folder: Path, api_key: str, sample: int | None = None
+) -> Path:
     """The Congress's voted bills saved into the folder and packed; a bill saved there and unchanged since
-    is kept as it is."""
+    is kept as it is.
+
+    With a sample size, only that many bills are fetched, without the bill list: a PR's dry run proves
+    the fetch on real bills without thousands of calls.
+    """
     folder.mkdir(parents=True, exist_ok=True)
-    listed = list_bills(congress, api_key)
-    stale = [
-        key
-        for key in sorted(keys)
-        if not is_current(folder / f"{key.name}.json", listed.get((key.bill_type, key.number)))
-    ]
+    if sample is not None:
+        listed: dict[tuple[str, int], dict] = {}
+        stale = sample_of(keys, sample)
+    else:
+        listed = list_bills(congress, api_key)
+        stale = [
+            key
+            for key in sorted(keys)
+            if not is_current(folder / f"{key.name}.json", listed.get((key.bill_type, key.number)))
+        ]
     logging.info(f"Congress {congress}: {len(keys):,} bills voted on, {len(stale):,} to fetch")
     for done, key in enumerate(stale, start=1):
         save_bill(key, listed.get((key.bill_type, key.number)), folder / f"{key.name}.json", api_key)

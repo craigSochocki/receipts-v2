@@ -8,8 +8,8 @@ house_votes fetches every House roll call of the Congress now sitting, one XML f
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
 house_schedule fetches each week's House floor schedule file of the Congress now sitting, through
 next week, packed into one zip.
-congressgov_bills fetches Congress.gov's record of every bill a saved roll call was on (bills.congressgov),
-so it comes after both, with the closed Congresses' votes restored; it reads CONGRESS_GOV_API_KEY.
+congressgov_bills fetches Congress.gov's record of every bill a saved roll call of the sitting Congress
+was on (bills.congressgov), so it comes after both; it reads CONGRESS_GOV_API_KEY.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -138,7 +138,7 @@ def fetch_key(
     if key == house_schedule.KEY:
         return fetch_schedule(cycle, raw_dir, date.today(), last_night)
     if key == congressgov.KEY:
-        return fetch_bills(cycle, raw_dir, last_night)
+        return fetch_bills(cycle, raw_dir, date.today(), last_night)
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -352,23 +352,29 @@ def restore_packed(key: str, url: str, raw_dir: Path, last_night: LastNight | No
     return unpack(raw_dir / entry["path"])
 
 
-def fetch_bills(cycle: int, raw_dir: Path, last_night: LastNight | None = None) -> list[RawFile]:
-    """Congress.gov's record of every bill a saved roll call was on, one zip per Congress.
+def fetch_bills(
+    cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None
+) -> list[RawFile]:
+    """Congress.gov's record of every bill a saved roll call of the sitting Congress was on, in one zip.
 
-    Reads the votes already saved, so it runs after house_votes and senate_votes, with the closed
-    Congresses' votes restored.
+    Reads the votes already saved, so it runs after house_votes and senate_votes. Closed Congresses'
+    bills aren't fetched here: one call per bill is thousands of calls, so how to get them is still to
+    be decided (Craig, Dec 8, 2026). CONGRESS_GOV_SAMPLE, set on a PR's dry run, fetches only that many.
     """
     api_key = os.environ.get(congressgov.API_KEY_VARIABLE)
     if not api_key:
         raise SystemExit(f"{congressgov.KEY} needs {congressgov.API_KEY_VARIABLE} set")
-    raw_files = []
-    for number, keys in sorted(congressgov.bills_voted(raw_dir).items()):
-        url = congressgov.congress_url(number)
+    sample = os.environ.get(congressgov.SAMPLE_VARIABLE)
+    sitting = congress.current(today)
+    keys = congressgov.bills_voted(raw_dir).get(sitting, set())
+    url = congressgov.congress_url(sitting)
+    if not sample:
         restore_packed(congressgov.KEY, url, raw_dir, last_night)
-        folder = raw_dir / str(cycle) / congressgov.KEY / str(number)
-        archive = congressgov.fetch_congress(number, keys, folder, api_key)
-        raw_files.append(describe_packed(congressgov.KEY, url, archive, raw_dir))
-    return raw_files
+    folder = raw_dir / str(cycle) / congressgov.KEY / str(sitting)
+    archive = congressgov.fetch_congress(
+        sitting, keys, folder, api_key, int(sample) if sample else None
+    )
+    return [describe_packed(congressgov.KEY, url, archive, raw_dir)]
 
 
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:

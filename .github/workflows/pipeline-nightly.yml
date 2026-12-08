@@ -103,6 +103,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           CONGRESS_GOV_API_KEY: ${{ secrets.CONGRESS_GOV_API_KEY }}
+          # A PR's dry run fetches a sample of bills; thousands of calls are for the nightly.
+          CONGRESS_GOV_SAMPLE: ${{ github.event_name == 'pull_request' && '40' || '' }}
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi

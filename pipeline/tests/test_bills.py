@@ -211,7 +211,19 @@ def test_a_stalled_answer_is_asked_for_again(api, tmp_path, monkeypatch):
 def test_the_bill_fetch_stops_without_an_api_key(tmp_path, monkeypatch):
     monkeypatch.delenv(congressgov.API_KEY_VARIABLE, raising=False)
     with pytest.raises(SystemExit, match="CONGRESS_GOV_API_KEY"):
-        fetch_bills(2026, tmp_path)
+        fetch_bills(2026, tmp_path, date(2026, 12, 8))
+
+
+def test_a_sample_fetches_that_many_bills_without_the_list(api, tmp_path):
+    keys = {BillKey(119, "hr", number) for number in (1, 2, 3)}
+    congressgov.fetch_congress(119, keys, tmp_path / "119", "KEY", sample=2)
+    assert "/v3/bill/119" not in api.asked
+    assert sorted(path.name for path in (tmp_path / "119").glob("*.json")) == ["hr1.json", "hr2.json"]
+
+
+def test_a_sample_spreads_through_the_bill_types():
+    keys = {BillKey(119, kind, number) for kind in ("hr", "s") for number in range(1, 11)}
+    assert {key.bill_type for key in congressgov.sample_of(keys, 4)} == {"hr", "s"}
 
 
 def test_the_bills_voted_on_are_read_from_the_saved_roll_calls():
