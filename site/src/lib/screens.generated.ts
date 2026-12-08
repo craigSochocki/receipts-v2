@@ -264,3 +264,16 @@ export interface ReviewScreen {
   filed_thru: string | null;
   items: ReviewItem[];
 }
+
+export interface AskSample {
+  question: string;
+  query: string;
+  columns: string[];
+  rows: Record<string, string | number | null>[];
+}
+
+export interface AskSamplesScreen {
+  schema: "ask-samples/1";
+  filed_thru: string | null;
+  samples: AskSample[];
+}

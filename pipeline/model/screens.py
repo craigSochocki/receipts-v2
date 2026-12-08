@@ -365,6 +365,26 @@ class ReviewScreen:
     schema: Literal["review/1"]
     filed_thru: date | None  # the newest proposal's date
     items: tuple[ReviewItem, ...]
+@dataclass(frozen=True)
+class AskSample:
+    """One sample question with its answer, made the way the ask box makes one (live-layer plan, Task 10)."""
+
+    question: str
+    query: str  # runs as written on the ask box's D1 views, so Share can rerun it there
+    columns: tuple[str, ...]  # the query's columns, in order; empty when it found no rows
+    rows: tuple[dict[str, str | int | None], ...]
+
+
+@dataclass(frozen=True)
+class AskSamplesScreen:
+    """The ask box's sample questions, answered by the nightly build so they cost no AI call and
+    still show when the box is busy or a question can't be answered. The questions and their
+    queries are in pipeline/dbt/seeds/ask_sample_questions.csv.
+    """
+
+    schema: Literal["ask-samples/1"]
+    filed_thru: date | None  # the latest gift date among the member totals the samples read
+    samples: tuple[AskSample, ...]
 
 
 SCREENS: dict[str, type] = {
@@ -377,4 +397,5 @@ SCREENS: dict[str, type] = {
     "explore_screen": ExploreScreen,
     "donor_index": DonorIndexScreen,
     "review_screen": ReviewScreen,
+    "ask_samples": AskSamplesScreen,
 }
