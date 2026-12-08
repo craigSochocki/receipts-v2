@@ -57,6 +57,7 @@ All six decided by Craig on Dec 7, 2026.
 | Receipt front page | `site/src/pages/index.astro`, `ReceiptFooter.astro` | public home page |
 | Old pages | `candidates`, `results`, `methodology`, `data` `.astro`, `roster.json.ts`, `vocabularies.json.ts` | public, read `docs/*.json` |
 | Hidden previews | `site/src/pages/receipts/{member,preview,congress,votes}.astro` | noindex, footer "Previews, hidden" line (`rel="nofollow"`) |
+| Review queue | `site/src/pages/receipts/review.astro` | noindex admin page, footer preview link; stays outside the app and isn't one of decision 4's previews |
 | Prototype | `site/public/prototype/` | noindex, footer link, README paragraph |
 | Exporters | `pipeline/exporters/`, `docs/*.json` | feed the old pages; `checks.yml` reruns them and fails on a diff |
 | Daily and weekly refresh | `refresh.yml`, `refresh-pas2.yml` | refresh the committed pins and rerun the exporters |
@@ -77,6 +78,7 @@ There is no `robots.txt`, sitemap or `_redirects` file yet.
    - the app's two front doors become the home page (decision 1);
    - drop `noindex` and the preview tag from `AppLayout.astro`;
    - replace the footer's "Previews, hidden" line with the public nav;
+     keep a way for Craig to reach `/receipts/review`;
    - README status, SPEC.md site map and VISION.md updated in the
      same PR.
 4. **After deploy.** Cloudflare Pages deploy green; `/data/latest`
