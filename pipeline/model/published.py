@@ -198,6 +198,32 @@ class Seat:
     race_id: str | None
 
 
+@dataclass(frozen=True)
+class MemberMark:
+    """Each member's two clean marks per Congress, by Craig's clean rule, with the money behind them.
+
+    mark_kind is current (the term's own elections, years like 2023-2026) or career (every FEC cycle loaded,
+    years "career"). mark is clean, not_clean or no_money; reasons lists what broke it. The cents columns are
+    0 when there was none. rule is the clean rule in plain words. Published so the ask box can read the marks
+    (live-layer plan choice 2).
+    """
+
+    congress: int
+    candidate_id: str
+    mark_kind: str
+    years: str
+    corporate_pac_kept_cents: int
+    aipac_kept_cents: int
+    refunded_cents: int
+    udp_for_cents: int
+    outside_for_cents: int
+    outside_against_opponents_cents: int
+    party_outside_cents: int
+    mark: str
+    reasons: str | None
+    rule: str
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -208,4 +234,5 @@ PUBLISHED: dict[str, type] = {
     "outside_spending": OutsideSpending,
     "race_results": RaceResult,
     "seats": Seat,
+    "member_marks": MemberMark,
 }

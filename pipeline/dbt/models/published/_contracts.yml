@@ -282,3 +282,50 @@ models:
         data_type: varchar
       - name: race_id
         data_type: varchar
+  - name: member_marks
+    description: "Each member's two clean marks per Congress, by Craig's clean rule, with the money behind them."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: mark_kind
+        data_type: varchar
+        data_tests: [not_null]
+      - name: years
+        data_type: varchar
+        data_tests: [not_null]
+      - name: corporate_pac_kept_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: aipac_kept_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: refunded_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: udp_for_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: outside_for_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: outside_against_opponents_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: party_outside_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: mark
+        data_type: varchar
+        data_tests: [not_null]
+      - name: reasons
+        data_type: varchar
+      - name: rule
+        data_type: varchar
+        data_tests: [not_null]
