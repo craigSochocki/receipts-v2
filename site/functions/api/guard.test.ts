@@ -3,8 +3,8 @@ import { guard, type AllowList } from './guard';
 
 // Placeholder views shaped like the real ask_* views; the real list comes from the D1 schema.
 const VIEWS: AllowList = {
-  ask_candidates: ['candidate_id', 'office', 'display_name', 'party', 'state'],
-  ask_member_marks: ['congress', 'candidate_id', 'mark', 'corporate_pac_kept_cents'],
+  ask_candidates: { columns: ['candidate_id', 'office', 'display_name', 'party', 'state'] },
+  ask_member_marks: { columns: ['congress', 'candidate_id', 'mark', 'corporate_pac_kept_cents'] },
 };
 
 const passes = (sql: string) => {

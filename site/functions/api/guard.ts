@@ -2,7 +2,7 @@
 // It accepts one read of the ask_* views and caps the rows. D1 can't open a read-only
 // connection, so ask.ts also checks that the query wrote nothing.
 
-export type AllowList = Readonly<Record<string, readonly string[]>>;
+export type AllowList = Readonly<Record<string, { readonly columns: readonly string[] }>>;
 export type Guarded = { ok: true; sql: string } | { ok: false; reason: string };
 
 export const ROW_CAP = 500;
