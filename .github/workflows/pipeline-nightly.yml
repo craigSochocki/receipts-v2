@@ -82,7 +82,7 @@ jobs:
       # Only .py files: the .pyc files Python writes during the run carry checkout times and would change it.
       - name: Name today's older-cycles cache
         id: closed_key
-        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/**/*.py', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/**/*.py', 'pipeline/votes/**/*.py', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Reuse today's older cycles
         id: closed_cache
         if: ${{ github.event_name == 'pull_request' }}
@@ -93,8 +93,9 @@ jobs:
             !pipeline/.raw/2026/
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
-      # Older cycles feed the career marks. The monthly workflow stores them in R2; a PR's dry run reads
-      # them from there too, and before the first monthly run they come from FEC.
+      # Older cycles feed the career marks, and the closed Congresses' roll calls the vote record. The
+      # monthly workflow stores them in R2; a PR's dry run reads them from there too, and until a monthly
+      # run has stored them they come from FEC and the House and Senate.
       - name: Restore older cycles
         if: ${{ steps.closed_cache.outputs.cache-hit != 'true' }}
         env:

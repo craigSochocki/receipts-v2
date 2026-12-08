@@ -2,6 +2,9 @@
 
 Ten years of roll calls are millions of member positions; inserting them a row at a time takes minutes,
 so the rows go through a CSV file DuckDB copies in at once. A blank field reads back as null.
+The CSV's dialect is spelled out rather than sniffed: a position as filed can hold a comma ("Present,
+Giving Live Pair", a name in a Speaker election), and a sniffer reading a sample with none of them
+guesses that nothing is quoted.
 """
 
 import csv
@@ -16,10 +19,13 @@ def load_rows(session: Any, table: str, columns: str, rows: Iterable[tuple]) -> 
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / f"{table}.csv"
         with path.open("w", newline="") as file:
-            writer = csv.writer(file)
+            writer = csv.writer(file, lineterminator="\n")
             written = 0
             for row in rows:
                 writer.writerow(row)
                 written += 1
         if written:
-            session.execute(f"copy {table} from '{path}' (format csv, header false)")
+            session.execute(
+                f"copy {table} from '{path}' (format csv, header false, auto_detect false,"
+                " delim ',', quote '\"', escape '\"')"
+            )
