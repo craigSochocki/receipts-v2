@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS loaded (
   pending_load INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS write_days (
+  day TEXT PRIMARY KEY,
+  rows_written INTEGER NOT NULL
+);
+
 DROP VIEW IF EXISTS shown_load;
 CREATE VIEW shown_load AS
 SELECT min(current_load) AS load FROM loaded;

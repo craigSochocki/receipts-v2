@@ -5,7 +5,9 @@ inserted with valid_from set to that load, and rows D1 has and the snapshot lack
 table's pointer (loaded.current_load) moves last, and the ask_ views show the oldest load every table has
 finished, so they show the old snapshot whole until the last table flips. A run stops before the day's write
 allowance and the next run resumes the load it started, unless a newer snapshot has superseded it: the
-unfinished load is then abandoned and its rows are left for the newer load's diff to settle. Tables go
+unfinished load is then abandoned and its rows are left for the newer load's diff to settle. The allowance
+is the day's, not the run's: every run tallies its writes in D1 as it goes (the write_days table), so the
+day's runs share the one allowance and a run that finds it spent leaves the load for the next day. Tables go
 smallest first, so on the very first load the small ones are usable after the first night.
 
 D1 is only a copy: nothing here reads D1 to build a figure, and every table can be dropped and reloaded from
@@ -155,12 +157,38 @@ def schema_hash(name: str, table: D1Table) -> str:
 @dataclass
 class Budget:
     left: int
+    record: Callable[[int], int] | None = None  # tally a spend in D1; returns the tally's own write count
 
     def allows(self, rows: int) -> bool:
         return rows <= self.left
 
     def spend(self, rows: int) -> None:
         self.left -= rows
+        if self.record is not None:
+            self.left -= self.record(rows)
+
+
+def rows_written_on(d1: D1, day: date) -> int:
+    found = d1.query("select rows_written from write_days where day = ?", [day.isoformat()])
+    return int(found[0]["rows_written"]) if found else 0
+
+
+def day_budget(d1: D1, budget: int, today: date) -> Budget:
+    """The day's allowance minus what the day's earlier runs already wrote, tallying each new spend.
+
+    The tally is kept in D1 itself, so it survives across runs and runners. The tally's own upsert is a
+    write too: it is counted in the day's total and charged to the budget that caused it.
+    """
+    d1.execute(BOOKKEEPING)
+
+    def record(rows: int) -> int:
+        return d1.execute(
+            "insert into write_days (day, rows_written) values"
+            f" ({literal(today.isoformat())}, {rows + 1})"
+            " on conflict (day) do update set rows_written = rows_written + excluded.rows_written;"
+        )
+
+    return Budget(max(budget - rows_written_on(d1, today), 0), record)
 
 
 class OutOfBudget(Exception):
@@ -360,11 +388,15 @@ def parquet_sizes(store: "ObjectStore", work_dir: Path, snapshot_id: str, tables
 
 
 def load_from_store(store: "ObjectStore", d1: D1, snapshot_id: str, budget: int, today: date) -> bool:
+    spent = day_budget(d1, budget, today)
+    if spent.left <= 0:
+        logging.info(f"D1: the day's write allowance is already spent; {snapshot_id} loads on a later run")
+        return False
     with tempfile.TemporaryDirectory() as work:
         work_dir = Path(work)
         sizes = parquet_sizes(store, work_dir, snapshot_id, D1_TABLES)
         logging.info("rows per table: " + ", ".join(f"{n} {c:,}" for n, c in sorted(sizes.items())))
-        spent = Budget(budget)
+        start = spent.left
         finished = load_snapshot(d1, snapshot_id, parquet_rows(store, work_dir), sizes, spent, today)
-        logging.info(f"D1: {budget - spent.left:,} rows written; {'all tables at' if finished else 'still loading'} {snapshot_id}")
+        logging.info(f"D1: {start - spent.left:,} rows written; {'all tables at' if finished else 'still loading'} {snapshot_id}")
         return finished

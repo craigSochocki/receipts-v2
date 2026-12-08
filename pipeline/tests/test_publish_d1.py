@@ -13,9 +13,11 @@ from publish.d1 import (
     Budget,
     Row,
     SqliteD1,
+    day_budget,
     hashed,
     literal,
     load_snapshot,
+    rows_written_on,
 )
 
 TABLES = {"donor_blocs": D1Table(DonorBloc), "committees": D1Table(Committee)}
@@ -101,6 +103,39 @@ def test_a_load_stopped_at_the_budget_is_abandoned_once_a_newer_snapshot_superse
     assert shown(d1) == {"C9"}
     rows = d1.query("select count(*) as n from donor_blocs")
     assert rows[0]["n"] == 1  # the superseded load's rows were never written at all
+
+
+def test_the_write_allowance_is_the_days_and_shared_by_every_run(d1):
+    archive = Archive()
+    archive.snapshots["2026-12-07"] = {"donor_blocs": [bloc("C1"), bloc("C2")], "committees": [committee("C9")]}
+    archive.snapshots["2026-12-08"] = {"donor_blocs": [bloc("C1"), bloc("C3")], "committees": [committee("C9")]}
+
+    def load_day(snapshot_id: str, budget: Budget) -> bool:
+        sizes = {name: len(rows) for name, rows in archive.snapshots[snapshot_id].items()}
+        return load_snapshot(d1, snapshot_id, archive.rows_for, sizes, budget, TODAY, TABLES)
+
+    first = day_budget(d1, 10_000, TODAY)
+    assert load_day("2026-12-07", first)
+    assert rows_written_on(d1, TODAY) == 10_000 - first.left  # the tally is what the run spent, its own writes included
+
+    second = day_budget(d1, 10_000, TODAY)
+    assert second.left == first.left  # the day's second run inherits only what the day has left
+    assert load_day("2026-12-08", second)
+    assert shown(d1) == {"C1", "C3"}
+    assert rows_written_on(d1, TODAY) == 10_000 - second.left
+
+    assert day_budget(d1, 10_000, date(2026, 12, 9)).left == 10_000  # a new day starts full
+
+
+def test_a_day_can_be_spent_to_the_last_row(d1):
+    archive = Archive()
+    archive.snapshots["2026-12-07"] = {"donor_blocs": [bloc("C1")], "committees": []}
+    sizes = {"donor_blocs": 1, "committees": 0}
+    # Six writes of work; each spend's tally is one more write, so the day pays twelve in all.
+    spent = day_budget(d1, 12, TODAY)
+    assert load_snapshot(d1, "2026-12-07", archive.rows_for, sizes, spent, TODAY, TABLES)
+    assert spent.left == 0
+    assert day_budget(d1, 12, TODAY).left == 0
 
 
 def test_smallest_tables_load_first_so_they_are_usable_after_the_first_night(d1):

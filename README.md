@@ -199,8 +199,12 @@ an ask_ view for each, which is all the ask box may read. After
 each nightly publish, python3 -m publish d1 loads the snapshot
 into D1, writing only rows that changed, smallest tables first,
 and stopping before 90,000 written rows (the free plan allows
-100,000 a day); a load that doesn't finish resumes the next night,
-and the views show the last snapshot every table finished, so they
+100,000 a day). The 90,000 is the day's allowance, not each run's:
+every run tallies its writes in D1 itself, so the day's runs share
+it, and a run that finds it spent leaves the load for the next
+day. A load that doesn't finish resumes on the next run, unless a
+newer snapshot has superseded it, in which case it is abandoned;
+the views show the last snapshot every table finished, so they
 never mix two. A failed load warns and leaves the run green; dry
 runs load a local SQLite file instead. The real load needs the
 CLOUDFLARE_API_TOKEN secret and the D1_DATABASE_ID variable.
