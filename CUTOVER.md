@@ -34,6 +34,8 @@ Open until Craig picks; each answer is recorded here.
    some form. **Decided Dec 7 (Craig): keep Methodology and Data
    sources, linked from the app; retire Candidates and Results.**
 3. **Address.** Does the app move to `/`, or stay at `/receipts/app`?
+   **Decided Dec 7 (Craig): move to the root (home at `/`, story at
+   `/story` and so on); `/receipts/app/*` redirects there.**
 4. **Hidden previews** the app now covers (`/receipts/member`,
    `/receipts/preview`, `/receipts/congress`, `/receipts/votes`):
    remove with redirects into the app, or keep.
@@ -61,10 +63,10 @@ There is no `robots.txt`, sitemap or `_redirects` file yet.
 ## Cutover, in order
 
 1. **Gate check.** Every box above ticked; no PR.
-2. **Prep PR** (site checks only). Whatever decision 3 needs: move the
-   app's pages to their public address and add
-   `site/public/_redirects` so old addresses land in the right place.
-   Nothing visible changes while the app stays noindex.
+2. **Prep PR** (site checks only). Build the app's pages at the root
+   beside the receipt pages they will replace, still noindex, and add
+   `site/public/_redirects` from `/receipts/app/*` to the root
+   addresses. The live home page doesn't change yet.
 3. **Flip PR**, one PR so one revert undoes it:
    - the app's two front doors become the home page (decision 1);
    - drop `noindex` and the preview tag from `AppLayout.astro`;
