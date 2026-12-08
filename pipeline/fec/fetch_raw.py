@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule congressgov_bills ces
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule govinfo_bills ces
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
@@ -10,6 +10,7 @@ house_schedule fetches each week's House floor schedule file of the Congress now
 next week, packed into one zip.
 congressgov_bills fetches Congress.gov's record of every bill a saved roll call of the sitting Congress
 was on (bills.congressgov), so it comes after both; it reads CONGRESS_GOV_API_KEY.
+govinfo_bills fetches GovInfo's Bill Status zips of the sitting Congress, one per bill type (bills.govinfo).
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -45,7 +46,7 @@ from pathlib import Path
 from typing import Protocol
 from zipfile import ZipFile
 
-from bills import congressgov
+from bills import congressgov, govinfo
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
 from polls import ces
@@ -139,6 +140,8 @@ def fetch_key(
         return fetch_schedule(cycle, raw_dir, date.today(), last_night)
     if key == congressgov.KEY:
         return fetch_bills(cycle, raw_dir, date.today(), last_night)
+    if key == govinfo.KEY:
+        return fetch_govinfo_bills(cycle, raw_dir, date.today())
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -377,6 +380,19 @@ def fetch_bills(
     return [describe_packed(congressgov.KEY, url, archive, raw_dir)]
 
 
+def fetch_govinfo_bills(cycle: int, raw_dir: Path, today: date) -> list[RawFile]:
+    """GovInfo's Bill Status zips of the sitting Congress, one per bill type, each stored as downloaded.
+
+    Closed Congresses come later, one small change at a time (Craig, Dec 8, 2026: start with the
+    sitting Congress).
+    """
+    folder = raw_dir / str(cycle) / govinfo.KEY / str(congress.current(today))
+    return [
+        describe_packed(govinfo.KEY, url, archive, raw_dir)
+        for url, archive in govinfo.fetch_congress(congress.current(today), folder)
+    ]
+
+
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:
     """A zip of vote or bill files, stored as it is; its rows count the files in it."""
     raw_file = RawFile(
@@ -458,7 +474,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, congressgov.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, congressgov.KEY, govinfo.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",
