@@ -29,7 +29,18 @@ function fakeD1(candidates = 3, loaded = true): Env['RECEIPTS_DB'] {
 
 const fakeAI = (reply: string): Env['AI'] => ({ run: async () => ({ response: reply }) });
 
-const env = (reply: string, db = fakeD1()): Env => ({ RECEIPTS_DB: db, AI: fakeAI(reply) });
+type Stored = Record<string, string>;
+
+// The shared bucket, which the ask box may write misses to. Its record of puts is the test's evidence.
+function fakeShared(stored: Stored = {}): Env['RECEIPTS_SHARED'] {
+  return { put: async (key: string, value: string) => { stored[key] = value; } };
+}
+
+const env = (reply: string, db = fakeD1(), stored: Stored = {}): Env => ({
+  RECEIPTS_DB: db,
+  AI: fakeAI(reply),
+  RECEIPTS_SHARED: fakeShared(stored),
+});
 
 describe('ask', () => {
   test("a fake AI's query runs and the rows come back with the snapshot they came from", async () => {
@@ -87,7 +98,37 @@ describe('ask', () => {
 });
 
 describe('POST /api/ask', () => {
-  const post = (body: string, e: Env) => onRequestPost({ request: new Request('https://x/api/ask', { method: 'POST', body }), env: e });
+  const post = async (body: string, e: Env) => {
+    const waiting: Promise<unknown>[] = [];
+    const request = new Request('https://x/api/ask', { method: 'POST', body, headers: { 'CF-Connecting-IP': '203.0.113.9' } });
+    const response = await onRequestPost({ request, env: e, waitUntil: (promise) => waiting.push(promise) });
+    await Promise.all(waiting);
+    return response;
+  };
+  const question = (text: string) => JSON.stringify({ question: text });
+
+  test('a question the views cannot answer is kept as exactly four keys, dated with no time', async () => {
+    const stored: Stored = {};
+    await post(question('What is their favorite color?'), env('UNANSWERABLE', fakeD1(), stored));
+    const [[key, body]] = Object.entries(stored);
+    const today = new Date().toISOString().slice(0, 10);
+    expect(key).toMatch(new RegExp(`^misses/${today}/[0-9a-f-]{36}\\.json$`));
+    expect(JSON.parse(body)).toEqual({
+      question: 'What is their favorite color?',
+      reason: "The filings we hold can't answer that yet.",
+      snapshot_id: '2026-12-08',
+      asked_on: today,
+    });
+    expect(body).not.toContain('203.0.113.9');
+  });
+
+  test('an answered or refused question keeps nothing', async () => {
+    const stored: Stored = {};
+    await post(question('Who?'), env('select candidate_id from ask_candidates', fakeD1(), stored));
+    await post(question('Drop it'), env('select * from candidates', fakeD1(), stored));
+    await post(question('Bad column'), env('select favorite_color from ask_candidates', fakeD1(), stored));
+    expect(stored).toEqual({});
+  });
 
   test('a missing or overlong question is refused with 400', async () => {
     expect((await post('{}', env('select 1'))).status).toBe(400);
@@ -96,8 +137,8 @@ describe('POST /api/ask', () => {
   });
 
   test('a Workers AI refusal says busy, so the box can show sample questions', async () => {
-    const failing: Env = { RECEIPTS_DB: fakeD1(), AI: { run: async () => { throw new Error('3036: daily limit'); } } };
-    const response = await post(JSON.stringify({ question: 'Who?' }), failing);
+    const failing: Env = { ...env(''), AI: { run: async () => { throw new Error('3036: daily limit'); } } };
+    const response = await post(question('Who?'), failing);
     expect(await response.json()).toEqual({ busy: true });
   });
 });
