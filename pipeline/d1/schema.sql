@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS loaded (
   pending_load INTEGER
 );
 
+DROP VIEW IF EXISTS shown_load;
+CREATE VIEW shown_load AS
+SELECT min(current_load) AS load FROM loaded;
+
 CREATE TABLE IF NOT EXISTS candidates (
   candidate_id TEXT NOT NULL,
   office TEXT NOT NULL,
@@ -30,8 +34,8 @@ DROP VIEW IF EXISTS ask_candidates;
 CREATE VIEW ask_candidates AS
 SELECT t.candidate_id, t.office, t.filed_name, t.display_name, t.party, t.state, t.district, t.is_incumbent
 FROM candidates AS t
-JOIN loaded AS l ON l.table_name = 'candidates'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS committees (
   candidate_id TEXT NOT NULL,
@@ -48,8 +52,8 @@ DROP VIEW IF EXISTS ask_committees;
 CREATE VIEW ask_committees AS
 SELECT t.candidate_id, t.office, t.committee_id, t.designation, t.has_other_candidate_ids
 FROM committees AS t
-JOIN loaded AS l ON l.table_name = 'committees'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS contributions (
   source_id TEXT NOT NULL,
@@ -76,8 +80,8 @@ DROP VIEW IF EXISTS ask_contributions;
 CREATE VIEW ask_contributions AS
 SELECT t.source_id, t.source_file, t.candidate_id, t.office, t.committee_id, t.donor_kind, t.donor_committee_id, t.contributor_name, t.city, t.employer, t.contribution_date, t.amount_cents, t.is_memo, t.image_number, t.file_number
 FROM contributions AS t
-JOIN loaded AS l ON l.table_name = 'contributions'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS candidate_totals (
   candidate_id TEXT NOT NULL,
@@ -96,8 +100,8 @@ DROP VIEW IF EXISTS ask_candidate_totals;
 CREATE VIEW ask_candidate_totals AS
 SELECT t.candidate_id, t.office, t.individual_itemized_cents, t.fec_summary_status, t.committee_contributions_cents, t.as_of, t.rows_thru
 FROM candidate_totals AS t
-JOIN loaded AS l ON l.table_name = 'candidate_totals'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS donor_blocs (
   donor_committee_id TEXT NOT NULL,
@@ -112,8 +116,8 @@ DROP VIEW IF EXISTS ask_donor_blocs;
 CREATE VIEW ask_donor_blocs AS
 SELECT t.donor_committee_id, t.bloc, t.rule
 FROM donor_blocs AS t
-JOIN loaded AS l ON l.table_name = 'donor_blocs'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS candidate_bloc_money (
   candidate_id TEXT NOT NULL,
@@ -131,8 +135,8 @@ DROP VIEW IF EXISTS ask_candidate_bloc_money;
 CREATE VIEW ask_candidate_bloc_money AS
 SELECT t.candidate_id, t.office, t.bloc, t.rule, t.amount_cents, t.contribution_count
 FROM candidate_bloc_money AS t
-JOIN loaded AS l ON l.table_name = 'candidate_bloc_money'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS outside_spending (
   cycle INTEGER NOT NULL,
@@ -157,8 +161,8 @@ DROP VIEW IF EXISTS ask_outside_spending;
 CREATE VIEW ask_outside_spending AS
 SELECT t.cycle, t.spender_committee_id, t.spender_is_party, t.candidate_id, t.stance, t.election, t.amount_cents, t.expenditure_date, t.file_number, t.transaction_id, t.image_number, t.source_id, t.source_file
 FROM outside_spending AS t
-JOIN loaded AS l ON l.table_name = 'outside_spending'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS race_results (
   race_id TEXT NOT NULL,
@@ -186,8 +190,8 @@ DROP VIEW IF EXISTS ask_race_results;
 CREATE VIEW ask_race_results AS
 SELECT t.race_id, t.chamber, t.state, t.district, t.ballot_name, t.party, t.votes, t.share_pct, t.outcome, t.status, t.reason, t.called_utc, t.candidate_id, t.match_route, t.source, t.source_url
 FROM race_results AS t
-JOIN loaded AS l ON l.table_name = 'race_results'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS seats (
   congress INTEGER NOT NULL,
@@ -212,8 +216,8 @@ DROP VIEW IF EXISTS ask_seats;
 CREATE VIEW ask_seats AS
 SELECT t.congress, t.chamber, t.state, t.district, t.senate_class, t.bioguide_id, t.candidate_id, t.name, t.party, t.caucus, t.basis, t.reason, t.race_id
 FROM seats AS t
-JOIN loaded AS l ON l.table_name = 'seats'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS member_marks (
   congress INTEGER NOT NULL,
@@ -239,8 +243,8 @@ DROP VIEW IF EXISTS ask_member_marks;
 CREATE VIEW ask_member_marks AS
 SELECT t.congress, t.candidate_id, t.mark_kind, t.years, t.corporate_pac_kept_cents, t.aipac_kept_cents, t.refunded_cents, t.udp_for_cents, t.outside_for_cents, t.outside_against_opponents_cents, t.party_outside_cents, t.mark, t.reasons, t.rule
 FROM member_marks AS t
-JOIN loaded AS l ON l.table_name = 'member_marks'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
 CREATE TABLE IF NOT EXISTS employer_gifts (
   candidate_id TEXT NOT NULL,
@@ -258,5 +262,5 @@ DROP VIEW IF EXISTS ask_employer_gifts;
 CREATE VIEW ask_employer_gifts AS
 SELECT t.candidate_id, t.office, t.employer, t.amount_cents, t.contribution_count, t.rows_thru
 FROM employer_gifts AS t
-JOIN loaded AS l ON l.table_name = 'employer_gifts'
-WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
