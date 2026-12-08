@@ -104,7 +104,7 @@ All ten decided by Craig on Dec 7, one at a time on cards, with what was not cho
 
 **Files:** `pipeline/schedule/fetch_house.py` (backfill mode), `rules/models/forecasts/party_line.sql`, `docs/forecasts/party-line-check.md`, tests.
 
-**Interfaces:** fetch the weekly House files for the votes window (115th Congress on), saved raw, and join each suspension or rule item to its passage roll call. Report how often "suspension: both parties yes; rule: majority yes, minority no" got each member's vote right, by Congress and category. If it is right less often than "each party votes with its own majority on the same roll call" would be, stop and bring the numbers to Craig before Task 4.
+**Interfaces:** join each suspension or rule item to the bill's House passage vote in the week it was scheduled, and report by Congress and category how often the starting point got each member's yes or no right, beside two other starting points: the majority yes and minority no on every bill (the same rule without the suspension split), and each party as most of it actually voted (a ceiling no rule can beat, since it reads the result). If the starting point does worse than the majority line, stop and bring the numbers to Craig before Task 4. The check runs on the Congresses whose votes the votes step has fetched: the 119th now, back to the 115th once older Congresses land.
 
 - [ ] **Step 1: Failing tests:** a fixture week's suspension item maps to its roll call; a rule item starts at majority yes, minority no; a bill that never got a vote is left out.
 - [ ] **Step 2:** Run. Expected: FAIL.
