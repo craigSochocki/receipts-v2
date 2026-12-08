@@ -1,8 +1,9 @@
 """D1's tables and the ask box's views, generated from the published dataclasses.
 
-Run from the repo root:
+Run from pipeline/:
 
-    python3 -m model.d1 > pipeline/d1/schema.sql
+    python3 -m model.d1 > d1/schema.sql
+    python3 -m model.d1 views > ../site/functions/api/views.json
 
 D1 is a copy of the archive for the ask box (live-layer plan choices 2 and 4). Each table keeps the published
 columns plus three of its own: row_hash names the row's content, valid_from is the load that added it and
@@ -12,6 +13,8 @@ rows valid at the load that table last finished (loaded.current_load), so a half
 """
 
 import dataclasses
+import json
+import sys
 import types
 import typing
 from dataclasses import dataclass
@@ -106,8 +109,14 @@ def schema_sql(tables: dict[str, D1Table] = D1_TABLES) -> str:
     return HEADER + "\n" + "\n\n".join(block.strip() for block in blocks) + "\n"
 
 
+def views_json(tables: dict[str, D1Table] = D1_TABLES) -> str:
+    """The views the ask box may read and their columns, for the site's query guard."""
+    views = {f"ask_{name}": [c.name for c in columns(table.row)] for name, table in tables.items()}
+    return json.dumps(views, indent=2) + "\n"
+
+
 def main() -> None:
-    print(schema_sql(), end="")
+    print(views_json() if sys.argv[1:] == ["views"] else schema_sql(), end="")
 
 
 if __name__ == "__main__":
