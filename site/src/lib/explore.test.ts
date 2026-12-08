@@ -44,6 +44,14 @@ describe('matches', () => {
     expect(dots.map((item) => matches(item, filters))).toEqual([false, false, true, false]);
   });
 
+  test('Mark chips split Clean (either mark) from Dirty, and a seat with no money matches neither', () => {
+    const filters = noFilters();
+    filters.mark.add('clean');
+    expect(dots.map((item) => matches(item, filters))).toEqual([false, false, true, false]);
+    filters.mark.add('dirty');
+    expect(dots.map((item) => matches(item, filters))).toEqual([true, true, true, false]);
+  });
+
 });
 
 describe('the Color by switch', () => {
@@ -51,11 +59,11 @@ describe('the Color by switch', () => {
     const marks = [...dots, dot('H', 'Democrat', [], 'clean', 'not_clean')];
     expect(marks.map(cleanShade)).toEqual(['mark-not', 'mark-not', 'mark-career', 'seat-empty', 'mark-clean']);
     expect(keyLine(marks, 'clean')).toBe(
-      '1 ringed: Career Clean, 1 solid: Clean this term, 2 grey: not clean, 1 outline: no money filed.',
+      '1 ringed: Career Clean, 1 solid: Clean this term, 2 grey: Dirty, 1 outline: no money filed.',
     );
   });
 
-  test('Not Clean shades not-clean seats in thirds by corporate PAC and AIPAC money, and fades the rest', () => {
+  test('Dirty shades Dirty seats in thirds by corporate PAC and AIPAC money, and fades the rest', () => {
     const cents = (amount: number, blocs: string[]): Dot => {
       const seat = dot('H', 'Democrat', blocs, 'not_clean');
       return { ...seat, money: { ...(seat.money as ExploreSeat), blocs: blocs.map((bloc) => ({
@@ -67,11 +75,11 @@ describe('the Color by switch', () => {
       cents(900_000, ['actblue']), dots[2], dots[3],
     ];
     expect(seats.map(blocCents)).toEqual([0, 500_000, 20_000_000, 0, 0, 0]);
-    expect(seats.map(shadeFor('not_clean', seats))).toEqual(['nc-1', 'nc-2', 'nc-3', 'nc-1', 'nc-clean', 'seat-empty']);
-    expect(keyLine(seats, 'not_clean')).toBe(
+    expect(seats.map(shadeFor('dirty', seats))).toEqual(['nc-1', 'nc-2', 'nc-3', 'nc-1', 'nc-clean', 'seat-empty']);
+    expect(keyLine(seats, 'dirty')).toBe(
       'Darker means more corporate PAC and AIPAC money this cycle: 1 dark (over $5K), 1 middle (over $0), ' +
       '2 light ($0), 1 faint: Clean, 1 outline: no money filed. ' +
-      'A light seat may have lost Clean another way, such as outside spending or an earlier cycle.',
+      'A light seat may be Dirty another way, such as outside spending or an earlier cycle.',
     );
   });
 
