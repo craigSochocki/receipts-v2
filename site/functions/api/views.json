@@ -1,0 +1,163 @@
+{
+  "ask_candidates": {
+    "about": "Each candidate who owns a committee, with the name as the site shows it.\n\noffice is FEC's office code: H for the House, S for the Senate.\n\nfiled_name is the name as filed and never changes; display_name is how it is shown.\nis_incumbent is FEC's incumbent/challenger/open-seat code read as incumbent or not.\nFEC files some candidates with a blank name, party or district. Those stay None and the\nsite shows \"not filed\" (Craig, Dec 6).",
+    "columns": [
+      "candidate_id",
+      "office",
+      "filed_name",
+      "display_name",
+      "party",
+      "state",
+      "district",
+      "is_incumbent"
+    ]
+  },
+  "ask_committees": {
+    "about": "Each candidate committee, principal (P) or authorized (A), under the candidate ID that owns it.\n\nhas_other_candidate_ids marks a committee FEC also links to other candidate IDs, usually the\nsame person filed under several. Its money is counted once, under candidate_id.",
+    "columns": [
+      "candidate_id",
+      "office",
+      "committee_id",
+      "designation",
+      "has_other_candidate_ids"
+    ]
+  },
+  "ask_contributions": {
+    "about": "One row per filed contribution to a candidate, from individuals and committees.\n\ndonor_kind is individual, committee, or refund: the candidate committee's refund to a PAC,\nshown as a negative amount beside the gift it returns. A memo row (is_memo) is kept but left\nout of every total.",
+    "columns": [
+      "source_id",
+      "source_file",
+      "candidate_id",
+      "office",
+      "committee_id",
+      "donor_kind",
+      "donor_committee_id",
+      "contributor_name",
+      "city",
+      "employer",
+      "contribution_date",
+      "amount_cents",
+      "is_memo",
+      "image_number",
+      "file_number"
+    ]
+  },
+  "ask_candidate_totals": {
+    "about": "Each candidate's itemized money; null, not 0, when nothing is filed yet.\n\nfec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:\nmatches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary\ncoverage; rows_thru is the latest gift date among the rows counted here. FILED THRU shows both.",
+    "columns": [
+      "candidate_id",
+      "office",
+      "individual_itemized_cents",
+      "fec_summary_status",
+      "committee_contributions_cents",
+      "as_of",
+      "rows_thru"
+    ]
+  },
+  "ask_donor_blocs": {
+    "about": "Each donor committee a bloc rule matches, with the rule in plain words.",
+    "columns": [
+      "donor_committee_id",
+      "bloc",
+      "rule"
+    ]
+  },
+  "ask_candidate_bloc_money": {
+    "about": "Committee money to each candidate by bloc, memo rows left out.",
+    "columns": [
+      "candidate_id",
+      "office",
+      "bloc",
+      "rule",
+      "amount_cents",
+      "contribution_count"
+    ]
+  },
+  "ask_outside_spending": {
+    "about": "One row per independent expenditure for or against a House or Senate candidate, every cycle loaded.\n\nThis cycle comes from FEC's itemized file as last amended; older cycles from pas2's 24E and 24A rows.\nstance is support or oppose. election is the election the spender filed it under: primary, general,\nspecial, runoff, convention or other. spender_is_party marks a party committee (FEC types X and Y).\nsource_id is the itemized row's filing and transaction ID, or pas2's SUB_ID. Paper filings from\nbefore electronic filing carry no FEC file number; image_number still links their page.",
+    "columns": [
+      "cycle",
+      "spender_committee_id",
+      "spender_is_party",
+      "candidate_id",
+      "stance",
+      "election",
+      "amount_cents",
+      "expenditure_date",
+      "file_number",
+      "transaction_id",
+      "image_number",
+      "source_id",
+      "source_file"
+    ]
+  },
+  "ask_race_results": {
+    "about": "One row per candidate in each House and Senate race in Call the Map's general election file.\n\nchamber is H or S; district is FEC's, 00 for Senate and at-large seats. outcome is won, lost or not_final,\nand status is the race's: final, called or counting. called_utc is when Call the Map called it. A race in\nresults/calls.py takes the hand call's votes and winner. candidate_id is the FEC candidate the matcher\nfound, by match_route override, exact or scored; null when it found no sure match.",
+    "columns": [
+      "race_id",
+      "chamber",
+      "state",
+      "district",
+      "ballot_name",
+      "party",
+      "votes",
+      "share_pct",
+      "outcome",
+      "status",
+      "reason",
+      "called_utc",
+      "candidate_id",
+      "match_route",
+      "source",
+      "source_url"
+    ]
+  },
+  "ask_seats": {
+    "about": "Every House and Senate seat in the 119th and 120th Congresses, and who holds or has won it.\n\nchamber is H or S; a House seat has its district (00 at-large), a Senate seat its senate_class.\nbasis says how the holder got there: sworn (on the roster), certified or called (a Call the Map\nwinner before January 3, 2027), carried_over (a senator whose term runs on), not_decided (with\nreason), or vacant. party is as the roster files it, or the winner's party spelled out. caucus is\nset only for members who caucus with another party. race_id names the race a winner came from.\nDelegates are left out: 435 House seats and 100 Senate seats each Congress.",
+    "columns": [
+      "congress",
+      "chamber",
+      "state",
+      "district",
+      "senate_class",
+      "bioguide_id",
+      "candidate_id",
+      "name",
+      "party",
+      "caucus",
+      "basis",
+      "reason",
+      "race_id"
+    ]
+  },
+  "ask_member_marks": {
+    "about": "Each member's two clean marks per Congress, by Craig's clean rule, with the money behind them.\n\nmark_kind is current (the term's own elections, years like 2023-2026) or career (every FEC cycle loaded,\nyears \"career\"). mark is clean, not_clean or no_money; reasons lists what broke it. The cents columns are\n0 when there was none. rule is the clean rule in plain words. Published so the ask box can read the marks\n(live-layer plan choice 2).",
+    "columns": [
+      "congress",
+      "candidate_id",
+      "mark_kind",
+      "years",
+      "corporate_pac_kept_cents",
+      "aipac_kept_cents",
+      "refunded_cents",
+      "udp_for_cents",
+      "outside_for_cents",
+      "outside_against_opponents_cents",
+      "party_outside_cents",
+      "mark",
+      "reasons",
+      "rule"
+    ]
+  },
+  "ask_employer_gifts": {
+    "about": "Individual gifts to each candidate summed by the employer the giver filed, this cycle.\n\nemployer is as filed, trimmed and upper-cased; spellings are not merged, so \"ACME\" and \"ACME CORP\" stay\napart. null means no employer was filed. The rows are the itemized gifts the member totals count (types 15\nand 15E, memos left out). rows_thru is the latest gift date among them. Published for the ask box, which\ncan't hold single gifts on the free plan (live-layer plan choice 2).",
+    "columns": [
+      "candidate_id",
+      "office",
+      "employer",
+      "amount_cents",
+      "contribution_count",
+      "rows_thru"
+    ]
+  }
+}
