@@ -31,7 +31,8 @@ Open until Craig picks; each answer is recorded here.
 2. **Old pages.** Candidates, Results, Methodology and Data sources:
    keep as they are, fold into the app, or retire. SPEC.md requires a
    Methodology page that publishes every formula, so one survives in
-   some form.
+   some form. **Decided Dec 7 (Craig): keep Methodology and Data
+   sources, linked from the app; retire Candidates and Results.**
 3. **Address.** Does the app move to `/`, or stay at `/receipts/app`?
 4. **Hidden previews** the app now covers (`/receipts/member`,
    `/receipts/preview`, `/receipts/congress`, `/receipts/votes`):
@@ -98,10 +99,13 @@ removing anything, check that nothing else reads it.
    modules and tests, Playwright specs, redirects into the app.
 2. **Prototype** (decision 5): `site/public/prototype/`, its footer
    link, the README paragraph.
-3. **Old pages** (decision 2): pages, their components
-   (`Leaderboard`, `PaidOffList`, `ReceiptFooter` and the rest),
-   specs, then merge `Layout.astro` into `AppLayout.astro`.
-4. **Exporters**, only if every page reading `docs/*.json` is gone:
+3. **Candidates and Results** (decision 2): the two pages, the
+   receipt front page, their components (`Leaderboard`,
+   `PaidOffList`, `ReceiptFooter` and the rest) and specs, with
+   redirects into the app. Methodology and Data sources stay.
+4. **Exporters.** Data sources still reads `docs/*.json`, so the
+   exporters stay until that page reads the snapshot instead (its
+   own change, after cutover). Then, once nothing reads them:
    `pipeline/exporters/`, `docs/*.json`, the exporter rerun in
    `checks.yml`, `refresh.yml`, `refresh-pas2.yml`, and the committed
    pins under `data/fec/2026/` once nothing reads them. This touches
