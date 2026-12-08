@@ -19,7 +19,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { renderAppLedger, renderAppMember } from '../../../lib/app-member';
   import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { LedgerPage, MemberScreen } from '../../../lib/screens.generated';
+  import type { ExploreScreen, LedgerPage, MemberScreen } from '../../../lib/screens.generated';
 
   const target = document.getElementById('member') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
@@ -36,14 +36,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const latest = await latestSnapshot();
     const pinned = pinnedSnapshot(url);
     const snapshot = pinned ?? latest;
-    const { screen } = await loadScreen<MemberScreen>(path, snapshot);
+    const [{ screen }, explore] = await Promise.all([
+      loadScreen<MemberScreen>(path, snapshot),
+      loadScreen<ExploreScreen>('explore.json', snapshot).catch(() => null),
+    ]);
+    const seat = explore?.screen.seats.find((line) => line.candidate_id === id) ?? null;
     let changes = undefined;
     if (pinned !== null && pinned !== latest) {
       const now = await loadScreen<MemberScreen>(path, latest).catch(() => null);
       changes = figuresChangedSince(screen.figures, now?.screen.figures ?? []);
     }
     document.title = `${screen.display_name ?? 'Member'} · The Receipts (preview)`;
-    target.innerHTML = renderAppMember(screen, { changes, pinned });
+    target.innerHTML = renderAppMember(screen, { changes, pinned, seat });
     for (const button of target.querySelectorAll<HTMLButtonElement>('.ledger-open')) {
       button.addEventListener('click', () => toggleLedger(button, snapshot));
     }

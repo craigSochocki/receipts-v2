@@ -173,7 +173,8 @@ which run in the browser. /receipts/app/explore seats both
 chambers by money group, colors them by party, by Clean mark or,
 for Dirty seats (not Clean), darker by their corporate PAC and
 AIPAC money this cycle, and lights up the seats matching its chips (chamber, party, money
-group, Clean or Dirty); its Members tab lists those seats, most money first, each
+group, Clean, Dirty or People-funded: 90% or more
+from individuals, small gifts in and AIPAC earmarks out); its Members tab lists those seats, most money first, each
 opening its member page, and its Donors tab ranks the committees
 that gave the most (donors.json, the top 500 this cycle), each
 opening a hub of where its money went. /receipts/app/member?id=
