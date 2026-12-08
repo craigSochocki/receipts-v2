@@ -15,7 +15,7 @@ function dot(
   };
   const money: ExploreSeat = {
     chamber, seat: 'XX-01', party, caucus: null, name: null, candidate_id: null,
-    individual_itemized_cents: party ? 100 : null, individual_unitemized_cents: null, committee_contributions_cents: null,
+    individual_itemized_cents: party ? 100 : null, individual_unitemized_cents: null, aipac_earmark_cents: null, committee_contributions_cents: null,
     blocs: blocs.map((bloc) => ({ bloc, rule: 'placeholder', amount_cents: 1, contribution_count: 1 })),
     current_mark: mark, career_mark: career,
   };

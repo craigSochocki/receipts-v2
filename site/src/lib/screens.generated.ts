@@ -212,6 +212,7 @@ export interface ExploreSeat {
   candidate_id: string | null;
   individual_itemized_cents: number | null;
   individual_unitemized_cents: number | null;
+  aipac_earmark_cents: number | null;
   committee_contributions_cents: number | null;
   blocs: BlocLine[];
   current_mark: string | null;
