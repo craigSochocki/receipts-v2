@@ -41,6 +41,9 @@ Open until Craig picks; each answer is recorded here.
    remove with redirects into the app, or keep. **Decided Dec 7
    (Craig): remove, each redirecting to the app's own screen.**
 5. **Prototype** at `/prototype/`: remove, or keep as a design record.
+   **Decided Dec 7 (Craig): "Once it has been fully realized we can
+   cut it." Removed after cutover, once every flow it demos is live
+   in the app.**
 6. **v1** (github.com/craigSochocki/the-receipts): keep live as the
    reference, or archive the repo and take its site down.
 
@@ -100,8 +103,9 @@ removing anything, check that nothing else reads it.
 
 1. **Hidden previews** (decision 4): pages, their `site/src/lib`
    modules and tests, Playwright specs, redirects into the app.
-2. **Prototype** (decision 5): `site/public/prototype/`, its footer
-   link, the README paragraph.
+2. **Prototype** (decision 5), once every flow it demos is live in
+   the app: `site/public/prototype/`, its footer link, the README
+   paragraph.
 3. **Candidates and Results** (decision 2): the two pages, the
    receipt front page, their components (`Leaderboard`,
    `PaidOffList`, `ReceiptFooter` and the rest) and specs, with
