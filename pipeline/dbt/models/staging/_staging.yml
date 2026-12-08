@@ -168,7 +168,7 @@ models:
     description: >
       GovInfo's Bill Status record of each bill of the Congresses fetched, one row per bill: display and
       short titles, the newest CRS summary as plain text with its first sentence, policy area, sponsor
-      and latest action, with the GovInfo zip it came in.
+      and latest action, with the bill file's address on GovInfo.
     config:
       raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
     data_tests:

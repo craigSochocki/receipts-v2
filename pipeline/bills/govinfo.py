@@ -6,16 +6,21 @@ with BILLSTATUS-119hjres7.xml inside). No key is needed, and eight downloads cov
 Congress.gov's API takes three calls per bill. The folder listing read Dec 8, 2026 showed files changed
 the day before, though GovInfo doesn't publish how often it refreshes them.
 
-Each zip is stored as it is downloaded and unpacked beside it for the build to read.
+Each zip is stored as it is downloaded and unpacked beside it for the build to read. GovInfo answered
+500 three times running for the 119th Congress's House bills zip (PR 98's dry run, Dec 8, 2026), so a
+type whose zip it won't serve falls back to the single files of the bills voted on, packed into a zip of
+the same name.
 """
 
 import logging
+import urllib.error
 import urllib.request
+from functools import partial
 from pathlib import Path
 
 from bills.billstatus import read_billstatus
-from bills.keys import TYPES
-from votes.files import fetch, unpack
+from bills.keys import TYPES, BillKey
+from votes.files import fetch, fetch_each, pack, unpack
 
 KEY = "govinfo_bills"
 BULK = "https://www.govinfo.gov/bulkdata/xml/BILLSTATUS"
@@ -27,9 +32,22 @@ def zip_url(congress: int, bill_type: str) -> str:
     return f"{BULK}/{congress}/{bill_type}/BILLSTATUS-{congress}-{bill_type}.zip"
 
 
-def fetch_congress(congress: int, folder: Path) -> list[tuple[str, Path]]:
+def file_url(key: BillKey) -> str:
+    return f"{BULK}/{key.congress}/{key.bill_type}/{file_name(key)}"
+
+
+def file_name(key: BillKey) -> str:
+    return f"BILLSTATUS-{key.congress}{key.bill_type}{key.number}.xml"
+
+
+def get(url: str) -> bytes | None:
+    return fetch(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), TIMEOUT)
+
+
+def fetch_congress(congress: int, folder: Path, voted: set[BillKey]) -> list[tuple[str, Path]]:
     """Each bill type's zip for the Congress saved into the folder and unpacked; (address, zip) each.
 
+    A type whose zip GovInfo won't serve is made from the single files of its voted bills instead.
     Every file is read once here, so a file the reader can't make sense of stops the fetch by name,
     and the log shows how many bills carry each detail.
     """
@@ -37,14 +55,38 @@ def fetch_congress(congress: int, folder: Path) -> list[tuple[str, Path]]:
     saved = []
     for bill_type in TYPES:
         url = zip_url(congress, bill_type)
-        body = fetch(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), TIMEOUT)
-        if body is None:
-            raise FileNotFoundError(f"{url}: GovInfo has no such file")
         archive = folder / f"{bill_type}.zip"
-        archive.write_bytes(body)
-        log_coverage(url, sorted(unpack(archive).glob("BILLSTATUS-*.xml")))
+        try:
+            body = get(url)
+        except urllib.error.HTTPError as error:
+            if error.code < 500:
+                raise
+            logging.warning(f"{url}: GovInfo answered {error.code}; fetching the voted bills one by one")
+            keys = sorted(key for key in voted if key.bill_type == bill_type)
+            url = f"{BULK}/{congress}/{bill_type}/ ({len(keys):,} voted bills' files)"
+            type_folder = folder / bill_type
+            type_folder.mkdir(exist_ok=True)
+            fetch_each(keys, partial(save_file, folder=type_folder))
+            pack(type_folder)
+        else:
+            if body is None:
+                raise FileNotFoundError(f"{url}: GovInfo has no such file")
+            archive.write_bytes(body)
+            unpack(archive)
+        log_coverage(url, sorted((folder / bill_type).glob("BILLSTATUS-*.xml")))
         saved.append((url, archive))
     return saved
+
+
+def save_file(key: BillKey, folder: Path) -> Path:
+    """The bill's file saved into the folder; a bill GovInfo has no file for yet is logged and left out."""
+    path = folder / file_name(key)
+    body = get(file_url(key))
+    if body is None:
+        logging.warning(f"{file_url(key)}: GovInfo has no file for this voted bill yet")
+    else:
+        path.write_bytes(body)
+    return path
 
 
 def log_coverage(url: str, paths: list[Path]) -> None:
@@ -67,8 +109,8 @@ def log_coverage(url: str, paths: list[Path]) -> None:
 
 
 def read_saved(raw_dir: Path) -> list[tuple[bytes, str]]:
-    """Every bill file saved, with the address of the zip it came in."""
+    """Every bill file saved, with its address on GovInfo."""
     return [
-        (path.read_bytes(), zip_url(int(path.parent.parent.name), path.parent.name))
+        (path.read_bytes(), f"{BULK}/{path.parent.parent.name}/{path.parent.name}/{path.name}")
         for path in sorted(raw_dir.glob(f"*/{KEY}/*/*/BILLSTATUS-*.xml"))
     ]

@@ -383,13 +383,18 @@ def fetch_bills(
 def fetch_govinfo_bills(cycle: int, raw_dir: Path, today: date) -> list[RawFile]:
     """GovInfo's Bill Status zips of the sitting Congress, one per bill type, each stored as downloaded.
 
+    Reads the votes already saved, for the bills to fetch one by one where a zip isn't served, so it
+    runs after house_votes and senate_votes.
+
     Closed Congresses come later, one small change at a time (Craig, Dec 8, 2026: start with the
     sitting Congress).
     """
-    folder = raw_dir / str(cycle) / govinfo.KEY / str(congress.current(today))
+    sitting = congress.current(today)
+    folder = raw_dir / str(cycle) / govinfo.KEY / str(sitting)
+    voted = congressgov.bills_voted(raw_dir).get(sitting, set())
     return [
         describe_packed(govinfo.KEY, url, archive, raw_dir)
-        for url, archive in govinfo.fetch_congress(congress.current(today), folder)
+        for url, archive in govinfo.fetch_congress(sitting, folder, voted)
     ]
 
 
