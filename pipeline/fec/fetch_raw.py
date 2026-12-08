@@ -223,7 +223,13 @@ def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
 def fetch_ces_dataset(year: int, cycle: int, raw_dir: Path) -> RawFile:
     """One CES year's Dataverse record, logged with the license it carries."""
     url = ces.dataset_url(year)
-    path = download(url, ces.dataset_path(raw_dir, cycle, year))
+    path = ces.dataset_path(raw_dir, cycle, year)
+    try:
+        download_from(urllib.request.Request(url, headers=ces.HEADERS), path)
+    except urllib.error.HTTPError as error:
+        body = error.read(300).decode("utf-8", "replace")
+        logging.error(f"CES {year}: {error.code} from {error.headers.get('Server')}: {body!r}")
+        raise
     record = json.loads(path.read_text())
     logging.info(f"CES {year}: {ces.license_of(record)}")
     for line in ces.file_lines(record):
@@ -367,7 +373,7 @@ def download(url: str, target: Path) -> Path:
     return target
 
 
-def download_from(url: str, target: Path) -> Source:
+def download_from(url: str | urllib.request.Request, target: Path) -> Source:
     """Download to target; the server's headers for what was downloaded."""
     target.parent.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(url) as response, target.open("wb") as file:

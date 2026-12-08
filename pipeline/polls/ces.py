@@ -15,6 +15,13 @@ from pathlib import Path
 KEY = "ces"
 DATAVERSE = "https://dataverse.harvard.edu"
 
+# Harvard Dataverse turns away Python's default user agent with 403 Forbidden (seen on the PR 81
+# dry run), so each request names this project and asks for JSON.
+HEADERS = {
+    "User-Agent": "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)",
+    "Accept": "application/json",
+}
+
 DATASETS = {
     2016: "doi:10.7910/DVN/GDF6Z0",
     2017: "doi:10.7910/DVN/3STEZY",

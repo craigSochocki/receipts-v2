@@ -54,3 +54,17 @@ def test_a_year_without_an_open_license_is_named_in_the_nightly_log(built):
     results = json.loads((built / "target" / "run_results.json").read_text())
     [warning] = [r for r in results["results"] if r["unique_id"].startswith("test.receipts.warn_ces_terms_not_open")]
     assert (warning["status"], warning["failures"]) == ("warn", 1)
+
+
+def test_dataverse_is_asked_with_a_named_user_agent(tmp_path, monkeypatch):
+    record = {"data": {"latestVersion": {"license": {"name": "CC0 1.0", "uri": "http://x"}}}}
+    seen = []
+
+    def urlopen(requested):
+        seen.append(requested)
+        return io.BytesIO(json.dumps(record).encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    fetch_raw([ces.KEY], 2026, tmp_path)
+    assert all(request.get_header("User-agent", "").startswith("receipts-v2") for request in seen)
+    assert all(request.get_header("Accept") == "application/json" for request in seen)
