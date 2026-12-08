@@ -87,9 +87,8 @@ models:
       - name: ballot_name
         data_tests: [not_null]
   - name: stg_house__roll_calls
-    description: The House Clerk's roll calls fetched this cycle, one row per roll call, totals as filed.
+    description: The House Clerk's roll calls saved, one row per roll call, totals as filed.
     config:
-      cycle: "{{ var('cycle') }}"
       raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
     data_tests:
       - unique:
@@ -103,9 +102,8 @@ models:
       - name: source_url
         data_tests: [not_null]
   - name: stg_house__positions
-    description: Each member's position on each House roll call fetched this cycle, as filed.
+    description: Each member's position on each House roll call saved, as filed.
     config:
-      cycle: "{{ var('cycle') }}"
       raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
     data_tests:
       - unique:
@@ -117,9 +115,8 @@ models:
       - name: position
         data_tests: [not_null]
   - name: stg_senate__roll_calls
-    description: The Senate's roll calls fetched this cycle, one row per roll call, counts as filed.
+    description: The Senate's roll calls saved, one row per roll call, counts as filed.
     config:
-      cycle: "{{ var('cycle') }}"
       raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
     data_tests:
       - unique:
@@ -133,9 +130,8 @@ models:
       - name: source_url
         data_tests: [not_null]
   - name: stg_senate__positions
-    description: Each senator's position on each Senate roll call fetched this cycle, as filed.
+    description: Each senator's position on each Senate roll call saved, as filed.
     config:
-      cycle: "{{ var('cycle') }}"
       raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
     data_tests:
       - unique:

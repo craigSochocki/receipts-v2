@@ -269,7 +269,7 @@ class RollCallLine:
 
 @dataclass(frozen=True)
 class VotesScreen:
-    """A hidden preview of the votes step's first slice, for Craig to check: each chamber's newest roll calls.
+    """A hidden preview of the votes step's first slice, for Craig to check: each chamber's 25 newest roll calls.
 
     Not the ranked swipe list. That needs bills, lobbying and the swipe rule, which come later in the votes build.
     """

@@ -1,12 +1,14 @@
-"""House roll calls: reading the Clerk's vote files and finding the newest roll."""
+"""House roll calls: reading the Clerk's vote files, finding the newest roll and fetching a whole year."""
 
+import shutil
+import zipfile
 from datetime import date
 
 import pytest
 from dbt_runner import FIXTURES
 
 from votes import house
-from votes.house import Position, latest_roll, read_cycle, read_roll_call
+from votes.house import Position, latest_roll, read_roll_call, read_saved
 
 ROLLS = FIXTURES / "2026" / "house_votes" / "2026"
 
@@ -40,12 +42,17 @@ def test_a_page_that_is_not_a_vote_file_is_refused():
 
 
 def test_each_saved_roll_call_keeps_the_clerk_address_it_came_from():
-    roll_calls = read_cycle(FIXTURES, 2026)
-    assert [url for _, url in roll_calls] == [
+    assert [url for _, url in read_saved(FIXTURES)] == [
         "https://clerk.house.gov/evs/2026/roll001.xml",
         "https://clerk.house.gov/evs/2026/roll002.xml",
         "https://clerk.house.gov/evs/2026/roll003.xml",
     ]
+
+
+def test_a_roll_saved_in_two_places_is_read_once(tmp_path):
+    shutil.copytree(FIXTURES / "2026" / "house_votes", tmp_path / "2026" / "house_votes")
+    shutil.copytree(FIXTURES / "2026" / "house_votes", tmp_path / "votes-closed" / "house_votes")
+    assert [roll_call.roll_number for roll_call, _ in read_saved(tmp_path)] == [1, 2, 3]
 
 
 @pytest.mark.parametrize("newest", [0, 1, 2, 3, 7, 8, 333, 1024])
@@ -60,26 +67,35 @@ def test_the_newest_roll_is_found_without_reading_every_roll(newest):
     assert len(asked) <= 25
 
 
-def test_fetching_keeps_the_newest_rolls_and_reads_each_once(tmp_path, monkeypatch):
+def served_rolls(newest: int):
     calls = []
 
     def fetch_roll(year, roll):
         calls.append((year, roll))
-        return (ROLLS / f"roll{roll:03d}.xml").read_bytes() if year == 2026 and roll <= 3 else None
+        return (ROLLS / f"roll{roll:03d}.xml").read_bytes() if year == 2026 and roll <= newest else None
 
+    return fetch_roll, calls
+
+
+def test_a_year_is_fetched_whole_each_roll_once_and_packed_into_one_zip(tmp_path, monkeypatch):
+    fetch_roll, calls = served_rolls(3)
     monkeypatch.setattr(house, "fetch_roll", fetch_roll)
-    paths = house.fetch_latest(2026, tmp_path, count=2, today=date(2026, 3, 1))
-    assert [path.relative_to(tmp_path).as_posix() for path in paths] == [
-        "2026/house_votes/2026/roll002.xml",
-        "2026/house_votes/2026/roll003.xml",
-    ]
+    archive = house.fetch_year(2026, tmp_path / "2026")
+    assert archive == tmp_path / "2026.zip"
+    with zipfile.ZipFile(archive) as packed:
+        assert packed.namelist() == ["roll001.xml", "roll002.xml", "roll003.xml"]
+        assert packed.read("roll002.xml") == (ROLLS / "roll002.xml").read_bytes()
     assert len(calls) == len(set(calls))
 
 
-def test_before_the_first_roll_of_a_year_the_year_before_stands_in(tmp_path, monkeypatch):
-    def fetch_roll(year, roll):
-        return (ROLLS / f"roll{roll:03d}.xml").read_bytes() if year == 2026 and roll <= 3 else None
+def test_the_same_rolls_pack_to_the_same_bytes(tmp_path, monkeypatch):
+    monkeypatch.setattr(house, "fetch_roll", served_rolls(3)[0])
+    first = house.fetch_year(2026, tmp_path / "first" / "2026").read_bytes()
+    second = house.fetch_year(2026, tmp_path / "second" / "2026").read_bytes()
+    assert first == second
 
-    monkeypatch.setattr(house, "fetch_roll", fetch_roll)
-    paths = house.fetch_latest(2026, tmp_path, count=25, today=date(2027, 1, 2))
-    assert [path.name for path in paths] == ["roll001.xml", "roll002.xml", "roll003.xml"]
+
+def test_a_year_with_no_roll_yet_has_nothing_to_pack(tmp_path, monkeypatch):
+    monkeypatch.setattr(house, "fetch_roll", served_rolls(0)[0])
+    assert house.fetch_year(2026, tmp_path / "2026") is None
+    assert not (tmp_path / "2026").exists()

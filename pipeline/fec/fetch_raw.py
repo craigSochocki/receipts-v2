@@ -4,8 +4,8 @@ Run from the repo root:
 
     python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes
 
-house_votes fetches the House Clerk's newest roll calls of the year, one XML file each;
-senate_votes the Senate's newest roll calls of the session, the same way.
+house_votes fetches every House roll call of the Congress now sitting, one XML file each,
+and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -43,11 +43,8 @@ from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
-from votes import house, senate
-
-# The skeleton fetches a small window; the full 115th-on history comes with the votes build's Task 1.
-HOUSE_ROLLS_FETCHED = 25
-SENATE_ROLLS_FETCHED = 25
+from votes import congress, house, senate
+from votes.files import unpacked_count
 
 CALL_THE_MAP = "callthemap"
 # The committee-to-committee file, kept only for its refunds to committees.
@@ -73,7 +70,7 @@ class RawFile:
     url: str
     path: str  # relative to the raw folder
     sha256: str
-    rows: int  # lines in the file, a header line included
+    rows: int  # lines in the file, a header line included; for a zip of vote files, the files in it
     bytes: int
     zip_path: str | None = None  # the zip as downloaded; None for files FEC serves unzipped
     zip_sha256: str | None = None
@@ -206,12 +203,8 @@ def log_reuse(raw_files: list[RawFile]) -> None:
 def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
-    if key == house.KEY:
-        paths = house.fetch_latest(cycle, raw_dir, HOUSE_ROLLS_FETCHED, date.today())
-        return [describe(key, house_url(path), path, raw_dir) for path in paths]
-    if key == senate.KEY:
-        paths = senate.fetch_latest(cycle, raw_dir, SENATE_ROLLS_FETCHED, date.today())
-        return [describe(key, senate.url_of(path), path, raw_dir) for path in paths]
+    if key in (house.KEY, senate.KEY):
+        return fetch_votes(key, cycle, raw_dir, date.today())
     if key == LEGISLATORS.key:
         return [
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
@@ -255,8 +248,35 @@ def fetch_call_the_map(cycle: int, raw_dir: Path) -> list[RawFile]:
     )
 
 
-def house_url(path: Path) -> str:
-    return house.roll_url(int(path.parent.name), int(path.stem.removeprefix("roll")))
+def fetch_votes(key: str, cycle: int, raw_dir: Path, today: date) -> list[RawFile]:
+    """Every roll call of the Congress sitting today: one zip per House year or Senate session begun."""
+    sitting = congress.current(today)
+    folder = raw_dir / str(cycle) / key
+    packed: list[tuple[Path, str]] = []
+    for session, year in congress.sessions_begun(sitting, today):
+        if key == house.KEY:
+            archive = house.fetch_year(year, folder / str(year))
+            url = house.year_url(year)
+        else:
+            archive = senate.fetch_session(sitting, session, folder / f"{sitting}_{session}")
+            url = senate.session_url(sitting, session)
+        if archive is not None:
+            packed.append((archive, url))
+    return [describe_packed(key, url, archive, raw_dir) for archive, url in packed]
+
+
+def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:
+    """A zip of vote files, stored as it is; its rows count the files in it."""
+    raw_file = RawFile(
+        key=key,
+        url=url,
+        path=archive.relative_to(raw_dir).as_posix(),
+        sha256=fingerprint(archive),
+        rows=unpacked_count(archive),
+        bytes=archive.stat().st_size,
+    )
+    logging.info(f"{raw_file.path}: {raw_file.rows:,} vote files, {raw_file.sha256[:8]}...")
+    return raw_file
 
 
 def listed_sha256(manifest_path: Path, file_name: str) -> str:
