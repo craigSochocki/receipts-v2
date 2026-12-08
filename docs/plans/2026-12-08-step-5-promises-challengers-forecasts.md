@@ -196,7 +196,7 @@ As planned, reusing the polls and funders step's blind queue (`review_decisions.
 
 ### Task 12: Race screen (PR 33 Task 13)
 
-As planned, as a new app screen rather than `/receipts/race` (my call above).
+As planned, as a new app screen rather than `/receipts/race` (choice 10).
 
 # Part C: promises
 
