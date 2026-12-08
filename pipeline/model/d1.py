@@ -14,6 +14,7 @@ nights moves the tables one by one, but every view keeps showing the same whole 
 """
 
 import dataclasses
+import inspect
 import json
 import sys
 import types
@@ -115,8 +116,14 @@ def schema_sql(tables: dict[str, D1Table] = D1_TABLES) -> str:
 
 
 def views_json(tables: dict[str, D1Table] = D1_TABLES) -> str:
-    """The views the ask box may read and their columns, for the site's query guard."""
-    views = {f"ask_{name}": [c.name for c in columns(table.row)] for name, table in tables.items()}
+    """The views the ask box may read, what each holds and its columns, for the site's guard and prompt."""
+    views = {
+        f"ask_{name}": {
+            "about": inspect.cleandoc(table.row.__doc__ or ""),
+            "columns": [c.name for c in columns(table.row)],
+        }
+        for name, table in tables.items()
+    }
     return json.dumps(views, indent=2) + "\n"
 
 
