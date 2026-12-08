@@ -49,12 +49,16 @@ def test_the_file_carries_every_seat_of_the_incoming_congress(explored):
     assert counts == {"H": 435, "S": 100}
 
 
+def money_of(line):
+    keys = ("individual_itemized_cents", "individual_unitemized_cents", "committee_contributions_cents")
+    return tuple(line[key] for key in keys)
+
+
 def test_a_won_seat_carries_its_money_blocs_and_marks(explored):
     _, screen = explored
     line = seat(screen, "H", "MI-01")
     assert (line["candidate_id"], line["party"]) == ("H6XX01001", "Democrat")
-    money = (line["individual_itemized_cents"], line["individual_unitemized_cents"], line["committee_contributions_cents"])
-    assert money == (280050 + 100000, 120025, 600000)
+    assert money_of(line) == (280050 + 100000, 120025, 600000)
     assert line["aipac_earmark_cents"] == 100000
     blocs = [(b["bloc"], b["amount_cents"]) for b in line["blocs"]]
     assert blocs == [("aipac", 500000), ("corporate_pac", 100000)]
@@ -65,8 +69,7 @@ def test_a_seat_with_no_money_has_null_amounts_not_zero(explored):
     _, screen = explored
     line = seat(screen, "H", "TX-01")
     assert line["candidate_id"] is None
-    money = (line["individual_itemized_cents"], line["individual_unitemized_cents"], line["committee_contributions_cents"])
-    assert money == (None, None, None)
+    assert money_of(line) == (None, None, None)
     assert line["aipac_earmark_cents"] is None
     assert line["blocs"] == []
 
@@ -75,14 +78,13 @@ def test_every_seats_money_matches_its_candidates_totals(explored):
     work, screen = explored
     rows = query(
         work,
-        "select candidate_id, individual_itemized_cents, individual_unitemized_cents, committee_contributions_cents"
-        " from candidate_totals",
+        "select candidate_id, individual_itemized_cents, individual_unitemized_cents,"
+        " committee_contributions_cents from candidate_totals",
     )
     totals = {candidate: tuple(money) for candidate, *money in rows}
     for line in screen["seats"]:
         expected = totals.get(line["candidate_id"], (None, None, None))
-        money = (line["individual_itemized_cents"], line["individual_unitemized_cents"], line["committee_contributions_cents"])
-        assert money == expected, line["seat"]
+        assert money_of(line) == expected, line["seat"]
 
 
 def test_the_figures_add_up_the_seats(explored):
