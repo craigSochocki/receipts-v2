@@ -59,7 +59,7 @@ def test_a_roll_call_keeps_its_file_totals_and_splits_by_party(built):
 
 
 def test_aye_and_no_count_as_yea_and_nay_in_the_party_split(built):
-    [line] = [line for line in votes(built)["roll_calls"] if line["roll_number"] == 3]
+    [line] = [line for line in chamber(votes(built), "H") if line["roll_number"] == 3]
     assert [(tally["party"], tally["yea"], tally["nay"]) for tally in line["by_party"]] == [("D", 0, 1), ("R", 1, 0)]
 
 
