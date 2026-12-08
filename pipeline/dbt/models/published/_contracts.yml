@@ -96,7 +96,7 @@ models:
         data_type: varchar
         data_tests: [not_null]
   - name: candidate_totals
-    description: "Each candidate's itemized money; null, not 0, when nothing is filed yet."
+    description: "Each candidate's money; null, not 0, when nothing is filed yet."
     config:
       contract:
         enforced: true
@@ -108,6 +108,8 @@ models:
         data_type: varchar
         data_tests: [not_null]
       - name: individual_itemized_cents
+        data_type: bigint
+      - name: individual_unitemized_cents
         data_type: bigint
       - name: fec_summary_status
         data_type: varchar

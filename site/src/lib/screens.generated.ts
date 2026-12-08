@@ -211,6 +211,7 @@ export interface ExploreSeat {
   name: string | null;
   candidate_id: string | null;
   individual_itemized_cents: number | null;
+  individual_unitemized_cents: number | null;
   committee_contributions_cents: number | null;
   blocs: BlocLine[];
   current_mark: string | null;

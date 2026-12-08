@@ -27,6 +27,7 @@ seat_money as (
         current_seats.name,
         current_seats.candidate_id,
         totals.individual_itemized_cents,
+        totals.individual_unitemized_cents,
         totals.committee_contributions_cents,
         totals.rows_thru,
         totals.as_of,
@@ -79,6 +80,7 @@ select
             select list({
                 'chamber': chamber, 'seat': seat, 'party': party, 'caucus': caucus, 'name': name,
                 'candidate_id': candidate_id, 'individual_itemized_cents': individual_itemized_cents,
+                'individual_unitemized_cents': individual_unitemized_cents,
                 'committee_contributions_cents': committee_contributions_cents, 'blocs': blocs,
                 'current_mark': current_mark, 'career_mark': career_mark
             } order by chamber, seat)

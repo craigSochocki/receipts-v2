@@ -112,7 +112,7 @@ const moneyScreen: StoryScreen = {
 function line(chamber: string, seatName: string, individual: number | null, committee: number | null): ExploreSeat {
   return {
     chamber, seat: seatName, party: null, caucus: null, name: null, candidate_id: null,
-    individual_itemized_cents: individual, committee_contributions_cents: committee, blocs: [],
+    individual_itemized_cents: individual, individual_unitemized_cents: null, committee_contributions_cents: committee, blocs: [],
     current_mark: null, career_mark: null,
   };
 }
