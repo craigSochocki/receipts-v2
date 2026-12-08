@@ -7,10 +7,15 @@ from datetime import date
 import pytest
 from dbt_runner import FIXTURES
 
-from votes import house
+from votes import files, house
 from votes.house import Position, latest_roll, read_roll_call, read_saved
 
 ROLLS = FIXTURES / "2026" / "house_votes" / "2026"
+
+
+@pytest.fixture(autouse=True)
+def no_pause(monkeypatch):
+    monkeypatch.setattr(files, "PAUSE", 0)
 
 
 def test_a_passage_vote_reads_with_its_totals_and_every_position():

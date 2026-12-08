@@ -1,7 +1,10 @@
-"""Fetching vote files politely in parallel, and packing a folder of them into one zip.
+"""Fetching vote files politely, one at a time, and packing a folder of them into one zip.
 
-A chamber's year or session is thousands of small XML files. Each folder is stored as one zip, so the
+A chamber's year or session is hundreds of small XML files. Each folder is stored as one zip, so the
 nightly manifest and the bucket hold one object per folder, not one per roll call.
+
+The House Clerk's site answers a burst of requests with 403 Forbidden (seen Dec 8, 2026, with six at
+once), so files are fetched one after another, and a 403 or 429 waits a while before trying again.
 """
 
 import logging
@@ -10,11 +13,12 @@ import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-WORKERS = 6
 TRIES = 3
+PAUSE = 0.1  # seconds between files
+THROTTLED = (403, 429)
+THROTTLE_WAIT = 30  # seconds, times the try number
 # A fixed time inside the zip, so the same files always pack to the same bytes and checksum.
 PACKED_AT = (2017, 1, 1, 0, 0, 0)
 
@@ -28,8 +32,13 @@ def fetch(url: str) -> bytes | None:
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 return None
-            if error.code < 500 or attempt == TRIES:
+            throttled = error.code in THROTTLED
+            if (error.code < 500 and not throttled) or attempt == TRIES:
                 raise
+            if throttled:
+                logging.warning(f"{url}: {error.code} on try {attempt}, waiting before the next")
+                time.sleep(THROTTLE_WAIT * attempt)
+                continue
         except urllib.error.URLError:
             if attempt == TRIES:
                 raise
@@ -38,9 +47,12 @@ def fetch(url: str) -> bytes | None:
     raise AssertionError("unreachable")
 
 
-def fetch_all[T](items: Iterable[T], save: Callable[[T], Path]) -> list[Path]:
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        return list(pool.map(save, items))
+def fetch_each[T](items: Iterable[T], save: Callable[[T], Path]) -> list[Path]:
+    saved = []
+    for item in items:
+        saved.append(save(item))
+        time.sleep(PAUSE)
+    return saved
 
 
 def pack(folder: Path) -> Path:

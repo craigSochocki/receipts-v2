@@ -12,7 +12,7 @@ from datetime import date, datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
-from votes.files import fetch, fetch_all, pack
+from votes.files import fetch, fetch_each, pack
 
 KEY = "senate_votes"
 LIS = "https://www.senate.gov/legislative/LIS"
@@ -139,13 +139,15 @@ def session_rolls(congress: int, session: int) -> list[int]:
 def fetch_session(congress: int, session: int, folder: Path) -> Path | None:
     """Every vote of the session, saved as the Senate serves them and packed into one zip.
 
+    Votes already in the folder, as when last night's zip was restored there, are not fetched again.
     None before the session's first vote.
     """
     rolls = session_rolls(congress, session)
     if not rolls:
         return None
     folder.mkdir(parents=True, exist_ok=True)
-    fetch_all(rolls, lambda roll: save_vote(folder, congress, session, roll))
+    missing = [roll for roll in rolls if not (folder / file_name(congress, session, roll)).exists()]
+    fetch_each(missing, lambda roll: save_vote(folder, congress, session, roll))
     return pack(folder)
 
 
@@ -155,9 +157,13 @@ def save_vote(folder: Path, congress: int, session: int, roll: int) -> Path:
     if body is None:
         raise FileNotFoundError(f"{url} is on the session's menu but not served")
     read_roll_call(body)
-    path = folder / url.rsplit("/", 1)[1]
+    path = folder / file_name(congress, session, roll)
     path.write_bytes(body)
     return path
+
+
+def file_name(congress: int, session: int, roll: int) -> str:
+    return vote_url(congress, session, roll).rsplit("/", 1)[1]
 
 
 def session_url(congress: int, session: int) -> str:

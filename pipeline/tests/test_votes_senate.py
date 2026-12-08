@@ -7,7 +7,7 @@ import pytest
 from dbt_runner import FIXTURES
 
 from fec.fetch_raw import fetch_votes
-from votes import congress, senate
+from votes import congress, files, senate
 from votes.senate import Position, read_menu, read_roll_call, read_saved
 
 VOTES = FIXTURES / "2026" / "senate_votes" / "119_2"
@@ -20,6 +20,11 @@ MENU = b"""<?xml version="1.0" encoding="UTF-8"?>
 <vote><vote_number>00002</vote_number><vote_date>09-Jan</vote_date><issue>PN9999</issue></vote>
 <vote><vote_number>00001</vote_number><vote_date>08-Jan</vote_date><issue>S. 9999</issue></vote>
 </votes></vote_summary>"""
+
+
+@pytest.fixture(autouse=True)
+def no_pause(monkeypatch):
+    monkeypatch.setattr(files, "PAUSE", 0)
 
 
 def read(roll: int) -> senate.RollCall:
@@ -137,3 +142,37 @@ def test_the_nightly_fetch_packs_each_session_of_the_congress_sitting(tmp_path, 
         )
         for session in (1, 2)
     ]
+
+
+class StoredSession:
+    """Last night, as the fetch sees it: one stored zip of the session's three votes."""
+
+    snapshot_id = "2026-12-07"
+
+    def __init__(self, archive):
+        self.archive = archive
+
+    def find(self, key, url):
+        return {"path": "2026/senate_votes/119_2.zip"} if url == senate.session_url(119, 2) else None
+
+    def restore(self, entry, raw_dir):
+        (raw_dir / entry["path"]).parent.mkdir(parents=True, exist_ok=True)
+        (raw_dir / entry["path"]).write_bytes(self.archive.read_bytes())
+        return True
+
+
+def test_last_nights_zip_is_kept_and_only_its_newest_votes_are_fetched_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(senate, "fetch", fake_senate({(119, 2): MENU}))
+    stored = senate.fetch_session(119, 2, tmp_path / "stored" / "119_2")
+    fetched = []
+    serve = fake_senate({(119, 2): MENU})
+
+    def counting_fetch(url):
+        fetched.append(url)
+        return serve(url)
+
+    monkeypatch.setattr(senate, "fetch", counting_fetch)
+    monkeypatch.setattr("fec.fetch_raw.VOTES_REFETCHED", 1)
+    [raw_file] = fetch_votes(senate.KEY, 2026, tmp_path / "raw", date(2026, 3, 1), StoredSession(stored))
+    assert fetched == [senate.menu_url(119, 1), senate.menu_url(119, 2), senate.vote_url(119, 2, 3)]
+    assert raw_file.rows == 3

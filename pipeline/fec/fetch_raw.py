@@ -44,7 +44,10 @@ from fec.refresh import fingerprint
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
 from votes import congress, house, senate
-from votes.files import unpacked_count
+from votes.files import unpack, unpacked_count
+
+# Each night fetches again this many of a House year's or Senate session's newest votes.
+VOTES_REFETCHED = 25
 
 CALL_THE_MAP = "callthemap"
 # The committee-to-committee file, kept only for its refunds to committees.
@@ -119,6 +122,8 @@ def fetch_key(
 ) -> list[RawFile]:
     if key in FILES or key in DIRECT_FILES:
         return [fetch_fec(key, cycle, raw_dir, last_night)]
+    if key in (house.KEY, senate.KEY):
+        return fetch_votes(key, cycle, raw_dir, date.today(), last_night)
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -203,8 +208,6 @@ def log_reuse(raw_files: list[RawFile]) -> None:
 def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
-    if key in (house.KEY, senate.KEY):
-        return fetch_votes(key, cycle, raw_dir, date.today())
     if key == LEGISLATORS.key:
         return [
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
@@ -248,21 +251,46 @@ def fetch_call_the_map(cycle: int, raw_dir: Path) -> list[RawFile]:
     )
 
 
-def fetch_votes(key: str, cycle: int, raw_dir: Path, today: date) -> list[RawFile]:
-    """Every roll call of the Congress sitting today: one zip per House year or Senate session begun."""
+def fetch_votes(
+    key: str, cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None
+) -> list[RawFile]:
+    """Every roll call of the Congress sitting today: one zip per House year or Senate session begun.
+
+    Last night's zip, where the store still has it, is unpacked first, so only the newest votes are
+    fetched again.
+    """
     sitting = congress.current(today)
     folder = raw_dir / str(cycle) / key
     packed: list[tuple[Path, str]] = []
     for session, year in congress.sessions_begun(sitting, today):
         if key == house.KEY:
-            archive = house.fetch_year(year, folder / str(year))
-            url = house.year_url(year)
+            url, target = house.year_url(year), folder / str(year)
         else:
-            archive = senate.fetch_session(sitting, session, folder / f"{sitting}_{session}")
-            url = senate.session_url(sitting, session)
+            url, target = senate.session_url(sitting, session), folder / f"{sitting}_{session}"
+        restore_votes(key, url, raw_dir, last_night)
+        if key == house.KEY:
+            archive = house.fetch_year(year, target)
+        else:
+            archive = senate.fetch_session(sitting, session, target)
         if archive is not None:
             packed.append((archive, url))
     return [describe_packed(key, url, archive, raw_dir) for archive, url in packed]
+
+
+def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None) -> None:
+    """Last night's zip for these votes unpacked beside it, if the store still has it.
+
+    Its newest files are dropped so they are fetched again: a correction to a vote tends to come
+    within days of it.
+    """
+    entry = last_night.find(key, url) if last_night is not None else None
+    if last_night is None or entry is None or not last_night.restore(entry, raw_dir):
+        return
+    archive = raw_dir / entry["path"]
+    kept = sorted(unpack(archive).glob("*.xml"))
+    for path in kept[-VOTES_REFETCHED:]:
+        path.unlink()
+    logging.info(f"{entry['path']}: {max(len(kept) - VOTES_REFETCHED, 0):,} vote files kept from {last_night.snapshot_id}")
 
 
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:

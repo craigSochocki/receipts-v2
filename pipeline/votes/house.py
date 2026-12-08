@@ -11,7 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
-from votes.files import fetch, fetch_all, pack
+from votes.files import fetch, fetch_each, pack
 
 KEY = "house_votes"
 SESSIONS = {"1st": 1, "2nd": 2}
@@ -129,11 +129,17 @@ def latest_roll(exists: Callable[[int], bool]) -> int:
 def fetch_year(year: int, folder: Path) -> Path | None:
     """Every roll call of the year, saved as the Clerk serves them and packed into one zip.
 
+    Rolls already in the folder, as when last night's zip was restored there, are not fetched again.
     None before the year's first roll call.
     """
     seen: dict[int, bytes] = {}
 
+    def saved(roll: int) -> Path:
+        return folder / f"roll{roll:03d}.xml"
+
     def exists(roll: int) -> bool:
+        if saved(roll).exists():
+            return True
         body = fetch_roll(year, roll)
         if body is not None:
             seen[roll] = body
@@ -145,11 +151,10 @@ def fetch_year(year: int, folder: Path) -> Path | None:
     folder.mkdir(parents=True, exist_ok=True)
 
     def save(roll: int) -> Path:
-        path = folder / f"roll{roll:03d}.xml"
-        path.write_bytes(seen.get(roll) or fetch_required(year, roll))
-        return path
+        saved(roll).write_bytes(seen.get(roll) or fetch_required(year, roll))
+        return saved(roll)
 
-    fetch_all(range(1, newest + 1), save)
+    fetch_each([roll for roll in range(1, newest + 1) if not saved(roll).exists()], save)
     return pack(folder)
 
 
