@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from fec.fetch_raw import fetch_schedule
+from fec.fetch_raw import fetch_schedule, main
 from schedule.house import bill_key, fetch_weeks, mondays, read_week, week_url
 from votes.files import unpacked_count
 
@@ -92,3 +92,11 @@ def test_the_nightly_fetch_reads_the_sitting_congress_through_next_week(tmp_path
     monkeypatch.setattr("schedule.house.fetch_weeks", lambda start, end, folder: asked.append((start, end, folder)))
     assert fetch_schedule(2026, tmp_path, date(2026, 12, 8)) == []
     assert asked == [(date(2025, 1, 3), date(2026, 12, 15), tmp_path / "2026" / "house_schedule" / "119")]
+
+
+def test_the_nightly_command_accepts_the_schedule_key(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr("fec.fetch_raw.fetch_raw", lambda keys, cycle, raw_dir, last_night=None: asked.append(keys))
+    monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "house_schedule"])
+    main()
+    assert asked == [["house_schedule"]]
