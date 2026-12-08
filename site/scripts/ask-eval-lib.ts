@@ -3,7 +3,7 @@
 // its rows hold the expected answer. Nothing here writes: every query goes through the guard.
 
 import { guard, ROW_CAP, type AllowList } from '../functions/api/guard.ts';
-import { aiInput, aiText, queryFrom, UNANSWERABLE } from '../functions/api/prompt.ts';
+import { aiInput, aiStop, aiText, queryFrom, UNANSWERABLE } from '../functions/api/prompt.ts';
 
 export type Row = Record<string, unknown>;
 
@@ -39,6 +39,7 @@ export type Verdict =
   | 'refused by the guard'
   | "didn't run"
   | 'said unanswerable'
+  | 'empty reply'
   | 'answered the unanswerable'
   | 'model error'
   | 'skipped';
@@ -134,14 +135,19 @@ export async function evaluate(
 
     let reply;
     try {
-      reply = await deps.run(model, aiInput(question.question, views));
+      reply = await deps.run(model, aiInput(question.question, views, model));
     } catch (error) {
       results.push({ id: question.id, verdict: 'model error', detail: String(error) });
       continue;
     }
     const spent = neurons(reply.usage, rates);
     const query = queryFrom(aiText(reply.output));
-    const declined = query === '' || query.toUpperCase().startsWith(UNANSWERABLE);
+    if (query === '') {
+      // The site shows an empty reply as "can't answer", so it never counts as declining well.
+      results.push({ id: question.id, verdict: 'empty reply', detail: `stopped: ${aiStop(reply.output) ?? 'unknown'}`, neurons: spent });
+      continue;
+    }
+    const declined = query.toUpperCase().startsWith(UNANSWERABLE);
 
     if (question.unanswerable) {
       results.push({ id: question.id, verdict: declined ? 'pass' : 'answered the unanswerable', query, neurons: spent });

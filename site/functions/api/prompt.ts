@@ -37,20 +37,37 @@ Rules:
 // Many Workers AI models stop at 256 tokens unless told otherwise, which cuts a query short.
 export const MAX_TOKENS = 1024;
 
-export function aiInput(question: string, views: Described) {
+// These models think before they answer, and the thinking counts against max_tokens, so a long
+// prompt can leave no room for the query. Writing one query needs no thinking, so it is turned off.
+const THINKS_FIRST = new Set([
+  '@cf/zai-org/glm-4.7-flash',
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/nvidia/nemotron-3-120b-a12b',
+]);
+
+export function aiInput(question: string, views: Described, model: string) {
   return {
     messages: [
       { role: 'system', content: systemPrompt(views) },
       { role: 'user', content: question },
     ],
     max_tokens: MAX_TOKENS,
+    ...(THINKS_FIRST.has(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
   };
 }
 
+type Reply = { response?: unknown; choices?: { message?: { content?: unknown }; finish_reason?: unknown }[] };
+
 export function aiText(output: unknown): string {
-  const reply = output as { response?: unknown; choices?: { message?: { content?: unknown } }[] };
+  const reply = output as Reply;
   const text = reply.response ?? reply.choices?.[0]?.message?.content;
   return typeof text === 'string' ? text : '';
+}
+
+// Why the model stopped, such as "length" when it ran out of tokens. Logged when a reply is empty.
+export function aiStop(output: unknown): string | undefined {
+  const stop = (output as Reply).choices?.[0]?.finish_reason;
+  return typeof stop === 'string' ? stop : undefined;
 }
 
 // Models sometimes wrap the query in a code fence even when told not to.

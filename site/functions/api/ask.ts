@@ -3,7 +3,7 @@
 // Nothing here writes to D1 or the record bucket. The one write is a question the AI said the
 // views can't answer, kept 30 days under misses/ in the shared bucket (choice 12).
 
-import { aiInput, aiText, queryFrom, UNANSWERABLE } from './prompt';
+import { aiInput, aiStop, aiText, queryFrom, UNANSWERABLE } from './prompt';
 import { runQuery, shownSnapshot, type RecordsDB, type Row } from './records';
 import VIEWS from './views.json';
 
@@ -58,8 +58,9 @@ export async function ask(question: string, env: Env): Promise<Answer> {
   const snapshot_id = await shownSnapshot(env.RECEIPTS_DB);
   if (snapshot_id === null) return { busy: true };
 
-  const output = await env.AI.run(MODEL, aiInput(question, VIEWS), { gateway: { id: GATEWAY }, rejectIfBusy: true });
+  const output = await env.AI.run(MODEL, aiInput(question, VIEWS, MODEL), { gateway: { id: GATEWAY }, rejectIfBusy: true });
   const query = queryFrom(aiText(output));
+  if (query === '') console.log(JSON.stringify({ ask_empty_reply: aiStop(output) ?? 'unknown' }));
   if (query === '' || query.toUpperCase().startsWith(UNANSWERABLE)) {
     return { unanswerable: true, snapshot_id, reason: "The filings we hold can't answer that yet." };
   }
