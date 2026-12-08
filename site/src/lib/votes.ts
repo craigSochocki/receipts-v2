@@ -1,4 +1,4 @@
-// HTML for the hidden votes preview: the newest House roll calls, first slice of the votes step.
+// HTML for the hidden votes preview: each chamber's newest roll calls, first slice of the votes step.
 // Pure string builders so the tests can read the markup without a browser.
 
 import { number } from './format';
@@ -28,7 +28,18 @@ function rollCallItem(line: RollCallLine): string {
   return `<li><p class="receipt-about">Roll ${number(line.roll_number)} · ${shortDate(line.vote_date)}${measure}</p>` +
     `<p>${title}${escapeHtml(line.question)}${result}<br />${totalsLine(line)}</p>` +
     (parties ? `<p class="receipt-about">By party: ${parties}</p>` : '') +
-    `<p class="receipt-about"><a href="${escapeHtml(line.source_url)}">Clerk's vote file</a></p></li>`;
+    `<p class="receipt-about"><a href="${escapeHtml(line.source_url)}">${CHAMBERS[line.chamber].file}</a></p></li>`;
+}
+
+const CHAMBERS: Record<string, { name: string; file: string }> = {
+  H: { name: 'House', file: "Clerk's vote file" },
+  S: { name: 'Senate', file: "Senate's vote file" },
+};
+
+function chamberSection(chamber: string, lines: RollCallLine[]): string {
+  const shown = lines.filter((line) => line.chamber === chamber);
+  return `<h2>Newest ${CHAMBERS[chamber].name} roll calls (${number(shown.length)})</h2>` +
+    `<ol class="vote-list">${shown.map(rollCallItem).join('') || `<li>${DASH}</li>`}</ol>`;
 }
 
 export function renderVotes(screen: VotesScreen): string {
@@ -36,12 +47,13 @@ export function renderVotes(screen: VotesScreen): string {
     '<h1>Votes: preview</h1>',
     '<p class="receipt-about">A hidden page for checking the votes build as it goes. Not the finished design, ' +
       'and not yet the bills you will swipe. Those need bill details, lobbying and the published swipe rule.</p>',
-    `<h2>Newest House roll calls (${number(screen.roll_calls.length)})</h2>`,
-    '<p class="receipt-about">Totals are the ones the Clerk prints. The party split counts each member\'s ' +
-      'recorded vote; Aye counts as yea and No as nay.</p>',
-    `<ol class="vote-list">${screen.roll_calls.map(rollCallItem).join('') || `<li>${DASH}</li>`}</ol>`,
+    '<p class="receipt-about">Totals are the ones each chamber\'s file prints. The party split counts each ' +
+      'member\'s recorded vote; Aye counts as yea and No as nay. The Senate counts absent senators as not ' +
+      'voting.</p>',
+    chamberSection('H', screen.roll_calls),
+    chamberSection('S', screen.roll_calls),
     `<p class="receipt-about">VOTED THRU ${shortDate(screen.filed_thru)}</p>`,
-    '<p class="receipt-about">Votes: Office of the Clerk, U.S. House of Representatives (clerk.house.gov). ' +
-      'The Senate joins next.</p>',
+    '<p class="receipt-about">Votes: Office of the Clerk, U.S. House of Representatives (clerk.house.gov), ' +
+      'and the U.S. Senate (senate.gov).</p>',
   ].join('\n');
 }
