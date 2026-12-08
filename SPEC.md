@@ -192,7 +192,7 @@ Top to bottom:
 | Money ladder line | One line: the member's rung, plus any AIPAC/UDP amount |
 | Anti-democracy box | Separate and labeled. Lists any vote against democracy itself, which counts against the member regardless of the visitor's ratings. Hidden when there are none. |
 | Reasons | One per rated bill (see below) |
-| Forecast block | Dotted, below the record: upcoming floor votes with the member's likely vote and why. Never changes the stamp or score. |
+| Forecast block | Dotted, below the record: the next 3 bills on the floor schedule, each with the member's likely vote and a one-line why, then "See all" and the track record link (Dec 7). Never changes the stamp or score. |
 | Challengers | Link to compare with challengers in the same race |
 
 ### Each reason
@@ -239,17 +239,22 @@ A member's campaign statements from before they were elected, checked against ho
 - **In the verdict:** one line, "Kept X of Y promises they've voted on".
 - **On the member's record:** the full list with counts for Kept, Broken and No vote yet.
 - Each promise pairs the dashed statement (with its source) with the solid vote or filing that settles it. A promise about money can be settled by a filing, not only a vote.
+- **Promises come from every campaign** for the seat, each labeled with the year of that run. Older campaigns' words come from Internet Archive captures of the campaign site from that run, plus press releases and debate transcripts still online.
+- **The settling vote** is final passage in the member's own chamber. Procedural votes and amendments on the bill are listed under the promise and never scored (Dec 7).
+- **The window:** a promise covers the term right after the campaign it was made in. Made again in a later campaign, it carries into that term too (Dec 7).
+- A challenger who wins keeps their stances as promises for the term they won.
 - **Why we paired these** opens the reasoning behind each pairing. Pairing takes judgment, so the reasoning is always shown.
 - **Flag this pairing** lets a visitor report a pairing they think is wrong. To stay free, it opens a prefilled GitHub issue on the repo.
 - Promise sources: campaign sites, speeches, social posts and press releases.
 
 ### Forecasts (Bills tab, Upcoming)
 
-- A list of pending bills. Tapping a bill shows a dotted chamber of likely votes by bloc.
-- Below it: the visitor's member's likely vote, with the reasons (their funders' lobbying positions and their past votes).
+- A list of bills on the House or Senate floor schedule. Tapping a bill shows a dotted chamber of likely votes by bloc.
+- Below it: the visitor's member's likely vote, with a one-line why built from the rule's inputs (never written by an AI).
+- **Sources:** the House's weekly "Bills This Week" schedule file (docs.house.gov) and the Senate Daily Press Gallery's floor log, each saved with a copy behind every forecast (Dec 7).
 - Everything predicted is drawn dotted and kept apart from the record.
-- The verdict also shows a dotted forecast block below the record: each upcoming bill with the member's likely vote and why. It never changes the stamp or the match score (Dec 7).
-- A link to the forecast track record: how often past forecasts were right.
+- The verdict also shows a dotted forecast block below the record: the next 3 bills by floor date, each with the member's likely vote and why, then "See all" and the track record link. It never changes the stamp or the match score (Dec 7).
+- A link to the forecast track record: how often past forecasts were right, overall and per member, beside how often "party line alone" would have been right. Wrong forecasts show grey.
 
 ### Voters vs funders (Bills tab, Decided)
 
@@ -292,7 +297,8 @@ Replaces the earlier "voted with funders X of Y" count.
 - Y = promises with at least one settling vote or filing. X = those marked kept.
 - "No vote yet" promises are listed but not counted.
 - Money pledges ("no corporate PAC money") are settled automatically by the Clean rule, from filings (Dec 7).
-- When broken promises pass a published share of those settled, the stamp drops one level and says why. The share is set in the step 5 plan (Dec 7).
+- When more than half of settled promises are broken, with at least 3 settled, the stamp drops one level (Dec 7). The new stamp has a small line under it, "Dropped a level: broke 3 of 5 promises", which taps to the promises list. NOT FOR YOU can't drop; it shows "Broke 3 of 5 promises".
+- A promise settles on the member's final-passage vote in their own chamber, during the term it covers (see Promises vs votes). Absent or present votes leave it unsettled.
 - Each kept or broken mark is a curated pairing with written reasoning, stored as data, never inferred at runtime.
 
 ### Money ladder
@@ -309,9 +315,12 @@ The ladder reads the current cycle, labeled partial, until a second cycle lands 
 
 ### Forecasts
 
-- A member's likely vote on a pending bill comes from their funders' lobbying positions on it and their past votes on related bills.
+- **Starting point (House):** the schedule's own sort. Bills under suspension of the rules start at both parties yes; bills under a rule start at majority yes, minority no (Dec 7). This is checked against House roll calls since 2017 before it is locked.
+- **Starting point (Senate):** the majority leader's party yes and the other party no; both parties yes when the bill has cosponsors from both. (Claude's call, flagged in the step 5 plan.)
+- **What moves it:** the member's own breaks with their party on final-passage votes in the same Congress.gov policy area, this Congress and last. More than half of at least 3 such votes flips the forecast. When they broke a third to half of the time, a letter on the other side from a funder that backed them flips it (Dec 7).
 - Each forecast stores its inputs, so the screen can show "why".
-- After the vote, each forecast is scored right or wrong for the track record.
+- Forecasts are logged before the vote and never edited. The one scored is the last logged before the roll call.
+- After the vote, each forecast is scored right or wrong on final passage in that chamber for the track record. Absent and present votes are left unscored.
 - The model is a deliberate first version; its method is published and versioned like every other rule.
 
 ## Data and sources
