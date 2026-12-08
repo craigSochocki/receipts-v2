@@ -26,7 +26,8 @@ public launch and is not a gate.
 Open until Craig picks; each answer is recorded here.
 
 1. **Home page.** Does the app replace the receipt front page?
-   (SPEC.md open question 1.)
+   (SPEC.md open question 1.) **Decided Dec 7 (Craig): yes, the
+   app's two front doors become the home page.**
 2. **Old pages.** Candidates, Results, Methodology and Data sources:
    keep as they are, fold into the app, or retire. SPEC.md requires a
    Methodology page that publishes every formula, so one survives in
@@ -64,7 +65,7 @@ There is no `robots.txt`, sitemap or `_redirects` file yet.
    `site/public/_redirects` so old addresses land in the right place.
    Nothing visible changes while the app stays noindex.
 3. **Flip PR**, one PR so one revert undoes it:
-   - the home page per decision 1;
+   - the app's two front doors become the home page (decision 1);
    - drop `noindex` and the preview tag from `AppLayout.astro`;
    - replace the footer's "Previews, hidden" line with the public nav;
    - README status, SPEC.md site map and VISION.md updated in the
