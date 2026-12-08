@@ -8,6 +8,9 @@ project**: what it is, why it is being rebuilt, the principles, and
 how it gets built. Read it first.
 [ARCHITECTURE.md](ARCHITECTURE.md) is the target architecture,
 decided Dec 6, 2026; the code does not match it yet.
+[CUTOVER.md](CUTOVER.md) is the checklist for making the new app
+public and clearing out what it replaces; it waits on every roadmap
+step and on Craig's yes to each of its steps.
 
 ## Status
 
