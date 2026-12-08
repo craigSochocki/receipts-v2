@@ -1,6 +1,8 @@
 """Bills from Congress.gov: which bill a roll call was on, fetching each voted bill, and reading it."""
 
+import io
 import json
+import urllib.error
 import urllib.parse
 from datetime import date
 
@@ -40,11 +42,13 @@ class FakeCongressGov:
         self.updates = {1: "2026-01-01", 2: "2026-01-01", 3: "2026-01-01"}
         self.asked: list[str] = []
         self.keys: set[str | None] = set()
+        self.agents: set[str | None] = set()
 
     def urlopen(self, request, timeout=None):
         url = urllib.parse.urlsplit(request.full_url)
         self.asked.append(url.path)
         self.keys.add(request.get_header("X-api-key"))
+        self.agents.add(request.get_header("User-agent"))
         assert "api_key" not in url.query
         query = urllib.parse.parse_qs(url.query)
         parts = url.path.removeprefix("/v3/bill/").split("/")
@@ -166,6 +170,25 @@ def test_an_unchanged_bill_is_not_asked_for_again_and_a_changed_one_is(tmp_path,
         "/v3/bill/119/hr/3", "/v3/bill/119/hr/3/summaries", "/v3/bill/119/hr/3/titles",
     ]
     assert json.loads((tmp_path / "119/hr3.json").read_text())["bill"]["updateDate"] == "2026-03-01"
+
+
+def test_each_request_names_this_project(api, tmp_path):
+    congressgov.fetch_congress(119, {BillKey(119, "hr", 1)}, tmp_path / "119", "KEY")
+    assert api.agents == {congressgov.USER_AGENT}
+
+
+def test_a_refused_key_stops_the_fetch_with_the_apis_error_code(tmp_path, monkeypatch):
+    refused = {"error": {"code": "API_KEY_INVALID", "message": "An invalid api_key was supplied."}}
+    body = io.BytesIO(json.dumps(refused).encode())
+
+    def refuse(request, timeout=None):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, body)
+
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
+    monkeypatch.setattr("votes.files.TRIES", 1)
+    with pytest.raises(SystemExit, match="403, API_KEY_INVALID") as stopped:
+        congressgov.fetch_congress(119, {BillKey(119, "hr", 1)}, tmp_path / "119", "SECRET")
+    assert "SECRET" not in str(stopped.value)
 
 
 def test_the_bill_fetch_stops_without_an_api_key(tmp_path, monkeypatch):

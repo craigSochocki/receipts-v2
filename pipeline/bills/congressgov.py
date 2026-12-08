@@ -9,12 +9,15 @@ Addresses from Congress.gov's API docs (github.com/LibraryOfCongress/api.congres
 https://api.congress.gov/v3/bill/{congress} lists a Congress's bills, 250 a page, and
 https://api.congress.gov/v3/bill/{congress}/{type}/{number}, with /summaries and /titles, is each bill.
 The key goes in the X-Api-Key header, never in an address. The API allows 5,000 requests an hour, so
-requests go one at a time, 0.75 seconds apart.
+requests go one at a time, 0.75 seconds apart. Each request names this project, since Harvard
+Dataverse turned Python's default user agent away (polls/ces.py), and a refused request reports the
+error code the API gives (API_KEY_INVALID, say), so a bad key reads apart from a blocked request.
 """
 
 import json
 import logging
 import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +33,7 @@ API = "https://api.congress.gov/v3"
 PAUSE = 0.75  # seconds between requests: 4,800 an hour at most
 PAGE = 250
 PARTS = ("summaries", "titles")
+USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
 
 
 def congress_url(congress: int) -> str:
@@ -53,12 +57,25 @@ def bills_voted(raw_dir: Path) -> dict[int, set[BillKey]]:
 
 def get(path: str, api_key: str, **params: int | str) -> dict:
     query = urlencode({"format": "json", **params})
-    request = urllib.request.Request(f"{API}/{path}?{query}", headers={"X-Api-Key": api_key})
-    body = fetch(request)
+    headers = {"X-Api-Key": api_key, "User-Agent": USER_AGENT, "Accept": "application/json"}
+    request = urllib.request.Request(f"{API}/{path}?{query}", headers=headers)
+    try:
+        body = fetch(request)
+    except urllib.error.HTTPError as error:
+        reason = f"{error.code}, {refusal(error)}"
+        raise SystemExit(f"{API}/{path}: Congress.gov refused it ({reason})") from error
     time.sleep(PAUSE)
     if body is None:
         raise FileNotFoundError(f"{API}/{path}: Congress.gov has no such record")
     return json.loads(body)
+
+
+def refusal(error: urllib.error.HTTPError) -> str:
+    """The error code in a refused request's body, which never holds the key, or "no code given"."""
+    try:
+        return str(json.loads(error.read())["error"]["code"])
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        return "no code given"
 
 
 def list_bills(congress: int, api_key: str) -> dict[tuple[str, int], dict]:
