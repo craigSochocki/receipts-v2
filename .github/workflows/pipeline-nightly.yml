@@ -130,6 +130,8 @@ jobs:
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
+      - name: Show the roll-call question wordings
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from roll_call_questions').show(max_rows=1000, max_width=250)"
       - name: Show what the failed checks caught
         if: ${{ failure() && steps.build.outcome == 'failure' }}
         run: python3 -m publish.failures pipeline/.build/receipts.duckdb pipeline/.raw/2026/cn/cn.txt
