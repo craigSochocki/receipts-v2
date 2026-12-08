@@ -18,10 +18,10 @@ function fakeD1() {
     insert into loads values (1, '2026-12-08'), (2, '2026-12-09');
     insert into loaded values ('candidate_totals', 'x', 1, null);
     insert into candidate_totals values
-      ('A', 'H', 100, 'matches', 0, null, null, 'a1', 1, 2),
-      ('A', 'H', 150, 'matches', 0, null, null, 'a2', 2, null),
-      ('B', 'H', 200, 'matches', 0, null, null, 'b1', 1, null),
-      ('C', 'H', 300, 'matches', 0, null, null, 'c2', 2, null);
+      ('A', 'H', 100, null, 'matches', 0, null, null, 'a1', 1, 2),
+      ('A', 'H', 150, null, 'matches', 0, null, null, 'a2', 2, null),
+      ('B', 'H', 200, null, 'matches', 0, null, null, 'b1', 1, null),
+      ('C', 'H', 300, null, 'matches', 0, null, null, 'c2', 2, null);
     pragma query_only = on;
   `);
   return {
