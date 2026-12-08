@@ -2,10 +2,12 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes ces
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes congressgov_bills ces
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
+congressgov_bills fetches Congress.gov's record of every bill a saved roll call was on (bills.congressgov),
+so it comes after both, with the closed Congresses' votes restored; it reads CONGRESS_GOV_API_KEY.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -30,6 +32,7 @@ stored copy has expired or fails its checksum, is downloaded as before.
 import argparse
 import json
 import logging
+import os
 import shutil
 import urllib.error
 import urllib.request
@@ -40,6 +43,7 @@ from pathlib import Path
 from typing import Protocol
 from zipfile import ZipFile
 
+from bills import congressgov
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
 from polls import ces
@@ -126,6 +130,8 @@ def fetch_key(
         return [fetch_fec(key, cycle, raw_dir, last_night)]
     if key in (house.KEY, senate.KEY):
         return fetch_votes(key, cycle, raw_dir, date.today(), last_night)
+    if key == congressgov.KEY:
+        return fetch_bills(cycle, raw_dir, last_night)
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -310,18 +316,44 @@ def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | Non
     Its newest files are dropped so they are fetched again: a correction to a vote tends to come
     within days of it.
     """
-    entry = last_night.find(key, url) if last_night is not None else None
-    if last_night is None or entry is None or not last_night.restore(entry, raw_dir):
+    folder = restore_packed(key, url, raw_dir, last_night)
+    if folder is None or last_night is None:
         return
-    archive = raw_dir / entry["path"]
-    kept = sorted(unpack(archive).glob("*.xml"))
+    kept = sorted(folder.glob("*.xml"))
     for path in kept[-VOTES_REFETCHED:]:
         path.unlink()
-    logging.info(f"{entry['path']}: {max(len(kept) - VOTES_REFETCHED, 0):,} vote files kept from {last_night.snapshot_id}")
+    logging.info(f"{folder}: {max(len(kept) - VOTES_REFETCHED, 0):,} vote files kept from {last_night.snapshot_id}")
+
+
+def restore_packed(key: str, url: str, raw_dir: Path, last_night: LastNight | None) -> Path | None:
+    """Last night's zip for this key and address unpacked beside it; None when the store lacks it."""
+    entry = last_night.find(key, url) if last_night is not None else None
+    if last_night is None or entry is None or not last_night.restore(entry, raw_dir):
+        return None
+    return unpack(raw_dir / entry["path"])
+
+
+def fetch_bills(cycle: int, raw_dir: Path, last_night: LastNight | None = None) -> list[RawFile]:
+    """Congress.gov's record of every bill a saved roll call was on, one zip per Congress.
+
+    Reads the votes already saved, so it runs after house_votes and senate_votes, with the closed
+    Congresses' votes restored.
+    """
+    api_key = os.environ.get(congressgov.API_KEY_VARIABLE)
+    if not api_key:
+        raise SystemExit(f"{congressgov.KEY} needs {congressgov.API_KEY_VARIABLE} set")
+    raw_files = []
+    for number, keys in sorted(congressgov.bills_voted(raw_dir).items()):
+        url = congressgov.congress_url(number)
+        restore_packed(congressgov.KEY, url, raw_dir, last_night)
+        folder = raw_dir / str(cycle) / congressgov.KEY / str(number)
+        archive = congressgov.fetch_congress(number, keys, folder, api_key)
+        raw_files.append(describe_packed(congressgov.KEY, url, archive, raw_dir))
+    return raw_files
 
 
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:
-    """A zip of vote files, stored as it is; its rows count the files in it."""
+    """A zip of vote or bill files, stored as it is; its rows count the files in it."""
     raw_file = RawFile(
         key=key,
         url=url,
@@ -330,7 +362,7 @@ def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile
         rows=unpacked_count(archive),
         bytes=archive.stat().st_size,
     )
-    logging.info(f"{raw_file.path}: {raw_file.rows:,} vote files, {raw_file.sha256[:8]}...")
+    logging.info(f"{raw_file.path}: {raw_file.rows:,} files, {raw_file.sha256[:8]}...")
     return raw_file
 
 
@@ -401,7 +433,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, congressgov.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

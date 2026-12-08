@@ -23,8 +23,12 @@ THROTTLE_WAIT = 30  # seconds, times the try number
 PACKED_AT = (2017, 1, 1, 0, 0, 0)
 
 
-def fetch(url: str) -> bytes | None:
-    """The file, or None when the publisher has no such file. A server error is tried again."""
+def fetch(url: str | urllib.request.Request) -> bytes | None:
+    """The file, or None when the publisher has no such file. A server error is tried again.
+
+    A request with headers (an API key, say) logs only its address.
+    """
+    name = url if isinstance(url, str) else url.full_url
     for attempt in range(1, TRIES + 1):
         try:
             with urllib.request.urlopen(url, timeout=60) as response:
@@ -36,13 +40,13 @@ def fetch(url: str) -> bytes | None:
             if (error.code < 500 and not throttled) or attempt == TRIES:
                 raise
             if throttled:
-                logging.warning(f"{url}: {error.code} on try {attempt}, waiting before the next")
+                logging.warning(f"{name}: {error.code} on try {attempt}, waiting before the next")
                 time.sleep(THROTTLE_WAIT * attempt)
                 continue
         except urllib.error.URLError:
             if attempt == TRIES:
                 raise
-        logging.warning(f"{url}: try {attempt} failed, trying again")
+        logging.warning(f"{name}: try {attempt} failed, trying again")
         time.sleep(2**attempt)
     raise AssertionError("unreachable")
 
@@ -55,11 +59,11 @@ def fetch_each[T](items: Iterable[T], save: Callable[[T], Path]) -> list[Path]:
     return saved
 
 
-def pack(folder: Path) -> Path:
-    """The folder's XML files in one zip beside it, the same bytes for the same files."""
+def pack(folder: Path, pattern: str = "*.xml") -> Path:
+    """The folder's files in one zip beside it, the same bytes for the same files."""
     target = folder.with_suffix(".zip")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(folder.glob("*.xml")):
+        for path in sorted(folder.glob(pattern)):
             archive.writestr(zipfile.ZipInfo(path.name, PACKED_AT), path.read_bytes(), zipfile.ZIP_DEFLATED)
     return target
 

@@ -129,6 +129,22 @@ models:
         data_tests: [not_null]
       - name: source_url
         data_tests: [not_null]
+  - name: stg_congressgov__bills
+    description: >
+      Congress.gov's record of each bill a saved roll call was on, one row per bill: display and short
+      titles, the newest CRS summary as plain text with its first sentence, policy area, sponsor and
+      latest action.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '|' || bill_type || '|' || bill_number"
+    columns:
+      - name: title
+        data_tests: [not_null]
+      - name: congressgov_url
+        data_tests: [not_null]
   - name: stg_senate__positions
     description: Each senator's position on each Senate roll call saved, as filed.
     config:
