@@ -334,7 +334,8 @@ def restore_packed(key: str, url: str, raw_dir: Path, last_night: LastNight | No
 
 
 def fetch_bills(cycle: int, raw_dir: Path, last_night: LastNight | None = None) -> list[RawFile]:
-    """Congress.gov's record of every bill a saved roll call was on, one zip per Congress.
+    """Congress.gov's record of every bill a saved roll call was on, and of each amendment voted on, one zip
+    per Congress.
 
     Reads the votes already saved, so it runs after house_votes and senate_votes, with the closed
     Congresses' votes restored.
@@ -343,11 +344,11 @@ def fetch_bills(cycle: int, raw_dir: Path, last_night: LastNight | None = None) 
     if not api_key:
         raise SystemExit(f"{congressgov.KEY} needs {congressgov.API_KEY_VARIABLE} set")
     raw_files = []
-    for number, keys in sorted(congressgov.bills_voted(raw_dir).items()):
+    for number, bills in sorted(congressgov.bills_voted(raw_dir).items()):
         url = congressgov.congress_url(number)
         restore_packed(congressgov.KEY, url, raw_dir, last_night)
         folder = raw_dir / str(cycle) / congressgov.KEY / str(number)
-        archive = congressgov.fetch_congress(number, keys, folder, api_key)
+        archive = congressgov.fetch_congress(number, bills, folder, api_key)
         raw_files.append(describe_packed(congressgov.KEY, url, archive, raw_dir))
     return raw_files
 

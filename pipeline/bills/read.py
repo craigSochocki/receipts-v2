@@ -4,6 +4,9 @@ The CRS summary shown is the newest one (by its action date, then its update dat
 HTML whose first paragraph is often just the bill's name in bold; the first sentence is read from the
 first paragraph that isn't. The short title is the newest-stage one Congress.gov lists: as enacted, then
 as passed, then as reported, then as introduced.
+
+A voted amendment is read into its own row: what Congress.gov says it does (a House amendment's
+description, otherwise its purpose), who offered it, and its page.
 """
 
 import re
@@ -11,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date
 from html import unescape
 
-from bills.keys import BillKey
+from bills.keys import AmendmentVote, BillKey
 
 SHORT_TITLE_STAGES = ("Enacted", "Passed", "Reported", "Introduced")
 PARAGRAPH = re.compile(r"<p[^>]*>(.*?)</p>", re.DOTALL | re.IGNORECASE)
@@ -24,6 +27,7 @@ CONGRESS_GOV_TYPES = {
     "sjres": "senate-joint-resolution", "hconres": "house-concurrent-resolution",
     "sconres": "senate-concurrent-resolution", "hres": "house-resolution", "sres": "senate-resolution",
 }
+AMENDMENT_TYPES = {"hamdt": "house-amendment", "samdt": "senate-amendment"}
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,58 @@ def read_bill(key: BillKey, response: dict) -> Bill:
         update_date=bill["updateDate"],
         congressgov_url=congressgov_url(key),
     )
+
+
+@dataclass(frozen=True)
+class Amendment:
+    bill: BillKey
+    vote: AmendmentVote  # as the vote file names it
+    amendment_type: str | None  # hamdt or samdt; None when Congress.gov's record wasn't found
+    amendment_number: int | None
+    description: str | None  # a House amendment's description, else its purpose
+    purpose: str | None
+    sponsor_bioguide_id: str | None
+    sponsor_name: str | None
+    latest_action_on: date | None
+    latest_action: str | None
+    congressgov_url: str | None
+
+
+def read_amendments(key: BillKey, response: dict) -> list[Amendment]:
+    return [read_amendment(key, voted) for voted in response.get("voted_amendments") or []]
+
+
+def read_amendment(key: BillKey, voted: dict) -> Amendment:
+    chamber, place = voted["vote"]
+    vote = AmendmentVote(chamber, int(place))
+    record = voted.get("amendment")
+    if record is None:
+        return Amendment(key, vote, None, None, None, None, None, None, None, None, None)
+    sponsors = record.get("sponsors") or []
+    latest = record.get("latestAction") or {}
+    purpose = clean(record["purpose"]) if record.get("purpose") else None
+    description = clean(record["description"]) if record.get("description") else None
+    amendment_type = record["type"].lower()
+    number = int(record["number"])
+    return Amendment(
+        bill=key,
+        vote=vote,
+        amendment_type=amendment_type,
+        amendment_number=number,
+        description=description or purpose,
+        purpose=purpose,
+        sponsor_bioguide_id=sponsors[0].get("bioguideId") if sponsors else None,
+        sponsor_name=sponsors[0].get("fullName") if sponsors else None,
+        latest_action_on=day(latest.get("actionDate")),
+        latest_action=latest.get("text"),
+        congressgov_url=amendment_url(key.congress, amendment_type, number),
+    )
+
+
+def amendment_url(congress: int, amendment_type: str, number: int) -> str:
+    """The amendment's page on Congress.gov, the address its own site uses."""
+    kind = AMENDMENT_TYPES[amendment_type]
+    return f"https://www.congress.gov/amendment/{ordinal(congress)}-congress/{kind}/{number}"
 
 
 def newest_summary(summaries: list[dict]) -> dict | None:

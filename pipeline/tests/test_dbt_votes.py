@@ -217,3 +217,25 @@ def test_a_voted_bill_is_staged_from_its_congressgov_record(built):
         "P000004",
         "https://www.congress.gov/bill/119th-congress/senate-bill/9999",
     )
+
+
+def test_a_voted_amendment_is_staged_from_its_congressgov_record(built):
+    [row] = query(
+        built,
+        "select vote_chamber, vote_amendment, amendment_type, amendment_number, description,"
+        " sponsor_bioguide_id, congressgov_url from stg_congressgov__amendments",
+    )
+    assert row == (
+        "S",
+        9998,
+        "samdt",
+        9998,
+        "To make a placeholder change.",
+        "P000002",
+        "https://www.congress.gov/amendment/119th-congress/senate-amendment/9998",
+    )
+
+
+def test_a_house_amendment_votes_place_and_author_are_staged_as_filed(built):
+    [row] = query(built, "select amendment_num, amendment_author from stg_house__roll_calls where roll_number = 3")
+    assert row == ("1", "Placeholder of XX Amendment No. 1")

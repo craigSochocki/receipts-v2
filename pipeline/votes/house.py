@@ -36,6 +36,10 @@ class RollCall:
     result: str | None  # blank on a quorum call
     legis_num: str | None  # the measure voted on, as printed: "H R 6644"; None for a quorum call
     description: str | None
+    # On an amendment vote: the amendment's place in the bill's floor consideration ("33", Congress.gov's A033)
+    # and who offered it, as printed ("Gottheimer of New Jersey Amendment No. 86"). None otherwise.
+    amendment_num: str | None
+    amendment_author: str | None
     # The file's own totals; None when the file has no totals by vote, as in a Speaker election.
     yea_total: int | None
     nay_total: int | None
@@ -64,6 +68,8 @@ def read_roll_call(xml: bytes) -> RollCall:
         result=optional_text(meta, "vote-result"),
         legis_num=optional_text(meta, "legis-num"),
         description=optional_text(meta, "vote-desc"),
+        amendment_num=optional_text(meta, "amendment-num"),
+        amendment_author=optional_text(meta, "amendment-author"),
         yea_total=total(totals, "yea-total"),
         nay_total=total(totals, "nay-total"),
         present_total=total(totals, "present-total"),

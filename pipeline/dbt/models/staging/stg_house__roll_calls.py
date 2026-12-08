@@ -11,6 +11,7 @@ from votes.table import load_rows
 COLUMNS = """
     congress integer, session integer, chamber varchar, roll_number integer, vote_date date,
     question varchar, vote_type varchar, result varchar, legis_num varchar, description varchar,
+    amendment_num varchar, amendment_author varchar,
     yea_total integer, nay_total integer, present_total integer, not_voting_total integer, source_url varchar
 """
 
@@ -22,6 +23,7 @@ def model(dbt, session):
         (
             roll_call.congress, roll_call.session, "H", roll_call.roll_number, roll_call.vote_date,
             roll_call.question, roll_call.vote_type, roll_call.result, roll_call.legis_num, roll_call.description,
+            roll_call.amendment_num, roll_call.amendment_author,
             roll_call.yea_total, roll_call.nay_total, roll_call.present_total, roll_call.not_voting_total, url,
         )
         for roll_call, url in roll_calls

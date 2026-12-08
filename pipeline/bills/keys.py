@@ -43,3 +43,27 @@ def of_senate_roll_call(roll_call: senate.RollCall) -> BillKey | None:
     if bill_type not in TYPES or not (roll_call.document_number or "").isdigit():
         return None
     return BillKey(roll_call.congress, bill_type, int(roll_call.document_number or ""))
+
+
+# The Senate prints "S.Amdt. 1234"; the House Clerk prints the amendment's place in the bill's floor
+# consideration ("33"), which Congress.gov's actions write as A033.
+SENATE_AMENDMENT = re.compile(r"S\.\s*Amdt\.\s*(\d+)")
+
+
+@dataclass(frozen=True, order=True)
+class AmendmentVote:
+    """An amendment a roll call was on, as its chamber's vote file names it: the Senate by its S.Amdt.
+    number, the House by its place in the bill's floor consideration."""
+
+    chamber: str  # "H" or "S"
+    number: int
+
+
+def amendment_of_house_roll_call(roll_call: house.RollCall) -> AmendmentVote | None:
+    number = roll_call.amendment_num or ""
+    return AmendmentVote("H", int(number)) if number.isdigit() else None
+
+
+def amendment_of_senate_roll_call(roll_call: senate.RollCall) -> AmendmentVote | None:
+    match = SENATE_AMENDMENT.fullmatch(roll_call.amendment_number or "")
+    return AmendmentVote("S", int(match.group(1))) if match else None
