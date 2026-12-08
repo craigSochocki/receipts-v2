@@ -329,3 +329,25 @@ models:
       - name: rule
         data_type: varchar
         data_tests: [not_null]
+  - name: employer_gifts
+    description: "Individual gifts to each candidate summed by the employer the giver filed, this cycle."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: office
+        data_type: varchar
+        data_tests: [not_null]
+      - name: employer
+        data_type: varchar
+      - name: amount_cents
+        data_type: bigint
+        data_tests: [not_null]
+      - name: contribution_count
+        data_type: bigint
+        data_tests: [not_null]
+      - name: rows_thru
+        data_type: date

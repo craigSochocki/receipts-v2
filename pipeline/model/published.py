@@ -224,6 +224,24 @@ class MemberMark:
     rule: str
 
 
+@dataclass(frozen=True)
+class EmployerGifts:
+    """Individual gifts to each candidate summed by the employer the giver filed, this cycle.
+
+    employer is as filed, trimmed and upper-cased; spellings are not merged, so "ACME" and "ACME CORP" stay
+    apart. null means no employer was filed. The rows are the itemized gifts the member totals count (types 15
+    and 15E, memos left out). rows_thru is the latest gift date among them. Published for the ask box, which
+    can't hold single gifts on the free plan (live-layer plan choice 2).
+    """
+
+    candidate_id: str
+    office: str
+    employer: str | None
+    amount_cents: int
+    contribution_count: int
+    rows_thru: date | None
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -235,4 +253,5 @@ PUBLISHED: dict[str, type] = {
     "race_results": RaceResult,
     "seats": Seat,
     "member_marks": MemberMark,
+    "employer_gifts": EmployerGifts,
 }
