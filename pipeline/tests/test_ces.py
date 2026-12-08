@@ -34,6 +34,14 @@ def test_a_record_with_custom_terms_names_them():
     assert ces.license_of(record) == "custom terms: No redistribution."
 
 
+def test_each_listed_file_is_described_for_the_log():
+    record = {"data": {"latestVersion": {"files": [
+        {"restricted": False, "dataFile": {"filename": "common.tab", "filesize": 1200, "tabularData": True}},
+        {"restricted": True, "dataFile": {"filename": "guide.pdf", "filesize": 30}},
+    ]}}}
+    assert ces.file_lines(record) == ["common.tab · 1,200 bytes · table", "guide.pdf · 30 bytes · file · restricted"]
+
+
 @pytest.mark.dbt
 def test_staging_reads_each_year_s_license(built):
     rows = query(built, "select ces_year, license_name from stg_ces__datasets order by ces_year")

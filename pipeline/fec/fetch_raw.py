@@ -224,7 +224,10 @@ def fetch_ces_dataset(year: int, cycle: int, raw_dir: Path) -> RawFile:
     """One CES year's Dataverse record, logged with the license it carries."""
     url = ces.dataset_url(year)
     path = download(url, ces.dataset_path(raw_dir, cycle, year))
-    logging.info(f"CES {year}: {ces.license_of(json.loads(path.read_text()))}")
+    record = json.loads(path.read_text())
+    logging.info(f"CES {year}: {ces.license_of(record)}")
+    for line in ces.file_lines(record):
+        logging.info(f"CES {year} file: {line}")
     return describe(ces.KEY, url, path, raw_dir)
 
 

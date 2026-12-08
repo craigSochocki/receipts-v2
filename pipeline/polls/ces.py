@@ -48,3 +48,13 @@ def license_of(record: dict) -> str:
     if license_:
         return str(license_)
     return f"custom terms: {version.get('termsOfUse') or 'none stated'}"
+
+
+def file_lines(record: dict) -> list[str]:
+    """Each file a dataset record lists: name, size, and whether Dataverse ingested it as a table."""
+    return [
+        f"{entry['dataFile'].get('filename')} · {entry['dataFile'].get('filesize'):,} bytes"
+        f" · {'table' if entry['dataFile'].get('tabularData') else 'file'}"
+        f"{' · restricted' if entry.get('restricted') else ''}"
+        for entry in record["data"]["latestVersion"].get("files", [])
+    ]
