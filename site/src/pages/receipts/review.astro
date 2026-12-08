@@ -1,0 +1,53 @@
+---
+// The blind review queue (challengers and polls plan, Task 1), read from the latest snapshot at /data.
+// Linked from the home page footer for Craig's preview; noindex until he says it can be found.
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+  title="Review queue · The Receipts"
+  description="A hidden page: proposed matches of letters, polls and statements to bills, waiting for a call."
+  url="https://receipts-v2.pages.dev/receipts/review"
+  noindex
+>
+  <main class="receipt member-receipt">
+    <div id="review" aria-live="polite"><p class="receipt-about">Loading…</p></div>
+  </main>
+</Layout>
+
+<script>
+  import { loadScreen } from '../../lib/data';
+  import { escapeHtml } from '../../lib/member-receipt';
+  import { decisionRow, renderReview, type Decision } from '../../lib/review';
+  import type { ReviewScreen } from '../../lib/screens.generated';
+
+  const target = document.getElementById('review') as HTMLElement;
+
+  function today(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  loadScreen<ReviewScreen>('review.json')
+    .then(({ screen }) => {
+      target.innerHTML = renderReview(screen);
+      const items = new Map(screen.items.map((item) => [item.item_id, item]));
+      target.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement).closest('button[data-decision]') as HTMLButtonElement | null;
+        const entry = button?.closest('li[data-item]') as HTMLElement | null;
+        const item = entry ? items.get(entry.dataset.item ?? '') : undefined;
+        if (!button || !entry || !item) return;
+        const reason = (entry.querySelector('input[name="reason"]') as HTMLInputElement).value;
+        if (!reason.trim()) {
+          button.textContent = 'Write a reason first';
+          return;
+        }
+        await navigator.clipboard.writeText(decisionRow(item, button.dataset.decision as Decision, reason, today()));
+        button.textContent = 'Copied';
+      });
+    })
+    .catch(() => {
+      target.innerHTML = `<p class="receipt-about">${escapeHtml(
+        'The review queue is not published yet. It appears after the next nightly run.',
+      )}</p>`;
+    });
+</script>
