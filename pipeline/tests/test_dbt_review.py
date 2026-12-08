@@ -1,0 +1,139 @@
+"""The blind review queue: proposals wait with who spoke hidden, and only approved calls publish."""
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+from dbt_runner import FIXTURES, build, copy_project, copy_rules, query
+
+pytestmark = pytest.mark.dbt
+
+PROPOSAL_COLUMNS = [
+    "item_id", "item_kind", "source_name", "said_on", "exact_text", "source_url", "bill_key",
+    "bill_title", "bill_summary", "proposed_side", "match_type", "reasoning", "redact", "proposed_on",
+]
+DECISION_COLUMNS = [
+    "item_id", "item_kind", "proposed_bill_key", "proposed_side", "match_type", "decision", "reason",
+    "decided_on",
+]
+
+# Placeholder proposals: invented people, groups and bills, for the tests only.
+STATEMENT = {
+    "item_id": "statement:placeholder-1",
+    "item_kind": "statement",
+    "source_name": "campaign site",
+    "said_on": "2026-03-02",
+    "exact_text": "Jane Placeholder (D-MI) said: I will vote for the Placeholder Act. Democrats agree.",
+    "source_url": "https://janeplaceholder.example/issues",
+    "bill_key": "119-hr-9999",
+    "bill_title": "Placeholder Act of 2026",
+    "bill_summary": "Placeholder summary.",
+    "proposed_side": "for",
+    "match_type": "named_the_bill",
+    "reasoning": "Jane Placeholder names the bill and says she will vote for it.",
+    "redact": "Jane Placeholder|Placeholder, Jane",
+    "proposed_on": "2026-12-01",
+}
+LETTER = {
+    "item_id": "funder_letter:placeholder-2",
+    "item_kind": "funder_letter",
+    "source_name": "Placeholder Trade Group",
+    "said_on": "2026-02-10",
+    "exact_text": "The Placeholder Trade Group urges you to oppose H.R. 9999.",
+    "source_url": "https://placeholdertrade.example/letters/hr9999",
+    "bill_key": "119-hr-9999",
+    "bill_title": "Placeholder Act of 2026",
+    "bill_summary": "Placeholder summary.",
+    "proposed_side": "against",
+    "match_type": "named_the_bill",
+    "reasoning": "The letter names H.R. 9999 and asks members to oppose it.",
+    "redact": "",
+    "proposed_on": "2026-12-02",
+}
+
+
+def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def decision(item: dict, call: str, reason: str, **changes: str) -> dict:
+    row = {
+        "item_id": item["item_id"],
+        "item_kind": item["item_kind"],
+        "proposed_bill_key": item["bill_key"],
+        "proposed_side": item["proposed_side"],
+        "match_type": item["match_type"],
+        "decision": call,
+        "reason": reason,
+        "decided_on": "2026-12-08",
+    }
+    return {**row, **changes}
+
+
+def build_with(tmp_path: Path, proposals: list[dict], decisions: list[dict]) -> Path:
+    rules = copy_rules(tmp_path)
+    write_csv(rules / "seeds" / "review_proposals.csv", PROPOSAL_COLUMNS, proposals)
+    write_csv(rules / "seeds" / "review_decisions.csv", DECISION_COLUMNS, decisions)
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    assert result.returncode == 0, result.stdout
+    return tmp_path
+
+
+def queue(work: Path) -> dict:
+    [(body,)] = query(work, "select body from review_screen where path = 'review.json'")
+    return json.loads(body)
+
+
+def published_item_ids(work: Path) -> set[str]:
+    return {row[0] for row in query(work, "select item_id from reviewed_matches")}
+
+
+def test_an_empty_queue_publishes_an_empty_list(built):
+    assert queue(built) == {"schema": "review/1", "filed_thru": None, "items": []}
+
+
+def test_the_reviewer_never_sees_who_spoke(tmp_path):
+    work = build_with(tmp_path, [STATEMENT], [])
+    [item] = queue(work)["items"]
+    assert item["exact_text"] == "[the speaker] said: I will vote for the Placeholder Act. [party] agree."
+    assert item["reasoning"] == "[the speaker] names the bill and says she will vote for it."
+    assert item["source_url"] is None
+
+
+def test_a_funder_keeps_its_name_and_link(tmp_path):
+    work = build_with(tmp_path, [LETTER], [])
+    [item] = queue(work)["items"]
+    assert item["source_name"] == "Placeholder Trade Group"
+    assert item["exact_text"] == LETTER["exact_text"]
+    assert item["source_url"] == LETTER["source_url"]
+
+
+def test_an_approved_call_publishes_with_its_reason_and_leaves_the_queue(tmp_path):
+    work = build_with(tmp_path, [LETTER], [decision(LETTER, "approved", "Names the bill; asks for a No.")])
+    assert query(work, "select item_id, side, reason from reviewed_matches") == [
+        (LETTER["item_id"], "against", "Names the bill; asks for a No.")
+    ]
+    assert queue(work)["items"] == []
+
+
+def test_an_undecided_proposal_never_publishes(tmp_path):
+    work = build_with(tmp_path, [LETTER, STATEMENT], [])
+    assert published_item_ids(work) == set()
+    assert {item["item_id"] for item in queue(work)["items"]} == {LETTER["item_id"], STATEMENT["item_id"]}
+
+
+def test_a_rejected_call_stays_out_of_both(tmp_path):
+    work = build_with(tmp_path, [LETTER], [decision(LETTER, "rejected", "Issue only, no bill.")])
+    assert published_item_ids(work) == set()
+    assert queue(work)["items"] == []
+
+
+def test_a_changed_proposal_goes_back_to_the_queue(tmp_path):
+    changed = {**LETTER, "proposed_side": "for"}
+    work = build_with(tmp_path, [changed], [decision(LETTER, "approved", "Asks for a No.")])
+    assert published_item_ids(work) == set()
+    assert [item["item_id"] for item in queue(work)["items"]] == [LETTER["item_id"]]

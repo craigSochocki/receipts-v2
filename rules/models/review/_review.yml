@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: reviewed_matches
+    description: The approved matches from the blind review queue, each with its reason. Nothing else from the queue publishes.
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+      - name: reason
+        data_tests: [not_null]
+  - name: review_queue_items
+    description: Proposals waiting for a call, with who spoke hidden.
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+
+seeds:
+  - name: review_proposals
+    description: What the finders propose, one row per item and bill. Written by pull request.
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+      - name: item_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['funder_letter', 'poll', 'ces_item', 'statement', 'whats_in_it', 'anti_democracy']
+      - name: match_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['named_the_bill', 'on_what_it_does']
+  - name: review_decisions
+    description: Craig's calls in the blind review queue, one row per call, by pull request.
+    columns:
+      - name: item_id
+        data_tests: [not_null]
+      - name: decision
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['approved', 'rejected']
+      - name: reason
+        data_tests: [not_null]

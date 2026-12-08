@@ -57,3 +57,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: review_screen
+    description: "The blind review queue's waiting proposals, with who spoke hidden, shaped like model.screens.ReviewScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

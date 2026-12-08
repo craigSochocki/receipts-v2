@@ -335,6 +335,36 @@ class DonorIndexScreen:
     donors: tuple[DonorIndexLine, ...]
 
 
+@dataclass(frozen=True)
+class ReviewItem:
+    """One proposal waiting in the blind review queue: a letter, poll or statement and the bill an
+    AI finder matched it to. Names, party tags and party words of anyone speaking are hidden."""
+
+    item_id: str
+    item_kind: str  # funder_letter, poll, ces_item, statement, whats_in_it or anti_democracy
+    source_name: str | None  # the funder or pollster; never a person
+    said_on: date | None
+    source_url: str | None  # None when a person had to be hidden: a campaign site's address names them
+    exact_text: str
+    bill_key: str | None  # 118-hr-2882
+    bill_title: str | None
+    bill_summary: str | None
+    proposed_side: str | None  # for or against
+    match_type: str  # named_the_bill or on_what_it_does
+    reasoning: str
+    proposed_on: date | None
+
+
+@dataclass(frozen=True)
+class ReviewScreen:
+    """The blind review queue (challengers and polls plan, Task 1). Craig records each call as a row in
+    rules/seeds/review_decisions.csv by pull request; an approved row publishes with its reason."""
+
+    schema: Literal["review/1"]
+    filed_thru: date | None  # the newest proposal's date
+    items: tuple[ReviewItem, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -344,4 +374,5 @@ SCREENS: dict[str, type] = {
     "votes_screen": VotesScreen,
     "explore_screen": ExploreScreen,
     "donor_index": DonorIndexScreen,
+    "review_screen": ReviewScreen,
 }

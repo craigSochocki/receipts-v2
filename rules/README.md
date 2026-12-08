@@ -22,3 +22,11 @@ To dispute a match, open an issue naming the donor, the bloc and the rule shown 
 - A member with no money on file in the window gets `no_money`, shown as a dash.
 
 `reasons` lists which kinds broke a mark: `corporate_pac`, `aipac`, `udp`, `outside_for` and `outside_against_opponent`.
+
+## The blind review queue
+
+Some matches need a person's judgment: which bill a funder's letter, a poll question or a candidate's statement is about, and which side it takes. An AI finder proposes each one as a row in `seeds/review_proposals.csv`, by pull request: the exact text, its source and date, the bill, the proposed side, whether it named the bill or took a side on what the bill does, and its reasoning. Nothing it proposes reaches a screen until Craig approves it (challengers and polls plan, Task 1).
+
+The queue page shows each waiting proposal blind. `macros/review.sql` replaces every name in the proposal's `redact` list with "[the speaker]", drops party-state tags such as "(R-TX)", turns party words into "[party]", and hides the source link whenever a person was hidden, since a campaign site's address names its candidate. A funder keeps its name: funders have no party.
+
+Each call is a row in `seeds/review_decisions.csv`: the item, the bill, side and match type it was made on, `approved` or `rejected`, the reason and the date. `models/review/reviewed_matches.sql` publishes approved calls with their reasons; rejected calls stay in the seed and never publish. A call holds only while the proposal still proposes the same bill, side and match type; if a finder changes any of them, the item waits in the queue again. Every call is public and disputable: open an issue naming the item and the reason shown beside it.

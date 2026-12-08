@@ -13,6 +13,8 @@ models:
       +tags: [bloc_rule]
     clean:
       +materialized: table
+    review:
+      +materialized: table
 
 seeds:
   receipts_rules:
@@ -33,3 +35,29 @@ seeds:
       party: varchar
       committee_type: varchar
       meaning: varchar
+    review_proposals:
+      +column_types:
+        item_id: varchar
+        item_kind: varchar
+        source_name: varchar
+        said_on: varchar
+        exact_text: varchar
+        source_url: varchar
+        bill_key: varchar
+        bill_title: varchar
+        bill_summary: varchar
+        proposed_side: varchar
+        match_type: varchar
+        reasoning: varchar
+        redact: varchar
+        proposed_on: varchar
+    review_decisions:
+      +column_types:
+        item_id: varchar
+        item_kind: varchar
+        proposed_bill_key: varchar
+        proposed_side: varchar
+        match_type: varchar
+        decision: varchar
+        reason: varchar
+        decided_on: varchar
