@@ -9,7 +9,8 @@ D1 is a copy of the archive for the ask box (live-layer plan choices 2 and 4). E
 columns plus three of its own: row_hash names the row's content, valid_from is the load that added it and
 valid_to the load that replaced it. A load is a number from the loads table, one per snapshot, so the order
 never depends on how snapshot IDs sort as text. The ask box reads only the ask_<table> views, which show the
-rows valid at the load that table last finished (loaded.current_load), so a half-finished load is never seen.
+rows valid at shown_load: the oldest load every table has finished (loaded.current_load). A load that spans
+nights moves the tables one by one, but every view keeps showing the same whole snapshot until the last flips.
 """
 
 import dataclasses
@@ -59,6 +60,10 @@ CREATE TABLE IF NOT EXISTS loaded (
   current_load INTEGER,
   pending_load INTEGER
 );
+
+DROP VIEW IF EXISTS shown_load;
+CREATE VIEW shown_load AS
+SELECT min(current_load) AS load FROM loaded;
 """
 
 
@@ -97,8 +102,8 @@ def create_view(name: str, row: type) -> str:
     return (
         f"DROP VIEW IF EXISTS ask_{name};\n"
         f"CREATE VIEW ask_{name} AS\nSELECT {names}\nFROM {name} AS t\n"
-        f"JOIN loaded AS l ON l.table_name = '{name}'\n"
-        "WHERE t.valid_from <= l.current_load AND (t.valid_to IS NULL OR t.valid_to > l.current_load);"
+        "CROSS JOIN shown_load AS s\n"
+        "WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);"
     )
 
 
