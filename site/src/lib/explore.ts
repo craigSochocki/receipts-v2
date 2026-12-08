@@ -4,6 +4,7 @@
 
 import { money } from './format';
 import { escapeHtml } from './member-receipt';
+import { isPeopleFunded } from './people-funded';
 import { type Dot, GROUP_LABELS, GROUPS, groupOf, partyShade, raised, type Step, wedges } from './story';
 
 export type ChipRow = 'chamber' | 'party' | 'group' | 'mark';
@@ -20,7 +21,10 @@ export const CHIP_ROWS: { row: ChipRow; label: string; chips: Chip[] }[] = [
     chips: [{ value: 'Democrat', label: 'Democrat' }, { value: 'Republican', label: 'Republican' }, { value: 'other', label: 'Independent' }],
   },
   { row: 'group', label: 'Money', chips: GROUPS.map((group) => ({ value: group, label: GROUP_LABELS[group] })) },
-  { row: 'mark', label: 'Mark', chips: [{ value: 'clean', label: 'Clean' }, { value: 'dirty', label: 'Dirty' }] },
+  {
+    row: 'mark', label: 'Mark',
+    chips: [{ value: 'clean', label: 'Clean' }, { value: 'dirty', label: 'Dirty' }, { value: 'people', label: 'People-funded' }],
+  },
 ];
 
 export type Filters = Record<ChipRow, Set<string>>;
@@ -29,14 +33,15 @@ export function noFilters(): Filters {
   return { chamber: new Set(), party: new Set(), group: new Set(), mark: new Set() };
 }
 
-function valueOf(dot: Dot, row: ChipRow): string | null {
-  if (row === 'chamber') return dot.chamber;
+// A seat can carry two mark chips at once: Clean or Dirty, and People-funded.
+function valuesOf(dot: Dot, row: ChipRow): (string | null)[] {
+  if (row === 'chamber') return [dot.chamber];
   if (row === 'party') {
     const party = dot.seat.party;
-    return party === null ? null : party === 'Democrat' || party === 'Republican' ? party : 'other';
+    return [party === null ? null : party === 'Democrat' || party === 'Republican' ? party : 'other'];
   }
-  if (row === 'mark') return markChip(dot);
-  return groupOf(dot);
+  if (row === 'mark') return [markChip(dot), isPeopleFunded(dot.money) ? 'people' : null];
+  return [groupOf(dot)];
 }
 
 // Chips in one row widen the match (House or Senate); rows narrow it (House and Democrat).
@@ -44,8 +49,7 @@ export function matches(dot: Dot, filters: Filters): boolean {
   return (Object.keys(filters) as ChipRow[]).every((row) => {
     const picked = filters[row];
     if (picked.size === 0) return true;
-    const value = valueOf(dot, row);
-    return value !== null && picked.has(value);
+    return valuesOf(dot, row).some((value) => value !== null && picked.has(value));
   });
 }
 

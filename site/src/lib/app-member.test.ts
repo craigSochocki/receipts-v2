@@ -45,6 +45,16 @@ describe('renderAppMember', () => {
     expect(html).toContain('Alex &#60;Placeholder&#62;');
   });
 
+  test('stamps a People-funded member from its explore line, and nothing without one', () => {
+    expect(html).not.toContain('People-funded');
+    const seat = {
+      chamber: 'H', seat: 'XX-01', party: 'Democrat', caucus: null, name: 'Placeholder', candidate_id: 'H6XX01001',
+      individual_itemized_cents: 280050, individual_unitemized_cents: 100000, aipac_earmark_cents: null,
+      committee_contributions_cents: 0, blocs: [], current_mark: null, career_mark: null,
+    };
+    expect(renderAppMember(member, { seat })).toContain('100% of this cycle');
+  });
+
   test('lists both money figures with a total, and each bloc with its rule', () => {
     expect(html).toContain('$2,800.50');
     expect(html).toContain('$8,800.50');

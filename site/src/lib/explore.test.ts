@@ -52,6 +52,13 @@ describe('matches', () => {
     expect(dots.map((item) => matches(item, filters))).toEqual([true, true, true, false]);
   });
 
+  test('People-funded lights seats with 90% or more from individuals, beside their Clean or Dirty chip', () => {
+    const filters = noFilters();
+    filters.mark.add('people');
+    // Each placeholder seat with money has $1 from individuals and nothing from committees.
+    expect(dots.map((item) => matches(item, filters))).toEqual([true, true, true, false]);
+  });
+
 });
 
 describe('the Color by switch', () => {

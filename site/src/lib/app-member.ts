@@ -5,7 +5,8 @@ import type { Change } from './data';
 import { filingLink } from './filing-link';
 import { money } from './format';
 import { blocName, escapeHtml, hasNoMoney, shortDate } from './member-receipt';
-import type { Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen } from './screens.generated';
+import { peopleFundedLine } from './people-funded';
+import type { ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen } from './screens.generated';
 
 const DASH = '—';
 
@@ -72,6 +73,7 @@ function ledgerList(refs: LedgerPageRef[]): string {
 export interface MemberOptions {
   changes?: Change[];
   pinned?: string | null;
+  seat?: ExploreSeat | null; // the member's line in explore.json, for the People-funded callout
 }
 
 export function renderAppMember(screen: MemberScreen, options: MemberOptions = {}): string {
@@ -89,6 +91,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
       '</div>',
     changes(options.changes ?? [], options.pinned ?? null),
     empty,
+    peopleFundedLine(options.seat ?? null),
     '<p class="kick">2025–26 cycle, as filed</p>',
     `<div class="ledger">${moneyLines(screen.figures)}</div>`,
     mark === undefined ? '' : `<p class="flag">${escapeHtml(mark)}${screen.summary_as_of ? ` (summary thru ${escapeHtml(shortDate(screen.summary_as_of))})` : ''}</p>`,
