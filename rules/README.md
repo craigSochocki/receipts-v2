@@ -10,6 +10,8 @@ To dispute a match, open an issue naming the donor, the bloc and the rule shown 
 
 `seeds/house_seats.csv` and `seeds/senate_classes.csv` are the seat grid for the 119th and 120th Congresses: House seats per state after the 2020 census (435) and each state's two Senate classes, read from the congress-legislators roster on December 7, 2026. Delegates have no seat here. `seeds/party_names.csv` spells out FEC's party codes for winners who aren't on the roster yet. If the roster ever seats a member outside this grid, the nightly build fails and nothing publishes.
 
+`seeds/members_never_sworn.csv` lists members-elect who appear on a roll call but never took office, so congress-legislators has no entry for them, each with the reason. A listed member may only appear as Not Voting; any other vote from an ID missing from congress-legislators still fails the nightly build.
+
 ## Clean marks
 
 `models/clean/clean_marks.sql` is Craig's clean rule, decided December 7, 2026. Every member and winner in the 119th and 120th Congresses gets two marks: **Clean** reads their current term, from the election that won it (a class 3 senator elected in 2022 is judged on 2021 to 2026), and **Career Clean** reads every FEC cycle on file. The rule's plain words travel with every mark:

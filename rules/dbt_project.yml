@@ -20,6 +20,7 @@ seeds:
   receipts_rules:
     +column_types:
       key: varchar
+      bioguide_id: varchar
       committee_id: varchar
       name: varchar
       field: varchar

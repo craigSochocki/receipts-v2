@@ -15,7 +15,7 @@ party_tallies as (
         party,
         count(*) filter (where position in ('Yea', 'Aye', 'Guilty')) as yea,
         count(*) filter (where position in ('Nay', 'No', 'Not Guilty')) as nay,
-        count(*) filter (where position = 'Present') as present,
+        count(*) filter (where position like 'Present%') as present,
         count(*) filter (where position = 'Not Voting') as not_voting
     from positions
     group by chamber, congress, session, roll_number, party

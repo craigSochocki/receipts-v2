@@ -7,7 +7,7 @@ with counted as (
         roll_number,
         count(*) filter (where position in ('Yea', 'Aye')) as yea,
         count(*) filter (where position in ('Nay', 'No')) as nay,
-        count(*) filter (where position = 'Present') as present,
+        count(*) filter (where position like 'Present%') as present,
         count(*) filter (where position = 'Not Voting') as not_voting
     from {{ ref('stg_house__positions') }}
     group by congress, session, roll_number
