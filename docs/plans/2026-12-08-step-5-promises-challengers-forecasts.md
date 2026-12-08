@@ -29,7 +29,7 @@ Craig's, from the step 5 scope (PR 43) and the challengers and polls plan (PR 33
 
 ## Choices
 
-All nine decided by Craig on Dec 7, one at a time on cards, with what was not chosen.
+All ten decided by Craig on Dec 7, one at a time on cards, with what was not chosen.
 
 1. **When broken promises drop the stamp.** More than half of settled promises broken, with at least 3 settled. One bad vote on a short record can't move the stamp. Not chosen: a third or more broken with at least 3 settled; any 2 broken. Task 16.
 2. **How the stamp says why.** The new stamp, with a small line under it: "Dropped a level: broke 3 of 5 promises", tapping to the promises list. Not chosen: the old stamp struck through beside the new one; a slip taped on the stamp. Task 17.
@@ -40,6 +40,7 @@ All nine decided by Craig on Dec 7, one at a time on cards, with what was not ch
 7. **The Senate's schedule source.** The Senate Daily Press Gallery's floor log, parsed, with a saved copy of each post behind every forecast. Not chosen: the Democratic Caucus floor schedule; House forecasts only for now. Task 3.
 8. **The verdict's forecast block.** The next 3 bills by floor date, each with the likely vote and a one-line why, then "See all" and the track record link. Not chosen: every scheduled bill this week; bills like the ones the visitor rated first. Task 8.
 9. **Build order inside step 5.** Forecasts, then statements and challengers, then promises, so the track record starts the week forecasts ship. Not chosen: statements and challengers first; promises first.
+10. **Where step 5's screens live.** In the new app (Bills tab, verdict, member screen and a race screen), which is noindex and footer-linked until cutover, since CUTOVER.md removes the old hidden previews. This replaces scope choice 7's separate hidden pages. The app thread owns the app's existing files, so changes there are described for routing; new step 5 screen files are mine. Not chosen: separate hidden pages. Tasks 8, 12, 17.
 
 ## My calls (flagged, not asked)
 
@@ -47,7 +48,6 @@ All nine decided by Craig on Dec 7, one at a time on cards, with what was not ch
 - **Which roll call a forecast is scored on.** The bill's final-passage vote in that chamber (choice 3's rule), including "suspend the rules and pass". A member absent or voting present is left unscored, never counted as wrong. Task 6.
 - **The forecast that counts** is the last one logged before the roll call's start time. Earlier ones stay in the log. Task 5.
 - **The funder tip waits for funder letters.** Until the polls and funders step publishes `funder_positions`, the rule runs with the tip off, and the track record page says so. Task 4.
-- **Where step 5's screens live.** In the new app (Bills tab, verdict, member screen and a race screen), which is noindex and footer-linked until cutover. This reads scope choice 7 ("hidden pages") through CUTOVER.md decision 4, which removes the old hidden previews. Craig to confirm. The app thread owns the app's existing files, so changes there are described for routing; new step 5 screen files are mine. Tasks 8, 12, 17.
 - **Older campaigns' words come from the Internet Archive.** For a campaign before this step ships, statements come from captures of the campaign site made during that run, plus press releases and debate transcripts still online. A statement found only in memory or a news paraphrase never counts. Task 13.
 - **A challenger who wins keeps their record.** Their stances become their promises for the term they won, with no second review. Task 14.
 - **A reintroduced bill counts only by a reviewed link.** A promise about "H.R. 1234" in the 118th settles on its successor in the 119th only when Craig approves the link in the queue. Task 14.
