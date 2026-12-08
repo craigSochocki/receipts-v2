@@ -315,8 +315,7 @@ def load_snapshot(
     state = {row["table_name"]: row for row in d1.query("select * from loaded")}
     for name in sorted(tables, key=lambda table_name: sizes.get(table_name, 0)):
         pending = state.get(name, {}).get("pending_load")
-        unfinished = pending is not None and pending != load
-        if unfinished and not load_table(d1, name, tables[name], pending, rows_for, budget):
+        if pending not in (None, load) and not load_table(d1, name, tables[name], int(pending), rows_for, budget):
             return False
         behind = state.get(name, {}).get("current_load") != load
         if behind and not load_table(d1, name, tables[name], load, rows_for, budget):
