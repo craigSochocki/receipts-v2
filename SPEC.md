@@ -375,8 +375,8 @@ These features do not fit free static hosting as designed. Each ships in a stati
 
 | Feature | Why it needs more | Static fallback | Server path in MIGRATION.md |
 | --- | --- | --- | --- |
-| Ask box, open-ended questions | Free-text questions need an AI service or query server | Fixed sample questions with precomputed answers | Cloudflare Worker over Neon Postgres, plus an AI service |
-| Visitor reactions tally | Adding up many visitors' ratings needs a shared store | Decided tab shows polls only, visitor column hidden | Cloudflare Worker writing to Neon |
+| Ask box, open-ended questions | Free-text questions need an AI service or query server | Fixed sample questions with precomputed answers | Built: Pages Functions at `/api` over D1, with Workers AI (ARCHITECTURE.md, Ask box) |
+| Visitor reactions tally | Adding up many visitors' ratings needs a shared store | Decided tab shows polls only, visitor column hidden | A Pages Function writing to D1 or R2 |
 | Accounts and saved ratings across devices | Needs auth and a database | Browser storage | Out of scope in VISION.md for now |
 | Flag a pairing | Collecting reports needs somewhere to land | Link opens a prefilled GitHub issue | Not needed |
 

@@ -14,6 +14,11 @@ that file is fetched from 2022, AIPAC PAC's first cycle. A
 candidate's refunds to the PACs that gave to them sit in the
 committee-to-committee file. Both are kept in part (fec.kept_rows).
 
+Every roll call of each closed Congress from the 115th, both chambers,
+is fetched too: one zip per House year or Senate session, filed under
+the cycle of the Congress's second year. A closed Congress's votes
+don't change, so they are stored here rather than fetched nightly.
+
 Files land beside the current cycle's, at
 {raw_dir}/{cycle}/{key}/{file}, with their own manifest.
 """
@@ -21,18 +26,21 @@ Files land beside the current cycle's, at
 import argparse
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
-from fec.fetch_raw import RawFile, fetch_one
+from fec.fetch_raw import RawFile, fetch_congress_votes, fetch_one
 from fec.kept_rows import KEPT_ROWS, fetch_kept_rows
+from votes import congress, house, senate
 
 CLOSED_KEYS = ("cn", "cm", "ccl", "pas2", "oth", "indiv")
 # The first cycle FEC's bulk data page offers for each file, read Dec 7, 2026;
 # individual gifts from 2022, the first cycle of AIPAC's PAC.
 FIRST_CYCLE = {"cn": 1980, "cm": 1980, "ccl": 2000, "pas2": 1980, "oth": 1980, "indiv": 2022}
 MANIFEST = "closed-manifest.json"
+VOTE_KEYS = (house.KEY, senate.KEY)
 
 
 def closed_cycles(key: str, current: int) -> range:
@@ -46,12 +54,29 @@ def fetch_closed(current: int, raw_dir: Path) -> list[RawFile]:
         for key in CLOSED_KEYS
         for cycle in closed_cycles(key, current)
     ]
+    raw_files += fetch_closed_votes(current, raw_dir)
     manifest = {
         "before_cycle": current,
         "fetched_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "files": [asdict(raw_file) for raw_file in raw_files],
     }
     (raw_dir / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
+    return raw_files
+
+
+def fetch_closed_votes(current: int, raw_dir: Path) -> list[RawFile]:
+    """Both chambers at once, since each has its own site; each site's votes are fetched one at a time."""
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        chambers = list(pool.map(lambda key: fetch_chamber_votes(key, current, raw_dir), VOTE_KEYS))
+    return [raw_file for chamber in chambers for raw_file in chamber]
+
+
+def fetch_chamber_votes(key: str, current: int, raw_dir: Path) -> list[RawFile]:
+    raw_files: list[RawFile] = []
+    for number in congress.closed(current):
+        last_year = congress.years(number)[1]
+        folder = raw_dir / str(last_year) / key
+        raw_files += fetch_congress_votes(key, number, date(last_year, 12, 31), folder, raw_dir)
     return raw_files
 
 

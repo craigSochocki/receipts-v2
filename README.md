@@ -153,8 +153,8 @@ rules/, pyproject.toml or the workflow gets that dry run on
 real FEC data before merge; a PR's run attaches the folder only
 when it fails.
 A Pages Function (site/functions/data/) serves the bucket
-read-only at /data/latest and /data/<snapshot>/<path>, and D1
-waits for build step 4. Three hidden pages read it, each
+read-only at /data/latest and /data/<snapshot>/<path>. Hidden
+pages read it, each
 noindex and linked only from the home page footer's previews
 (rel="nofollow") until public launch:
 /receipts/member?id=<candidate ID> shows a House or Senate candidate's
@@ -186,6 +186,35 @@ rule, and the evidence ledger: each filing opens to its gifts, one
 row each with FEC's own ID for it. Ledger rows show FEC image
 numbers as text
 until a filing link is confirmed.
+
+The live layer (build step 4) adds D1, for the ask box. Two more
+published tables feed it: member_marks, each member's Clean and
+Career Clean marks as a table, and employer_gifts, each
+candidate's itemized individual gifts this cycle summed by the
+employer the giver filed (trimmed and upper-cased, nothing more;
+a blank employer is null). pipeline/d1/schema.sql is generated
+from the published dataclasses (python3 -m model.d1): one table
+per published table, with single individual gifts left out, and
+an ask_ view for each, which is all the ask box may read. After
+each nightly publish, python3 -m publish d1 loads the snapshot
+into D1, writing only rows that changed, smallest tables first,
+and stopping before 90,000 written rows (the free plan allows
+100,000 a day); a load that doesn't finish resumes the next night,
+and the views show the last snapshot every table finished, so they
+never mix two. A failed load warns and leaves the run green; dry
+runs load a local SQLite file instead. The real load needs the
+CLOUDFLARE_API_TOKEN secret and the D1_DATABASE_ID variable.
+
+The blind review queue holds the AI's proposed matches (a funder
+letter, a poll question or a candidate statement matched to a
+bill) until Craig rules on them. Finders add rows to
+rules/seeds/review_proposals.csv and Craig's calls go in
+rules/seeds/review_decisions.csv, both by pull request; only
+approved proposals reach reviewed_matches, each with his reason.
+The nightly build publishes review.json, and /receipts/review, an
+admin page outside the app, shows it blind (speakers' names,
+party-state tags and party words hidden), with buttons that copy
+a ready decision row.
 
 The incoming Congress step builds every seat of the 119th and
 120th Congresses (pipeline/dbt/models/published/seats.sql): the

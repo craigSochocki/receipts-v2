@@ -35,6 +35,9 @@ def ts_type(hint: object) -> str:
     origin = typing.get_origin(hint)
     if origin is typing.Literal:
         return " | ".join(f'"{value}"' for value in typing.get_args(hint))
+    if origin is dict:
+        key, value = typing.get_args(hint)
+        return f"Record<{ts_type(key)}, {ts_type(value)}>"
     if origin is tuple:
         item, _ellipsis = typing.get_args(hint)
         return f"{ts_type(item)}[]"

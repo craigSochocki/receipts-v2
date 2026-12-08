@@ -1,7 +1,8 @@
 name: Closed FEC cycles (monthly)
 
 # FEC's files for cycles before 2026 change rarely, so they are fetched once a month and stored in R2,
-# where the nightly build restores them from. They feed the career marks.
+# where the nightly build restores them from. They feed the career marks. Every roll call of the closed
+# Congresses (115th to 118th) is fetched and stored with them.
 on:
   schedule:
     - cron: "0 9 1 * *"
@@ -13,6 +14,7 @@ on:
       - "pipeline/fec/fetch_raw.py"
       - "pipeline/fec/kept_rows.py"
       - "pipeline/publish/closed.py"
+      - "pipeline/votes/**"
       - "rules/seeds/named_committees.csv"
       - ".github/workflows/closed-cycles-monthly.yml"
 
@@ -56,7 +58,7 @@ jobs:
               key = entry["path"].split("/")[1]
               totals[key][0] += entry["rows"]
               totals[key][1] += entry["bytes"]
-              totals[key][2] += entry["zip_bytes"]
+              totals[key][2] += entry["zip_bytes"] or entry["bytes"]
           for key, (rows, size, zipped) in sorted(totals.items()):
               print(f"{key}: {rows:,} rows, {size / 1e6:,.0f} MB, {zipped / 1e6:,.0f} MB zipped")
           PY

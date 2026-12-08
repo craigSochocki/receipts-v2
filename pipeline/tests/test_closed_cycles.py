@@ -6,8 +6,10 @@ import zipfile
 import pytest
 
 from fec.closed_cycles import MANIFEST, closed_cycles, fetch_closed
+from fec.fetch_raw import describe_packed
 from publish.closed import ClosedChecksumMismatch, restore_closed, store_closed
 from publish.store import LocalStore
+from votes import congress, files
 
 BULK = "https://www.fec.gov/files/bulk-downloads"
 INNER = {"cn": "cn.txt", "cm": "cm.txt", "ccl": "ccl.txt", "pas2": "itpas2.txt", "oth": "itoth.txt"}
@@ -85,7 +87,16 @@ def fake_fec(monkeypatch):
         return io.BytesIO(zipped(INNER[key], f"{key} {folder}\n"))
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    monkeypatch.setattr("fec.closed_cycles.fetch_congress_votes", placeholder_congress_votes)
     return requested
+
+
+def placeholder_congress_votes(key, number, today, folder, raw_dir, last_night=None):
+    """One placeholder vote file per Congress and chamber, packed the way the real fetch packs a year."""
+    target = folder / str(congress.years(number)[0])
+    target.mkdir(parents=True)
+    (target / "roll001.xml").write_text(f"placeholder {key} {number} by {today}\n")
+    return [describe_packed(key, f"placeholder://{key}/{number}", files.pack(target), raw_dir)]
 
 
 def test_linkages_start_in_2000_and_the_rest_in_1980():
@@ -136,7 +147,7 @@ def test_the_closed_manifest_lists_every_file_with_its_cycle(tmp_path, fake_fec)
     manifest = json.loads((tmp_path / MANIFEST).read_text())
     assert manifest["before_cycle"] == 2026
     paths = {entry["path"] for entry in manifest["files"]}
-    assert len(paths) == 4 * 23 + 13 + 2
+    assert len(paths) == 4 * 23 + 13 + 2 + 4 * 2
     assert "2024/pas2/itpas2.txt" in paths
 
 
@@ -191,3 +202,55 @@ def test_the_publish_cli_stores_and_restores_closed_cycles(tmp_path, fake_fec):
     main(["closed", "--store", bucket, "--raw-dir", str(tmp_path / "fetched")])
     main(["restore-closed", "--store", bucket, "--raw-dir", str(tmp_path / "restored"), "2026"])
     assert (tmp_path / "restored/2024/ccl/ccl.txt").read_text() == "ccl 2024\n"
+
+
+def test_the_closed_congresses_are_the_115th_to_the_118th():
+    assert congress.ending_in(2026) == 119
+    assert list(congress.closed(2026)) == [115, 116, 117, 118]
+
+
+def test_each_closed_congresses_votes_file_under_its_second_years_cycle_through_its_end(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path)
+    assert (tmp_path / "2018/house_votes/2017/roll001.xml").read_text() == (
+        "placeholder house_votes 115 by 2018-12-31\n"
+    )
+    assert (tmp_path / "2024/senate_votes/2023.zip").exists()
+    assert not (tmp_path / "2026/house_votes").exists()
+
+
+def test_stored_votes_restore_unpacked(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path / "fetched")
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, tmp_path / "fetched")
+    restore_closed(store, tmp_path / "restored", 2026)
+    assert (tmp_path / "restored/2020/senate_votes/2019/roll001.xml").read_text() == (
+        "placeholder senate_votes 116 by 2020-12-31\n"
+    )
+    assert (tmp_path / "restored/2020/senate_votes/2019.zip").read_bytes() == (
+        tmp_path / "fetched/2020/senate_votes/2019.zip"
+    ).read_bytes()
+
+
+def test_a_stored_votes_zip_that_changed_fails_the_restore(tmp_path, fake_fec):
+    fetch_closed(2026, tmp_path / "fetched")
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, tmp_path / "fetched")
+    [entry] = [
+        entry
+        for entry in json.loads((tmp_path / "fetched" / MANIFEST).read_text())["files"]
+        if entry["path"] == "2022/house_votes/2021.zip"
+    ]
+    store.put(f"closed/{entry['sha256']}.zip", zipped("roll001.xml", "tampered\n"), "application/zip")
+    with pytest.raises(ClosedChecksumMismatch, match="2022/house_votes"):
+        restore_closed(store, tmp_path / "restored", 2026)
+
+
+def test_a_month_stored_before_votes_were_kept_has_its_votes_fetched_on_restore(tmp_path, fake_fec, monkeypatch):
+    with monkeypatch.context() as before_votes:
+        before_votes.setattr("fec.closed_cycles.fetch_closed_votes", lambda current, raw_dir: [])
+        fetch_closed(2026, tmp_path / "fetched")
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, tmp_path / "fetched")
+    restore_closed(store, tmp_path / "restored", 2026)
+    assert (tmp_path / "restored/2018/house_votes/2017/roll001.xml").exists()
+    assert (tmp_path / "restored/1992/cm/cm.txt").read_text() == "cm 1992\n"

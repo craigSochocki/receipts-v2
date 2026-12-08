@@ -64,3 +64,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: ask_samples
+    description: "The ask box's sample questions with their answers, shaped like model.screens.AskSamplesScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

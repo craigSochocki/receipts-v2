@@ -112,6 +112,7 @@ test('the explore screen lights up the seats that match its chips', async ({ pag
   const dots = page.locator('#explore-figure circle');
   await expect(dots).toHaveCount(4);
   await expect(page.locator('#explore-count')).toHaveText('4 seats. Pick chips to light up the seats that match.');
+  await expect(page.getByLabel('Ask the records')).toBeVisible();
   await page.getByRole('button', { name: 'Republican' }).click();
   await expect(page.locator('#explore-count')).toHaveText('1 of 4 seats match.');
   await expect(page.getByRole('button', { name: 'Republican' })).toHaveAttribute('aria-pressed', 'true');

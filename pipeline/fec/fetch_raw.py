@@ -288,9 +288,15 @@ def fetch_votes(
     fetched again.
     """
     sitting = congress.current(today)
-    folder = raw_dir / str(cycle) / key
+    return fetch_congress_votes(key, sitting, today, raw_dir / str(cycle) / key, raw_dir, last_night)
+
+
+def fetch_congress_votes(
+    key: str, number: int, today: date, folder: Path, raw_dir: Path, last_night: LastNight | None = None
+) -> list[RawFile]:
+    """One Congress's roll calls in one chamber, for each session begun by today, packed into folder."""
     packed: list[tuple[Path, str]] = []
-    for session, year in congress.sessions_begun(sitting, today):
+    for session, year in congress.sessions_begun(number, today):
         if key == house.KEY:
             url, target = house.year_url(year), folder / str(year)
         else:
@@ -299,7 +305,7 @@ def fetch_votes(
         if key == house.KEY:
             archive = house.fetch_year(year, target)
         else:
-            archive = senate.fetch_session(sitting, session, target)
+            archive = senate.fetch_session(number, session, target)
         if archive is not None:
             packed.append((archive, url))
     return [describe_packed(key, url, archive, raw_dir) for archive, url in packed]

@@ -1,0 +1,13 @@
+/* The ask box on the explore screen (src/lib/ask.ts). Uses the app's colors from app.css. */
+.ask-form { margin: 14px 0 4px; }
+.ask-form label { display: block; margin-bottom: 4px; }
+.ask-form input {
+  flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 6px 12px;
+  border: 1.5px solid var(--strong); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px;
+}
+.ask-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ask-form .chip { flex: none; }
+#ask-answer:not(:empty) { margin: 8px 0 14px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.ask-how pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); background: var(--paper); border: 1px solid var(--line); padding: 8px; margin: 4px 0 0; }
+.ask-changed { margin-top: 10px; padding: 8px 10px; border: 1.5px solid var(--ink); }
+.ask-changed ul { margin: 4px 0; padding-left: 18px; }

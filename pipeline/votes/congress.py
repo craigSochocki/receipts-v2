@@ -26,3 +26,13 @@ def years(congress: int) -> tuple[int, int]:
 def sessions_begun(congress: int, day: date) -> list[tuple[int, int]]:
     """Each (session, year) of the Congress whose year has come by the day."""
     return [(session, year) for session, year in enumerate(years(congress), start=1) if year <= day.year]
+
+
+def ending_in(cycle: int) -> int:
+    """The Congress whose second session runs in an FEC cycle's even year: 119 for 2026."""
+    return (cycle - 1788) // 2
+
+
+def closed(cycle: int) -> range:
+    """Each Congress from the first the votes plan keeps up to the one before the cycle's."""
+    return range(FIRST, ending_in(cycle))

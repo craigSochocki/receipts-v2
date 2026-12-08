@@ -3,9 +3,11 @@
 // Nothing here writes to D1 or the record bucket. The one write is a question the AI said the
 // views can't answer, kept 30 days under misses/ in the shared bucket (choice 12).
 
-import { systemPrompt, UNANSWERABLE } from './prompt';
+import { aiInput, aiText, queryFrom, UNANSWERABLE } from './prompt';
 import { runQuery, shownSnapshot, type RecordsDB, type Row } from './records';
 import VIEWS from './views.json';
+
+export { queryFrom };
 
 // Provisional until the public test set picks one (live-layer plan Task 7).
 export const MODEL = '@cf/zai-org/glm-4.7-flash';
@@ -52,32 +54,11 @@ export function missFile(question: string, answer: { snapshot_id: string; reason
   };
 }
 
-function aiText(output: unknown): string {
-  const reply = output as { response?: unknown; choices?: { message?: { content?: unknown } }[] };
-  const text = reply.response ?? reply.choices?.[0]?.message?.content;
-  return typeof text === 'string' ? text : '';
-}
-
-// Models sometimes wrap the query in a code fence even when told not to.
-export function queryFrom(text: string): string {
-  const fenced = /```(?:sql)?\s*([\s\S]*?)```/i.exec(text);
-  return (fenced?.[1] ?? text).trim();
-}
-
 export async function ask(question: string, env: Env): Promise<Answer> {
   const snapshot_id = await shownSnapshot(env.RECEIPTS_DB);
   if (snapshot_id === null) return { busy: true };
 
-  const output = await env.AI.run(
-    MODEL,
-    {
-      messages: [
-        { role: 'system', content: systemPrompt(VIEWS) },
-        { role: 'user', content: question },
-      ],
-    },
-    { gateway: { id: GATEWAY }, rejectIfBusy: true },
-  );
+  const output = await env.AI.run(MODEL, aiInput(question, VIEWS), { gateway: { id: GATEWAY }, rejectIfBusy: true });
   const query = queryFrom(aiText(output));
   if (query === '' || query.toUpperCase().startsWith(UNANSWERABLE)) {
     return { unanswerable: true, snapshot_id, reason: "The filings we hold can't answer that yet." };

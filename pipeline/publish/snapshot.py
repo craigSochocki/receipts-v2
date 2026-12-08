@@ -25,6 +25,7 @@ SINGLE_FILES = {
     "explore.json": "explore",
     "donors.json": "donor-index",
     "review.json": "review",
+    "ask-samples.json": "ask-samples",
 }
 DONOR = re.compile(r"donors/(C\d{5}(\d)(\d{2}))\.json")
 

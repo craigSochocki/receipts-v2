@@ -1,6 +1,9 @@
 {#- Blocking: a Senate roll call's senator rows must add up to the counts its file prints, or a vote went missing.
     The Senate counts absent senators as not voting. A Vice President who breaks a tie is not a senator, so that
-    one vote may sit in the count without a row. Guilty and Not Guilty are an impeachment trial's yea and nay. -#}
+    one vote may sit in the count without a row. Guilty and Not Guilty are an impeachment trial's yea and nay.
+    A senator "Present, Giving Live Pair" is counted present. A motion carried with no tally, like a motion to open
+    the doors after a closed session (116th, 2nd session, vote 216), lists every senator as Not Voting and prints
+    no absent count, so a roll call with no one voting is let through. -#}
 with counted as (
     select
         congress,
@@ -8,7 +11,7 @@ with counted as (
         roll_number,
         count(*) filter (where position in ('Yea', 'Guilty')) as yea,
         count(*) filter (where position in ('Nay', 'Not Guilty')) as nay,
-        count(*) filter (where position = 'Present') as present,
+        count(*) filter (where position like 'Present%') as present,
         count(*) filter (where position = 'Not Voting') as not_voting
     from {{ ref('stg_senate__positions') }}
     group by congress, session, roll_number
@@ -32,4 +35,4 @@ from compared
 where yea_total not in (yea, coalesce(yea_with_tie, yea))
     or nay_total not in (nay, coalesce(nay_with_tie, nay))
     or present_total != present
-    or not_voting_total != not_voting
+    or (not_voting_total != not_voting and not (not_voting_total = 0 and yea + nay + present = 0))

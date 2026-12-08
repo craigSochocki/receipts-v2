@@ -76,6 +76,7 @@ describe('resolve', () => {
     expect(shardKeys('votes.json')).toEqual(['votes']);
     expect(shardKeys('explore.json')).toEqual(['explore']);
     expect(shardKeys('donors.json')).toEqual(['donor-index']);
+    expect(shardKeys('ask-samples.json')).toEqual(['ask-samples']);
     expect(shardKeys('blobs/abc.json')).toBeNull();
   });
 });

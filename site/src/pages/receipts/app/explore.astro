@@ -1,7 +1,7 @@
 ---
 // The explore screen: the chamber seated by money group, colored by party, by the Clean mark or by how Dirty a seat is, with filter
 // chips that run in the browser on explore.json (SPEC.md, end of the story; live-layer plan choice 1), and
-// the Members and Donors tabs under them. The ask box and Bills come later.
+// the ask box and the Members and Donors tabs under them. Bills come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -20,6 +20,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div id="explore-color"></div>
   <div class="row-sp sm"><span id="explore-count" aria-live="polite">Loading…</span><button type="button" class="lnk" id="explore-clear" hidden>Clear</button></div>
   <div id="explore-chips"></div>
+  <div id="explore-ask"></div>
   <div class="tabs" role="tablist" id="explore-tabs">
     <button type="button" role="tab" aria-selected="true" aria-controls="explore-members" data-tab="members">Members</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="explore-donors" data-tab="donors">Donors</button>
@@ -31,6 +32,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
+  import { mountAskBox } from '../../../lib/ask';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import {
     anyFilter, chamberStep, type ColorBy, countLine, type ChipRow, keyLine, matches, MEMBER_PAGE, memberRows, noFilters,
@@ -67,6 +69,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     let filters = noFilters();
     let shown = MEMBER_PAGE;
     let colorBy: ColorBy = 'party';
+    let lit: Set<string> | null = null; // the candidates in the ask box's answer
 
     chips.innerHTML = renderChips(filters);
     colorSwitch.innerHTML = renderColorBy(colorBy);
@@ -74,7 +77,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     function draw(): void {
       const shade = shadeFor(colorBy, dots);
       circles.forEach((circle, i) => {
-        const off = anyFilter(filters) && !matches(dots[i], filters);
+        const filteredOut = anyFilter(filters) && !matches(dots[i], filters);
+        const off = filteredOut || (lit !== null && !lit.has(dots[i].seat.candidate_id ?? ''));
         circle.setAttribute('class', shade(dots[i]) + (off ? ' off' : ''));
       });
       key.textContent = keyLine(dots, colorBy);
@@ -117,6 +121,13 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       draw();
     });
     draw();
+    mountAskBox(document.getElementById('explore-ask') as HTMLElement, {
+      snapshot,
+      light: (ids) => {
+        lit = ids;
+        draw();
+      },
+    });
     showDonorsTab(snapshot, dots);
   }
 
