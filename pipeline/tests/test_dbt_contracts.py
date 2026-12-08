@@ -27,6 +27,7 @@ def test_contracts_are_enforced_with_dbt_types():
         "candidate_id": "varchar",
         "office": "varchar",
         "individual_itemized_cents": "bigint",
+        "individual_unitemized_cents": "bigint",
         "fec_summary_status": "varchar",
         "committee_contributions_cents": "bigint",
         "as_of": "date",
