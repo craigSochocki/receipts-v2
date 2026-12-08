@@ -69,7 +69,7 @@ describe('renderVotes', () => {
 
   test('a quorum call has no measure, no result and no party line', () => {
     expect(html).toContain('Roll 1 · 01/06/2026</p><p>Call of the House<br />');
-    expect(html.match(/By party/g)).toHaveLength(1);
+    expect(html.match(/By party/g)).toHaveLength(2); // the House passage and the Senate vote
   });
 
   test('is labeled a preview and dated', () => {
