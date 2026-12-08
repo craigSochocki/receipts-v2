@@ -1,14 +1,15 @@
 """Bill details from GovInfo's bulk Bill Status files, for every bill of the sitting Congress.
 
 GovInfo publishes one zip per Congress per bill type, holding one BILLSTATUS XML file per bill
-(https://www.govinfo.gov/bulkdata/xml/BILLSTATUS/{congress}/{type}/BILLSTATUS-{congress}-{type}.zip,
+(https://www.govinfo.gov/bulkdata/BILLSTATUS/{congress}/{type}/BILLSTATUS-{congress}-{type}.zip,
 with BILLSTATUS-119hjres7.xml inside). No key is needed, and eight downloads cover a Congress, where
 Congress.gov's API takes three calls per bill. The folder listing read Dec 8, 2026 showed files changed
-the day before, though GovInfo doesn't publish how often it refreshes them.
+the day before, though GovInfo doesn't publish how often it refreshes them. Files download from
+/bulkdata/BILLSTATUS/..., the address the listing's own links give; /bulkdata/xml/... only lists a folder
+and answered 500 for every file asked of it (PR 98's dry runs, Dec 8, 2026).
 
-Each zip is stored as it is downloaded and unpacked beside it for the build to read. GovInfo answered
-500 three times running for the 119th Congress's House bills zip (PR 98's dry run, Dec 8, 2026), so a
-type whose zip it won't serve falls back to the single files of the bills voted on, packed into a zip of
+Each zip is stored as it is downloaded and unpacked beside it for the build to read. A type whose zip
+GovInfo won't serve falls back to the single files of the bills voted on, packed into a zip of
 the same name.
 """
 
@@ -23,7 +24,7 @@ from bills.keys import TYPES, BillKey
 from votes.files import fetch, fetch_each, pack, unpack
 
 KEY = "govinfo_bills"
-BULK = "https://www.govinfo.gov/bulkdata/xml/BILLSTATUS"
+BULK = "https://www.govinfo.gov/bulkdata/BILLSTATUS"
 USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
 TIMEOUT = 300  # seconds: the House bills zip runs to tens of megabytes
 

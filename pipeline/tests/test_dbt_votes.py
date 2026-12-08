@@ -231,5 +231,5 @@ def test_a_bill_is_staged_from_its_govinfo_record(built):
         "Placeholder Act of 2026",
         "This bill makes a placeholder change for tests.",
         2,
-        "https://www.govinfo.gov/bulkdata/xml/BILLSTATUS/119/s/BILLSTATUS-119s9999.xml",
+        "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s9999.xml",
     )
