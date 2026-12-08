@@ -18,3 +18,9 @@ models:
     description: Call the Map's House and Senate results, each with the FEC candidate the matcher found.
     config:
       cycle: "{{ var('cycle') }}"
+  - name: int_vote_positions
+    description: Each member's position on each roll call fetched, both chambers, with the Bioguide ID the crosswalk gives.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "chamber || '|' || congress || '|' || session || '|' || roll_number || '|' || member_id"
