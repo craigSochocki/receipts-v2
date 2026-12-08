@@ -103,12 +103,13 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           CONGRESS_GOV_API_KEY: ${{ secrets.CONGRESS_GOV_API_KEY }}
-          # A PR's dry run fetches a sample of bills; thousands of calls are for the nightly.
-          CONGRESS_GOV_SAMPLE: ${{ github.event_name == 'pull_request' && '40' || '' }}
+          # congressgov_bills is left out of the fetch for now: at about 14 seconds a call, this
+          # Congress's 537 voted bills took hours. Bill details will come from GovInfo's bulk files
+          # (Craig, Dec 8, 2026); Congress.gov calls come back later for more detail.
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule congressgov_bills ces
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule ces
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw
