@@ -38,7 +38,7 @@ answers as (
         '{{ sample[1] | replace("'", "''") }}' as question,
         '{{ sample[2] | replace("'", "''") }}' as query,
         (
-            select coalesce(json_group_array(row_json order by row_number), '[]'::json)
+            select coalesce(to_json(array_agg(row_json order by row_number)), '[]'::json)
             from (
                 select to_json(answer) as row_json, row_number() over () as row_number
                 from ({{ sample[2] }}) as answer
@@ -52,7 +52,7 @@ select
     json_object(
         'schema', 'ask-samples/1',
         'filed_thru', (select max(rows_thru) from ask_candidate_totals),
-        'samples', json_group_array(
+        'samples', to_json(array_agg(
             json_object(
                 'question', question,
                 'query', query,
@@ -60,6 +60,6 @@ select
                 'rows', rows_json
             )
             order by position
-        )
+        ))
     )::varchar as body
 from answers
