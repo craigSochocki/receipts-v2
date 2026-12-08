@@ -201,3 +201,19 @@ def test_a_member_elect_who_was_never_sworn_may_sit_on_a_roll_call_as_not_voting
     result = build(raw, tmp_path / "work2")
     assert result.returncode != 0
     assert "assert_vote_members_on_crosswalk" in result.stdout
+
+
+def test_a_voted_bill_is_staged_from_its_congressgov_record(built):
+    [row] = query(
+        built,
+        "select bill_type, bill_number, short_title, summary_first_sentence, sponsor_bioguide_id, congressgov_url"
+        " from stg_congressgov__bills",
+    )
+    assert row == (
+        "s",
+        9999,
+        "Placeholder Act of 2026",
+        "This bill makes a placeholder change for tests.",
+        "P000004",
+        "https://www.congress.gov/bill/119th-congress/senate-bill/9999",
+    )
