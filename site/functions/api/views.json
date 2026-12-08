@@ -1,0 +1,130 @@
+{
+  "ask_candidates": [
+    "candidate_id",
+    "office",
+    "filed_name",
+    "display_name",
+    "party",
+    "state",
+    "district",
+    "is_incumbent"
+  ],
+  "ask_committees": [
+    "candidate_id",
+    "office",
+    "committee_id",
+    "designation",
+    "has_other_candidate_ids"
+  ],
+  "ask_contributions": [
+    "source_id",
+    "source_file",
+    "candidate_id",
+    "office",
+    "committee_id",
+    "donor_kind",
+    "donor_committee_id",
+    "contributor_name",
+    "city",
+    "employer",
+    "contribution_date",
+    "amount_cents",
+    "is_memo",
+    "image_number",
+    "file_number"
+  ],
+  "ask_candidate_totals": [
+    "candidate_id",
+    "office",
+    "individual_itemized_cents",
+    "fec_summary_status",
+    "committee_contributions_cents",
+    "as_of",
+    "rows_thru"
+  ],
+  "ask_donor_blocs": [
+    "donor_committee_id",
+    "bloc",
+    "rule"
+  ],
+  "ask_candidate_bloc_money": [
+    "candidate_id",
+    "office",
+    "bloc",
+    "rule",
+    "amount_cents",
+    "contribution_count"
+  ],
+  "ask_outside_spending": [
+    "cycle",
+    "spender_committee_id",
+    "spender_is_party",
+    "candidate_id",
+    "stance",
+    "election",
+    "amount_cents",
+    "expenditure_date",
+    "file_number",
+    "transaction_id",
+    "image_number",
+    "source_id",
+    "source_file"
+  ],
+  "ask_race_results": [
+    "race_id",
+    "chamber",
+    "state",
+    "district",
+    "ballot_name",
+    "party",
+    "votes",
+    "share_pct",
+    "outcome",
+    "status",
+    "reason",
+    "called_utc",
+    "candidate_id",
+    "match_route",
+    "source",
+    "source_url"
+  ],
+  "ask_seats": [
+    "congress",
+    "chamber",
+    "state",
+    "district",
+    "senate_class",
+    "bioguide_id",
+    "candidate_id",
+    "name",
+    "party",
+    "caucus",
+    "basis",
+    "reason",
+    "race_id"
+  ],
+  "ask_member_marks": [
+    "congress",
+    "candidate_id",
+    "mark_kind",
+    "years",
+    "corporate_pac_kept_cents",
+    "aipac_kept_cents",
+    "refunded_cents",
+    "udp_for_cents",
+    "outside_for_cents",
+    "outside_against_opponents_cents",
+    "party_outside_cents",
+    "mark",
+    "reasons",
+    "rule"
+  ],
+  "ask_employer_gifts": [
+    "candidate_id",
+    "office",
+    "employer",
+    "amount_cents",
+    "contribution_count",
+    "rows_thru"
+  ]
+}

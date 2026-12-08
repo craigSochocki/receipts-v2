@@ -1,9 +1,10 @@
 import sqlite3
 from pathlib import Path
 
-from model.d1 import D1_TABLES, columns, schema_sql
+from model.d1 import D1_TABLES, columns, schema_sql, views_json
 
 SCHEMA = Path(__file__).parents[1] / "d1" / "schema.sql"
+VIEWS = Path(__file__).parents[2] / "site" / "functions" / "api" / "views.json"
 
 
 def test_committed_schema_matches_the_classes():
@@ -48,3 +49,7 @@ def test_a_view_shows_only_rows_valid_at_the_tables_finished_load():
     assert shown() == {"C1", "C2"}
     connection.execute("update loaded set current_load = 2, pending_load = null")
     assert shown() == {"C2", "C3"}
+
+
+def test_committed_views_list_matches_the_classes():
+    assert VIEWS.read_text() == views_json()
