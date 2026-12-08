@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated: Dec 8, 2026, on branch `claude/receipts-handoff-ddedzi`.
+Last updated: Dec 8, 2026 (late), on branch `claude/receipts-handoff-ddedzi`.
 
 ## Priority (Craig, Dec 8)
 
@@ -15,15 +15,32 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
 
 ## Working now
 
-- Branch `claude/receipts-handoff-ddedzi`: adds the temporary audit model `roll_call_questions`
-  (`pipeline/dbt/models/audit/`) and a log step "Show the roll-call question wordings" in
-  `pipeline-nightly.yml`. Craig opened a PR; the dry run is the pull_request run (48189200527).
-  A manual dispatch (48189034602) ran on the same commit.
-- Next: read that step's table (Actions > Pipeline (nightly) > build job), write the swipe-kind rule
-  (votes plan choice 2) from the exact strings, show Craig the in/out list, then build Task 6 in small PRs:
-  1. `roll_calls` with `swipe_kind` and `bill_key`; 2. `votes` and `bills` published tables and their blocking
-  checks; 3. amendment keys. Remove the audit model and log step in PR 1.
-- Never guess a question wording: the sandbox cannot reach clerk.house.gov or senate.gov.
+- Branch `claude/receipts-handoff-ddedzi` (Craig's PR): adds the temporary audit model `roll_call_questions`
+  (`pipeline/dbt/models/audit/`) and a log step "Show the roll-call question wordings" in `pipeline-nightly.yml`.
+  Run 48189200527 is GREEN. Job logs ARE readable from here:
+  `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs` (job id from `.../runs/<run id>/jobs`).
+  Later runs on the branch (48190638508, 48189034602) were still going at handoff.
+- House wordings found (115th-119th, count of roll calls). The House prints the same question with two vote types
+  (YEA-AND-NAY, RECORDED VOTE, and 2/3 versions under suspension), so match on the question, not the type:
+  - passage: "On Passage" (599 + 127); "On Motion to Suspend the Rules and Pass" (534 + 6) and "..., as Amended" (569 + 9)
+  - concur: "On Motion to Concur in the Senate Amendment" (12), "... with an Amendment" (10), "On Motion to Suspend the
+    Rules and Concur in the Senate Amendment" (22), "On Motion to Concur in the Senate Adt to the House Adt to the
+    Senate Adt" (4)
+  - conference report: "On Agreeing to the Conference Report" (9)
+  - veto override: "Passage, Objections of the President To The Contrary Notwithstanding" (9)
+  - amendment: "On Agreeing to the Amendment" (1249 + 225); its document is sometimes an H RES (a rule's amendment),
+    and the title is often null, so amendment keys need the bill it amends (Task 4 amendments)
+  - out by choice 2: Ordering the Previous Question, Agreeing to the Resolution (rules), Recommit, Journal, Adjourn,
+    Table, Speaker, Call of the House, Instruct Conferees, Refer, Discharge, Commit
+  - UNSETTLED: "On Motion to Suspend the Rules and Agree" (49 + 6) and "..., as Amended" (37 + 4) are used for simple
+    and concurrent resolutions (example H RES 1299, a House concurrence resolution). Choice 2 leaves simple
+    resolutions out; ask Craig only if a bill or joint resolution shows up under these.
+- NOT yet read: the Senate rows (my log slice stopped at 131 lines; re-read the whole table from the log). The
+  Senate wordings are in the same table, chamber = S.
+- Next: read the Senate rows, write the swipe-kind rule from these strings, show Craig the in/out list, then build
+  Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
+  2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
+- Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
 
 ## Plans and where each stands
 
