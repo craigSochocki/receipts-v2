@@ -2,9 +2,10 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes
 
-house_votes fetches the House Clerk's newest roll calls of the year, one XML file each.
+house_votes fetches the House Clerk's newest roll calls of the year, one XML file each;
+senate_votes the Senate's newest roll calls of the session, the same way.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -42,10 +43,11 @@ from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
-from votes import house
+from votes import house, senate
 
 # The skeleton fetches a small window; the full 115th-on history comes with the votes build's Task 1.
 HOUSE_ROLLS_FETCHED = 25
+SENATE_ROLLS_FETCHED = 25
 
 CALL_THE_MAP = "callthemap"
 # The committee-to-committee file, kept only for its refunds to committees.
@@ -207,6 +209,9 @@ def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
     if key == house.KEY:
         paths = house.fetch_latest(cycle, raw_dir, HOUSE_ROLLS_FETCHED, date.today())
         return [describe(key, house_url(path), path, raw_dir) for path in paths]
+    if key == senate.KEY:
+        paths = senate.fetch_latest(cycle, raw_dir, SENATE_ROLLS_FETCHED, date.today())
+        return [describe(key, senate.url_of(path), path, raw_dir) for path in paths]
     if key == LEGISLATORS.key:
         return [
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
@@ -321,7 +326,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

@@ -240,7 +240,7 @@ class PreviewScreen:
 
 @dataclass(frozen=True)
 class PartyTally:
-    party: str  # the letter the Clerk prints: D, R, I
+    party: str  # the letter the vote file prints: D, R, I
     yea: int  # Yea and Aye
     nay: int  # Nay and No
     present: int
@@ -251,25 +251,25 @@ class PartyTally:
 class RollCallLine:
     congress: int
     session: int
-    chamber: str  # H; the Senate joins with the votes build's Task 2
+    chamber: str  # H or S
     roll_number: int
     vote_date: date
     question: str
     result: str | None  # blank on a quorum call
-    legis_num: str | None  # the measure as the Clerk prints it: "H R 6644"
-    description: str | None
+    legis_num: str | None  # as printed: "H R 6644" (House), "S. 9999" or "PN9999" (Senate)
+    description: str | None  # the Clerk's vote-desc or the Senate's vote title
     # The file's own totals; None when it prints none, as in a Speaker election.
     yea: int | None
     nay: int | None
     present: int | None
     not_voting: int | None
     by_party: tuple[PartyTally, ...]
-    source_url: str  # the Clerk's vote file
+    source_url: str  # the Clerk's or the Senate's vote file
 
 
 @dataclass(frozen=True)
 class VotesScreen:
-    """A hidden preview of the votes step's first slice, for Craig to check: the newest House roll calls.
+    """A hidden preview of the votes step's first slice, for Craig to check: each chamber's newest roll calls.
 
     Not the ranked swipe list. That needs bills, lobbying and the swipe rule, which come later in the votes build.
     """

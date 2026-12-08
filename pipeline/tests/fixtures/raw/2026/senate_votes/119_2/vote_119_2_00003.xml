@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder roll call shaped like the Senate's vote files; not a real vote. -->
+<roll_call_vote>
+<congress>119</congress>
+<session>2</session>
+<congress_year>2026</congress_year>
+<vote_number>00003</vote_number>
+<vote_date>January 9, 2026, 03:45 PM</vote_date>
+<modify_date>January 12, 2026, 09:00 AM</modify_date>
+<vote_question_text>On the Amendment</vote_question_text>
+<vote_document_text>Placeholder Amendment to S. 9999</vote_document_text>
+<vote_result_text>Amendment Agreed to</vote_result_text>
+<question>On the Amendment</question>
+<vote_title>Placeholder Amendment to S. 9999</vote_title>
+<majority_requirement>1/2</majority_requirement>
+<vote_result>Amendment Agreed to</vote_result>
+<document>
+<document_congress>119</document_congress>
+<document_type>S.</document_type>
+<document_number>9999</document_number>
+<document_name>S. 9999</document_name>
+<document_title>Placeholder Amendment to S. 9999</document_title>
+<document_short_title>Placeholder Amendment to S. 9999</document_short_title>
+</document>
+<amendment>
+<amendment_number>S.Amdt. 9998</amendment_number>
+<amendment_to_amendment_number></amendment_to_amendment_number>
+<amendment_to_amendment_to_amendment_number></amendment_to_amendment_to_amendment_number>
+<amendment_to_document_number></amendment_to_document_number>
+<amendment_to_document_short_title></amendment_to_document_short_title>
+<amendment_purpose>To make a placeholder change.</amendment_purpose>
+</amendment>
+<count>
+<yeas>2</yeas>
+<nays>1</nays>
+<present>0</present>
+<absent>1</absent>
+</count>
+<tie_breaker>
+<by_whom>The Vice President</by_whom>
+<tie_breaker_vote>Yea</tie_breaker_vote>
+</tie_breaker>
+<members>
+<member><member_full>Placeholder (R-XX)</member_full><last_name>Placeholder</last_name><first_name>Sam</first_name><party>R</party><state>XX</state><vote_cast>Yea</vote_cast><lis_member_id>S901</lis_member_id></member>
+<member><member_full>Sample (D-XX)</member_full><last_name>Sample</last_name><first_name>Sam</first_name><party>D</party><state>XX</state><vote_cast>Not Voting</vote_cast><lis_member_id>S902</lis_member_id></member>
+<member><member_full>Example (D-YY)</member_full><last_name>Example</last_name><first_name>Sam</first_name><party>D</party><state>YY</state><vote_cast>Nay</vote_cast><lis_member_id>S903</lis_member_id></member>
+</members>
+</roll_call_vote>
