@@ -43,11 +43,12 @@
     ]
   },
   "ask_candidate_totals": {
-    "about": "Each candidate's itemized money; null, not 0, when nothing is filed yet.\n\nfec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:\nmatches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary\ncoverage; rows_thru is the latest gift date among the rows counted here. FILED THRU shows both.",
+    "about": "Each candidate's money; null, not 0, when nothing is filed yet.\n\nfec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:\nmatches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary\ncoverage; rows_thru is the latest gift date among the rows counted here. FILED THRU shows both.",
     "columns": [
       "candidate_id",
       "office",
       "individual_itemized_cents",
+      "individual_unitemized_cents",
       "fec_summary_status",
       "committee_contributions_cents",
       "as_of",

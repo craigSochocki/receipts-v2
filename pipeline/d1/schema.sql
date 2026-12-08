@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS candidate_totals (
   candidate_id TEXT NOT NULL,
   office TEXT NOT NULL,
   individual_itemized_cents INTEGER,
+  individual_unitemized_cents INTEGER,
   fec_summary_status TEXT NOT NULL,
   committee_contributions_cents INTEGER,
   as_of TEXT,
@@ -98,7 +99,7 @@ CREATE TABLE IF NOT EXISTS candidate_totals (
 
 DROP VIEW IF EXISTS ask_candidate_totals;
 CREATE VIEW ask_candidate_totals AS
-SELECT t.candidate_id, t.office, t.individual_itemized_cents, t.fec_summary_status, t.committee_contributions_cents, t.as_of, t.rows_thru
+SELECT t.candidate_id, t.office, t.individual_itemized_cents, t.individual_unitemized_cents, t.fec_summary_status, t.committee_contributions_cents, t.as_of, t.rows_thru
 FROM candidate_totals AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
