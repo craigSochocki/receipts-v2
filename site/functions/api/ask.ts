@@ -3,8 +3,8 @@
 // Nothing here writes to D1 or the record bucket. The one write is a question the AI said the
 // views can't answer, kept 30 days under misses/ in the shared bucket (choice 12).
 
-import { guard, ROW_CAP } from './guard';
 import { systemPrompt, UNANSWERABLE } from './prompt';
+import { runQuery, shownSnapshot, type RecordsDB, type Row } from './records';
 import VIEWS from './views.json';
 
 // Provisional until the public test set picks one (live-layer plan Task 7).
@@ -12,12 +12,8 @@ export const MODEL = '@cf/zai-org/glm-4.7-flash';
 const GATEWAY = 'receipts-ask';
 const MAX_QUESTION = 300;
 
-type Row = Record<string, unknown>;
-
 export interface Env {
-  RECEIPTS_DB: {
-    prepare(sql: string): { all(): Promise<{ results: Row[]; meta?: { rows_written?: number } }> };
-  };
+  RECEIPTS_DB: RecordsDB;
   AI: {
     run(model: string, input: object, options: object): Promise<unknown>;
   };
@@ -56,8 +52,6 @@ export function missFile(question: string, answer: { snapshot_id: string; reason
   };
 }
 
-const SHOWN_SNAPSHOT = 'SELECT l.snapshot_id FROM loads AS l JOIN shown_load AS s ON s.load = l.load';
-
 function aiText(output: unknown): string {
   const reply = output as { response?: unknown; choices?: { message?: { content?: unknown } }[] };
   const text = reply.response ?? reply.choices?.[0]?.message?.content;
@@ -70,14 +64,8 @@ export function queryFrom(text: string): string {
   return (fenced?.[1] ?? text).trim();
 }
 
-async function shownSnapshot(env: Env): Promise<string | null> {
-  const { results } = await env.RECEIPTS_DB.prepare(SHOWN_SNAPSHOT).all();
-  const id = results[0]?.snapshot_id;
-  return typeof id === 'string' ? id : null;
-}
-
 export async function ask(question: string, env: Env): Promise<Answer> {
-  const snapshot_id = await shownSnapshot(env);
+  const snapshot_id = await shownSnapshot(env.RECEIPTS_DB);
   if (snapshot_id === null) return { busy: true };
 
   const output = await env.AI.run(
@@ -95,28 +83,9 @@ export async function ask(question: string, env: Env): Promise<Answer> {
     return { unanswerable: true, snapshot_id, reason: "The filings we hold can't answer that yet." };
   }
 
-  const checked = guard(query, VIEWS, ROW_CAP + 1);
-  if (!checked.ok) return { unanswerable: true, snapshot_id, reason: checked.reason, query };
-
-  let ran;
-  try {
-    ran = await env.RECEIPTS_DB.prepare(checked.sql).all();
-  } catch {
-    return { unanswerable: true, snapshot_id, reason: "The query didn't run on the records.", query };
-  }
-  if ((ran.meta?.rows_written ?? 0) > 0) {
-    // The guard should make this impossible; if it ever happens, show nothing and say so.
-    console.error('An ask query wrote to D1', query);
-    return { unanswerable: true, snapshot_id, reason: 'The query was not a plain read.', query };
-  }
-  const rows = ran.results.slice(0, ROW_CAP);
-  return {
-    snapshot_id,
-    query,
-    columns: Object.keys(rows[0] ?? {}),
-    rows,
-    truncated: ran.results.length > ROW_CAP,
-  };
+  const ran = await runQuery(env.RECEIPTS_DB, query);
+  if (!ran.ok) return { unanswerable: true, snapshot_id, reason: ran.reason, query };
+  return { snapshot_id, query, columns: ran.columns, rows: ran.rows, truncated: ran.truncated };
 }
 
 function json(body: unknown, status = 200): Response {
