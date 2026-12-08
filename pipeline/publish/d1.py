@@ -2,9 +2,10 @@
 
 Each table is diffed against the rows valid at the load in progress: rows the snapshot has and D1 lacks are
 inserted with valid_from set to that load, and rows D1 has and the snapshot lacks get valid_to set to it. The
-table's pointer (loaded.current_load) moves last, so the ask_ views show the old rows whole until then. A run
-stops before the day's write allowance; the next run finishes the load it started before taking a newer one.
-Tables go smallest first, so the small ones are usable after the first night.
+table's pointer (loaded.current_load) moves last, and the ask_ views show the oldest load every table has
+finished, so they show the old snapshot whole until the last table flips. A run stops before the day's write
+allowance; the next run finishes the load it started before taking a newer one. Tables go smallest first, so
+on the very first load the small ones are usable after the first night.
 
 D1 is only a copy: nothing here reads D1 to build a figure, and every table can be dropped and reloaded from
 the archive.
@@ -179,11 +180,17 @@ def snapshot_of(d1: D1, load: int) -> str:
 
 
 def prepare(d1: D1, tables: dict[str, D1Table]) -> None:
-    """Apply the schema. A table whose columns changed is dropped and loaded again from the archive."""
+    """Apply the schema. A table whose columns changed is dropped and loaded again from the archive.
+
+    A table no longer published loses its view and its pointer, so it can't hold the shown load back.
+    """
     d1.execute(BOOKKEEPING)
     for row in d1.query("select table_name, schema_hash from loaded"):
         name = row["table_name"]
-        if name in tables and row["schema_hash"] != schema_hash(name, tables[name]):
+        if name not in tables:
+            logging.info(f"{name}: no longer published, so the ask box stops showing it")
+            d1.execute(f"drop view if exists ask_{name}; delete from loaded where table_name = {literal(name)};")
+        elif row["schema_hash"] != schema_hash(name, tables[name]):
             logging.info(f"{name}: its columns changed, so it is dropped and loaded again")
             d1.execute(
                 f"drop view if exists ask_{name}; drop table if exists {name};"

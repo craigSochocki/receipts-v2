@@ -149,3 +149,16 @@ def test_literals():
 
 def test_every_published_table_but_single_gifts_is_loaded():
     assert set(D1_TABLES) >= {"seats", "member_marks", "employer_gifts", "contributions"}
+
+
+def test_a_table_no_longer_published_stops_holding_the_views_back(d1):
+    archive = Archive()
+    archive.snapshots["2026-12-07"] = {"donor_blocs": [bloc("C1")], "committees": [committee("C9")]}
+    archive.snapshots["2026-12-08"] = {"donor_blocs": [bloc("C2")], "committees": [committee("C9")]}
+    assert load(d1, archive, "2026-12-07")[0]
+    d1.execute("insert into loaded (table_name, schema_hash, current_load) values ('retired', 'x', 0)")
+    assert shown(d1) == set()
+
+    assert load(d1, archive, "2026-12-08")[0]
+    assert shown(d1) == {"C2"}
+    assert {row["table_name"] for row in d1.query("select table_name from loaded")} == set(TABLES)
