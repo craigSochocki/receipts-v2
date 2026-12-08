@@ -92,7 +92,7 @@ def test_a_load_stopped_at_the_budget_finishes_its_snapshot_before_a_newer_one(d
     archive = Archive()
     archive.snapshots["2026-12-07"] = {"donor_blocs": [bloc(f"C{n}") for n in range(5)], "committees": []}
     archive.snapshots["2026-12-08"] = {"donor_blocs": [bloc("C9")], "committees": []}
-    finished, _ = load(d1, archive, "2026-12-07", budget=3)
+    finished, _ = load(d1, archive, "2026-12-07", budget=4)  # room to start donor_blocs, not finish it
     assert not finished
     assert shown(d1) == set()
     assert load(d1, archive, "2026-12-08")[0]
