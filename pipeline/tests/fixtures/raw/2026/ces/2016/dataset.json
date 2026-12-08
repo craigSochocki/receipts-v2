@@ -1,0 +1,16 @@
+{
+  "status": "OK",
+  "data": {
+    "persistentUrl": "https://doi.org/10.7910/DVN/GDF6Z0",
+    "latestVersion": {
+      "versionNumber": 1,
+      "versionMinorNumber": 0,
+      "releaseTime": "2025-05-01T00:00:00Z",
+      "license": {"name": "Placeholder custom license", "uri": null}, "termsOfUse": "Placeholder terms: no redistribution.",
+      "files": [
+        {"label": "placeholder_common_2016.tab", "restricted": false,
+         "dataFile": {"id": 1, "filename": "placeholder_common_2016.tab", "filesize": 100, "tabularData": true}}
+      ]
+    }
+  }
+}

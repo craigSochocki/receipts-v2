@@ -142,3 +142,8 @@ models:
         data_tests: [not_null]
       - name: position
         data_tests: [not_null]
+  - name: stg_ces__datasets
+    description: Each CES survey year's Harvard Dataverse record, with its license or terms, read before any response file.
+    columns:
+      - name: ces_year
+        data_tests: [not_null, unique]

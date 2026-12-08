@@ -2,14 +2,15 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes ces
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
-serving and members who have left. oth keeps only committees'
+serving and members who have left. ces fetches each CES survey year's
+Harvard Dataverse record, with its license and file list. oth keeps only committees'
 refunds to other committees (fec.kept_rows).
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
@@ -41,6 +42,7 @@ from zipfile import ZipFile
 
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
+from polls import ces
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
 from votes import congress, house, senate
@@ -213,7 +215,26 @@ def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
             describe(key, roster.url(), download(roster.url(), raw_dir / str(cycle) / key / roster.file_name), raw_dir)
             for roster in ROSTER_FILES
         ]
+    if key == ces.KEY:
+        return [fetch_ces_dataset(year, cycle, raw_dir) for year in ces.DATASETS]
     raise ValueError(f"{key}: not a file this fetch knows")
+
+
+def fetch_ces_dataset(year: int, cycle: int, raw_dir: Path) -> RawFile:
+    """One CES year's Dataverse record, logged with the license it carries."""
+    url = ces.dataset_url(year)
+    path = ces.dataset_path(raw_dir, cycle, year)
+    try:
+        download_from(urllib.request.Request(url, headers=ces.HEADERS), path)
+    except urllib.error.HTTPError as error:
+        body = error.read(300).decode("utf-8", "replace")
+        logging.error(f"CES {year}: {error.code} from {error.headers.get('Server')}: {body!r}")
+        raise
+    record = json.loads(path.read_text())
+    logging.info(f"CES {year}: {ces.license_of(record)}")
+    for line in ces.file_lines(record):
+        logging.info(f"CES {year} file: {line}")
+    return describe(ces.KEY, url, path, raw_dir)
 
 
 def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:
@@ -352,7 +373,7 @@ def download(url: str, target: Path) -> Path:
     return target
 
 
-def download_from(url: str, target: Path) -> Source:
+def download_from(url: str | urllib.request.Request, target: Path) -> Source:
     """Download to target; the server's headers for what was downloaded."""
     target.parent.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(url) as response, target.open("wb") as file:
@@ -374,7 +395,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",
