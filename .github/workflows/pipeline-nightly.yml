@@ -54,29 +54,6 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install the pipeline
         run: pip install -e '.[pipeline]'
-      # An FEC file whose date and size match last night's manifest is restored from its stored copy
-      # instead of downloaded. A PR's dry run reads last night's copies from R2 too; it never writes there.
-      - name: Fetch
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
-        run: |
-          store="$PUBLISH_STORE"
-          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule ces
-      # Runs before the checks, so a night whose checks fail still keeps its input for a week.
-      - name: Store raw downloads
-        id: raw
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
-        run: |
-          snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
-          echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       # The key names the code that fetches the older cycles and the day, so a PR's later pushes that day
       # reuse what its first run (or that night's scheduled run) restored. A scheduled run never reuses.
       # Only .py files: the .pyc files Python writes during the run carry checkout times and would change it.
@@ -95,7 +72,8 @@ jobs:
           key: ${{ steps.closed_key.outputs.key }}
       # Older cycles feed the career marks, and the closed Congresses' roll calls the vote record. The
       # monthly workflow stores them in R2; a PR's dry run reads them from there too, and until a monthly
-      # run has stored them they come from FEC and the House and Senate.
+      # run has stored them they come from FEC and the House and Senate. They are restored before the
+      # fetch, which reads every roll call saved to find the bills to ask Congress.gov for.
       - name: Restore older cycles
         if: ${{ steps.closed_cache.outputs.cache-hit != 'true' }}
         env:
@@ -116,6 +94,30 @@ jobs:
             !pipeline/.raw/2026/
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
+      # An FEC file whose date and size match last night's manifest is restored from its stored copy
+      # instead of downloaded. A PR's dry run reads last night's copies from R2 too; it never writes there.
+      - name: Fetch
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          CONGRESS_GOV_API_KEY: ${{ secrets.CONGRESS_GOV_API_KEY }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule congressgov_bills ces
+      # Runs before the checks, so a night whose checks fail still keeps its input for a week.
+      - name: Store raw downloads
+        id: raw
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
+          echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       - name: Build and check
         id: build
         run: |
