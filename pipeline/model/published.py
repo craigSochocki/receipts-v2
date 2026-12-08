@@ -80,7 +80,7 @@ class Contribution:
 
 @dataclass(frozen=True)
 class CandidateTotals:
-    """Each candidate's itemized money; null, not 0, when nothing is filed yet.
+    """Each candidate's money; null, not 0, when nothing is filed yet.
 
     fec_summary_status says whether FEC's raw gift rows agree with FEC's own summary:
     matches, behind, filings_disagree or summary_missing. as_of is the latest end of FEC's summary
@@ -90,6 +90,7 @@ class CandidateTotals:
     candidate_id: str
     office: str
     individual_itemized_cents: int | None
+    individual_unitemized_cents: int | None  # gifts of $200 or less, which FEC only reports as a summary total
     fec_summary_status: str
     committee_contributions_cents: int | None
     as_of: date | None

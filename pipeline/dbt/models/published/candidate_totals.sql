@@ -9,6 +9,7 @@ with individual as (
     select
         candidate_id,
         cast(sum(coalesce(itemized_from_rows_cents, itemized_from_summary_cents)) as bigint) as individual_itemized_cents,
+        cast(sum(unitemized_from_summary_cents) as bigint) as individual_unitemized_cents,
         case
             when bool_or(itemized_from_rows_cents is not null and not has_summary) then 'summary_missing'
             when bool_or(gap_cents > 0) then 'filings_disagree'
@@ -35,6 +36,7 @@ select
     individual.candidate_id,
     candidates.office,
     individual.individual_itemized_cents,
+    individual.individual_unitemized_cents,
     individual.fec_summary_status,
     committee.committee_contributions_cents,
     individual.as_of,

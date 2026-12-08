@@ -21,7 +21,7 @@ const story = {
 function money(seatName: string, chamber: string, individual: number | null, committee: number | null) {
   return {
     chamber, seat: seatName, party: null, caucus: null, name: null, candidate_id: null, blocs: [],
-    individual_itemized_cents: individual, committee_contributions_cents: committee, current_mark: null, career_mark: null,
+    individual_itemized_cents: individual, individual_unitemized_cents: null, aipac_earmark_cents: null, committee_contributions_cents: committee, current_mark: null, career_mark: null,
   };
 }
 

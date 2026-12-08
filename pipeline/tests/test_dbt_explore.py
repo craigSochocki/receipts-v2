@@ -15,11 +15,19 @@ pytestmark = pytest.mark.dbt
 
 AS_OF = "2026-12-07"
 
+# A placeholder $1,000 gift AIPAC passed on to MI-01's committee, filed as an individual gift (15E).
+AIPAC_EARMARK = (
+    "C90000001|N|Q3|P2026|202610159001|15E|IND|PLACEHOLDER, PAT|PLACEHOLDER CITY|MI|48220"
+    "|PLACEHOLDER EMPLOYER|PLACEHOLDER OCCUPATION|09152026|1000|C00797670|SA11AI.1|931|||47000000000000001"
+)
+
 
 @pytest.fixture(scope="module")
 def explored(tmp_path_factory):
     work = tmp_path_factory.mktemp("explore")
     raw = copy_fixtures(work)
+    with (raw / "2026" / "indiv" / "itcont.txt").open("a") as file:
+        file.write(AIPAC_EARMARK + "\n")
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", AS_OF)
         result = build(raw, work)
@@ -41,12 +49,17 @@ def test_the_file_carries_every_seat_of_the_incoming_congress(explored):
     assert counts == {"H": 435, "S": 100}
 
 
+def money_of(line):
+    keys = ("individual_itemized_cents", "individual_unitemized_cents", "committee_contributions_cents")
+    return tuple(line[key] for key in keys)
+
+
 def test_a_won_seat_carries_its_money_blocs_and_marks(explored):
     _, screen = explored
     line = seat(screen, "H", "MI-01")
     assert (line["candidate_id"], line["party"]) == ("H6XX01001", "Democrat")
-    money = (line["individual_itemized_cents"], line["committee_contributions_cents"])
-    assert money == (280050, 600000)
+    assert money_of(line) == (280050 + 100000, 120025, 600000)
+    assert line["aipac_earmark_cents"] == 100000
     blocs = [(b["bloc"], b["amount_cents"]) for b in line["blocs"]]
     assert blocs == [("aipac", 500000), ("corporate_pac", 100000)]
     assert (line["current_mark"], line["career_mark"]) == ("not_clean", "not_clean")
@@ -56,7 +69,8 @@ def test_a_seat_with_no_money_has_null_amounts_not_zero(explored):
     _, screen = explored
     line = seat(screen, "H", "TX-01")
     assert line["candidate_id"] is None
-    assert line["individual_itemized_cents"] is None and line["committee_contributions_cents"] is None
+    assert money_of(line) == (None, None, None)
+    assert line["aipac_earmark_cents"] is None
     assert line["blocs"] == []
 
 
@@ -64,14 +78,13 @@ def test_every_seats_money_matches_its_candidates_totals(explored):
     work, screen = explored
     rows = query(
         work,
-        "select candidate_id, individual_itemized_cents, committee_contributions_cents"
-        " from candidate_totals",
+        "select candidate_id, individual_itemized_cents, individual_unitemized_cents,"
+        " committee_contributions_cents from candidate_totals",
     )
-    totals = {candidate: (individual, committee) for candidate, individual, committee in rows}
+    totals = {candidate: tuple(money) for candidate, *money in rows}
     for line in screen["seats"]:
-        expected = totals.get(line["candidate_id"], (None, None))
-        money = (line["individual_itemized_cents"], line["committee_contributions_cents"])
-        assert money == expected, line["seat"]
+        expected = totals.get(line["candidate_id"], (None, None, None))
+        assert money_of(line) == expected, line["seat"]
 
 
 def test_the_figures_add_up_the_seats(explored):

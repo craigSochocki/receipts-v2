@@ -293,6 +293,8 @@ class ExploreSeat:
     name: str | None
     candidate_id: str | None
     individual_itemized_cents: int | None
+    individual_unitemized_cents: int | None  # gifts of $200 or less, from FEC's committee summaries
+    aipac_earmark_cents: int | None  # AIPAC's earmarks, already inside individual_itemized_cents
     committee_contributions_cents: int | None
     blocs: tuple[BlocLine, ...]  # gifts from committees matched to a bloc, by the bloc's published rule
     current_mark: str | None  # clean, not_clean or no_money: Clean, the current term

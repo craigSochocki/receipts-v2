@@ -18,6 +18,7 @@ select
     itemized_rows.itemized_from_rows_cents,
     itemized_rows.itemized_rows_thru,
     summaries.individual_itemized_cents as itemized_from_summary_cents,
+    summaries.individual_unitemized_cents as unitemized_from_summary_cents,
     coalesce(itemized_rows.itemized_from_rows_cents, 0)
         - coalesce(summaries.individual_itemized_cents, 0) as gap_cents,
     summaries.committee_id is not null as has_summary,
