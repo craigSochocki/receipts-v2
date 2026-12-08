@@ -65,7 +65,7 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes ces
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule ces
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw

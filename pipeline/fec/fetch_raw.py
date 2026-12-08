@@ -2,10 +2,12 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes ces
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule ces
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
+house_schedule fetches each week's House floor schedule file of the Congress now sitting, through
+next week, packed into one zip.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -35,7 +37,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
 from zipfile import ZipFile
@@ -45,11 +47,14 @@ from fec.refresh import fingerprint
 from polls import ces
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
+from schedule import house as house_schedule
 from votes import congress, house, senate
 from votes.files import unpack, unpacked_count
 
 # Each night fetches again this many of a House year's or Senate session's newest votes.
 VOTES_REFETCHED = 25
+# And this many of the newest House schedule weeks: a week's file changes until the week is over.
+WEEKS_REFETCHED = 3
 
 CALL_THE_MAP = "callthemap"
 # The committee-to-committee file, kept only for its refunds to committees.
@@ -126,6 +131,8 @@ def fetch_key(
         return [fetch_fec(key, cycle, raw_dir, last_night)]
     if key in (house.KEY, senate.KEY):
         return fetch_votes(key, cycle, raw_dir, date.today(), last_night)
+    if key == house_schedule.KEY:
+        return fetch_schedule(cycle, raw_dir, date.today(), last_night)
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -293,8 +300,8 @@ def fetch_congress_votes(
         if key == house.KEY:
             url, target = house.year_url(year), folder / str(year)
         else:
-            url, target = senate.session_url(number, session), folder / f"{number}_{session}"
-        restore_votes(key, url, raw_dir, last_night)
+            url, target = senate.session_url(sitting, session), folder / f"{sitting}_{session}"
+        restore_votes(key, url, raw_dir, last_night, VOTES_REFETCHED)
         if key == house.KEY:
             archive = house.fetch_year(year, target)
         else:
@@ -304,7 +311,18 @@ def fetch_congress_votes(
     return [describe_packed(key, url, archive, raw_dir) for archive, url in packed]
 
 
-def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None) -> None:
+def fetch_schedule(cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None) -> list[RawFile]:
+    """Each week's House floor schedule of the Congress sitting today, through next week, in one zip."""
+    sitting = congress.current(today)
+    target = raw_dir / str(cycle) / house_schedule.KEY / str(sitting)
+    url = f"https://docs.house.gov/billsthisweek/{{YYYYMMDD}}/{{YYYYMMDD}}.xml for the {sitting}th Congress"
+    restore_votes(house_schedule.KEY, url, raw_dir, last_night, WEEKS_REFETCHED)
+    first_day = date(congress.years(sitting)[0], 1, 3)
+    archive = house_schedule.fetch_weeks(first_day, today + timedelta(days=7), target)
+    return [] if archive is None else [describe_packed(house_schedule.KEY, url, archive, raw_dir)]
+
+
+def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None, refetched: int) -> None:
     """Last night's zip for these votes unpacked beside it, if the store still has it.
 
     Its newest files are dropped so they are fetched again: a correction to a vote tends to come
@@ -315,9 +333,9 @@ def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | Non
         return
     archive = raw_dir / entry["path"]
     kept = sorted(unpack(archive).glob("*.xml"))
-    for path in kept[-VOTES_REFETCHED:]:
+    for path in kept[-refetched:]:
         path.unlink()
-    logging.info(f"{entry['path']}: {max(len(kept) - VOTES_REFETCHED, 0):,} vote files kept from {last_night.snapshot_id}")
+    logging.info(f"{entry['path']}: {max(len(kept) - refetched, 0):,} files kept from {last_night.snapshot_id}")
 
 
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:
@@ -401,7 +419,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

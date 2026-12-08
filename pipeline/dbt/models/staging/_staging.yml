@@ -101,6 +101,25 @@ models:
         data_tests: [not_null]
       - name: source_url
         data_tests: [not_null]
+  - name: stg_house__floor_schedule
+    description: Each item on the House's weekly floor schedule, one row per item per week, as posted.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "week_date || '|' || item_id"
+    columns:
+      - name: category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [suspension, rule, may_be_considered]
+      - name: added_at
+        data_tests: [not_null]
+      - name: source_url
+        data_tests: [not_null]
   - name: stg_house__positions
     description: Each member's position on each House roll call saved, as filed.
     config:
