@@ -46,6 +46,14 @@ both_chambers as (
     from {{ ref('stg_senate__roll_calls') }}
 ),
 
+-- The preview keeps each chamber's 25 newest roll calls; every one is saved for the vote record to come.
+newest as (
+    select * from both_chambers
+    qualify row_number() over (
+        partition by chamber order by vote_date desc, congress desc, session desc, roll_number desc
+    ) <= 25
+),
+
 roll_calls as (
     select list({
         'congress': roll_calls.congress,
@@ -66,7 +74,7 @@ roll_calls as (
     } order by roll_calls.vote_date desc, roll_calls.chamber, roll_calls.congress desc, roll_calls.session desc,
         roll_calls.roll_number desc) as roll_calls,
         max(roll_calls.vote_date) as filed_thru
-    from both_chambers as roll_calls
+    from newest as roll_calls
     left join by_roll_call using (chamber, congress, session, roll_number)
 )
 

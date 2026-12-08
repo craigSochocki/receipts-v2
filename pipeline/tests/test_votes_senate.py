@@ -1,12 +1,14 @@
-"""Senate roll calls: reading the Senate's vote files and menus, and fetching a session's newest votes."""
+"""Senate roll calls: reading the Senate's vote files and menus, and fetching whole sessions."""
 
+import zipfile
 from datetime import date, datetime
 
 import pytest
 from dbt_runner import FIXTURES
 
-from votes import senate
-from votes.senate import Position, congress_session, read_cycle, read_menu, read_roll_call
+from fec.fetch_raw import fetch_votes
+from votes import congress, files, senate
+from votes.senate import Position, read_menu, read_roll_call, read_saved
 
 VOTES = FIXTURES / "2026" / "senate_votes" / "119_2"
 
@@ -18,6 +20,11 @@ MENU = b"""<?xml version="1.0" encoding="UTF-8"?>
 <vote><vote_number>00002</vote_number><vote_date>09-Jan</vote_date><issue>PN9999</issue></vote>
 <vote><vote_number>00001</vote_number><vote_date>08-Jan</vote_date><issue>S. 9999</issue></vote>
 </votes></vote_summary>"""
+
+
+@pytest.fixture(autouse=True)
+def no_pause(monkeypatch):
+    monkeypatch.setattr(files, "PAUSE", 0)
 
 
 def read(roll: int) -> senate.RollCall:
@@ -72,14 +79,20 @@ def test_the_menu_lists_the_sessions_vote_numbers_in_order():
 
 @pytest.mark.parametrize(
     ("day", "expected"),
-    [(date(2017, 1, 3), (115, 1)), (date(2026, 12, 8), (119, 2)), (date(2027, 1, 4), (120, 1))],
+    [(date(2017, 1, 3), 115), (date(2026, 12, 8), 119), (date(2027, 1, 2), 119), (date(2027, 1, 4), 120)],
 )
-def test_the_congress_and_session_follow_the_calendar(day, expected):
-    assert congress_session(day) == expected
+def test_the_congress_sitting_follows_the_calendar(day, expected):
+    assert congress.current(day) == expected
+
+
+def test_a_congress_runs_two_calendar_years_one_session_each():
+    assert congress.years(115) == (2017, 2018)
+    assert congress.sessions_begun(119, date(2025, 6, 1)) == [(1, 2025)]
+    assert congress.sessions_begun(119, date(2026, 12, 8)) == [(1, 2025), (2, 2026)]
 
 
 def test_each_saved_vote_keeps_the_senate_address_it_came_from():
-    assert [url for _, url in read_cycle(FIXTURES, 2026)] == [
+    assert [url for _, url in read_saved(FIXTURES)] == [
         f"https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_0000{roll}.xml"
         for roll in (1, 2, 3)
     ]
@@ -87,34 +100,79 @@ def test_each_saved_vote_keeps_the_senate_address_it_came_from():
 
 def fake_senate(menus: dict[tuple[int, int], bytes]):
     def fetch(url: str) -> bytes | None:
-        for (congress, session), menu in menus.items():
-            if url == senate.menu_url(congress, session):
+        for (number, session), menu in menus.items():
+            if url == senate.menu_url(number, session):
                 return menu
             for roll in (1, 2, 3):
-                if url == senate.vote_url(congress, session, roll):
+                if url == senate.vote_url(number, session, roll):
                     return (VOTES / f"vote_119_2_{roll:05d}.xml").read_bytes()
         return None
 
     return fetch
 
 
-def test_fetching_keeps_the_sessions_newest_votes(tmp_path, monkeypatch):
+def test_a_session_is_fetched_whole_and_packed_into_one_zip(tmp_path, monkeypatch):
     monkeypatch.setattr(senate, "fetch", fake_senate({(119, 2): MENU}))
-    paths = senate.fetch_latest(2026, tmp_path, count=2, today=date(2026, 3, 1))
-    assert [path.relative_to(tmp_path).as_posix() for path in paths] == [
-        "2026/senate_votes/119_2/vote_119_2_00002.xml",
-        "2026/senate_votes/119_2/vote_119_2_00003.xml",
-    ]
+    archive = senate.fetch_session(119, 2, tmp_path / "119_2")
+    assert archive == tmp_path / "119_2.zip"
+    with zipfile.ZipFile(archive) as packed:
+        assert packed.namelist() == [f"vote_119_2_0000{roll}.xml" for roll in (1, 2, 3)]
 
 
-def test_before_the_first_vote_of_a_session_the_session_before_stands_in(tmp_path, monkeypatch):
-    monkeypatch.setattr(senate, "fetch", fake_senate({(119, 2): MENU}))
-    paths = senate.fetch_latest(2026, tmp_path, count=25, today=date(2027, 1, 2))
-    assert [path.name for path in paths] == [f"vote_119_2_0000{roll}.xml" for roll in (1, 2, 3)]
+def test_a_session_with_no_menu_yet_has_nothing_to_pack(tmp_path, monkeypatch):
+    monkeypatch.setattr(senate, "fetch", fake_senate({}))
+    assert senate.fetch_session(119, 2, tmp_path / "119_2") is None
 
 
 def test_a_vote_on_the_menu_that_is_not_served_fails_the_fetch(tmp_path, monkeypatch):
     menu = MENU.replace(b"00003", b"00004")
     monkeypatch.setattr(senate, "fetch", fake_senate({(119, 2): menu}))
     with pytest.raises(FileNotFoundError, match="vote_119_2_00004.xml"):
-        senate.fetch_latest(2026, tmp_path, count=25, today=date(2026, 3, 1))
+        senate.fetch_session(119, 2, tmp_path / "119_2")
+
+
+def test_the_nightly_fetch_packs_each_session_of_the_congress_sitting(tmp_path, monkeypatch):
+    monkeypatch.setattr(senate, "fetch", fake_senate({(119, 1): MENU, (119, 2): MENU}))
+    raw_files = fetch_votes(senate.KEY, 2026, tmp_path, date(2026, 12, 8))
+    assert [(raw_file.path, raw_file.rows, raw_file.url) for raw_file in raw_files] == [
+        (
+            f"2026/senate_votes/119_{session}.zip",
+            3,
+            f"https://www.senate.gov/legislative/LIS/roll_call_votes/vote119{session}/vote_119_{session}_{{NNNNN}}.xml",
+        )
+        for session in (1, 2)
+    ]
+
+
+class StoredSession:
+    """Last night, as the fetch sees it: one stored zip of the session's three votes."""
+
+    snapshot_id = "2026-12-07"
+
+    def __init__(self, archive):
+        self.archive = archive
+
+    def find(self, key, url):
+        return {"path": "2026/senate_votes/119_2.zip"} if url == senate.session_url(119, 2) else None
+
+    def restore(self, entry, raw_dir):
+        (raw_dir / entry["path"]).parent.mkdir(parents=True, exist_ok=True)
+        (raw_dir / entry["path"]).write_bytes(self.archive.read_bytes())
+        return True
+
+
+def test_last_nights_zip_is_kept_and_only_its_newest_votes_are_fetched_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(senate, "fetch", fake_senate({(119, 2): MENU}))
+    stored = senate.fetch_session(119, 2, tmp_path / "stored" / "119_2")
+    fetched = []
+    serve = fake_senate({(119, 2): MENU})
+
+    def counting_fetch(url):
+        fetched.append(url)
+        return serve(url)
+
+    monkeypatch.setattr(senate, "fetch", counting_fetch)
+    monkeypatch.setattr("fec.fetch_raw.VOTES_REFETCHED", 1)
+    [raw_file] = fetch_votes(senate.KEY, 2026, tmp_path / "raw", date(2026, 3, 1), StoredSession(stored))
+    assert fetched == [senate.menu_url(119, 1), senate.menu_url(119, 2), senate.vote_url(119, 2, 3)]
+    assert raw_file.rows == 3

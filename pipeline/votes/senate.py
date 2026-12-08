@@ -7,12 +7,12 @@ vote_{congress}_{session}_{NNNNN}.xml is each vote. Senators carry an lis_member
 congress-legislators maps one to the other.
 """
 
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from xml.etree import ElementTree
+
+from votes.files import fetch, fetch_each, pack
 
 KEY = "senate_votes"
 LIS = "https://www.senate.gov/legislative/LIS"
@@ -131,43 +131,24 @@ def optional_text(element: ElementTree.Element, path: str) -> str | None:
     return " ".join(words) or None
 
 
-def congress_session(day: date) -> tuple[int, int]:
-    """The Congress and session sitting on a day: a Congress spans two years, from the odd year's January."""
-    return (day.year - 1789) // 2 + 1, 1 if day.year % 2 else 2
-
-
-def previous_session(congress: int, session: int) -> tuple[int, int]:
-    return (congress, 1) if session == 2 else (congress - 1, 2)
-
-
-def fetch(url: str) -> bytes | None:
-    """The file, or None when senate.gov has no such file yet."""
-    try:
-        with urllib.request.urlopen(url) as response:
-            return bytes(response.read())
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
-
-
 def session_rolls(congress: int, session: int) -> list[int]:
     menu = fetch(menu_url(congress, session))
     return read_menu(menu) if menu is not None else []
 
 
-def fetch_latest(cycle: int, raw_dir: Path, count: int, today: date) -> list[Path]:
-    """The session's newest roll calls, saved as the Senate serves them.
+def fetch_session(congress: int, session: int, folder: Path) -> Path | None:
+    """Every vote of the session, saved as the Senate serves them and packed into one zip.
 
-    Early January has no votes yet, so the session before stands in until the first one.
+    Votes already in the folder, as when last night's zip was restored there, are not fetched again.
+    None before the session's first vote.
     """
-    current = congress_session(today)
-    for congress, session in (current, previous_session(*current)):
-        if rolls := session_rolls(congress, session)[-count:]:
-            folder = raw_dir / str(cycle) / KEY / f"{congress}_{session}"
-            folder.mkdir(parents=True, exist_ok=True)
-            return [save_vote(folder, congress, session, roll) for roll in rolls]
-    return []
+    rolls = session_rolls(congress, session)
+    if not rolls:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    missing = [roll for roll in rolls if not (folder / file_name(congress, session, roll)).exists()]
+    fetch_each(missing, lambda roll: save_vote(folder, congress, session, roll))
+    return pack(folder)
 
 
 def save_vote(folder: Path, congress: int, session: int, roll: int) -> Path:
@@ -176,9 +157,18 @@ def save_vote(folder: Path, congress: int, session: int, roll: int) -> Path:
     if body is None:
         raise FileNotFoundError(f"{url} is on the session's menu but not served")
     read_roll_call(body)
-    path = folder / url.rsplit("/", 1)[1]
+    path = folder / file_name(congress, session, roll)
     path.write_bytes(body)
     return path
+
+
+def file_name(congress: int, session: int, roll: int) -> str:
+    return vote_url(congress, session, roll).rsplit("/", 1)[1]
+
+
+def session_url(congress: int, session: int) -> str:
+    """The pattern of the session's vote addresses, for the manifest of a packed session."""
+    return vote_url(congress, session, 0).replace("00000", "{NNNNN}")
 
 
 def url_of(path: Path) -> str:
@@ -187,9 +177,12 @@ def url_of(path: Path) -> str:
     return vote_url(int(congress), int(session), int(roll))
 
 
-def read_cycle(raw_dir: Path, cycle: int) -> list[tuple[RollCall, str]]:
-    """Every roll call fetched for the cycle, with the senate.gov address it came from."""
-    return [
-        (read_roll_call(path.read_bytes()), url_of(path))
-        for path in sorted((raw_dir / str(cycle)).glob(f"{KEY}/*/vote_*.xml"))
-    ]
+def read_saved(raw_dir: Path) -> list[tuple[RollCall, str]]:
+    """Every roll call saved, this Congress's and closed ones, with the senate.gov address it came from.
+
+    A vote saved in two places, as when a closed Congress is fetched again, is read once.
+    """
+    paths: dict[str, Path] = {}
+    for path in sorted(raw_dir.glob(f"*/{KEY}/*/vote_*.xml")):
+        paths.setdefault(path.name, path)
+    return [(read_roll_call(path.read_bytes()), url_of(path)) for _, path in sorted(paths.items())]

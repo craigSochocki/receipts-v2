@@ -5,13 +5,13 @@ https://clerk.house.gov/evs/{year}/roll{NNN}.xml, roll numbers counting from 1 e
 Each legislator carries a name-id in Bioguide's format, which is how votes join to members.
 """
 
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from xml.etree import ElementTree
+
+from votes.files import fetch, fetch_each, pack
 
 KEY = "house_votes"
 SESSIONS = {"1st": 1, "2nd": 2}
@@ -103,13 +103,9 @@ def total(totals: ElementTree.Element | None, path: str) -> int | None:
 
 def fetch_roll(year: int, roll: int) -> bytes | None:
     """The roll's file, or None when the Clerk has no such roll yet."""
-    try:
-        with urllib.request.urlopen(roll_url(year, roll)) as response:
-            body = response.read()
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
+    body = fetch(roll_url(year, roll))
+    if body is None:
+        return None
     try:
         read_roll_call(body)
     except (ElementTree.ParseError, ValueError):
@@ -130,50 +126,59 @@ def latest_roll(exists: Callable[[int], bool]) -> int:
     return low
 
 
-def fetch_latest(cycle: int, raw_dir: Path, count: int, today: date) -> list[Path]:
-    """The year's newest roll calls, saved as the Clerk serves them.
+def fetch_year(year: int, folder: Path) -> Path | None:
+    """Every roll call of the year, saved as the Clerk serves them and packed into one zip.
 
-    Early January has no rolls yet, so the year before stands in until the first one.
+    Rolls already in the folder, as when last night's zip was restored there, are not fetched again.
+    None before the year's first roll call.
     """
-    for year in (today.year, today.year - 1):
-        if rolls := newest_rolls(year, count):
-            folder = raw_dir / str(cycle) / KEY / str(year)
-            folder.mkdir(parents=True, exist_ok=True)
-            return [save(folder / f"roll{roll:03d}.xml", body) for roll, body in sorted(rolls.items())]
-    return []
-
-
-def newest_rolls(year: int, count: int) -> dict[int, bytes]:
-    """The last count roll files of the year by roll number, each read once."""
     seen: dict[int, bytes] = {}
 
+    def saved(roll: int) -> Path:
+        return folder / f"roll{roll:03d}.xml"
+
     def exists(roll: int) -> bool:
+        if saved(roll).exists():
+            return True
         body = fetch_roll(year, roll)
         if body is not None:
             seen[roll] = body
         return body is not None
 
     newest = latest_roll(exists)
-    wanted = range(max(1, newest - count + 1), newest + 1)
-    return {roll: seen.get(roll) or fetch_required(year, roll) for roll in wanted}
+    if newest == 0:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def save(roll: int) -> Path:
+        saved(roll).write_bytes(seen.get(roll) or fetch_required(year, roll))
+        return saved(roll)
+
+    fetch_each([roll for roll in range(1, newest + 1) if not saved(roll).exists()], save)
+    return pack(folder)
 
 
 def fetch_required(year: int, roll: int) -> bytes:
     body = fetch_roll(year, roll)
     if body is None:
-        raise FileNotFoundError(f"{roll_url(year, roll)} vanished between two requests")
+        raise FileNotFoundError(f"{roll_url(year, roll)} is missing, though a later roll exists")
     return body
 
 
-def save(path: Path, body: bytes) -> Path:
-    path.write_bytes(body)
-    return path
+def year_url(year: int) -> str:
+    """The pattern of the year's roll addresses, for the manifest of a packed year."""
+    return f"https://clerk.house.gov/evs/{year}/roll{{NNN}}.xml"
 
 
-def read_cycle(raw_dir: Path, cycle: int) -> list[tuple[RollCall, str]]:
-    """Every roll call fetched for the cycle, with the Clerk address it came from."""
-    roll_calls = []
-    for path in sorted((raw_dir / str(cycle)).glob(f"{KEY}/*/roll*.xml")):
-        year, roll = int(path.parent.name), int(path.stem.removeprefix("roll"))
-        roll_calls.append((read_roll_call(path.read_bytes()), roll_url(year, roll)))
-    return roll_calls
+def read_saved(raw_dir: Path) -> list[tuple[RollCall, str]]:
+    """Every roll call saved, this Congress's and closed ones, with the Clerk address it came from.
+
+    A roll saved in two places, as when a closed Congress is fetched again, is read once.
+    """
+    paths: dict[tuple[int, int], Path] = {}
+    for path in sorted(raw_dir.glob(f"*/{KEY}/*/roll*.xml")):
+        paths.setdefault((int(path.parent.name), int(path.stem.removeprefix("roll"))), path)
+    return [
+        (read_roll_call(path.read_bytes()), roll_url(year, roll))
+        for (year, roll), path in sorted(paths.items())
+    ]
