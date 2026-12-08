@@ -21,9 +21,9 @@ small pull request, and Craig merges each one.
 The full audit of app, codebase, architecture and design comes after
 public launch and is not a gate.
 
-## Decisions for Craig
+## Decisions (Craig's)
 
-Open until Craig picks; each answer is recorded here.
+All six decided by Craig on Dec 7, 2026.
 
 1. **Home page.** Does the app replace the receipt front page?
    (SPEC.md open question 1.) **Decided Dec 7 (Craig): yes, the
@@ -46,6 +46,8 @@ Open until Craig picks; each answer is recorded here.
    in the app.**
 6. **v1** (github.com/craigSochocki/the-receipts): keep live as the
    reference, or archive the repo and take its site down.
+   **Decided Dec 7 (Craig): keep it live as the reference through the
+   post-launch audit.**
 
 ## What exists today (Dec 8)
 
@@ -125,5 +127,5 @@ removing anything, check that nothing else reads it.
 7. **Docs**: README rewritten for the app; SPEC.md's build path and
    open questions trimmed to what's still open; `MIGRATION.md` and
    this file kept as records.
-8. **v1** (decision 6): archiving the repo is Craig's action on
-   GitHub.
+8. **v1** (decision 6) stays live through the post-launch audit;
+   archiving it afterward is Craig's call and his action on GitHub.
