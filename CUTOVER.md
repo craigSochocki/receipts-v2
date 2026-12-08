@@ -38,7 +38,8 @@ Open until Craig picks; each answer is recorded here.
    `/story` and so on); `/receipts/app/*` redirects there.**
 4. **Hidden previews** the app now covers (`/receipts/member`,
    `/receipts/preview`, `/receipts/congress`, `/receipts/votes`):
-   remove with redirects into the app, or keep.
+   remove with redirects into the app, or keep. **Decided Dec 7
+   (Craig): remove, each redirecting to the app's own screen.**
 5. **Prototype** at `/prototype/`: remove, or keep as a design record.
 6. **v1** (github.com/craigSochocki/the-receipts): keep live as the
    reference, or archive the repo and take its site down.
