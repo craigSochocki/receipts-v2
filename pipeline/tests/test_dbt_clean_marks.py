@@ -289,3 +289,10 @@ def test_each_member_has_one_mark_of_each_kind_per_congress(clean_world):
         clean_world,
         "select count(*) from (select congress, candidate_id, mark_kind from clean_marks group by all having count(*) > 1)",
     ) == [(0,)]
+
+
+def test_the_published_marks_are_the_rules_marks(clean_world):
+    columns = "congress, candidate_id, mark_kind, mark, reasons, corporate_pac_kept_cents, aipac_kept_cents"
+    published = query(clean_world, f"select {columns} from member_marks order by all")
+    assert published == query(clean_world, f"select {columns} from clean_marks order by all")
+    assert published
