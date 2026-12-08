@@ -4,6 +4,12 @@
     python3 -m publish archive --store r2 --snapshot ID     # prints {table: sha256}
     python3 -m publish screens --store r2 --snapshot ID --archive archive.json
 
+After the publish, D1 is brought up to the snapshot for the ask box (changed rows only):
+
+    python3 -m publish d1 --store r2 --snapshot ID --d1 cloudflare  # or --d1 sqlite:<file> for a dry run
+
+--d1 cloudflare reads CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID and CLOUDFLARE_API_TOKEN.
+
 FEC's closed cycles are stored once a month and restored every night:
 
     python3 -m publish closed --store r2                    # after fec.closed_cycles
@@ -28,6 +34,7 @@ from pathlib import Path
 from model.published import PUBLISHED
 from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
+from publish.d1 import DAILY_WRITE_BUDGET, load_from_store, open_d1
 from publish.snapshot import (
     SNAPSHOT_ID,
     checked_files,
@@ -191,6 +198,11 @@ def main(argv: list[str] | None = None) -> None:
         "--previous-store",
         help="r2 or local:<dir> to read the latest snapshot from, never written; for dry runs",
     )
+    d1 = commands.add_parser("d1")
+    d1.add_argument("--store", required=True, help="r2 or local:<dir>, read only")
+    d1.add_argument("--snapshot", type=snapshot_arg, required=True)
+    d1.add_argument("--d1", required=True, help="cloudflare or sqlite:<file>")
+    d1.add_argument("--budget", type=int, default=DAILY_WRITE_BUDGET, help="rows to write at most")
     for name in ("closed", "restore-closed"):
         command = commands.add_parser(name)
         command.add_argument("--store", required=True, help="r2 or local:<dir>")
@@ -204,6 +216,8 @@ def main(argv: list[str] | None = None) -> None:
         print(store_closed(store, args.raw_dir))
     elif args.command == "restore-closed":
         restore_closed(store, args.raw_dir, args.current_cycle)
+    elif args.command == "d1":
+        load_from_store(store, open_d1(args.d1), args.snapshot, args.budget, datetime.now(UTC).date())
     elif args.command == "raw":
         print(publish_raw(store, args.raw_dir, args.snapshot))
     elif args.command == "archive":

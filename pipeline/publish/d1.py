@@ -1,0 +1,366 @@
+"""Bring D1 up to a snapshot, writing only rows that changed (live-layer plan choices 3 to 5).
+
+Each table is diffed against the rows valid at the load in progress: rows the snapshot has and D1 lacks are
+inserted with valid_from set to that load, and rows D1 has and the snapshot lacks get valid_to set to it. The
+table's pointer (loaded.current_load) moves last, and the ask_ views show the oldest load every table has
+finished, so they show the old snapshot whole until the last table flips. A run stops before the day's write
+allowance; the next run finishes the load it started before taking a newer one. Tables go smallest first, so
+on the very first load the small ones are usable after the first night.
+
+D1 is only a copy: nothing here reads D1 to build a figure, and every table can be dropped and reloaded from
+the archive.
+"""
+
+import hashlib
+import json
+import logging
+import os
+import sqlite3
+import tempfile
+import urllib.error
+import urllib.request
+from collections import Counter
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
+
+from model.d1 import BOOKKEEPING, D1_TABLES, D1Table, columns, create_table, schema_sql
+
+if TYPE_CHECKING:  # the store needs boto3, which the loader's own tests don't
+    from publish.store import ObjectStore
+
+# Workers Free allows 100,000 written rows a day across the account; the rest is left for slack.
+DAILY_WRITE_BUDGET = 90_000
+KEPT_DAYS = 30  # closed rows stay this long, so a share can be rerun on the snapshot it was made on
+STATEMENT_CHARS = 90_000  # D1 refuses statements over 100 KB
+HASHES_PER_UPDATE = 1_000
+HASH_PAGE = 20_000
+
+Row = tuple[str, ...]  # one row as SQL literals, in the table's column order
+
+
+class D1(Protocol):
+    def query(self, sql: str, params: Sequence[object] = ()) -> list[dict]: ...
+
+    def execute(self, sql: str) -> int:
+        """Run one or more statements without parameters; return the rows written."""
+        ...
+
+
+class WriteLimitReached(RuntimeError):
+    pass
+
+
+class CloudflareD1:
+    """D1's REST API with a token scoped to D1 edit on this account."""
+
+    def __init__(self, account_id: str, database_id: str, token: str) -> None:
+        self.url = (
+            f"https://api.cloudflare.com/client/v4/accounts/{account_id}/d1/database/{database_id}/query"
+        )
+        self.token = token
+
+    def _post(self, sql: str, params: Sequence[object]) -> list[dict]:
+        body = json.dumps({"sql": sql, "params": list(params)}).encode()
+        request = urllib.request.Request(
+            self.url,
+            data=body,
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                payload = json.load(response)
+        except urllib.error.HTTPError as error:
+            message = error.read().decode(errors="replace")
+            if "daily row write limit" in message:
+                raise WriteLimitReached(message) from error
+            raise RuntimeError(f"D1 answered {error.code}: {message[:500]}") from error
+        if not payload.get("success"):
+            raise RuntimeError(f"D1 refused the query: {payload.get('errors')}")
+        return payload["result"]
+
+    def query(self, sql: str, params: Sequence[object] = ()) -> list[dict]:
+        [result] = self._post(sql, params)
+        return result["results"]
+
+    def execute(self, sql: str) -> int:
+        return sum(result["meta"].get("rows_written", 0) for result in self._post(sql, ()))
+
+
+class SqliteD1:
+    """The same SQL on a local SQLite file, for tests and dry runs."""
+
+    def __init__(self, path: str) -> None:
+        self.connection = sqlite3.connect(path, isolation_level=None)
+        self.connection.row_factory = sqlite3.Row
+
+    def query(self, sql: str, params: Sequence[object] = ()) -> list[dict]:
+        return [dict(row) for row in self.connection.execute(sql, tuple(params))]
+
+    def execute(self, sql: str) -> int:
+        before = self.connection.total_changes
+        self.connection.executescript(sql)
+        return self.connection.total_changes - before
+
+
+def open_d1(spec: str) -> D1:
+    if spec.startswith("sqlite:"):
+        return SqliteD1(spec.removeprefix("sqlite:"))
+    if spec != "cloudflare":
+        raise SystemExit(f"--d1 must be cloudflare or sqlite:<path>, not {spec}")
+    names = ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN")
+    missing = [name for name in names if not os.environ.get(name)]
+    if missing:
+        raise SystemExit(f"--d1 cloudflare needs {', '.join(missing)} set")
+    return CloudflareD1(*(os.environ[name] for name in names))
+
+
+def literal(value: object) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, (float, Decimal)):
+        return str(value)
+    if isinstance(value, (date, datetime)):
+        return f"'{value.isoformat()}'"
+    if isinstance(value, str):
+        if "\x00" in value:
+            raise ValueError("a NUL character can't be written to D1")
+        return "'" + value.replace("'", "''") + "'"
+    raise TypeError(f"no SQL literal for {type(value).__name__}")
+
+
+def hashed(rows: Iterable[Row]) -> dict[str, Row]:
+    """Each row by its content hash. Identical rows are told apart by their place among their twins."""
+    seen: Counter[Row] = Counter()
+    by_hash = {}
+    for row in rows:
+        seen[row] += 1
+        key = "\x1f".join(row) + f"\x1e{seen[row]}"
+        by_hash[hashlib.sha256(key.encode()).hexdigest()[:32]] = row
+    return by_hash
+
+
+def schema_hash(name: str, table: D1Table) -> str:
+    return hashlib.sha256(create_table(name, table.row).encode()).hexdigest()[:16]
+
+
+@dataclass
+class Budget:
+    left: int
+
+    def allows(self, rows: int) -> bool:
+        return rows <= self.left
+
+    def spend(self, rows: int) -> None:
+        self.left -= rows
+
+
+class OutOfBudget(Exception):
+    pass
+
+
+def load_number(d1: D1, snapshot_id: str, budget: Budget) -> int:
+    found = d1.query("select load from loads where snapshot_id = ?", [snapshot_id])
+    if not found:
+        budget.spend(d1.execute(f"insert into loads (snapshot_id) values ({literal(snapshot_id)})"))
+        found = d1.query("select load from loads where snapshot_id = ?", [snapshot_id])
+    return int(found[0]["load"])
+
+
+def snapshot_of(d1: D1, load: int) -> str:
+    [row] = d1.query("select snapshot_id from loads where load = ?", [load])
+    return str(row["snapshot_id"])
+
+
+def prepare(d1: D1, tables: dict[str, D1Table]) -> None:
+    """Apply the schema. A table whose columns changed is dropped and loaded again from the archive.
+
+    A table no longer published loses its view and its pointer, so it can't hold the shown load back.
+    """
+    d1.execute(BOOKKEEPING)
+    for row in d1.query("select table_name, schema_hash from loaded"):
+        name = row["table_name"]
+        if name not in tables:
+            logging.info(f"{name}: no longer published, so the ask box stops showing it")
+            d1.execute(f"drop view if exists ask_{name}; delete from loaded where table_name = {literal(name)};")
+        elif row["schema_hash"] != schema_hash(name, tables[name]):
+            logging.info(f"{name}: its columns changed, so it is dropped and loaded again")
+            d1.execute(
+                f"drop view if exists ask_{name}; drop table if exists {name};"
+                f" delete from loaded where table_name = {literal(name)};"
+            )
+    d1.execute(schema_sql(tables))
+
+
+def hashes_valid_at(d1: D1, name: str, load: int) -> set[str]:
+    found: set[str] = set()
+    after = 0
+    while True:
+        page = d1.query(
+            f"select rowid, row_hash from {name} where rowid > ? and valid_from <= ?"
+            " and (valid_to is null or valid_to > ?) order by rowid limit ?",
+            [after, load, load, HASH_PAGE],
+        )
+        found.update(row["row_hash"] for row in page)
+        if len(page) < HASH_PAGE:
+            return found
+        after = page[-1]["rowid"]
+
+
+def insert_statements(name: str, table: D1Table, load: int, rows: dict[str, Row]) -> Iterable[tuple[str, int]]:
+    """Multi-row inserts kept under D1's statement size, each with its row count."""
+    names = ", ".join([c.name for c in columns(table.row)] + ["row_hash", "valid_from"])
+    head = f"insert into {name} ({names}) values "
+    values: list[str] = []
+    size = len(head)
+    for row_hash, row in rows.items():
+        value = "(" + ", ".join([*row, literal(row_hash), str(load)]) + ")"
+        if values and size + len(value) + 2 > STATEMENT_CHARS:
+            yield head + ", ".join(values) + ";", len(values)
+            values, size = [], len(head)
+        values.append(value)
+        size += len(value) + 2
+    if values:
+        yield head + ", ".join(values) + ";", len(values)
+
+
+def close_statements(name: str, load: int, row_hashes: list[str]) -> Iterable[tuple[str, int]]:
+    for start in range(0, len(row_hashes), HASHES_PER_UPDATE):
+        chunk = row_hashes[start : start + HASHES_PER_UPDATE]
+        listed = ", ".join(literal(row_hash) for row_hash in chunk)
+        yield (
+            f"update {name} set valid_to = {load} where valid_to is null and row_hash in ({listed});",
+            len(chunk),
+        )
+
+
+def run_within(d1: D1, budget: Budget, statements: Iterable[tuple[str, int]]) -> None:
+    for sql, rows in statements:
+        if not budget.allows(rows):
+            raise OutOfBudget
+        budget.spend(d1.execute(sql))
+
+
+RowsFor = Callable[[str, D1Table, str], list[Row]]
+
+
+def load_table(
+    d1: D1, name: str, table: D1Table, load: int, rows_for: RowsFor, budget: Budget
+) -> bool:
+    """Bring one table to the given load. True when its pointer moved; False when the budget ran out first."""
+    snapshot_id = snapshot_of(d1, load)
+    target = hashed(rows_for(name, table, snapshot_id))
+    have = hashes_valid_at(d1, name, load)
+    added = {row_hash: row for row_hash, row in target.items() if row_hash not in have}
+    gone = sorted(have - target.keys())
+    if not budget.allows(1):
+        return False
+    budget.spend(d1.execute(
+        f"insert into loaded (table_name, schema_hash, pending_load) values"
+        f" ({literal(name)}, {literal(schema_hash(name, table))}, {load})"
+        f" on conflict (table_name) do update set pending_load = {load};"
+    ))
+    try:
+        run_within(d1, budget, close_statements(name, load, gone))
+        run_within(d1, budget, insert_statements(name, table, load, added))
+        run_within(
+            d1,
+            budget,
+            [(f"update loaded set current_load = {load}, pending_load = null where table_name = {literal(name)};", 1)],
+        )
+    except OutOfBudget:
+        logging.info(f"{name}: stopped at the day's write allowance; snapshot {snapshot_id} resumes next run")
+        return False
+    logging.info(f"{name}: at snapshot {snapshot_id}, {len(added):,} rows added and {len(gone):,} closed")
+    return True
+
+
+def prune(d1: D1, tables: dict[str, D1Table], today: date, budget: Budget) -> None:
+    """Delete rows closed before the oldest load still within KEPT_DAYS, if the budget holds them all."""
+    cutoff = (today - timedelta(days=KEPT_DAYS)).isoformat()
+    kept = [
+        row["load"] for row in d1.query("select load, snapshot_id from loads") if row["snapshot_id"][:10] >= cutoff
+    ]
+    if not kept:
+        return
+    oldest_kept = min(kept)
+    for name in tables:
+        [row] = d1.query(f"select count(*) as n from {name} where valid_to is not null and valid_to <= ?", [oldest_kept])
+        if row["n"] and budget.allows(row["n"]):
+            budget.spend(d1.execute(f"delete from {name} where valid_to is not null and valid_to <= {oldest_kept};"))
+
+
+def load_snapshot(
+    d1: D1,
+    snapshot_id: str,
+    rows_for: RowsFor,
+    sizes: dict[str, int],
+    budget: Budget,
+    today: date,
+    tables: dict[str, D1Table] = D1_TABLES,
+) -> bool:
+    """Bring every table to snapshot_id, smallest first, finishing any load a past run left part done.
+
+    True when every table reached it. Stops quietly at the write budget; the next run carries on.
+    """
+    prepare(d1, tables)
+    load = load_number(d1, snapshot_id, budget)
+    state = {row["table_name"]: row for row in d1.query("select * from loaded")}
+    for name in sorted(tables, key=lambda table_name: sizes.get(table_name, 0)):
+        pending = state.get(name, {}).get("pending_load")
+        if pending not in (None, load) and not load_table(d1, name, tables[name], int(pending), rows_for, budget):
+            return False
+        behind = state.get(name, {}).get("current_load") != load
+        if behind and not load_table(d1, name, tables[name], load, rows_for, budget):
+            return False
+    prune(d1, tables, today, budget)
+    return True
+
+
+def parquet_rows(store: "ObjectStore", work_dir: Path) -> RowsFor:
+    """Read a table's rows from a snapshot's archive, as SQL literals."""
+    import duckdb
+
+    def rows_for(name: str, table: D1Table, snapshot_id: str) -> list[Row]:
+        path = work_dir / snapshot_id / f"{name}.parquet"
+        if not path.exists() and not store.get_file(f"archive/{snapshot_id}/{name}.parquet", path):
+            raise SystemExit(f"archive/{snapshot_id}/{name}.parquet is not in the bucket")
+        names = ", ".join(c.name for c in columns(table.row))
+        where = f" where {table.where}" if table.where else ""
+        with duckdb.connect() as connection:
+            found = connection.execute(f"select {names} from read_parquet(?){where}", [str(path)]).fetchall()
+        return [tuple(literal(value) for value in row) for row in found]
+
+    return rows_for
+
+
+def parquet_sizes(store: "ObjectStore", work_dir: Path, snapshot_id: str, tables: Iterable[str]) -> dict[str, int]:
+    import duckdb
+
+    sizes = {}
+    for name in tables:
+        path = work_dir / snapshot_id / f"{name}.parquet"
+        if not path.exists() and not store.get_file(f"archive/{snapshot_id}/{name}.parquet", path):
+            raise SystemExit(f"archive/{snapshot_id}/{name}.parquet is not in the bucket")
+        with duckdb.connect() as connection:
+            [(count,)] = connection.execute("select count(*) from read_parquet(?)", [str(path)]).fetchall()
+        sizes[name] = count
+    return sizes
+
+
+def load_from_store(store: "ObjectStore", d1: D1, snapshot_id: str, budget: int, today: date) -> bool:
+    with tempfile.TemporaryDirectory() as work:
+        work_dir = Path(work)
+        sizes = parquet_sizes(store, work_dir, snapshot_id, D1_TABLES)
+        logging.info("rows per table: " + ", ".join(f"{n} {c:,}" for n, c in sorted(sizes.items())))
+        spent = Budget(budget)
+        finished = load_snapshot(d1, snapshot_id, parquet_rows(store, work_dir), sizes, spent, today)
+        logging.info(f"D1: {budget - spent.left:,} rows written; {'all tables at' if finished else 'still loading'} {snapshot_id}")
+        return finished
