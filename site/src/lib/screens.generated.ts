@@ -240,3 +240,25 @@ export interface DonorIndexScreen {
   donor_count: number;
   donors: DonorIndexLine[];
 }
+
+export interface ReviewItem {
+  item_id: string;
+  item_kind: string;
+  source_name: string | null;
+  said_on: string | null;
+  source_url: string | null;
+  exact_text: string;
+  bill_key: string | null;
+  bill_title: string | null;
+  bill_summary: string | null;
+  proposed_side: string | null;
+  match_type: string;
+  reasoning: string;
+  proposed_on: string | null;
+}
+
+export interface ReviewScreen {
+  schema: "review/1";
+  filed_thru: string | null;
+  items: ReviewItem[];
+}
