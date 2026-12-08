@@ -1,0 +1,14 @@
+{
+  "about": "Workers AI text models the eval tries, with Neurons per million tokens from Cloudflare's Workers AI pricing page, read December 8, 2026. The free plan includes 10,000 Neurons a day. A model the free plan refuses (Cloudflare error 5035) is reported as needing Workers Paid and is never picked. Rates change: check the pricing page before trusting a measured cost.",
+  "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+  "read_on": "2026-12-08",
+  "models": [
+    {"model": "@cf/zai-org/glm-4.7-flash", "neurons_per_m_input": 5500, "neurons_per_m_output": 36400},
+    {"model": "@cf/google/gemma-4-26b-a4b-it", "neurons_per_m_input": 9091, "neurons_per_m_output": 27273},
+    {"model": "@cf/openai/gpt-oss-20b", "neurons_per_m_input": 18182, "neurons_per_m_output": 27273},
+    {"model": "@cf/openai/gpt-oss-120b", "neurons_per_m_input": 31818, "neurons_per_m_output": 68182},
+    {"model": "@cf/meta/llama-4-scout-17b-16e-instruct", "neurons_per_m_input": 24545, "neurons_per_m_output": 77273},
+    {"model": "@cf/nvidia/nemotron-3-120b-a12b", "neurons_per_m_input": 45455, "neurons_per_m_output": 136364},
+    {"model": "@cf/qwen/qwen2.5-coder-32b-instruct", "neurons_per_m_input": 60000, "neurons_per_m_output": 90909}
+  ]
+}
