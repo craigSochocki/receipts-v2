@@ -176,7 +176,7 @@ export function renderForm(): string {
     `<div class="row-sp"><input id="ask-question" name="question" type="text" maxlength="${MAX_QUESTION}" ` +
     `autocomplete="off" placeholder="Which members kept the most AIPAC money?" />` +
     `<button type="submit" class="chip" id="ask-go">Ask</button></div>` +
-    `<p class="xs mut">Answers are records from the filings, found by a query an AI writes. You can see the query under each answer.</p>` +
+    `<p class="xs mut">Answers are records from the filings, found by a query an AI writes. You can see the query under each answer. Questions the records can't answer are kept for 30 days, with no IP address, to show what's missing.</p>` +
     `</form><div id="ask-samples"></div><div id="ask-answer"></div>`;
 }
 

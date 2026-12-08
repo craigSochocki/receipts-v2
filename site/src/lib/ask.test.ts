@@ -93,6 +93,7 @@ describe('an answer', () => {
 
   test('the form caps questions at the API limit', () => {
     expect(renderForm()).toContain('maxlength="300"');
+    expect(renderForm()).toContain('kept for 30 days, with no IP address');
   });
 });
 
