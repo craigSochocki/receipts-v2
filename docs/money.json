@@ -1,23 +1,23 @@
 {
-  "through": "2026-11-21",
+  "through": "2026-11-23",
   "kinds": [
     {
       "kind": "Contribution",
       "description": "A contribution made to a candidate's committee.",
-      "transactions": 217157,
-      "total_cents": 46493134500
+      "transactions": 220280,
+      "total_cents": 47255447000
     },
     {
       "kind": "Independent Expenditure For",
       "description": "An independent expenditure supporting a candidate.",
-      "transactions": 22920,
-      "total_cents": 78847402300
+      "transactions": 22983,
+      "total_cents": 78917380200
     },
     {
       "kind": "Independent Expenditure Against",
       "description": "An independent expenditure opposing a candidate.",
-      "transactions": 9097,
-      "total_cents": 117550901200
+      "transactions": 9121,
+      "total_cents": 117830434500
     },
     {
       "kind": "Coordinated Party Expenditure",
