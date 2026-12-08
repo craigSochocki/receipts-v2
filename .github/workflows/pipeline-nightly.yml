@@ -147,6 +147,32 @@ jobs:
           if [ "$PUBLISH_STORE" != r2 ] && [ -n "$R2_ACCESS_KEY_ID" ]; then previous=(--previous-store r2); fi
           python3 -m publish screens --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" \
             --archive pipeline/.build/archive.json "${previous[@]}"
+      # The ask box's copy in D1, changed rows only. A failed load leaves the files published and D1 answering from
+      # the last snapshot it finished (live-layer plan choice 5), so on the nightly run it marks the run and goes on.
+      # A dry run loads a local SQLite file with no write allowance, to measure a whole first load.
+      - name: Load D1
+        id: d1
+        continue-on-error: ${{ github.event_name != 'pull_request' && !inputs.dry_run }}
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$PUBLISH_STORE" = r2 ]; then
+            python3 -m publish d1 --store r2 --snapshot "$SNAPSHOT" --d1 cloudflare
+          else
+            python3 -m publish d1 --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT" \
+              --d1 sqlite:pipeline/.build/d1.sqlite --budget 100000000
+            ls -lh pipeline/.build/d1.sqlite
+          fi
+      - name: Say the D1 load failed
+        if: ${{ steps.d1.outcome == 'failure' }}
+        run: echo "::warning::D1 did not load snapshot ${{ steps.raw.outputs.snapshot }}. The screen files published; the ask box answers from the last snapshot D1 finished."
       - name: Disk and time used
         if: always()
         run: df -h . && du -sh pipeline/.raw pipeline/.raw/*/ pipeline/.build || true
