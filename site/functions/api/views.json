@@ -160,5 +160,22 @@
       "contribution_count",
       "rows_thru"
     ]
+  },
+  "ask_floor_schedule": {
+    "about": "Each item on the House's weekly floor schedule, one row per item per week, as posted.\n\nchamber is H; the Senate's floor log joins later as S. category is suspension, rule or may_be_considered,\nas the House sorts it. bill_key is null for an item that is not one bill, such as a Senate amendment to a\nHouse bill, and such an item gets no forecast. An item pulled from the week keeps its row with removed_at.\nsaved_sha256 is the SHA-256 of the saved copy of the week's file the row was read from.",
+    "columns": [
+      "chamber",
+      "congress",
+      "week_date",
+      "item_id",
+      "category",
+      "legis_num",
+      "bill_key",
+      "floor_text",
+      "added_at",
+      "removed_at",
+      "source_url",
+      "saved_sha256"
+    ]
   }
 }

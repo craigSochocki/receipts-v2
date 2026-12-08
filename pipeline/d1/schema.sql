@@ -265,3 +265,28 @@ SELECT t.candidate_id, t.office, t.employer, t.amount_cents, t.contribution_coun
 FROM employer_gifts AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS floor_schedule (
+  chamber TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  week_date TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  category TEXT NOT NULL,
+  legis_num TEXT NOT NULL,
+  bill_key TEXT,
+  floor_text TEXT NOT NULL,
+  added_at TEXT NOT NULL,
+  removed_at TEXT,
+  source_url TEXT NOT NULL,
+  saved_sha256 TEXT NOT NULL,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_floor_schedule;
+CREATE VIEW ask_floor_schedule AS
+SELECT t.chamber, t.congress, t.week_date, t.item_id, t.category, t.legis_num, t.bill_key, t.floor_text, t.added_at, t.removed_at, t.source_url, t.saved_sha256
+FROM floor_schedule AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);

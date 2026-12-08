@@ -6,6 +6,7 @@ Files go back to the 115th Congress (the week of March 6, 2017 was read). The fi
 Each item sits in a category: suspension of the rules, pursuant to a rule, or simply may be considered.
 """
 
+import hashlib
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -107,9 +108,14 @@ def fetch_weeks(start: date, end: date, folder: Path) -> Path | None:
     return pack(folder) if any(folder.glob("*.xml")) else None
 
 
-def read_saved(raw_dir: Path) -> list[tuple[FloorWeek, str]]:
-    """Every week saved, with the address it came from. A week saved twice is read once."""
+def read_saved(raw_dir: Path) -> list[tuple[FloorWeek, str, str]]:
+    """Every week saved, with the address it came from and the SHA-256 of the copy read. A week saved twice is read once."""
     paths: dict[str, Path] = {}
     for path in sorted(raw_dir.glob(f"*/{KEY}/*/*.xml")):
         paths.setdefault(path.stem, path)
-    return [(read_week(path.read_bytes()), week_url(datetime.strptime(stamp, "%Y%m%d").date())) for stamp, path in sorted(paths.items())]
+    return [read_copy(stamp, path.read_bytes()) for stamp, path in sorted(paths.items())]
+
+
+def read_copy(stamp: str, xml: bytes) -> tuple[FloorWeek, str, str]:
+    monday = datetime.strptime(stamp, "%Y%m%d").date()
+    return read_week(xml), week_url(monday), hashlib.sha256(xml).hexdigest()

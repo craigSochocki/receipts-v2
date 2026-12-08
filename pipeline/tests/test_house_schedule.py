@@ -1,13 +1,15 @@
 """The House's weekly floor schedule files, read into scheduled items. Fixture data is placeholder."""
 
+import hashlib
+import zipfile
 from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
 from fec.fetch_raw import fetch_schedule, main
-from schedule.house import bill_key, fetch_weeks, mondays, read_week, week_url
-from votes.files import unpacked_count
+from schedule.house import bill_key, fetch_weeks, mondays, read_saved, read_week, week_url
+from votes.files import pack, unpacked_count
 
 WEEK = (Path(__file__).parent / "fixtures" / "schedule" / "20260831.xml").read_bytes()
 
@@ -100,3 +102,43 @@ def test_the_nightly_command_accepts_the_schedule_key(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "house_schedule"])
     main()
     assert asked == [["house_schedule"]]
+
+
+def test_a_saved_week_keeps_the_checksum_of_the_copy_it_was_read_from(tmp_path):
+    folder = tmp_path / "2026" / "house_schedule" / "119"
+    folder.mkdir(parents=True)
+    (folder / "20260831.xml").write_bytes(WEEK)
+    [(week, url, sha256)] = read_saved(tmp_path)
+    assert (week.week_date, url) == (date(2026, 8, 31), week_url(date(2026, 8, 31)))
+    assert sha256 == hashlib.sha256(WEEK).hexdigest()
+
+
+class LastNightWith:
+    """Last night's store holding one schedule zip."""
+
+    snapshot_id = "2026-12-07"
+
+    def __init__(self, archive: Path, raw_dir: Path):
+        self.archive, self.raw_dir = archive, raw_dir
+
+    def find(self, key, url):
+        return {"path": self.archive.relative_to(self.raw_dir).as_posix()}
+
+    def restore(self, entry, raw_dir):
+        return True
+
+
+def test_a_week_changed_since_last_night_is_saved_again(tmp_path, monkeypatch):
+    folder = tmp_path / "2026" / "house_schedule" / "119"
+    folder.mkdir(parents=True)
+    (folder / "20261207.xml").write_bytes(WEEK)
+    last_night = LastNightWith(pack(folder), tmp_path)
+    (folder / "20261207.xml").unlink()
+    changed = WEEK.replace(b"Placeholder Suspension Act", b"Placeholder Suspension Act, Revised")
+    served = {week_url(date(2026, 12, 7)): changed}
+    monkeypatch.setattr("schedule.house.fetch", served.get)
+    monkeypatch.setattr("schedule.house.fetch_each", lambda items, save: [save(item) for item in items])
+    monkeypatch.setattr("schedule.house.mondays", lambda start, end: [date(2026, 12, 7)])
+    [raw_file] = fetch_schedule(2026, tmp_path, date(2026, 12, 8), last_night)
+    with zipfile.ZipFile(tmp_path / raw_file.path) as archive:
+        assert archive.read("20261207.xml") == changed

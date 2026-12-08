@@ -353,3 +353,43 @@ models:
         data_tests: [not_null]
       - name: rows_thru
         data_type: date
+  - name: floor_schedule
+    description: "Each item on the House's weekly floor schedule, one row per item per week, as posted."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: week_date
+        data_type: date
+        data_tests: [not_null]
+      - name: item_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: category
+        data_type: varchar
+        data_tests: [not_null]
+      - name: legis_num
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bill_key
+        data_type: varchar
+      - name: floor_text
+        data_type: varchar
+        data_tests: [not_null]
+      - name: added_at
+        data_type: timestamp
+        data_tests: [not_null]
+      - name: removed_at
+        data_type: timestamp
+      - name: source_url
+        data_type: varchar
+        data_tests: [not_null]
+      - name: saved_sha256
+        data_type: varchar
+        data_tests: [not_null]

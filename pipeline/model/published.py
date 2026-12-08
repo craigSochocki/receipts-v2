@@ -243,6 +243,30 @@ class EmployerGifts:
     rows_thru: date | None
 
 
+@dataclass(frozen=True)
+class FloorScheduleItem:
+    """Each item on the House's weekly floor schedule, one row per item per week, as posted.
+
+    chamber is H; the Senate's floor log joins later as S. category is suspension, rule or may_be_considered,
+    as the House sorts it. bill_key is null for an item that is not one bill, such as a Senate amendment to a
+    House bill, and such an item gets no forecast. An item pulled from the week keeps its row with removed_at.
+    saved_sha256 is the SHA-256 of the saved copy of the week's file the row was read from.
+    """
+
+    chamber: str
+    congress: int
+    week_date: date
+    item_id: str
+    category: str
+    legis_num: str
+    bill_key: str | None
+    floor_text: str
+    added_at: datetime
+    removed_at: datetime | None
+    source_url: str
+    saved_sha256: str
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -255,4 +279,5 @@ PUBLISHED: dict[str, type] = {
     "seats": Seat,
     "member_marks": MemberMark,
     "employer_gifts": EmployerGifts,
+    "floor_schedule": FloorScheduleItem,
 }
