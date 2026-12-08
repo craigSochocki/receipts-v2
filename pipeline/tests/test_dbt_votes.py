@@ -217,3 +217,19 @@ def test_a_voted_bill_is_staged_from_its_congressgov_record(built):
         "P000004",
         "https://www.congress.gov/bill/119th-congress/senate-bill/9999",
     )
+
+
+def test_a_bill_is_staged_from_its_govinfo_record(built):
+    [row] = query(
+        built,
+        "select bill_type, bill_number, short_title, summary_first_sentence, cosponsor_count, source_url"
+        " from stg_govinfo__bills",
+    )
+    assert row == (
+        "s",
+        9999,
+        "Placeholder Act of 2026",
+        "This bill makes a placeholder change for tests.",
+        2,
+        "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s9999.xml",
+    )

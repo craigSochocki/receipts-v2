@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder record shaped like a GovInfo Bill Status file; not a real bill. -->
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>9999</number>
+    <updateDate>2026-01-10T12:00:00Z</updateDate>
+    <type>S</type>
+    <introducedDate>2026-01-05</introducedDate>
+    <congress>119</congress>
+    <title>Placeholder Act of 2026 (placeholder record, not a real bill)</title>
+    <titles>
+      <item><titleType>Short Titles as Introduced</titleType><title>Placeholder Act of 2026</title></item>
+    </titles>
+    <summaries>
+      <summary>
+        <versionCode>00</versionCode>
+        <actionDate>2026-01-05</actionDate>
+        <actionDesc>Introduced in Senate</actionDesc>
+        <updateDate>2026-01-09T12:00:00Z</updateDate>
+        <text><![CDATA[<p><strong>Placeholder Act of 2026</strong></p><p>This bill makes a placeholder change for tests. It does nothing else.</p>]]></text>
+      </summary>
+    </summaries>
+    <sponsors><item><bioguideId>P000004</bioguideId></item></sponsors>
+    <cosponsors>
+      <item><bioguideId>P000005</bioguideId></item>
+      <item><bioguideId>P000006</bioguideId></item>
+    </cosponsors>
+    <policyArea><name>Placeholder Policy</name></policyArea>
+    <latestAction><actionDate>2026-01-08</actionDate><text>Passed Senate without amendment by Yea-Nay Vote. 2 - 1.</text></latestAction>
+  </bill>
+</billStatus>
