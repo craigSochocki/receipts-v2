@@ -38,3 +38,4 @@ jobs:
           name: ask-eval-results
           path: site/ask-eval/results.json
           if-no-files-found: ignore
+          retention-days: 7
