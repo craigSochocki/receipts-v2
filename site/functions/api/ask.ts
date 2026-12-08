@@ -1,6 +1,7 @@
 // POST /api/ask with {question}. The AI writes one query, the guard checks it, and D1 runs it
 // against the ask_* views. The answer is the rows themselves (choice 9): no AI prose.
-// Nothing here writes to D1 or the record bucket.
+// Nothing here writes to D1 or the record bucket. The one write is a question the AI said the
+// views can't answer, kept 30 days under misses/ in the shared bucket (choice 12).
 
 import { guard, ROW_CAP } from './guard';
 import { systemPrompt, UNANSWERABLE } from './prompt';
@@ -20,6 +21,9 @@ export interface Env {
   AI: {
     run(model: string, input: object, options: object): Promise<unknown>;
   };
+  RECEIPTS_SHARED: {
+    put(key: string, value: string, options?: object): Promise<unknown>;
+  };
 }
 
 export type Answer =
@@ -30,6 +34,26 @@ export type Answer =
 interface Context {
   request: Request;
   env: Env;
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+type Outcome = 'answered' | 'unanswerable' | 'refused' | 'busy';
+
+// An unanswerable answer with no query is the AI saying the views can't answer: that is a miss.
+// A query the guard refused or D1 couldn't run is the AI's mistake, not a gap in the records.
+function outcomeOf(answer: Answer): Outcome {
+  if ('busy' in answer) return 'busy';
+  if (!('unanswerable' in answer)) return 'answered';
+  return answer.query === undefined ? 'unanswerable' : 'refused';
+}
+
+// Only these four keys, and nothing from the request: no IP, no headers, no visitor ID.
+export function missFile(question: string, answer: { snapshot_id: string; reason: string }, now: Date) {
+  const asked_on = now.toISOString().slice(0, 10);
+  return {
+    key: `misses/${asked_on}/${crypto.randomUUID()}.json`,
+    body: JSON.stringify({ question, reason: answer.reason, snapshot_id: answer.snapshot_id, asked_on }),
+  };
 }
 
 const SHOWN_SNAPSHOT = 'SELECT l.snapshot_id FROM loads AS l JOIN shown_load AS s ON s.load = l.load';
@@ -99,7 +123,8 @@ function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export async function onRequestPost({ request, env }: Context): Promise<Response> {
+export async function onRequestPost(context: Context): Promise<Response> {
+  const { request, env } = context;
   let question: unknown;
   try {
     ({ question } = (await request.json()) as { question?: unknown });
@@ -109,11 +134,20 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   if (typeof question !== 'string' || question.trim() === '' || question.length > MAX_QUESTION) {
     return json({ error: `Ask a question of up to ${MAX_QUESTION} characters.` }, 400);
   }
+  let answer: Answer;
   try {
-    return json(await ask(question.trim(), env));
+    answer = await ask(question.trim(), env);
   } catch (error) {
     // A Workers AI refusal, a gateway limit or D1's daily limit: the box shows sample questions.
     console.error('ask failed', error);
-    return json({ busy: true });
+    answer = { busy: true };
   }
+  const outcome = outcomeOf(answer);
+  // The counts of choice 12 are these log lines, read from the Pages project's logs.
+  console.log(JSON.stringify({ ask: outcome }));
+  if (outcome === 'unanswerable' && 'unanswerable' in answer) {
+    const miss = missFile(question.trim(), answer, new Date());
+    context.waitUntil(env.RECEIPTS_SHARED.put(miss.key, miss.body, { httpMetadata: { contentType: 'application/json' } }));
+  }
+  return json(answer);
 }
