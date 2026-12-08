@@ -7,17 +7,17 @@
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3737
+    "committees": 3738
   },
   {
     "type": "PAC Qualified",
     "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
-    "committees": 3305
+    "committees": 3304
   },
   {
     "type": "Super PAC",
     "description": "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly.",
-    "committees": 2690
+    "committees": 2693
   },
   {
     "type": "Presidential",
@@ -32,7 +32,7 @@
   {
     "type": "Hybrid PAC Nonqualified",
     "description": "A hybrid (Carey) PAC, not yet qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 956
+    "committees": 957
   },
   {
     "type": "Independent Expenditure Filer",
@@ -52,7 +52,7 @@
   {
     "type": "Hybrid PAC Qualified",
     "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 176
+    "committees": 177
   },
   {
     "type": "Electioneering Communication",
