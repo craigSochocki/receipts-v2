@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, test } from 'vitest';
-import { ask, onRequestPost, queryFrom, type Env } from './ask';
+import { ask, MODEL, onRequestPost, queryFrom, type Env } from './ask';
+import { aiInput, aiStop, aiText } from './prompt';
+import VIEWS from './views.json';
 
 // D1 is played by SQLite with the pipeline's real schema, then made read-only so any write throws.
 // The rows are placeholder candidates, not real filings.
@@ -89,6 +91,27 @@ describe('ask', () => {
 
   test('before D1 holds a whole snapshot the box is busy', async () => {
     expect(await ask('q', env('select 1', fakeD1(0, false)))).toEqual({ busy: true });
+  });
+
+  test('a reply that thought until it ran out of tokens is unanswerable, with nothing to run', async () => {
+    const thinking: Env = {
+      ...env(''),
+      AI: { run: async () => ({ choices: [{ message: { content: null, reasoning_content: 'Let me think' }, finish_reason: 'length' }] }) },
+    };
+    expect(await ask('Who raised the most?', thinking)).toMatchObject({ unanswerable: true });
+  });
+
+  test('the model that answers is asked not to think first, and others get no extra setting', () => {
+    expect(aiInput('q', VIEWS, MODEL)).toMatchObject({ chat_template_kwargs: { enable_thinking: false } });
+    expect(aiInput('q', VIEWS, '@cf/meta/llama-4-scout-17b-16e-instruct')).not.toHaveProperty('chat_template_kwargs');
+  });
+
+  test('both reply shapes give their text, and the stop reason comes from the chat shape', () => {
+    const chat = { choices: [{ message: { content: 'select 1' }, finish_reason: 'stop' }] };
+    expect(aiText(chat)).toBe('select 1');
+    expect(aiText({ response: 'select 2' })).toBe('select 2');
+    expect(aiStop(chat)).toBe('stop');
+    expect(aiStop({ response: 'select 2' })).toBeUndefined();
   });
 
   test('a code fence around the query is dropped', () => {

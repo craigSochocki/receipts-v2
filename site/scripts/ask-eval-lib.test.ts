@@ -115,6 +115,7 @@ describe('evaluate', () => {
     { id: 'polls', question: 'Polls?', unanswerable: true },
     { id: 'outside', question: 'Outside money?', query: 'SELECT candidate_id FROM ask_outside_spending' },
     { id: 'paid', question: 'Paid only?', query: 'SELECT candidate_id FROM ask_candidate_totals' },
+    { id: 'blank', question: 'Blank reply?', unanswerable: true },
   ];
   const replies = {
     'Top House money?': '```sql\nSELECT candidate_id AS id, individual_itemized_cents AS itemized FROM ask_candidate_totals ORDER BY itemized DESC\n```',
@@ -124,6 +125,7 @@ describe('evaluate', () => {
     'Votes?': 'UNANSWERABLE',
     'Polls?': 'SELECT candidate_id FROM ask_candidate_totals',
     'Outside money?': 'SELECT candidate_id FROM ask_outside_spending',
+    'Blank reply?': '',
   };
 
   test('gives each question a verdict and never asks the model a question it skips', async () => {
@@ -140,8 +142,9 @@ describe('evaluate', () => {
       polls: 'answered the unanswerable',
       outside: 'skipped',
       paid: 'model error',
+      blank: 'empty reply',
     });
-    expect(deps.calls).toBe(7);
+    expect(deps.calls).toBe(8);
     expect(db.prepare('SELECT count(*) AS n FROM candidate_totals').get()).toEqual({ n: 2 });
   });
 
@@ -157,9 +160,9 @@ describe('evaluate', () => {
     const deps = fakeDeps(db, replies);
     const results = await evaluate('@cf/test/model', questions, await expectedRows(questions, views, deps), views, deps, catalog[0]);
     const summary = summarize('@cf/test/model', questions, results);
-    expect(summary).toMatchObject({ passed: 2, counted: 7, skipped: 1, unanswerablePassed: 1, unanswerableCounted: 2 });
+    expect(summary).toMatchObject({ passed: 2, counted: 8, skipped: 1, unanswerablePassed: 1, unanswerableCounted: 3 });
     // The failed call reported no tokens, so the run's cost can't be stated.
     expect(summary.neuronsPerQuestion).toBeUndefined();
-    expect(table([summary])).toContain('| @cf/test/model | 2 of 7 | 1 of 2 | 1 | not reported | not reported |');
+    expect(table([summary])).toContain('| @cf/test/model | 2 of 8 | 1 of 3 | 1 | not reported | not reported |');
   });
 });
