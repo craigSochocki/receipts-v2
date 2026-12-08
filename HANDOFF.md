@@ -35,9 +35,27 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
   - UNSETTLED: "On Motion to Suspend the Rules and Agree" (49 + 6) and "..., as Amended" (37 + 4) are used for simple
     and concurrent resolutions (example H RES 1299, a House concurrence resolution). Choice 2 leaves simple
     resolutions out; ask Craig only if a bill or joint resolution shows up under these.
-- NOT yet read: the Senate rows (my log slice stopped at 131 lines; re-read the whole table from the log). The
-  Senate wordings are in the same table, chamber = S.
-- Next: read the Senate rows, write the swipe-kind rule from these strings, show Craig the in/out list, then build
+- Rest of the House table (151 rows total; Craig pasted it): more spellings, so match by pattern, not exact string:
+  - concur: any question with "Concur" or "Concurring" and "Senate Am" (Amdt, Amendment, Amendments, "Adt to the House
+    Adt", "with Amdt Specified in Section 4(a)...", "(Divisions ...)"); about 15 variants, mostly 1-4 roll calls.
+    Out: "Disagree to the Senate Amendments and Request a Conference".
+  - conference report: "On Agreeing to the Conference Report" and "Suspend the Rules and Agree to the Conference
+    Report". Out: Recommit Conference Report, Closing Portions, go to Conference, Instruct Conferees.
+  - veto: three spellings, all contain "Objections of the President" (one reads "Not Withstanding").
+  - amendment: "On Agreeing to the Amendment", "... as Modified", and named ones ("On Agreeing to the Buck of Colorado
+    Amendment to the Title", "Massie of Kentucky..."). Out: Article/Title of the Resolution, "Retaining Title/Division".
+  - "Suspend the Rules and Pass Certain Bills" (and "... and Concur in ...") have document MOTION, no bill key: out
+    until a bill key exists. "Suspend the Rules and Agree" documents are all H RES / H CON RES: out (settled).
+  - so the rule needs the document type too: only hr, s, hjres, sjres count (simple and concurrent resolutions out).
+- Senate rows (chamber S) are generic: question is "On Passage of the Bill" (104), "On the Joint Resolution" (105),
+  "On the Conference Report" (8), "On Overriding the Veto" (12), "On the Amendment" (467), "On the Motion" (284),
+  "On the Resolution" (22), "On the Concurrent Resolution" (11), plus cloture, nomination, motion to proceed,
+  table, discharge, etc. (out). Clear in: Passage of the Bill, the Joint Resolution, Conference Report, Overriding
+  the Veto. UNSETTLED: "On the Motion" may hold "motion to concur in the House amendment" and "On the Amendment"
+  may hold non-bill amendments; the title tells which. The Senate's vote_question_text is NOT staged, vote_title is.
+  Added a second audit model `senate_motion_titles` (log step "Show the Senate motion titles") to read the titles;
+  read its output from the next run's log before writing the Senate side of the rule.
+- Next: read the senate_motion_titles table, write the swipe-kind rule from these strings, show Craig the in/out list, then build
   Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
   2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
 - Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
