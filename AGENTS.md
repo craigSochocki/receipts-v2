@@ -3,6 +3,8 @@
 Read `VISION.md` first. It is the whole brief: what this is, the
 principles, and how it gets built. These are the working rules.
 
+Then read `HANDOFF.md`: where the work stands and what is next.
+
 - **One change per commit**, named for what it does. A pull request
   is small enough to review in minutes. If it grows, split it.
 - **Docs move with the code.** If a commit changes what exists or
