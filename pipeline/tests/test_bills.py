@@ -191,6 +191,23 @@ def test_a_refused_key_stops_the_fetch_with_the_apis_error_code(tmp_path, monkey
     assert "SECRET" not in str(stopped.value)
 
 
+def test_a_stalled_answer_is_asked_for_again(api, tmp_path, monkeypatch):
+    serve = api.urlopen
+    stalled = []
+
+    def stall_once(request, timeout=None):
+        assert timeout == congressgov.TIMEOUT
+        if not stalled:
+            stalled.append(request.full_url)
+            raise TimeoutError("The read operation timed out")
+        return serve(request, timeout)
+
+    monkeypatch.setattr("urllib.request.urlopen", stall_once)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    congressgov.fetch_congress(119, {BillKey(119, "hr", 1)}, tmp_path / "119", "KEY")
+    assert len(stalled) == 1 and (tmp_path / "119/hr1.json").exists()
+
+
 def test_the_bill_fetch_stops_without_an_api_key(tmp_path, monkeypatch):
     monkeypatch.delenv(congressgov.API_KEY_VARIABLE, raising=False)
     with pytest.raises(SystemExit, match="CONGRESS_GOV_API_KEY"):

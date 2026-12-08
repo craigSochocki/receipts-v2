@@ -32,6 +32,9 @@ API_KEY_VARIABLE = "CONGRESS_GOV_API_KEY"
 API = "https://api.congress.gov/v3"
 PAUSE = 0.75  # seconds between requests: 4,800 an hour at most
 PAGE = 250
+# Congress.gov took more than a minute to answer the first page of the 115th Congress's bill list
+# (PR 93's dry run, Dec 8, 2026), so its requests wait longer than the vote files' minute.
+TIMEOUT = 180  # seconds
 PARTS = ("summaries", "titles")
 USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
 
@@ -60,7 +63,7 @@ def get(path: str, api_key: str, **params: int | str) -> dict:
     headers = {"X-Api-Key": api_key, "User-Agent": USER_AGENT, "Accept": "application/json"}
     request = urllib.request.Request(f"{API}/{path}?{query}", headers=headers)
     try:
-        body = fetch(request)
+        body = fetch(request, TIMEOUT)
     except urllib.error.HTTPError as error:
         reason = f"{error.code}, {refusal(error)}"
         raise SystemExit(f"{API}/{path}: Congress.gov refused it ({reason})") from error

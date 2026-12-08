@@ -23,15 +23,16 @@ THROTTLE_WAIT = 30  # seconds, times the try number
 PACKED_AT = (2017, 1, 1, 0, 0, 0)
 
 
-def fetch(url: str | urllib.request.Request) -> bytes | None:
-    """The file, or None when the publisher has no such file. A server error is tried again.
+def fetch(url: str | urllib.request.Request, timeout: float = 60) -> bytes | None:
+    """The file, or None when the publisher has no such file. A server error or a timeout is tried
+    again.
 
     A request with headers (an API key, say) logs only its address.
     """
     name = url if isinstance(url, str) else url.full_url
     for attempt in range(1, TRIES + 1):
         try:
-            with urllib.request.urlopen(url, timeout=60) as response:
+            with urllib.request.urlopen(url, timeout=timeout) as response:
                 return bytes(response.read())
         except urllib.error.HTTPError as error:
             if error.code == 404:
@@ -43,7 +44,8 @@ def fetch(url: str | urllib.request.Request) -> bytes | None:
                 logging.warning(f"{name}: {error.code} on try {attempt}, waiting before the next")
                 time.sleep(THROTTLE_WAIT * attempt)
                 continue
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError):
+            # A read that stalls past the timeout raises TimeoutError, not URLError.
             if attempt == TRIES:
                 raise
         logging.warning(f"{name}: try {attempt} failed, trying again")
