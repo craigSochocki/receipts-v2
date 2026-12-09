@@ -201,7 +201,10 @@ step is done and Craig cuts over: today its home page with the
 two front doors (the verdict waits for votes) and the funding
 story's first three steps at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
-and shaded by party. explore.json carries each seat of the
+and shaded by party, then the money steps and the blocs. Step 9 steps
+through the ranked swipe bills (verdict.json) with each money
+group's yes and no counts, and shows as a placeholder until that
+file has cards. explore.json carries each seat of the
 current Congress with this cycle's money, its blocs and both
 clean marks, for the app's money steps and its filter chips,
 which run in the browser. /receipts/app/explore seats both

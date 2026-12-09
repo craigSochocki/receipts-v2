@@ -1,7 +1,7 @@
 ---
 // Door 1, the funding story: one picture of every seat, moved by scrolling (SPEC.md, Door 1).
-// All 11 steps: the seats from story.json, the money and blocs from explore.json. Steps 7 and 9 are labeled
-// placeholders until the donor web and the votes are published; step 11 links to the verdict page.
+// All 11 steps: the seats from story.json, the money and blocs from explore.json. Step 7 is a labeled
+// placeholder until the donor web is published; step 9 fills in when verdict.json has cards; step 11 links to the verdict page.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -27,7 +27,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { showFiledThru } from '../../../lib/app';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { ExploreScreen, StoryScreen } from '../../../lib/screens.generated';
+  import type { ExploreScreen, StoryScreen, SwipeCard, VerdictScreen } from '../../../lib/screens.generated';
+  import { clampPosition, renderCarousel } from '../../../lib/story-votes';
   import { applyStep, renderFigure, renderPicture, renderSteps, storyDots, storySteps } from '../../../lib/story';
 
   const figure = document.getElementById('story-figure') as HTMLElement;
@@ -36,16 +37,26 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   const big = document.getElementById('story-big') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
-  function follow(screen: StoryScreen, explore: ExploreScreen | null): void {
+  function follow(screen: StoryScreen, explore: ExploreScreen | null, cards: SwipeCard[]): void {
     const dots = storyDots(screen, explore);
     if (dots.length === 0) {
       stepsBox.innerHTML = `<p class="mut">${escapeHtml('The seats are not published yet. They appear after the next nightly run.')}</p>`;
       return;
     }
-    const steps = storySteps(dots);
+    const steps = storySteps(dots, cards.length > 0);
     figure.innerHTML = renderPicture(dots, steps[0]);
     stepsBox.innerHTML = renderSteps(steps, 11);
     const svg = figure.querySelector('svg') as SVGSVGElement;
+    const carousel = document.getElementById('story-carousel');
+    let position = 0;
+    const draw = (): void => {
+      if (!carousel) return;
+      position = clampPosition(cards, position);
+      carousel.innerHTML = renderCarousel(cards, position);
+      carousel.querySelector('#story-prev')?.addEventListener('click', () => { position -= 1; draw(); });
+      carousel.querySelector('#story-next')?.addEventListener('click', () => { position += 1; draw(); });
+    };
+    draw();
     let current = 0;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -66,11 +77,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   // Both files come from one snapshot. Without explore.json the story stops after the party step.
   async function load(): Promise<void> {
     const snapshot = await latestSnapshot();
-    const [{ screen }, explore] = await Promise.all([
+    const [{ screen }, explore, cards] = await Promise.all([
       loadScreen<StoryScreen>('story.json', snapshot),
       loadScreen<ExploreScreen>('explore.json', snapshot).then(({ screen: file }) => file, () => null),
+      loadScreen<VerdictScreen>('verdict.json', snapshot).then(({ screen: file }) => file.cards, () => []),
     ]);
-    follow(screen, explore);
+    follow(screen, explore, cards);
   }
 
   load()

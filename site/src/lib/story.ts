@@ -30,6 +30,7 @@ export interface Step {
   figure?: string[]; // the big figures above the picture, one per line
   labels?: Label[]; // names written into the picture
   link?: { href: string; label: string }; // a line under the caption that goes on to another page
+  carousel?: boolean; // a step that holds the swipe-through of bills, filled in by the page
   placeholder?: boolean; // a step whose data isn't published yet: labeled, and the picture dimmed
 }
 
@@ -293,7 +294,7 @@ function blocCents(dots: Dot[], bloc: string): number {
   return sum(dots.flatMap((dot) => (dot.money?.blocs ?? []).filter((line) => line.bloc === bloc).map((line) => line.amount_cents)));
 }
 
-function blocSteps(dots: Dot[]): Step[] {
+function blocSteps(dots: Dot[], voted: boolean): Step[] {
   const packed = clusters(dots);
   const clusterSize = (dot: Dot): number => Math.round(((packed.gap * 0.45) / baseRadius(dot)) * 100) / 100;
   const count = (group: Group): number => dots.filter((dot) => groupOf(dot) === group).length;
@@ -322,13 +323,17 @@ function blocSteps(dots: Dot[]): Step[] {
       figure: [`AIPAC's PAC ${money(blocCents(dots, 'aipac'))}`, `Corporate PACs ${money(blocCents(dots, 'corporate_pac'))}`],
     },
     {
-      caption: 'Then watch them vote: swipe through bills and see each group split into yes and no, often across ' +
-        'party lines. This step fills in once roll calls and bills are published.',
+      caption: voted
+        ? 'Then watch them vote: step through bills a funder lobbied on and see each group split into yes and no, ' +
+          'often across party lines.'
+        : 'Then watch them vote: swipe through bills and see each group split into yes and no, often across ' +
+          'party lines. This step fills in once the bills are published.',
       layout: clustered,
       shade: partyShade,
       size: clusterSize,
       labels: packed.labels,
-      placeholder: true,
+      carousel: voted,
+      placeholder: !voted,
     },
     {
       caption: 'Now seat them by who funds them: the same chambers, in groups instead of parties. The boldest ' +
@@ -346,7 +351,7 @@ function blocSteps(dots: Dot[]): Step[] {
   ];
 }
 
-export function storySteps(dots: Dot[]): Step[] {
+export function storySteps(dots: Dot[], voted = false): Step[] {
   const house = dots.filter((dot) => dot.chamber === 'H').length;
   const senate = dots.length - house;
   return [
@@ -359,7 +364,7 @@ export function storySteps(dots: Dot[]): Step[] {
     { caption: 'This is how they sit: the House on the left, the Senate on the right.', layout: seated, shade: plain },
     { caption: partyCaption(dots), layout: seated, shade: partyShade },
     // The money steps join only when explore.json loaded and something is filed.
-    ...(dots.some((dot) => raised(dot) !== null) ? [...moneySteps(dots), ...blocSteps(dots)] : []),
+    ...(dots.some((dot) => raised(dot) !== null) ? [...moneySteps(dots), ...blocSteps(dots, voted)] : []),
   ];
 }
 
@@ -396,7 +401,7 @@ export function renderSteps(steps: Step[], total: number): string {
   return steps.map((step, i) =>
     `<section class="step" data-step="${i}"><div class="cap${step.placeholder ? ' placeholder' : ''}">` +
       `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · placeholder' : ''}</div>` +
-      `${escapeHtml(step.caption)}${renderLink(step)}</div></section>`,
+      `${escapeHtml(step.caption)}${renderLink(step)}${step.carousel ? '<div class="carousel" id="story-carousel"></div>' : ''}</div></section>`,
   ).join('');
 }
 
