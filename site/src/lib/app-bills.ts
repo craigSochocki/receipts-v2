@@ -3,6 +3,7 @@
 // for poll support and each funder's stated position, which are not in the record yet. Upcoming waits for the floor
 // schedule's forecasts. Pure builders.
 
+import { cardTitle } from './bill-title';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { CountedRollCall, RollCallsScreen, SwipeCard } from './screens.generated';
 import { piles } from './story-votes';
@@ -18,10 +19,6 @@ export const UPCOMING_EMPTY =
 export const DECIDED_NOTE =
   '"Who got their way?" compares what voters wanted with what funders lobbied for. Poll support and each funder\'s ' +
   'position are not in the record yet, so this lists the decided bills and the votes behind them.';
-
-function title(card: SwipeCard): string {
-  return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
-}
 
 function link(url: string, label: string): string {
   return url.startsWith('https://') ? `<a class="lnk" href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>` : escapeHtml(label);
@@ -48,7 +45,7 @@ function billRow(card: SwipeCard, byKey: Map<string, CountedRollCall>): string {
   const what = card.card_kind === 'amendment' && card.amendment_purpose !== null
     ? escapeHtml(card.amendment_purpose)
     : card.summary_first_sentence === null ? '' : escapeHtml(card.summary_first_sentence);
-  return `<details class="bill"><summary><span>${escapeHtml(title(card))}</span>` +
+  return `<details class="bill"><summary><span>${escapeHtml(cardTitle(card))}</span>` +
     `<span class="xs mut">${escapeHtml(shortDate(card.last_vote_date))}</span></summary>` +
     `${what === '' ? '' : `<p class="sm">${what}</p>`}${voteLine(card, byKey)}` +
     `<p class="kick">Who lobbied on it</p>${funderLines(card)}` +
