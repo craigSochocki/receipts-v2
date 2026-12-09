@@ -295,6 +295,9 @@ test('after rating, the visitor picks a member and sees the match score', async 
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
   await expect(page.getByText('on 2 bills you rated')).toBeVisible();
   await expect(page.getByRole('img', { name: 'On notice' })).toBeVisible();
+  await page.getByRole('button', { name: 'Share my receipt' }).click();
+  await expect(page.getByRole('dialog')).toContainText('The card is the verdict only.');
+  await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
   await page.getByRole('link', { name: /Placeholder Act 1/ }).click();

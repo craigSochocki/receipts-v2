@@ -26,9 +26,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   } from '../../../lib/app-swipe';
   import { attachSwipe } from '../../../lib/swipe-gesture';
   import {
-    findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, type Pick,
+    findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, scoreOf, type Pick,
   } from '../../../lib/app-verdict';
   import { escapeHtml } from '../../../lib/member-receipt';
+  import { openSheet } from '../../../lib/sheet';
+  import { SHARE_URL, shareSheet, shareText } from '../../../lib/share-card';
   import type { ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { storyDots } from '../../../lib/story';
 
@@ -84,10 +86,35 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       resultBox.innerHTML = '<p class="mut">Loading their votes…</p>';
       try {
         const { screen: votes } = await loadScreen<MemberVotesScreen>(`member-votes/${pick.candidate_id}.json`, snapshot);
-        resultBox.innerHTML = renderResult(pick, reasonsFor(cards, ratings, votes, pick.chamber));
+        const reasons = reasonsFor(cards, ratings, votes, pick.chamber);
+        resultBox.innerHTML = renderResult(pick, reasons);
+        const score = scoreOf(reasons);
+        resultBox.querySelector('#share-receipt')?.addEventListener('click', () => {
+          if (score.percent === null) return;
+          const sheet = shareSheet(pick, score.percent, score.counted);
+          openSheet(sheet.title, sheet.html);
+          document.getElementById('share-go')?.addEventListener('click', () => void share(shareText(pick, score.percent as number)));
+        });
         resultBox.querySelector('#member-change')?.addEventListener('click', () => { saveMember(null); picker(); });
       } catch {
         resultBox.innerHTML = '<p class="mut">This member\'s votes are not available right now.</p>';
+      }
+    }
+
+    // The phone's share menu when there is one; otherwise the text is copied.
+    async function share(text: string): Promise<void> {
+      const note = document.getElementById('share-note') as HTMLElement;
+      note.hidden = false;
+      try {
+        if (typeof navigator.share === 'function') {
+          await navigator.share({ title: 'The Receipts', text, url: SHARE_URL });
+          note.hidden = true;
+        } else {
+          await navigator.clipboard.writeText(`${text} ${SHARE_URL}`);
+          note.textContent = 'Copied. Paste it wherever you like.';
+        }
+      } catch {
+        note.textContent = 'Sharing did not work here. Copy the card by taking a screenshot.';
       }
     }
 
