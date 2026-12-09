@@ -7,7 +7,7 @@ import { money } from './format';
 import { blocName, escapeHtml, hasNoMoney, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import { peopleFundedLine } from './people-funded';
-import type { ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen } from './screens.generated';
+import type { ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen, TopDonor } from './screens.generated';
 
 const DASH = '—';
 
@@ -41,6 +41,23 @@ function moneyLines(figures: Figure[]): string {
   const known = kept.filter((figure) => figure.value !== null);
   const total = known.length === 0 ? null : known.reduce((sum, figure) => sum + (figure.value ?? 0), 0);
   return kept.map((figure) => line(figure.label, amount(figure.value))).join('') + line('Total', amount(total), ' tot');
+}
+
+function topDonorRow(donor: TopDonor): string {
+  const kind = donor.kind === 'committee' ? 'Committee' : donor.city === null ? 'Person' : `Person, ${donor.city}`;
+  const flags = donor.blocs.map(blocName).join(', ');
+  return `<div class="lr${donor.blocs.length > 0 ? ' paid' : ''}"><div class="ln"><span>${escapeHtml(donor.name)}</span>` +
+    `<span>${escapeHtml(money(donor.amount_cents))}</span></div>` +
+    `<div class="xs mut">${escapeHtml(kind)} · ${donor.gift_count} ${donor.gift_count === 1 ? 'gift' : 'gifts'}</div>` +
+    (flags === '' ? '' : `<div class="xs">${escapeHtml(flags)}</div>`) + '</div>';
+}
+
+// The ten biggest givers by what was kept; empty when nothing is filed.
+export function topDonors(donors: TopDonor[]): string {
+  if (donors.length === 0) return '';
+  return '<p class="kick">Who gave the most</p>' + `<div class="ledger">${donors.map(topDonorRow).join('')}</div>` +
+    '<p class="xs mut">Top ten by what was kept: refunds netted, memo rows left out. A person is one giver by name and city, so ' +
+    'two people of one name in one city would show as one.</p>';
 }
 
 function blocLines(screen: MemberScreen): string {
@@ -97,6 +114,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
     '<p class="kick">2025–26 cycle, as filed</p>',
     `<div class="ledger">${moneyLines(screen.figures)}</div>`,
     mark === undefined ? '' : `<p class="flag">${escapeHtml(mark)}${screen.summary_as_of ? ` (summary thru ${escapeHtml(shortDate(screen.summary_as_of))})` : ''}</p>`,
+    topDonors(screen.top_donors),
     '<p class="kick">Money from blocs</p>',
     `<div class="ledger">${blocLines(screen)}</div>`,
     '<p class="kick">Evidence: every filed gift</p>',
