@@ -1,0 +1,58 @@
+---
+import moneyJson from '../../../docs/money.json';
+import spotlightsJson from '../../../docs/spotlights.json';
+import vocabulariesJson from '../../../docs/vocabularies.json';
+import candidatesJson from '../../../docs/candidates.json';
+import {
+  candidatesSchema,
+  moneySchema,
+  spotlightsSchema,
+  vocabulariesSchema,
+} from '../lib/schemas';
+
+const money = moneySchema.parse(moneyJson);
+const spotlights = spotlightsSchema.parse(spotlightsJson);
+const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
+const candidates = candidatesSchema.parse(candidatesJson);
+import Layout from '../layouts/Layout.astro';
+import PaidOffList from '../components/PaidOffList.astro';
+import ReceiptHeader from '../components/ReceiptHeader.astro';
+import ReceiptFooter from '../components/ReceiptFooter.astro';
+
+const [year, month, day] = money.through.split('-');
+const filedThrough = `${month}/${day}/${year}`;
+
+const candidateTotal = candidates.reduce(
+  (sum, row) => sum + row.running_2026,
+  0,
+);
+
+const partyLabels = Object.fromEntries(
+  vocabularies.party.map((member) => [member.code, member.label]),
+);
+---
+
+<Layout
+  title="The Receipts"
+  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
+  url="https://receipts-v2.pages.dev/receipt"
+>
+  <div class="receipt">
+    <ReceiptHeader filedThrough={filedThrough} />
+    <PaidOffList
+      paid={spotlights.paid}
+      totalCents={spotlights.paid_total_cents}
+      markedCount={spotlights.counts.paid}
+      partyLabels={partyLabels}
+    />
+    <div class="receipt-rule"></div>
+    <div id="about">
+      <p class="receipt-head">Why these three?</p>
+      <p class="receipt-about">This site tracks AIPAC, its allied super PAC
+      the United Democracy Project, and corporate PACs, because each moves
+      money at a scale that can move elections. The selection is an
+      editorial choice. It is stated here so you can judge it.</p>
+    </div>
+    <ReceiptFooter count={candidateTotal} />
+  </div>
+</Layout>

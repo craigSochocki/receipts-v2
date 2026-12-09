@@ -3,7 +3,11 @@
 The new app (`/receipts/app`) becomes the public site, and what it
 replaces is cleared out. Written Dec 8, 2026.
 
-**Status: waiting.** Nothing below runs until every roadmap step is
+**Status: partly flipped Dec 9, 2026 (Craig asked for the landing page now, ahead of the gate).** The home page `/` is the app's two
+front doors, with a header nav and an "Older pages" footer line; the receipt front page moved to `/receipt`; `AppLayout` lost
+its noindex and preview tag; `/receipts/app` redirects to `/` (`site/public/_redirects`). The app's other pages stay under
+`/receipts/app/*` (decision 3's move to the root, the hidden previews, the prototype and the cleanup are not done), and the
+gate boxes below are not ticked. **Otherwise waiting.** Nothing below runs until every roadmap step is
 merged and Craig says yes to that exact step. Each step is its own
 small pull request, and Craig merges each one.
 

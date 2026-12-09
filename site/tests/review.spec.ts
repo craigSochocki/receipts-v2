@@ -31,7 +31,7 @@ test('the review queue loads from the latest snapshot and asks for a reason befo
 });
 
 test('the home page footer links the hidden review queue', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/receipt.html');
   await expect(page.getByRole('link', { name: 'Review queue', exact: true })).toHaveAttribute(
     'href',
     '/receipts/review',

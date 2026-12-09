@@ -32,6 +32,6 @@ test('the votes preview loads from the latest snapshot and links the Clerk file'
 });
 
 test('the home page footer links the hidden votes preview', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/receipt.html');
   await expect(page.getByRole('link', { name: 'Votes', exact: true })).toHaveAttribute('href', '/receipts/votes');
 });
