@@ -75,7 +75,10 @@ export function renderCard(card: SwipeCard, position: number, total: number): st
     `<h2>${escapeHtml(title(card))}</h2><p>${whatItDoes(card)}</p>` +
     `<p class="sm mut">${escapeHtml(card.reason)}. Funders who lobbied on it: ${funderNames(card.funders)}. ` +
     'A filing shows who lobbied, not which side they took.</p>' +
-    `<p class="sm">${billLink(card)}</p><div class="rates">${buttons}</div></article>`;
+    `<p class="sm">${billLink(card)}</p><div class="rates">${buttons}</div>` +
+    '<span class="inkst for" data-stamp="support" aria-hidden="true">FOR</span>' +
+    '<span class="inkst against" data-stamp="oppose" aria-hidden="true">AGAINST</span>' +
+    '<span class="inkst skip" data-stamp="skip" aria-hidden="true">SKIP</span></article>';
 }
 
 // After a round: what the visitor chose, and "Keep swiping" while the list has more.

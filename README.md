@@ -205,7 +205,7 @@ by seat, shaded by party, Clean or Career Clean, with a list of
 every seat. /receipts/app/* is the new app,
 built on the same snapshot; its home page is now /, with the
 two front doors. Door 2 at /receipts/app/verdict shows the swipe
-bills, then a member picker and the match score (Support matches a
+bills (drag a card right to support, left to oppose, down to skip, with ink stamps; arrow keys and buttons work too), then a member picker and the match score (Support matches a
 yes, Oppose a no; skips and absences are left out) with one reason
 per rated bill, each tapping through to an evidence page
 (/receipts/app/evidence: the roll calls with their source files,
