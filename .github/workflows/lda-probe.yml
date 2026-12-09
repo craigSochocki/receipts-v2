@@ -1,0 +1,29 @@
+name: lda.probe
+
+# Throwaway: prints lda.gov's API documentation and one small filings page, so the fetcher is built from what the
+# API says. Deleted once the fetcher is written.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/lda-probe.yml"
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the API's front pages
+        run: |
+          for url in https://lda.gov/api/ https://lda.gov/api/redoc/v1/ https://lda.gov/api/v1/ https://lda.gov/api/v1/swagger.json https://lda.gov/api/openapi/v1/; do
+            echo "=== $url"
+            curl -sS -m 60 -L -w "\nHTTP %{http_code} %{content_type}\n" "$url" | head -c 6000
+          done
+      - name: Read one filings page with the key
+        env:
+          LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
+        run: |
+          echo "key present: $([ -n "$LDA_API_KEY" ] && echo yes || echo no)"
+          for auth in "Token $LDA_API_KEY" "Bearer $LDA_API_KEY"; do
+            echo "=== filings with the ${auth%% *} scheme"
+            curl -sS -m 60 -H "Authorization: $auth" -w "\nHTTP %{http_code}\n" \
+              "https://lda.gov/api/v1/filings/?filing_year=2025&filing_period=first_quarter&page_size=1" | head -c 6000
+          done
