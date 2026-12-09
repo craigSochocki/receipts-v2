@@ -10,6 +10,7 @@ interface Props {
 const { title, description, path } = Astro.props;
 
 import '../styles/app.css';
+import { markup as sheetMarkup } from '../lib/sheet';
 ---
 
 <!doctype html>
@@ -34,6 +35,7 @@ import '../styles/app.css';
       <main>
         <slot />
         <p class="app-foot" id="filed-thru">Filed thru —</p>
+        <Fragment set:html={sheetMarkup()} />
         <nav class="legacy" aria-label="Older pages">
           Older pages:
           <a href="/receipt">The receipt</a> ·
@@ -44,5 +46,10 @@ import '../styles/app.css';
         </nav>
       </main>
     </div>
+    <script>
+      import { initSheets } from '../lib/sheet';
+
+      initSheets();
+    </script>
   </body>
 </html>
