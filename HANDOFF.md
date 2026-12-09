@@ -4,50 +4,59 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated: Dec 8, 2026 (late), on branch `claude/receipts-handoff-ddedzi`.
+Last updated: Dec 9, 2026 (night), on branch `claude/fix-member-spec-noindex`.
 
-## Priority (Craig, Dec 8)
+## Priority (Craig)
 
-Get `/receipts/app` updated with all the data we have, per SPEC.md. Order he picked for votes in the app:
-1. Member page Votes tab. 2. Explore, Bills tab (Decided view). 3. Story step 9 (needs the swipe rule, votes Task 7).
-
-All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`) first.
+Implement all of SPEC.md as a stack of small PRs, app-visible work first, and after each PR go straight to the next
+until the spec is done; stop only for a blocker (a decision, a credential, a merge, a data gap). Craig merges everything.
 
 ## Working now
 
-- PR 99 merged (b7ccdff, Dec 9): `roll_call_kinds` rule (votes Task 6, PR 1). The branch `claude/receipts-handoff-ddedzi`
-  was restarted from master for PR 2.
-- PR 2 (branch above, no PR opened yet; Craig opens it): published `roll_calls` and `votes` (`published/roll_calls.sql`,
-  `votes.sql`, dataclasses in `model/published.py`, generated `_contracts.yml`, `test_dbt_roll_calls.py`). Deviations from
-  plan Task 6, flagged: `votes` holds counted roll calls only (a Speaker election prints names as positions), and has no
-  `candidate_ids` (join through the roster); `roll_calls` has no `swipe_kind` filter. Both are kept OUT of D1
-  (`NOT_IN_D1` in `model/d1.py`; votes is too many rows, roll_calls waits for the ask box). Not run locally; a dry run
-  is dispatched on the branch.
-- On the branch after PR 2 (commit "Publish the vote screen files"): screen files `roll-calls.json` (counted roll calls of the
-  sitting Congress and the one before, once) and `member-votes/<candidate_id>.json` (positions by roll key, keyed by the
-  candidate ID of the member's seat in `seats`; found by Bioguide ID). Registered in `publish/snapshot.py` and
-  `site/functions/data/resolve.ts` (mirrored shard rules), types regenerated into `site/src/lib/screens.generated.ts`.
-  Size note: a House member's file is about 50 bytes a vote; if nightly uploads grow too big, cut the window to the
-  sitting Congress. Tests: `test_dbt_member_votes.py` (own roster world: real states, fixture votes). Not run locally.
-- On the branch after that (commit "Add the Votes tab to the member page", site only): `site/src/lib/app-votes.ts` (+ test),
-  `app-member.ts` (Votes tab open, money wrapped in a panel), `member.astro` (loads `member-votes/<id>.json` and
-  `roll-calls.json` when the tab opens; pages 25 votes at a time). Tested here with a vitest shim and tsc on the lib
-  files only; `astro check` and the Playwright spec run in CI. Absence reads "Did not vote", never a side.
-- Next: the Bills tab (Decided view; needs `bills` published, Task 6) and story step 9 (needs the swipe rule, Task 7).
-  Also: stage the Senate `amendment_to_document_number`; a Playwright spec for the Votes tab; the home page Door 2 text.
-  Then bills published (Task 6), stage the Senate `amendment_to_document_number` for amendment keys.
-- Wordings seen in the real files (kept for the next agent): the House spells one question many ways, so it is matched by
-  pattern (concur about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a concur
-  vote only when its vote_title STARTS "Motion to Concur" or "Senate Concurs". The one en bloc Senate joint resolution
-  is left out. Disapproval joint resolutions count as passage.
-- Dec 9 fetch failures, for the record: a Senate vote file that was not well-formed XML, then a Call the Map checksum
-  mismatch, both the publishers' files changing underneath us; the same code went green on rerun. `senate.save_vote`
-  names the URL of a malformed file. Fetch still stops on one bad file; skipping with a loud log line is Craig's call.
-- Job logs are readable from here: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`.
-- A dry run without a PR: `gh api -X POST repos/craigSochocki/receipts-v2/actions/workflows/pipeline-nightly.yml/dispatches
-  -f ref=<branch> -F 'inputs[dry_run]=true'`.
+- **Site builds failing on master** (run 48228472940): `tests/app-member.spec.ts` still asserted `noindex`, which the
+  cutover (PR 114) removed from `AppLayout`. Fix is on `claude/fix-member-spec-noindex` (one line, no PR opened yet):
+  open it and ask Craig to merge. PR 115's branch (`claude/verdict-result`) has the same failure until it merges master.
+- **PR 115** (`claude/verdict-result`): after the ratings, a member name picker and "Matches you: X%" with one reason per
+  rated bill (`site/src/lib/app-verdict.ts`, `verdict.astro`). Not yet: zip lookup (no zip-to-district data), voters-vs-
+  funders tally, promises line, money ladder line, anti-democracy box, forecast block, challengers link, evidence screens,
+  "Start over". CI was not green when I stopped; check it.
+- **Lobbying sample run** 48227872648 (master, `lda_sample_pages=40`, real R2 publish) was still fetching. An earlier
+  4-page sample published snapshot 2026-12-09.2 with `verdict.json` holding zero cards (about 100 filings a quarter of
+  about 27,000). Check `https://receipts-v2.pages.dev/data/latest/verdict.json` for cards. The 07:00 UTC nightly does the
+  first full load: a sample quarter carries a `sample.json` mark (PR 113), so the nightly refetches it whole.
+- Merged this session: 105-109 (lobbying fetch, staging, mentions, funders, `bill_lobbying`, swipe rule, `verdict.json`),
+  110 (swipe page), 111 (money-group counts on cards: `int_member_groups`), 112 (story step 9 stepper), 113 (hand-run
+  sample input), 114 (cutover of the landing page). Step 9 is a Back/Next stepper over `verdict.json`, not a gesture.
+- **Cutover (PR 114), partial and ahead of the gate at Craig's word:** `/` is the app's two doors with a header nav and
+  an "Older pages" footer line; the receipt front page moved to `/receipt`; `AppLayout` lost `noindex` and the preview tag
+  (every app page is now indexable; story step 7 still reads "placeholder" publicly); `/receipts/app` redirects to `/`
+  through `site/public/_redirects` (the redirect has not been seen running). Not done: moving the other app pages to the
+  root, the hidden previews, the prototype, the cleanup in `CUTOVER.md`. No gate box is ticked.
+- **Skip-fetch branch** `claude/skip-fetch-on-pr` (be17a11): pushed, dry run green, never opened as a PR; the merged
+  `reuse_night` input and PR file-path rule may already cover it. Verify before doing anything.
+- Remote branch `claude/lda-probe` is left over; Craig deletes it on GitHub (delete was refused here).
+- Job logs: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`. Dry run without a PR:
+  `gh api -X POST repos/craigSochocki/receipts-v2/actions/workflows/pipeline-nightly.yml/dispatches -f ref=<branch>
+  -f 'inputs[dry_run]=true'` (use `-f`, not `-F`, for a numeric string input like `lda_sample_pages`).
 - Repo is not ruff-format clean at baseline: run `ruff check`, not `ruff format`, on existing files.
-- Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
+- Never guess a wording: the sandbox cannot reach clerk.house.gov, senate.gov, lda.gov, govinfo.gov or the site.
+
+## Next, in order
+
+1. Open the fix PR for the failing site build; merge master into 115.
+2. Anti-democracy box: needs a published list of roll calls that count as votes against democracy itself. That list is
+   Craig's call; bring a proposal, do not invent it (votes Task 8, uses the review queue).
+3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), then evidence screens,
+   challenger comparison, gesture swiping with ink stamps.
+4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming needs `claude/step5-floor-schedule`).
+5. Named blocs (crypto, defense, pharma), step 7 clusters, member page promises list, Playwright spec for the Votes tab,
+   "What's in it" line and its review queue, overrides for `bill_mentions`, the narrower funder test, stage the Senate
+   `amendment_to_document_number` (amendment cards with no bill key are excluded until then), backfill lobbying before 2025
+   through the monthly workflow.
+
+Flags Craig has seen or should: registrations (RR, RA) are dropped and the amendment rule is my reading; the funder test
+counts any contribution or independent expenditure; reasons say "voted", not "passed"; a member not on a seat is not
+counted in bloc splits and one who did not run reads as group `none`; the `other` bloc count is untested.
 
 ## Plans and where each stands
 
@@ -96,7 +105,7 @@ Cutover (`CUTOVER.md`, 63): checklist waiting on the gate, nothing run.
 
 ## The app (`site/src/pages/receipts/app*`)
 In: story steps 1-6 and 8-10 as labeled, explore (Party, Clean, Dirty, People-funded chips; Members and Donors tabs),
-member page and ledger, ask box. Votes tab on the member page is in. Not in: Bills tab, story 7/9 (placeholders), the verdict (step 11 links to `/receipts/app/verdict`, now the rating cards: five to start, then Keep swiping; ratings in localStorage; no member picker or result yet).
+member page and ledger, ask box. Votes tab on the member page is in, and step 9 and the verdict (cards, picker, match score) are in. Not in: Bills tab, story step 7 (placeholder), the rest of the result screen.
 Craig's phone check of the app is still owed.
 
 ## Craig's working rules

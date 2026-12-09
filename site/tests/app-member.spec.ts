@@ -35,7 +35,7 @@ test('a member page shows the money and opens a filing to its gifts', async ({ p
   await page.goto('/receipts/app/member.html?id=H6XX01001');
   await expect(page.getByRole('heading', { name: 'Alex Placeholder' })).toBeVisible();
   await expect(page.getByText('Democrat · XX district 1')).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await page.getByRole('button', { name: /Filing 1000001/ }).click();
   await expect(page.getByText('PLACEHOLDER, JAMIE')).toBeVisible();
   await expect(page.getByText('FEC row 4032620261234567890 · image 202611309000000001')).toBeVisible();
