@@ -29,6 +29,7 @@ export interface Step {
   size?: (dot: Dot) => number; // a scale on the dot's base radius; 1 when left out
   figure?: string[]; // the big figures above the picture, one per line
   labels?: Label[]; // names written into the picture
+  link?: { href: string; label: string }; // a line under the caption that goes on to another page
   placeholder?: boolean; // a step whose data isn't published yet: labeled, and the picture dimmed
 }
 
@@ -337,11 +338,10 @@ function blocSteps(dots: Dot[]): Step[] {
       shade: groupShade,
     },
     {
-      caption: 'Now, what about your politician? The verdict, which lines their votes up with what you care ' +
-        'about, opens once votes are published.',
+      caption: 'Does my politician deserve another term? Rate a few real bills, then see how your member voted.',
       layout: seated,
       shade: partyShade,
-      placeholder: true,
+      link: { href: '/receipts/app/verdict', label: 'Find out ›' },
     },
   ];
 }
@@ -388,11 +388,15 @@ function renderLabels(step: Step): string {
   return (step.labels ?? []).map((label) => `<text x="${label.x}" y="${label.y}">${escapeHtml(label.text)}</text>`).join('');
 }
 
+function renderLink(step: Step): string {
+  return step.link ? `<br><a class="lnk" href="${escapeHtml(step.link.href)}">${escapeHtml(step.link.label)}</a>` : '';
+}
+
 export function renderSteps(steps: Step[], total: number): string {
   return steps.map((step, i) =>
     `<section class="step" data-step="${i}"><div class="cap${step.placeholder ? ' placeholder' : ''}">` +
       `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · placeholder' : ''}</div>` +
-      `${escapeHtml(step.caption)}</div></section>`,
+      `${escapeHtml(step.caption)}${renderLink(step)}</div></section>`,
   ).join('');
 }
 

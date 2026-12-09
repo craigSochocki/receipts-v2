@@ -96,7 +96,7 @@ Cutover (`CUTOVER.md`, 63): checklist waiting on the gate, nothing run.
 
 ## The app (`site/src/pages/receipts/app*`)
 In: story steps 1-6 and 8-10 as labeled, explore (Party, Clean, Dirty, People-funded chips; Members and Donors tabs),
-member page and ledger, ask box. Not in: member Votes tab, Bills tab, story 7/9/11 (placeholders), verdict.
+member page and ledger, ask box. Votes tab on the member page is in. Not in: Bills tab, story 7/9 (placeholders), the verdict (step 11 links to a coming-soon page at `/receipts/app/verdict`).
 Craig's phone check of the app is still owed.
 
 ## Craig's working rules

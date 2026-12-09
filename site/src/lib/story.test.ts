@@ -196,15 +196,21 @@ describe('bloc steps', () => {
     expect(dots.map(groupOf)).toEqual(['aipac', 'corporate', 'none', 'other']);
   });
 
-  test('steps 7, 9 and 11 are labeled placeholders, and step 8 names both blocs with their totals', () => {
+  test('steps 7 and 9 are labeled placeholders, and step 8 names both blocs with their totals', () => {
     const steps = storySteps(dots);
     expect(steps.map((step) => step.placeholder === true)).toEqual(
-      [false, false, false, false, false, false, true, false, true, false, true],
+      [false, false, false, false, false, false, true, false, true, false, false],
     );
     expect(steps[7].caption).toContain('1 seat took money from AIPAC\'s PAC (1 Democratic, 0 Republican)');
     expect(steps[7].figure).toEqual(["AIPAC's PAC $5,000", 'Corporate PACs $10,000']);
     expect(steps[7].labels?.map((label) => label.text)).toEqual(['AIPAC', 'Corporate PACs', 'Other money', 'Nothing filed']);
     expect(renderSteps(steps, 11)).toContain('Step 7 of 11 · placeholder');
+  });
+
+  test('step 11 asks the question and links to the verdict', () => {
+    const steps = storySteps(dots);
+    expect(steps[10].caption).toContain('Does my politician deserve another term?');
+    expect(renderSteps(steps, 11)).toContain('<a class="lnk" href="/receipts/app/verdict">Find out ›</a>');
   });
 
   test('step 10 seats each chamber in group order', () => {
