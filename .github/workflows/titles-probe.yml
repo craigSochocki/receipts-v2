@@ -1,0 +1,46 @@
+name: titles2.probe
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/titles2.probe.yml"
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      RECEIPTS_RAW_DIR: pipeline/.raw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[pipeline]'
+      - name: Restore last night's downloads
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: python3 -m publish restore-night --store r2
+      - name: Print the titles of two bills
+        run: |
+          find pipeline/.raw -path '*govinfo_bills*' | head -20
+          python3 - <<'PY'
+          import glob, io, zipfile
+          import xml.etree.ElementTree as ET
+          for name in ("BILLSTATUS-119hr2347.xml", "BILLSTATUS-119hr5334.xml", "BILLSTATUS-119hr6500.xml"):
+              data = None
+              for path in glob.glob("pipeline/.raw/**/*.zip", recursive=True):
+                  with zipfile.ZipFile(path) as archive:
+                      if name in archive.namelist():
+                          data = archive.read(name)
+              if data is None:
+                  loose = glob.glob(f"pipeline/.raw/**/{name}", recursive=True)
+                  data = open(loose[0], "rb").read() if loose else None
+              print("==", name, "found" if data else "MISSING")
+              if data is None:
+                  continue
+              bill = ET.fromstring(data).find("bill")
+              print("title:", bill.findtext("title"))
+              for item in bill.findall("titles/item"):
+                  print(item.findtext("titleType"), "|", item.findtext("title"), "|", item.findtext("billTextVersionName"))
+          PY
