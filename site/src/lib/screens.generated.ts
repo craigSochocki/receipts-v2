@@ -277,3 +277,43 @@ export interface AskSamplesScreen {
   filed_thru: string | null;
   samples: AskSample[];
 }
+
+export interface CountedRollCall {
+  roll: string;
+  congress: number;
+  session: number;
+  chamber: string;
+  roll_number: number;
+  vote_date: string;
+  question: string;
+  result: string | null;
+  swipe_kind: string;
+  bill_key: string | null;
+  document: string | null;
+  title: string | null;
+  amendment_purpose: string | null;
+  yea: number;
+  nay: number;
+  present: number;
+  not_voting: number;
+  source_url: string;
+}
+
+export interface RollCallsScreen {
+  schema: "roll-calls/1";
+  filed_thru: string | null;
+  roll_calls: CountedRollCall[];
+}
+
+export interface MemberVoteLine {
+  roll: string;
+  position: string;
+}
+
+export interface MemberVotesScreen {
+  schema: "member-votes/1";
+  candidate_id: string;
+  bioguide_id: string;
+  filed_thru: string | null;
+  votes: MemberVoteLine[];
+}

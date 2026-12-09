@@ -79,6 +79,10 @@ The archive also holds roll_calls (every roll call since the 115th
 Congress, with the swipe rule's kind and bill key from
 rules/models/votes) and votes (each member's position on the
 counted ones); neither is loaded into D1.
+Two screen files carry them to the app: roll-calls.json, the
+counted roll calls of the sitting Congress and the one before, and
+member-votes/<candidate id>.json, each seated member's positions
+on them by roll key.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is

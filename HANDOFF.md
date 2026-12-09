@@ -23,7 +23,14 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
   `candidate_ids` (join through the roster); `roll_calls` has no `swipe_kind` filter. Both are kept OUT of D1
   (`NOT_IN_D1` in `model/d1.py`; votes is too many rows, roll_calls waits for the ask box). Not run locally; a dry run
   is dispatched on the branch.
-- Next: PR 3, the member Votes tab data: a screen file of each member's counted votes (Task 9), then the app tab.
+- On the branch after PR 2 (commit "Publish the vote screen files"): screen files `roll-calls.json` (counted roll calls of the
+  sitting Congress and the one before, once) and `member-votes/<candidate_id>.json` (positions by roll key, keyed by the
+  candidate ID of the member's seat in `seats`; found by Bioguide ID). Registered in `publish/snapshot.py` and
+  `site/functions/data/resolve.ts` (mirrored shard rules), types regenerated into `site/src/lib/screens.generated.ts`.
+  Size note: a House member's file is about 50 bytes a vote; if nightly uploads grow too big, cut the window to the
+  sitting Congress. Tests: `test_dbt_member_votes.py` (own roster world: real states, fixture votes). Not run locally.
+- Next: the app's member Votes tab (site only, `site/src/lib/app-member.ts`, member page): loads both files, lists each
+  vote with its question, bill title, result and the member's position, and links the roll call file.
   Then bills published (Task 6), stage the Senate `amendment_to_document_number` for amendment keys.
 - Wordings seen in the real files (kept for the next agent): the House spells one question many ways, so it is matched by
   pattern (concur about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a concur
