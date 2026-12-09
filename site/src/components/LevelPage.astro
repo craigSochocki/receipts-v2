@@ -67,17 +67,17 @@ const levelId = `floor/${level.slug}`;
     level.visual?.kind === 'dots' && (
       <div>
         <p class="sm"><b>{level.visual.label}</b></p>
-        <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} label={level.visual.label} state="hidden" />
+        <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} label={level.visual.label} state="hidden" legend />
       </div>
     )
   }
   {
     level.visual?.kind === 'dots-pair' && (
       <div>
-        {level.visual.sources.map((source) => (
+        {level.visual.sources.map((source, i) => (
           <div>
             <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-            <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" />
+            <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" legend={i === 0} />
           </div>
         ))}
         {level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
@@ -91,7 +91,7 @@ const levelId = `floor/${level.slug}`;
         {level.visual.sources.map((source, i) => (
           <div>
             <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-            <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" />
+            <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" legend={i === 0} />
           </div>
         ))}
       </div>

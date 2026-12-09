@@ -205,6 +205,7 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .stk .chamber-dots svg { max-height: 96px; }
 .chamber-dots circle { transition: fill 0.45s ease, stroke 0.45s ease; }
 .chamber-dots .tally { font-family: var(--mono, monospace); margin-top: 2px; }
+.dots-legend { margin-top: 4px; }
 .threshold-line { stroke: var(--ink); stroke-width: 0.7; stroke-dasharray: 3 2; }
 .threshold-text { fill: var(--mut); font-size: 6.5px; }
 @media (prefers-reduced-motion: reduce) { .chamber-dots circle { transition: none; } }

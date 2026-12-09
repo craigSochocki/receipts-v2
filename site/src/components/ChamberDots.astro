@@ -6,7 +6,7 @@
 // outcome on reveal — the dots themselves are hidden from AT, and the tally is a live region so a
 // reveal announces itself (Dec 9, 2026 skill pass). No vote set currently carries per-dot links;
 // if one ever does, the aria-hidden group around the dots has to go with it.
-import { placeDots, tallyOf, tallyText, thresholdLabel, thresholdSpoke, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
+import { DOTS_LEGEND, placeDots, tallyOf, tallyText, thresholdLabel, thresholdSpoke, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
 
 interface Props {
   chamber: 'house' | 'senate';
@@ -19,9 +19,12 @@ interface Props {
   // Per-dot <title> tooltips cost one element per member. The scrolling course renders thousands
   // of dots and has no per-dot interaction, so it opts out; the level pages keep them.
   titles?: boolean;
+  // The legend line that teaches the encoding. A page sets it on its first chart only: readers
+  // should not have to infer what a dot is (the novice review's finding).
+  legend?: boolean;
 }
 
-const { chamber, votes, threshold = null, state = 'hidden', outcome, label, titles = true } = Astro.props as Props;
+const { chamber, votes, threshold = null, state = 'hidden', outcome, label, titles = true, legend = false } = Astro.props as Props;
 const tally = tallyOf(votes);
 const placed = placeDots(votes, state);
 const spoke = thresholdSpoke(threshold, tally, votes.length);
@@ -59,4 +62,5 @@ const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state,
     }
   </svg>
   <figcaption class="sm tally" data-tally data-outcome={outcome} aria-live="polite">{tallyText(tally, state, outcome)}</figcaption>
+  {legend && <p class="sm dots-legend">{DOTS_LEGEND}</p>}
 </figure>

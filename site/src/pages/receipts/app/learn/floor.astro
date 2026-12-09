@@ -8,6 +8,7 @@ import BillPath from '../../../../components/BillPath.astro';
 import ChamberDots from '../../../../components/ChamberDots.astro';
 import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
+import { DOTS_LEGEND } from '../../../../lib/chamber-dots';
 import { hr1Votes, type Hr1VoteKey } from '../../../../lib/hr1';
 import { floorLevelPages, floorPasses, floorTrackRows, type LevelPage } from '../../../../lib/learn';
 import { floorScenes } from '../../../../lib/scenes';
@@ -74,14 +75,20 @@ const scrollOrder = floorScenes
             </div>
           )}
           {level.visual?.kind === 'dots-pair' && (
-            <div class="panel-pair">
-              {level.visual.sources.map((source) => (
-                <div class="pair-half">
-                  <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).chamber === 'house' ? 'House' : 'Senate'} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                  <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
-                </div>
-              ))}
-            </div>
+            <>
+              <div class="panel-pair">
+                {level.visual.sources.map((source) => (
+                  <div class="pair-half">
+                    <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).chamber === 'house' ? 'House' : 'Senate'} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+                    <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
+                  </div>
+                ))}
+              </div>
+              {/* This pair is the first dot chart on the page, so it carries the legend — under
+                  the pair, not inside a half: a half is too narrow, and the legend's height
+                  overflowed the pinned zone when it sat inside one. */}
+              <p class="sm dots-legend">{DOTS_LEGEND}</p>
+            </>
           )}
           {level.visual?.kind === 'dots-sequence' && (
             <BillPath at={level.visual.pathAt} advanceTo={level.visual.pathAdvanceTo} />

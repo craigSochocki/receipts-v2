@@ -5,6 +5,11 @@
 
 import { seatPoints, type SeatPoint } from './congress';
 
+// The legend line that teaches the dot encoding, carried by the first chart on a page. One
+// source: the component prints it, and the Floor course's pinned pair panel prints it under the
+// pair (the pair's halves have no room for it) — the words must not drift apart.
+export const DOTS_LEGEND = 'Each dot is one member. Filled and hollow show the two sides; color is party; the line marks the number needed. Dots fill in once you guess.';
+
 export type VoteValue = 'yea' | 'nay' | 'present' | 'not-voting';
 export type Threshold = 'majority' | 'two-thirds' | 'sixty' | null;
 export type DotsState = 'hidden' | 'revealed';
