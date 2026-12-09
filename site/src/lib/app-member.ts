@@ -7,7 +7,7 @@ import { money } from './format';
 import { blocName, escapeHtml, hasNoMoney, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import { peopleFundedLine } from './people-funded';
-import type { BlocLine, ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen, TopDonor } from './screens.generated';
+import type { BlocLine, ExploreSeat, Figure, LedgerPageRef, LedgerRow, MemberScreen, TopDonor } from './screens.generated';
 
 const DASH = '—';
 
@@ -89,15 +89,13 @@ function changes(list: Change[], pinned: string | null): string {
   return `<div class="box dashed"><div class="kick">Changed since ${escapeHtml(pinned)}</div>${lines}</div>`;
 }
 
-function ledgerList(refs: LedgerPageRef[]): string {
+// The gifts load on request: one file per filing, so a member with many filings is not fetched unasked.
+function evidenceIntro(refs: LedgerPageRef[]): string {
   if (refs.length === 0) return '<p class="sm mut">No filed gifts yet.</p>';
-  return refs.map((ref) =>
-    `<div class="filing"><button type="button" class="lr ledger-open" data-path="${escapeHtml(ref.path)}" aria-expanded="false">` +
-      `<div class="ln"><span>Filing ${escapeHtml(ref.file_number)}${ref.page > 1 ? `, page ${ref.page}` : ''} ›</span>` +
-      `<span>${ref.rows} ${ref.rows === 1 ? 'row' : 'rows'}</span></div>` +
-      `<div class="xs mut">Committee ${escapeHtml(ref.committee_id)}</div></button>` +
-      `<div class="ledger-slot" data-path="${escapeHtml(ref.path)}"></div></div>`,
-  ).join('');
+  const filings = new Set(refs.map((ref) => ref.file_number)).size;
+  return `<p class="sm mut">Every gift, grouped by who gave it, each with FEC's own ID for the row and a link to the filing image. ` +
+    `From ${filings} ${filings === 1 ? 'filing' : 'filings'}.</p>` +
+    '<button type="button" class="rate" id="givers-load">Load every gift</button>';
 }
 
 export interface MemberOptions {
@@ -130,35 +128,19 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
     '<p class="kick">Money from blocs</p>',
     `<div class="ledger">${blocLines(screen)}</div>`,
     '<p class="sm"><a class="lnk" href="/receipts/app/explore?tab=donors">See the biggest donors across Congress ›</a></p>',
-    '<p class="kick">Evidence: every filed gift</p>',
-    '<p class="sm mut">Each filing opens to its gifts, one row each, with FEC\'s own ID for the row.</p>',
-    `<div class="ledger">${ledgerList(screen.ledger_pages)}</div>`,
+    '<p class="kick">Evidence: every filed gift, by giver</p>',
+    evidenceIntro(screen.ledger_pages),
+    '<div id="givers"></div>',
     `<p class="xs mut">Filed thru ${escapeHtml(shortDate(screen.filed_thru))} · FEC summary thru ${escapeHtml(shortDate(screen.summary_as_of))}</p>`,
     '</div>',
     '<div id="member-votes" role="tabpanel" hidden></div>',
   ].join('');
 }
 
-function source(row: LedgerRow): string {
+export function source(row: LedgerRow): string {
   const link = row.image_number === null ? null : filingLink(row.image_number);
   const image = row.image_number === null
     ? 'image not filed'
     : link === null ? `image ${escapeHtml(row.image_number)}` : `<a href="${escapeHtml(link)}" rel="noopener">image ${escapeHtml(row.image_number)}</a>`;
   return `<div class="fid">FEC row ${escapeHtml(row.source_id)} · ${image}</div>`;
-}
-
-function gift(row: LedgerRow): string {
-  const who = row.contributor_name ?? row.donor_committee_id ?? 'Name not filed';
-  const details = [shortDate(row.contribution_date), row.city, row.employer].filter((part): part is string => part !== null && part !== DASH);
-  const flags = [row.is_memo ? 'memo, not counted' : '', row.blocs.map(blocName).join(', ')].filter(Boolean).join(' · ');
-  return `<div class="lr${row.blocs.length > 0 ? ' paid' : ''}${row.is_memo ? ' memo' : ''}">` +
-    `<div class="ln"><span>${escapeHtml(who)}</span><span>${escapeHtml(money(row.amount_cents))}</span></div>` +
-    (details.length > 0 ? `<div class="xs mut">${escapeHtml(details.join(' · '))}</div>` : '') +
-    (flags ? `<div class="xs">${escapeHtml(flags)}</div>` : '') +
-    source(row) + '</div>';
-}
-
-export function renderAppLedger(page: LedgerPage): string {
-  return page.rows.map(gift).join('') +
-    `<p class="xs mut">Memo rows are shown as filed and aren't counted in the totals. Filed thru ${escapeHtml(shortDate(page.filed_thru))}.</p>`;
 }

@@ -239,8 +239,10 @@ shows one member's money this cycle, their ten biggest givers
 by what was kept (a committee by its ID, a person by name and
 city), their bloc money with each rule (AIPAC's PAC and corporate PACs
 always get a row, "None" when nothing was given), a link to the
-Donors tab, and the evidence ledger: each filing opens to its gifts, one
-row each with FEC's own ID for it; its party shows as a small dot (D, R, I) beside the name; its Votes tab lists the member's
+Donors tab, and the evidence ledger, loaded on request and grouped by giver (a
+committee by its ID, a person by name and city; most kept first, refunds
+netted), each giver opening to its gifts with FEC's own row ID, and memo
+rows listed apart as not counted; its party shows as a small dot (D, R, I) beside the name; its Votes tab lists the member's
 position on every counted roll call of the sitting Congress and the
 one before (member-votes/ and roll-calls.json), newest first, each
 linking the House Clerk's or the Senate's own file. Ledger rows show FEC image

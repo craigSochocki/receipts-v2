@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { renderAppLedger, renderAppMember } from './app-member';
-import type { LedgerPage, MemberScreen } from './screens.generated';
+import { renderAppMember } from './app-member';
+import type { MemberScreen } from './screens.generated';
 
 // Placeholder people and figures, not real filings.
 const member: MemberScreen = {
@@ -22,23 +22,6 @@ const member: MemberScreen = {
 const empty: MemberScreen = {
   ...member, summary_status: 'matches', filed_thru: null, summary_as_of: null, blocs: [], top_donors: [], ledger_pages: [],
   figures: member.figures.slice(0, 2).map((figure) => ({ ...figure, value: null })),
-};
-
-const page: LedgerPage = {
-  schema: 'ledger/1', candidate_id: 'H6XX01001', committee_id: 'C90000001', file_number: '1000001', page: 1,
-  filed_thru: '2026-03-21',
-  rows: [
-    {
-      source_id: '4032620261234567890', source_file: 'indiv', image_number: '202603219000000001', file_number: '1000001',
-      contributor_name: 'PLACEHOLDER, JAMIE', city: 'DETROIT', employer: 'SELF', contribution_date: '2026-03-21',
-      amount_cents: 2500_00, is_memo: false, donor_committee_id: null, blocs: [],
-    },
-    {
-      source_id: '4032620261234567891', source_file: 'pas2', image_number: null, file_number: '1000001',
-      contributor_name: null, city: null, employer: null, contribution_date: null,
-      amount_cents: 5000_00, is_memo: true, donor_committee_id: 'C00797670', blocs: ['aipac'],
-    },
-  ],
 };
 
 describe('renderAppMember', () => {
@@ -75,8 +58,9 @@ describe('renderAppMember', () => {
     expect(html).toContain("Behind FEC&#39;s own summary");
   });
 
-  test('opens each filing from a button, with promises waiting', () => {
-    expect(html).toContain('data-path="ledger/H6XX01001/C90000001-1000001-1.json"');
+  test('offers the gifts by giver on request, with promises waiting', () => {
+    expect(html).toContain('id="givers-load"');
+    expect(html).toContain('From 1 filing.');
     expect(html).toContain('aria-disabled="true"');
   });
 
@@ -131,20 +115,4 @@ describe('renderAppMember', () => {
   test('a member with no gifts shows no top-givers section', () => {
     expect(renderAppMember(empty)).not.toContain('Who gave the most');
   });
-});
-
-describe('renderAppLedger', () => {
-  const html = renderAppLedger(page);
-
-  test("every gift carries FEC's own row ID and its image number", () => {
-    expect(html).toContain('FEC row 4032620261234567890 · image 202603219000000001');
-    expect(html).toContain('FEC row 4032620261234567891 · image not filed');
-  });
-
-  test('a committee gift names the committee, flags its bloc and marks a memo as not counted', () => {
-    expect(html).toContain('C00797670');
-    expect(html).toContain('memo, not counted · AIPAC');
-    expect(html).toContain('lr paid memo');
-  });
-
 });

@@ -16,13 +16,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
-  import { renderAppLedger, renderAppMember } from '../../../lib/app-member';
+  import { renderAppMember } from '../../../lib/app-member';
+  import { GIVERS_SHOWN, groupGivers, renderGivers } from '../../../lib/givers';
   import { PAGE_SIZE, renderAppVotes } from '../../../lib/app-votes';
   import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
   import type {
     ExploreScreen,
     LedgerPage,
+    LedgerRow,
     MemberScreen,
     MemberVotesScreen,
     RollCallsScreen,
@@ -55,9 +57,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
     document.title = `${screen.display_name ?? 'Member'} · The Receipts (preview)`;
     target.innerHTML = renderAppMember(screen, { changes, pinned, seat });
-    for (const button of target.querySelectorAll<HTMLButtonElement>('.ledger-open')) {
-      button.addEventListener('click', () => toggleLedger(button, snapshot));
-    }
+    target.querySelector('#givers-load')?.addEventListener('click', (event) => {
+      void showGivers(screen, snapshot, event.currentTarget as HTMLButtonElement);
+    });
     showTabs(id, snapshot);
     const share = document.getElementById('share') as HTMLButtonElement;
     share.hidden = false;
@@ -109,20 +111,34 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   // A filing opens in place; tapping it again folds it. A failed load can be tried again.
-  async function toggleLedger(button: HTMLButtonElement, snapshot: string): Promise<void> {
-    const slot = button.nextElementSibling as HTMLElement;
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
-    slot.hidden = !open;
-    if (!open || slot.dataset.loaded === 'true') return;
-    slot.innerHTML = '<p class="xs mut">Loading the filing…</p>';
+  // Loads every filing page of the member, groups the gifts by giver, and shows the biggest first.
+  async function showGivers(screen: MemberScreen, snapshot: string, button: HTMLButtonElement): Promise<void> {
+    const slot = target.querySelector('#givers') as HTMLElement;
+    button.hidden = true;
+    const rows: LedgerRow[] = [];
     try {
-      const { screen } = await loadScreen<LedgerPage>(button.dataset.path ?? '', snapshot);
-      slot.innerHTML = renderAppLedger(screen);
-      slot.dataset.loaded = 'true';
+      const refs = screen.ledger_pages;
+      for (const [i, ref] of refs.entries()) {
+        slot.innerHTML = `<p class="xs mut">Loading filing ${i + 1} of ${refs.length}…</p>`;
+        rows.push(...(await loadScreen<LedgerPage>(ref.path, snapshot)).screen.rows);
+      }
     } catch {
-      slot.innerHTML = '<p class="xs mut">This filing did not load. Tap it twice to try again.</p>';
+      slot.innerHTML = '';
+      button.hidden = false;
+      button.textContent = 'The gifts did not load. Try again';
+      return;
     }
+    const givers = groupGivers(rows);
+    let shown = GIVERS_SHOWN;
+    const draw = (): void => {
+      slot.innerHTML = renderGivers(givers, shown);
+    };
+    slot.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).id !== 'givers-more') return;
+      shown += GIVERS_SHOWN;
+      draw();
+    });
+    draw();
   }
 
   async function copyShareLink(id: string, snapshot: string): Promise<void> {
