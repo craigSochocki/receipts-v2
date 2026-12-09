@@ -172,6 +172,8 @@ jobs:
           mkdir -p pipeline/.build/published
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+      - name: Preview the published tables
+        run: python3 -m publish.preview pipeline/.build/receipts.duckdb
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
