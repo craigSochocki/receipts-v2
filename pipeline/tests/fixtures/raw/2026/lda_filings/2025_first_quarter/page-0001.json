@@ -1,0 +1,107 @@
+{
+ "count": 4,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "filing_uuid": "00000000-0000-0000-0000-000000000001",
+   "filing_type": "RR",
+   "filing_year": 2025,
+   "filing_period": "first_quarter",
+   "dt_posted": "2025-01-02T10:00:00-05:00",
+   "income": null,
+   "expenses": null,
+   "filing_document_url": "https://lda.gov/filings/public/filing/00000000-0000-0000-0000-000000000001/print/",
+   "registrant": {
+    "id": 1,
+    "name": "PLACEHOLDER LOBBY LLC"
+   },
+   "client": {
+    "id": 10,
+    "name": "PLACEHOLDER CORP"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "TAX",
+     "description": "registration only"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "00000000-0000-0000-0000-000000000002",
+   "filing_type": "Q1",
+   "filing_year": 2025,
+   "filing_period": "first_quarter",
+   "dt_posted": "2025-04-10T10:00:00-04:00",
+   "income": "40000.00",
+   "expenses": null,
+   "filing_document_url": "https://lda.gov/filings/public/filing/00000000-0000-0000-0000-000000000002/print/",
+   "registrant": {
+    "id": 1,
+    "name": "PLACEHOLDER LOBBY LLC"
+   },
+   "client": {
+    "id": 10,
+    "name": "PLACEHOLDER CORP"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "TAX",
+     "description": "S. 9999 placeholder bill"
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "general budget"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "00000000-0000-0000-0000-000000000003",
+   "filing_type": "1A",
+   "filing_year": 2025,
+   "filing_period": "first_quarter",
+   "dt_posted": "2025-05-01T10:00:00-04:00",
+   "income": "45000.50",
+   "expenses": null,
+   "filing_document_url": "https://lda.gov/filings/public/filing/00000000-0000-0000-0000-000000000003/print/",
+   "registrant": {
+    "id": 1,
+    "name": "PLACEHOLDER LOBBY LLC"
+   },
+   "client": {
+    "id": 10,
+    "name": "PLACEHOLDER CORP"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "TAX",
+     "description": "S. 9999 placeholder bill"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "00000000-0000-0000-0000-000000000004",
+   "filing_type": "Q1",
+   "filing_year": 2025,
+   "filing_period": "first_quarter",
+   "dt_posted": "2025-04-12T10:00:00-04:00",
+   "income": null,
+   "expenses": "120000.00",
+   "filing_document_url": "https://lda.gov/filings/public/filing/00000000-0000-0000-0000-000000000004/print/",
+   "registrant": {
+    "id": 2,
+    "name": "PLACEHOLDER IN-HOUSE INC"
+   },
+   "client": {
+    "id": 20,
+    "name": "PLACEHOLDER IN-HOUSE INC"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "DEF",
+     "description": "Placeholder Act of 2026"
+    }
+   ]
+  }
+ ]
+}

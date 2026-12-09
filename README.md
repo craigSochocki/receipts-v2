@@ -85,6 +85,12 @@ Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
 on them by roll key.
+lda_filings fetches lobbying filings (LD-2) from lda.gov, one zip
+per quarter from 2025 on, with the LDA_API_KEY secret: about 6,500
+requests the first time, then only filings posted since the last
+night. stg_lda__activities reads them, one row per lobbying
+activity, registrations left out, an amendment standing in for the
+report it amends. Nothing joins them to bills or funders yet.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is
@@ -162,8 +168,8 @@ bucket.tar.gz instead, and every PR that changes pipeline/,
 rules/, pyproject.toml or the workflow gets that dry run on
 real FEC data before merge; a PR's run attaches the folder only
 when it fails.
-A PR that leaves pipeline/fec/, pipeline/votes/ and the workflow
-alone skips the fetch: python3 -m publish restore-night puts back
+A PR that leaves pipeline/fec/, pipeline/votes/, pipeline/lobbying/
+and the workflow alone skips the fetch: python3 -m publish restore-night puts back
 last night's stored downloads, so its dry run reads that night's
 data. If that night can't be restored in full, the run fetches. A
 hand-run dry run does the same with reuse_night; scheduled runs

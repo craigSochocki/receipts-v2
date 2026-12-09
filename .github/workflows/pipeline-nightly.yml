@@ -110,7 +110,7 @@ jobs:
           if [ "${{ inputs.reuse_night && inputs.dry_run }}" = true ]; then skip=true; fi
           if [ -n "$PR" ]; then
             changed=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' \
-              | grep -E '^(pipeline/fec/|pipeline/votes/|pipeline/publish/reuse\.py$|\.github/workflows/pipeline-nightly\.yml$)' || true)
+              | grep -E '^(pipeline/fec/|pipeline/votes/|pipeline/lobbying/|pipeline/publish/reuse\.py$|\.github/workflows/pipeline-nightly\.yml$)' || true)
             if [ -z "$changed" ]; then skip=true; else echo "Fetching, because the PR changes: $changed"; fi
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
@@ -141,13 +141,16 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           CONGRESS_GOV_API_KEY: ${{ secrets.CONGRESS_GOV_API_KEY }}
+          LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
+          # A PR's dry run fetches 4 pages of each quarter's filings; the full first load is about 6,500 requests.
+          LDA_SAMPLE_PAGES: ${{ github.event_name == 'pull_request' && '4' || '' }}
           # congressgov_bills is left out of the fetch for now: at about 14 seconds a call, this
           # Congress's 537 voted bills took hours. Bill details come from GovInfo's bulk files
           # (govinfo_bills; Craig, Dec 8, 2026); Congress.gov calls come back later for more detail.
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule govinfo_bills ces
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule govinfo_bills lda_filings ces
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw
