@@ -17,6 +17,9 @@
   --ind: light-dark(#6b7280, #9aa1ad);
   --shadow: light-dark(rgba(40, 30, 10, 0.18), rgba(0, 0, 0, 0.6));
 }
+/* A visitor's chosen theme (src/lib/theme.ts) overrides the phone's setting. */
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); overflow-x: clip; }
 .app { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--card); border-inline: 1px solid var(--line); }
@@ -163,3 +166,5 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .trust { display: grid; gap: 8px; margin: 18px 0; }
 .trust div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
 .trust b { min-width: 18px; font-family: var(--mono); }
+
+.theme-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 10px 0; }

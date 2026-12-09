@@ -21,6 +21,13 @@ import { markup as sheetMarkup } from '../lib/sheet';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={`https://receipts-v2.pages.dev${path}`} />
+    <script is:inline>
+      // Apply a chosen theme before the page paints, so a dark choice never flashes light.
+      try {
+        const theme = localStorage.getItem('receipts-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div class="app">
@@ -36,6 +43,7 @@ import { markup as sheetMarkup } from '../lib/sheet';
         <slot />
         <p class="app-foot" id="filed-thru">Filed thru —</p>
         <Fragment set:html={sheetMarkup()} />
+        <div class="theme-switch" id="theme-switch"></div>
         <nav class="legacy" aria-label="Older pages">
           Older pages:
           <a href="/receipt">The receipt</a> ·
@@ -48,8 +56,10 @@ import { markup as sheetMarkup } from '../lib/sheet';
     </div>
     <script>
       import { initSheets } from '../lib/sheet';
+      import { initThemeSwitch } from '../lib/theme';
 
       initSheets();
+      initThemeSwitch(document.getElementById('theme-switch') as HTMLElement);
     </script>
   </body>
 </html>
