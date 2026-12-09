@@ -1,5 +1,9 @@
 // Plain-language definitions for terms the pages use (the prototype's GLOSS and T()). A term in a caption or a line of text
-// becomes a button that opens its definition in the sheet. Definitions are written here, by hand, never by a model.
+// becomes a button that opens its definition in the sheet. Definitions are written by hand, never by a model, and live in
+// one data file (src/data/glossary.json, the Learn design plan's single glossary source). This module keeps the older
+// screens' selection of terms and their button markup; the term matcher (term-matcher.ts) serves the Learn marking.
+
+import { entryById, patternFor } from './term-matcher';
 
 export interface Term {
   title: string;
@@ -7,43 +11,23 @@ export interface Term {
   pattern: RegExp; // what in a line of escaped text stands for the term; the first match is linked
 }
 
-export const TERMS: Record<string, Term> = {
-  pac: {
-    title: 'PAC',
-    text: 'A political action committee: a group that pools money from many people or a company\'s employees and gives it to candidates.',
-    pattern: /\bPACs?\b/,
-  },
-  udp: {
-    title: 'UDP',
-    text: 'United Democracy Project, a super PAC tied to AIPAC. Its spending helps candidates without giving to them directly.',
-    pattern: /\bUDP\b/,
-  },
-  dark: {
-    title: 'Dark money',
-    text: 'Political spending by groups that don\'t have to say who their donors are.',
-    pattern: /\bdark money\b/i,
-  },
-  roll: {
-    title: 'Roll call',
-    text: 'The official record of how each member voted on a bill, name by name.',
-    pattern: /\broll calls?\b/i,
-  },
-  fec: {
-    title: 'FEC filing',
-    text: 'A report candidates and committees must file with the Federal Election Commission, listing money in and out.',
-    pattern: /\bFEC filings?\b/,
-  },
-  lobby: {
-    title: 'Lobbying disclosure',
-    text: 'A public report that says which bills a group paid lobbyists to push for or against. It shows who lobbied on a bill, not which side they took.',
-    pattern: /\blobbying (?:disclosures?|filings?)\b/i,
-  },
-  bloc: {
-    title: 'Money bloc',
-    text: 'A group of members funded by the same kind of donor. Blocs cut across parties.',
-    pattern: /\bmoney blocs?\b/i,
-  },
+// The terms the story and method screens link today, keyed as those screens have always keyed them.
+const LEGACY_IDS: Record<string, string> = {
+  pac: 'pac',
+  udp: 'udp',
+  dark: 'dark-money',
+  roll: 'roll-call',
+  fec: 'fec-filing',
+  lobby: 'lobbying-disclosure',
+  bloc: 'money-bloc',
 };
+
+export const TERMS: Record<string, Term> = Object.fromEntries(
+  Object.entries(LEGACY_IDS).flatMap(([key, id]) => {
+    const entry = entryById(id);
+    return entry === null ? [] : [[key, { title: entry.term, text: entry.plain, pattern: patternFor(entry) }]];
+  }),
+);
 
 function button(key: string, shown: string): string {
   return `<button type="button" class="term" data-term="${key}">${shown}</button>`;
