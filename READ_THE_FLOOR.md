@@ -410,7 +410,12 @@ v1 of this feature is real-time.
    glossary, as the Learn hub's Floor track. No new data. This is
    the smallest shippable piece and the one Craig can judge first.
    (Built as the Learn skeleton: hub, Floor track, glossary, and
-   the other two tracks as labeled outlines.)
+   the other two tracks as labeled outlines. The course pass
+   followed the same day, from a product interview with Craig:
+   depth grows with the ladder, try-its sit only where a check
+   tests the level's idea and are built on the real record, the
+   page remembers the furthest level reached, and Level 8 ends
+   with doors out to the record.)
    Shape per the decided question 2: Levels 1–5 are shared and
    chamber-neutral, Level 6 forks ("Which floor are you
    watching?"), Levels 6–7 are per-chamber paths, Level 8 rejoins.

@@ -8,6 +8,7 @@ export interface LearnLevel {
   name: string;
   idea: string;
   body?: string;
+  tryIt?: TryIt;
 }
 
 export interface LearnTrack {
@@ -42,59 +43,92 @@ export const tracks: LearnTrack[] = [
   },
 ];
 
+export interface TryIt {
+  prompt: string;
+  options: string[];
+  answer: number;
+  explain: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
 export const floorSharedLevels: LearnLevel[] = [
   {
     n: 1,
     name: 'Toddler',
     idea: 'A big group needs rules, and different people make, enforce, and interpret them.',
-    body: 'Three hundred million people cannot all run the country at once, so the work is split three ways. One group writes the rules, one group carries them out, and one group settles arguments about what the rules mean. Those are the legislative, executive, and judicial branches.',
+    body: 'Three hundred million people cannot all run the country at once, so the work is split three ways. One group writes the rules, one group carries them out, and one group settles arguments about what the rules mean. Nobody holds all three jobs at once. That split is the whole design, and everything else in this track is detail added to it.',
   },
   {
     n: 2,
     name: 'Kindergartner',
     idea: 'Like a classroom: one group writes the rules, one runs the day, one settles disputes. Nobody does all three.',
-    body: 'When you see a headline, ask which job is on screen. Congress writes laws. The President and the agencies run them day to day. The courts decide fights about them. A fight between branches is not a breakdown; the split is the design.',
+    body: 'The three groups have names now. Congress writes the laws. The President and the agencies run them day to day. The courts settle fights about them. When you see a headline, ask which job is on screen: writing, running, or settling. A fight between the branches is not the system breaking. The split is meant to produce friction, and the friction is the point.',
   },
   {
     n: 3,
     name: 'Primary school',
     idea: 'The federal government does the jobs too big for one state. The Constitution is its written plan. A bill is a written idea for a law.',
-    body: 'Almost everything on the floor starts as a bill: a written proposal with a number, like H.R. 1 in the House or S. 1 in the Senate. A bill is not a law. It is an idea that has to survive a long path, in both chambers, word for word, before the President can sign it.',
+    body: 'Some jobs are too big for one state — an army, money, trade between states — so the Constitution hands them to the federal government and writes down who does what. Inside Congress, almost everything starts as a bill: a written proposal with a number, like H.R. 1 in the House or S. 1 in the Senate. A bill is not a law. It is an idea that has to survive a long path, in both chambers, word for word, and then get the President\u2019s signature. Most bills never make it. Knowing where a bill sits on that path is most of reading the floor.',
   },
   {
     n: 4,
     name: 'Middle school',
     idea: 'Congress is two chambers with different designs. A bill must pass both, word for word.',
-    body: 'The House has 435 members, elected every two years, sized by population: it is built to react fast. The Senate has 100 members, two per state, elected for six years: it is built to slow things down. The same bill is debated twice, differently, and the two chambers must agree on identical text.',
+    body: 'The House has 435 members, sized by population, elected every two years: it is built to react fast to public opinion. The Senate has 100 members, two per state no matter the state\u2019s size, elected for six years: it is built to slow things down. So the same bill gets debated twice, under different rules, by people answering to different clocks. And the two chambers must agree on identical text. If the Senate changes one word, the House has to vote again on the changed version. There is no averaging the two texts together.',
+    tryIt: {
+      prompt: 'Real record: the House passed H.R. 1 on May 22, 2025 (215\u2013214). The Senate passed it on July 1 \u2014 but with changes (50\u201350). Can the bill go to the President now?',
+      options: ['Yes \u2014 both chambers passed it', 'No \u2014 the House must pass the Senate\u2019s exact text first'],
+      answer: 1,
+      explain: 'Both chambers must pass the same words. The House voted again on July 3 and agreed to the Senate\u2019s version, 218\u2013214. Only then could the bill be signed.',
+      sourceLabel: 'H.R. 1 roll calls, this site\u2019s published record',
+      sourceUrl: '/receipts/votes',
+    },
   },
   {
     n: 5,
     name: 'High school',
     idea: 'Committees do most of the work before the floor. The floor is the formal, public part.',
-    body: 'Most bills die quietly in committee and never reach the floor at all. What reaches the floor gets controlled debate, possible amendments, motions, and recorded votes. If both chambers pass it, the President signs it or vetoes it, and Congress can override a veto with two-thirds of both chambers.',
+    body: 'A bill\u2019s real life happens in committee: hearings, expert testimony, line-by-line editing, and a vote on whether it deserves the floor at all. Most bills die there, quietly, and are never heard of again. What survives reaches the floor, which is the formal and public part: time-limited debate, a controlled set of amendments, procedural motions, and recorded votes that put every member on the record by name. If both chambers pass the same text, the President can sign it into law or veto it. A veto is not quite the end: two-thirds of both chambers can override it and make the bill law anyway. So the floor is not where most of the work happens — it is where the work becomes visible, and countable.',
   },
 ];
 
 export const floorHouseLevels: LearnLevel[] = [
   {
     n: 6,
-    name: 'College — the House',
+    name: 'College \u2014 the House',
     idea: 'The three reading questions, House answers: the majority controls the floor through a rule set before debate begins.',
-    body: 'Before a big bill is debated, the Rules Committee writes a rule for that bill: how long debate lasts, which amendments may be offered. The House votes on the rule first. So in the House, ask: what stage are we in, who controls what happens next (the majority, through the rule), and is this vote the real decision? Often the vote on the rule decides the bill, and the later passage vote is the formality.',
+    body: 'Here is the tool this whole track builds toward. Watching any floor action, ask three questions. What stage are we in — debate, amendments, a procedural vote, final passage, or a pause? Who controls what happens next? And is this vote the real decision? In the House, the answers run through one device: the rule. Before a big bill is debated, the Rules Committee writes instructions for that bill alone — how long debate lasts, which amendments may be offered, in what order. The full House votes on that rule before debate starts, and the majority almost always wins it. That means the outcome is substantially shaped before a single speech about the bill itself. Most floor speeches are made for the record and the cameras, not to persuade anyone in the room; the persuasion, and the counting, happened earlier and elsewhere.',
+    tryIt: {
+      prompt: 'Real record, May 22, 2025, the morning H.R. 1 reached the floor. Four votes, in order: the previous question on the rule, 213\u2013211; the rule itself, 217\u2013212; a motion to send the bill back to committee, failed; final passage, 215\u2013214. Which vote, if it had gone the other way, would have let the minority change the bill?',
+      options: ['Final passage', 'The previous question', 'The rule itself'],
+      answer: 1,
+      explain: 'Ordering the previous question ends debate and locks the rule as written. Defeating it is the minority\u2019s one real opening: the member who defeats it controls what happens next and can offer a different version. Passage going the other way would only have killed the bill as it stood.',
+      sourceLabel: 'House Clerk roll call 141, May 22, 2025',
+      sourceUrl: 'https://clerk.house.gov/evs/2025/roll141.xml',
+    },
   },
   {
     n: 7,
-    name: 'Graduate — the House',
+    name: 'Graduate \u2014 the House',
     idea: 'The kill votes have names: the previous question, tabling, and the motion to recommit.',
-    body: 'A vote for the previous question ends debate and blocks amendments; voting it down is the minority\u2019s one real shot to change the bill. A motion to table kills whatever it is aimed at, with no debate. A motion to recommit sends the bill back to committee, usually to die. Fast-track bills under suspension of the rules need two-thirds and get no amendments. When a bill dies in the House, it usually dies on one of these votes, not on passage.',
+    body: 'You met the previous question at Level 6: it ends debate, and its defeat is the minority\u2019s only lever. Two more motions do most of the quiet killing. A motion to table sets whatever it targets aside for good, with no debate and no appeal — aim it at an amendment and the amendment is gone; aim it at a bill and the bill is gone. A motion to recommit, offered just before passage, sends the bill back to its committee. It is usually the minority\u2019s last move, and when it passes the bill is usually finished, because the committee has no deadline to send it back. There is also a fast lane: suspension of the rules, for bills leadership expects nobody to fight — forty minutes of debate, no amendments, and two-thirds must vote yes. Put together, this is why the passage vote is so often the least interesting vote of the day. By the time a bill reaches passage, the rule has fixed the terms, the previous question has locked them, and tabling and recommittal have cleared the alternatives. When a House bill dies, look for its name on one of these votes, not on passage.',
+    tryIt: {
+      prompt: 'Real record, same day: the motion to recommit H.R. 1 \u2014 the minority\u2019s move to send it back to committee \u2014 failed, 212\u2013216. If it had passed, what would most likely have happened to the bill?',
+      options: ['It becomes law anyway, a day later', 'It goes back to committee, and usually dies there', 'It goes straight to the Senate'],
+      answer: 1,
+      explain: 'Recommittal returns the bill to its committee with no deadline to act on it again. Passage followed minutes later precisely because the motion failed.',
+      sourceLabel: 'House Clerk roll call 144, May 22, 2025',
+      sourceUrl: 'https://clerk.house.gov/evs/2025/roll144.xml',
+    },
   },
 ];
 
 export const floorSharedFinalLevel: LearnLevel = {
   n: 8,
   name: 'Expert',
-  idea: 'Read a floor day the way a staffer does — and know what the record cannot show.',
-  body: 'The expert tools: reconciliation in the Senate (51 votes, budget bills only), discharge petitions that pry a bill out of a House committee, veto-override sequencing, and unanimous-consent agreements in the Senate that move legislation without a single recorded vote. The specialists still argue about whether the filibuster is design or accident, and whether power sits with leaders or committees. What no level gives you: motives. The record shows what was done, in the open, on the record. That is what this site holds people to.',
+  idea: 'Read a floor day the way a staffer does \u2014 and know what the record cannot show.',
+  body: 'The expert tools are workarounds to everything above. In the Senate, reconciliation lets a budget bill pass with 51 votes and limited debate, which is why so much major law now travels inside budget bills. In the House, a discharge petition — 218 signatures, public — can pry a bill out of a committee that refuses to move it, and the threat of one sometimes moves the bill by itself. Veto overrides are sequenced theater as often as substance: everyone counts to two-thirds before the vote is called. And in the Senate, the most powerful instrument leaves no trace at all: the unanimous-consent agreement, which sets the terms of debate by nobody objecting. Specialists still argue, honestly, about whether the filibuster is the Senate\u2019s design or its accident, and whether real power has moved from committees to party leaders. What no level of this track can give you is motive. The record shows what was done, by whom, in the open. That is exactly what this site holds people to — no more, and no less.',
 };
 
 export const electionsOutline: LearnLevel[] = [
