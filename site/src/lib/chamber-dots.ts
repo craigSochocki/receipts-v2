@@ -1,7 +1,7 @@
 // The ChamberDots visual (Learn design plan, section 10a): one dot per member in the story's hemicycle
 // layout and party colors. Before the guess every dot is a grey outline and the tally reads ? - ?;
 // the reveal fills yea dots solid in their party color and nay dots hollow, and draws the threshold
-// line. Pure logic here; the component renders it.
+// spoke. Pure logic here; the component renders it.
 
 import { seatPoints, type SeatPoint } from './congress';
 
@@ -75,18 +75,68 @@ export interface PlacedDot {
   className: string;
 }
 
+// How many arc rows a chamber of this size draws in: the House's deep arc, the Senate's shallow one.
+function rowsFor(total: number): number {
+  return total > 100 ? 12 : 5;
+}
+
 export function placeDots(votes: MemberVote[], state: DotsState): PlacedDot[] {
   const sorted = sortedVotes(votes);
-  const rows = sorted.length > 100 ? 12 : 5;
-  const points = seatPoints(sorted.length, rows);
+  const points = seatPoints(sorted.length, rowsFor(sorted.length));
   return sorted.map((vote, i) => ({ vote, point: points[i] as SeatPoint, className: dotClass(vote, state) }));
 }
 
-// Where the threshold line falls across the 200-wide arc box: at the yea count the threshold needs.
-export function thresholdX(threshold: Threshold, tally: Tally, total: number): number | null {
+export interface ThresholdSpoke {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  labelX: number;
+  labelY: number;
+}
+
+// The arc's center in the 200-wide box: seatPoints spreads the seats around (100, 100), the
+// bottom middle, at radii from 38 (the innermost row) to 95 (the outermost).
+const ARC_CENTER = { x: 100, y: 100 };
+const SPOKE_INNER = 30; // starts in the bowl, just inside the innermost row of dots
+const SPOKE_OUTER = 98; // ends just past the outermost row
+
+// The threshold mark, drawn honestly: the dots sit on an arc, so a vertical line at
+// count/total across the box does not fall where the count is reached. Instead the mark is a
+// radial spoke at the angle of the seat where the count is reached — halfway between the last
+// seat the threshold needs and the next seat — running from the bowl out through the arc. The
+// label sits in the bowl, on the spoke's line, where no dots are.
+export function thresholdSpoke(threshold: Threshold, tally: Tally, total: number): ThresholdSpoke | null {
   const count = thresholdCount(threshold, tally);
   if (count === null || total === 0) return null;
-  return Math.round((count / total) * 200 * 10) / 10;
+  const points = seatPoints(total, rowsFor(total));
+  const direction = (point: SeatPoint): { x: number; y: number } => {
+    const dx = point.x - ARC_CENTER.x;
+    const dy = point.y - ARC_CENTER.y;
+    const length = Math.hypot(dx, dy) || 1;
+    return { x: dx / length, y: dy / length };
+  };
+  let dir: { x: number; y: number };
+  if (count >= total) {
+    dir = direction(points[total - 1] as SeatPoint);
+  } else if (count <= 0) {
+    dir = direction(points[0] as SeatPoint);
+  } else {
+    const before = direction(points[count - 1] as SeatPoint);
+    const after = direction(points[count] as SeatPoint);
+    const mx = before.x + after.x;
+    const my = before.y + after.y;
+    const length = Math.hypot(mx, my);
+    dir = length < 1e-6 ? before : { x: mx / length, y: my / length };
+  }
+  const at = (radius: number): { x: number; y: number } => ({
+    x: Math.round((ARC_CENTER.x + dir.x * radius) * 10) / 10,
+    y: Math.round((ARC_CENTER.y + dir.y * radius) * 10) / 10,
+  });
+  const inner = at(SPOKE_INNER);
+  const outer = at(SPOKE_OUTER);
+  const label = at(19);
+  return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y, labelX: label.x, labelY: label.y };
 }
 
 export function tallyText(tally: Tally, state: DotsState, outcome?: string): string {
@@ -104,8 +154,8 @@ export function revealStepMs(): number {
 }
 
 // Reveal a rendered ChamberDots figure in place (the guess was answered): fill each dot by its vote,
-// show the threshold line, and swap the tally to the outcome. The component renders every dot with
-// data-vote and data-party, and the threshold group with data-threshold-x, so this stays a thin
+// show the threshold spoke, and swap the tally to the outcome. The component renders every dot with
+// data-vote and data-party, and the threshold group as data-threshold-group, so this stays a thin
 // class swap — the same classes the server render would have produced.
 export function revealDots(figure: HTMLElement): void {
   figure.dataset.state = 'revealed';

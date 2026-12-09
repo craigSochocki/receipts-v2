@@ -6,7 +6,7 @@
 // outcome on reveal — the dots themselves are hidden from AT, and the tally is a live region so a
 // reveal announces itself (Dec 9, 2026 skill pass). No vote set currently carries per-dot links;
 // if one ever does, the aria-hidden group around the dots has to go with it.
-import { placeDots, tallyOf, tallyText, thresholdLabel, thresholdX, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
+import { placeDots, tallyOf, tallyText, thresholdLabel, thresholdSpoke, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
 
 interface Props {
   chamber: 'house' | 'senate';
@@ -24,7 +24,7 @@ interface Props {
 const { chamber, votes, threshold = null, state = 'hidden', outcome, label, titles = true } = Astro.props as Props;
 const tally = tallyOf(votes);
 const placed = placeDots(votes, state);
-const lineX = thresholdX(threshold, tally, votes.length);
+const spoke = thresholdSpoke(threshold, tally, votes.length);
 const chamberName = chamber === 'house' ? 'House' : 'Senate';
 const ariaBase = label !== undefined ? `${chamberName}: ${label}` : `${chamberName} votes`;
 const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state, outcome)}` : ariaBase;
@@ -50,10 +50,10 @@ const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state,
     }
     </g>
     {
-      lineX !== null && (
+      spoke !== null && (
         <g data-threshold-group aria-hidden="true" style={state === 'hidden' ? 'display:none' : undefined}>
-          <line class="threshold-line" x1={lineX} y1="4" x2={lineX} y2="92" />
-          <text class="threshold-text" x={lineX > 130 ? lineX - 2 : lineX + 2} y="99" text-anchor={lineX > 130 ? 'end' : 'start'}>{thresholdLabel(threshold, tally)}</text>
+          <line class="threshold-line" x1={spoke.x1} y1={spoke.y1} x2={spoke.x2} y2={spoke.y2} />
+          <text class="threshold-text" x={spoke.labelX} y={spoke.labelY} text-anchor="middle">{thresholdLabel(threshold, tally)}</text>
         </g>
       )
     }
