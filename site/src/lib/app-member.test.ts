@@ -66,6 +66,11 @@ describe('renderAppMember', () => {
     expect(html).toContain('Rule: listed as AIPAC in named_committees');
   });
 
+  test('a member file from before top_donors still renders', () => {
+    const { top_donors: _gone, ...old } = member;
+    expect(renderAppMember(old as unknown as MemberScreen).includes('Who gave the most')).toBe(false);
+  });
+
   test("marks a member behind FEC's summary", () => {
     expect(html).toContain("Behind FEC&#39;s own summary");
   });

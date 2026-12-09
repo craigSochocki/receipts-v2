@@ -126,7 +126,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
     '<p class="kick">2025–26 cycle, as filed</p>',
     `<div class="ledger">${moneyLines(screen.figures)}</div>`,
     mark === undefined ? '' : `<p class="flag">${escapeHtml(mark)}${screen.summary_as_of ? ` (summary thru ${escapeHtml(shortDate(screen.summary_as_of))})` : ''}</p>`,
-    topDonors(screen.top_donors),
+    topDonors(screen.top_donors ?? []), // a snapshot published before top_donors has none
     '<p class="kick">Money from blocs</p>',
     `<div class="ledger">${blocLines(screen)}</div>`,
     '<p class="sm"><a class="lnk" href="/receipts/app/explore?tab=donors">See the biggest donors across Congress ›</a></p>',
