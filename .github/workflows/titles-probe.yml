@@ -1,0 +1,36 @@
+name: titles.probe
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/titles-probe.yml"
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      RECEIPTS_RAW_DIR: pipeline/.raw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[pipeline]'
+      - name: Restore last night's downloads
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: python3 -m publish restore-night --store r2
+      - name: Print the titles of two bills
+        run: |
+          for n in hr1 hr8800; do
+            f=$(find pipeline/.raw -name "BILLSTATUS-119${n}.xml" | head -1)
+            echo "== $n $f"
+            python3 - "$f" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          bill = ET.parse(sys.argv[1]).getroot().find("bill")
+          print("title:", bill.findtext("title"))
+          for item in bill.findall("titles/item"):
+              print(item.findtext("titleType"), "|", item.findtext("title"), "|", item.findtext("billTextVersionName"))
+          PY
+          done
