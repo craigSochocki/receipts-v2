@@ -160,6 +160,12 @@ bucket.tar.gz instead, and every PR that changes pipeline/,
 rules/, pyproject.toml or the workflow gets that dry run on
 real FEC data before merge; a PR's run attaches the folder only
 when it fails.
+A PR that leaves pipeline/fec/, pipeline/votes/ and the workflow
+alone skips the fetch: python3 -m publish restore-night puts back
+last night's stored downloads, so its dry run reads that night's
+data. If that night can't be restored in full, the run fetches. A
+hand-run dry run does the same with reuse_night; scheduled runs
+always fetch.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>. Hidden
 pages read it, each

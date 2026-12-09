@@ -8,7 +8,7 @@ import pytest
 
 from fec.fetch_raw import IncompleteDownload, fetch_raw
 from publish.__main__ import publish_raw
-from publish.reuse import last_night, newest
+from publish.reuse import last_night, newest, restore_night
 from publish.store import LocalStore
 
 CN_URL = "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip"
@@ -149,3 +149,21 @@ def test_the_first_night_with_an_empty_bucket_downloads_everything(tmp_path, fec
 def test_the_newest_night_counts_runs_as_numbers():
     assert newest({"2026-12-07", "2026-12-07.9", "2026-12-07.10", "2026-12-06.12"}) == "2026-12-07.10"
     assert newest(set()) is None
+
+
+def test_a_whole_night_is_restored_with_no_request_to_fec(tmp_path, fec):
+    first = fetch_night(tmp_path, "night1", "2026-12-07", reuse=False)
+    fec.gets.clear()
+    fec.heads.clear()
+    restored = tmp_path / "restored"
+    assert restore_night(LocalStore(tmp_path / "bucket"), restored) == "2026-12-07"
+    assert (fec.gets, fec.heads) == ([], [])
+    assert json.loads((restored / "manifest.json").read_text())["files"] == first
+    assert (restored / "2026/cn/cn.txt").read_text() == CN_TEXT
+    # The restored folder can be stored again as a new night.
+    assert publish_raw(LocalStore(tmp_path / "bucket"), restored, "2026-12-08") == "2026-12-08"
+
+
+def test_restoring_a_night_fails_when_the_bucket_has_none(tmp_path):
+    with pytest.raises(SystemExit, match="no earlier night"):
+        restore_night(LocalStore(tmp_path / "bucket"), tmp_path / "raw")
