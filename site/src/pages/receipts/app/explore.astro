@@ -133,6 +133,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     });
     showDonorsTab(snapshot, dots);
     showBillsTab(snapshot);
+    // A link like /receipts/app/explore?tab=donors opens that tab.
+    const wanted = new URLSearchParams(location.search).get('tab');
+    if (wanted === 'donors' || wanted === 'bills') tabs.querySelector<HTMLButtonElement>(`[data-tab="${wanted}"]`)?.click();
   }
 
   // The Bills tab loads verdict.json and roll-calls.json the first time it opens. Decided shows first.

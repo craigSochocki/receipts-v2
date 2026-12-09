@@ -92,6 +92,21 @@ describe('renderAppMember', () => {
     expect(renderAppMember(member)).toContain('<h1><span class="pd pd-D"');
   });
 
+  test('AIPAC and corporate PACs always get a row once money is filed, "None" when there are no gifts', () => {
+    const none = renderAppMember({ ...member, blocs: [] });
+    expect(none).toContain('AIPAC</span><span>None');
+    expect(none).toContain('Corporate PACs</span><span>None');
+    const some = renderAppMember(member);
+    expect(some).toContain('AIPAC · 1 gift');
+    expect(some).toContain('Corporate PACs</span><span>None');
+  });
+
+  test('a member with nothing filed gets no bloc rows, and a link to the biggest donors', () => {
+    expect(renderAppMember(empty)).toContain('nothing to sort into blocs');
+    expect(renderAppMember(empty)).not.toContain('<span>None</span>');
+    expect(renderAppMember(member)).toContain('href="/receipts/app/explore?tab=donors"');
+  });
+
   test('shows what changed since a shared snapshot', () => {
     const changed = renderAppMember(member, {
       pinned: '2026-12-01', changes: [{ key: 'individual_itemized_cents', label: 'Individual gifts', was: 100, now: 280050 }],

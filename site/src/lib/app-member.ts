@@ -7,7 +7,7 @@ import { money } from './format';
 import { blocName, escapeHtml, hasNoMoney, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import { peopleFundedLine } from './people-funded';
-import type { ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen, TopDonor } from './screens.generated';
+import type { BlocLine, ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen, TopDonor } from './screens.generated';
 
 const DASH = '—';
 
@@ -60,15 +60,27 @@ export function topDonors(donors: TopDonor[]): string {
     'two people of one name in one city would show as one.</p>';
 }
 
+const TRACKED_BLOCS = ['aipac', 'corporate_pac'];
+
+function blocRow(bloc: BlocLine): string {
+  return `<div class="lr paid"><div class="ln"><span>${escapeHtml(blocName(bloc.bloc))} · ${bloc.contribution_count} ` +
+    `${bloc.contribution_count === 1 ? 'gift' : 'gifts'}</span><span>${escapeHtml(money(bloc.amount_cents))}</span></div>` +
+    `<div class="xs mut">Rule: ${escapeHtml(bloc.rule)}</div></div>`;
+}
+
+function noBlocRow(name: string): string {
+  return `<div class="lr"><div class="ln"><span>${escapeHtml(blocName(name))}</span><span>None</span></div>` +
+    '<div class="xs mut">No gifts in these filings.</div></div>';
+}
+
+// AIPAC's PAC and corporate PACs always get a row once something is filed, so "none" reads as a finding.
 function blocLines(screen: MemberScreen): string {
-  if (screen.blocs.length === 0) {
-    return '<p class="sm mut">No gifts from AIPAC\'s PAC or from corporate PACs in these filings.</p>';
-  }
-  return screen.blocs.map((bloc) =>
-    `<div class="lr paid"><div class="ln"><span>${escapeHtml(blocName(bloc.bloc))} · ${bloc.contribution_count} ` +
-      `${bloc.contribution_count === 1 ? 'gift' : 'gifts'}</span><span>${escapeHtml(money(bloc.amount_cents))}</span></div>` +
-      `<div class="xs mut">Rule: ${escapeHtml(bloc.rule)}</div></div>`,
-  ).join('');
+  if (hasNoMoney(screen)) return '<p class="sm mut">Nothing is filed yet, so there is nothing to sort into blocs.</p>';
+  const tracked = TRACKED_BLOCS.map((name) => {
+    const bloc = screen.blocs.find((line) => line.bloc === name);
+    return bloc === undefined ? noBlocRow(name) : blocRow(bloc);
+  });
+  return [...tracked, ...screen.blocs.filter((line) => !TRACKED_BLOCS.includes(line.bloc)).map(blocRow)].join('');
 }
 
 function changes(list: Change[], pinned: string | null): string {
@@ -117,6 +129,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
     topDonors(screen.top_donors),
     '<p class="kick">Money from blocs</p>',
     `<div class="ledger">${blocLines(screen)}</div>`,
+    '<p class="sm"><a class="lnk" href="/receipts/app/explore?tab=donors">See the biggest donors across Congress ›</a></p>',
     '<p class="kick">Evidence: every filed gift</p>',
     '<p class="sm mut">Each filing opens to its gifts, one row each, with FEC\'s own ID for the row.</p>',
     `<div class="ledger">${ledgerList(screen.ledger_pages)}</div>`,
