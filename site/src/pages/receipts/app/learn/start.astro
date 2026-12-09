@@ -80,7 +80,7 @@ const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
   }
   <noscript>
     <style is:inline>
-      .stk { position: static; }
+      .stk { position: static; height: auto; }
       .stk .stepno { display: none; }
       .visual-panel { display: block !important; margin: 14px 0; }
     </style>
@@ -166,6 +166,11 @@ const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
 
 <style>
   .start-beat h2 { margin: 4px 0 8px; }
+  /* One fixed height for the pinned zone, whatever panel is showing, so the page below does not
+     jump at every swap; each panel centers in the zone to fill it. */
+  .stk { height: 184px; display: flex; flex-direction: column; }
+  .visual-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .visual-panel[hidden] { display: none; }
   .layers-grid { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 4px 8px; font-size: 12px; align-items: baseline; }
   .layers-grid .lg-head { color: var(--mut); letter-spacing: 0.06em; font-size: 11px; text-transform: uppercase; }
   .layers-grid .lg-layer { font-weight: 700; }
