@@ -54,6 +54,15 @@ test('the home page opens on two doors, indexable, with the filing date and a wa
   expect(width).toBeLessThanOrEqual(390);
 });
 
+test('the home page welcomes back a visitor who has rated bills, and states what it stands on', async ({ page }) => {
+  await serveStory(page);
+  await page.addInitScript(() => localStorage.setItem('receipts.ratings.v1', JSON.stringify({ a: 'support', b: 'skip' })));
+  await page.goto('/');
+  await expect(page.locator('#door-two-text')).toContainText('You have rated 2 bills.');
+  await expect(page.getByText('Every dollar comes from FEC filings, to the cent.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'How we know' })).toHaveAttribute('href', '/methodology');
+});
+
 test('the funding story draws one dot per seat and shades them by party at step 3', async ({ page }) => {
   await serveStory(page);
   await page.goto('/receipts/app/story.html');
