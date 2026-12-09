@@ -312,3 +312,9 @@ test('the Bills tab lists decided bills with their votes and says forecasts are 
   await page.getByRole('button', { name: 'Upcoming' }).click();
   await expect(page.getByText('Nothing here is guessed in the meantime.')).toBeVisible();
 });
+
+test('a link with ?tab=donors opens the Donors tab', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/explore.html?tab=donors');
+  await expect(page.getByRole('tab', { name: 'Donors' })).toHaveAttribute('aria-selected', 'true');
+});
