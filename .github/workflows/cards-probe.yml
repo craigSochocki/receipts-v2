@@ -1,0 +1,16 @@
+name: cards.probe
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/cards-probe.yml"
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the cards of the published verdict.json
+        run: |
+          snap=$(curl -fsS https://receipts-v2.pages.dev/data/latest | jq -r .snapshot)
+          echo "snapshot $snap"
+          curl -fsS "https://receipts-v2.pages.dev/data/$snap/verdict.json" -o verdict.json
+          jq -r '.cards | length | "cards: \(.)"' verdict.json
+          jq -r '.cards[] | [.rank, .card_kind, .bill_key, (.short_title // "-"), (.title | .[0:150])] | @tsv' verdict.json
