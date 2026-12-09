@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { pathSteps, STANDARD_PATH } from './bill-path';
-import { dotClass, placeDots, revealStepMs, sortedVotes, tallyOf, tallyText, thresholdCount, thresholdLabel, thresholdSpoke, type MemberVote } from './chamber-dots';
+import { chartSummary, dotClass, partySplit, placeDots, revealStepMs, sortedVotes, tallyOf, tallyText, thresholdCount, thresholdLabel, thresholdSpoke, type MemberVote } from './chamber-dots';
 
 const votes: MemberVote[] = [
   { name: 'B', party: 'Republican', vote: 'nay' },
@@ -86,6 +86,45 @@ describe('ChamberDots logic', () => {
     expect(spoke).not.toBeNull();
     expect(spoke !== null && spoke.x2 < 100 && spoke.y2 < 100).toBe(true);
     expect(spoke !== null && Math.hypot(spoke.x2 - 100, spoke.y2 - 100)).toBeCloseTo(98, 0);
+  });
+});
+
+describe('chart text alternatives', () => {
+  test('the party split counts every vote value, Democrats first', () => {
+    expect(partySplit(votes)).toEqual([
+      { party: 'Democrat', yea: 2, nay: 0, present: 0, notVoting: 0 },
+      { party: 'Republican', yea: 0, nay: 1, present: 1, notVoting: 1 },
+    ]);
+  });
+
+  test('before the reveal the summary names the vote and hides its result', () => {
+    const summary = chartSummary(
+      { chamber: 'house', label: 'On Passage of the Bill', date: 'May 22, 2025', votes, threshold: 'majority', outcome: 'PASSED' },
+      'hidden',
+    );
+    expect(summary).toBe('House. On Passage of the Bill, May 22, 2025. The result is hidden until you guess.');
+    expect(summary).not.toContain('2 to 1');
+    expect(summary).not.toContain('Passed');
+  });
+
+  test('after the reveal the summary gives the outcome, the split, and the threshold', () => {
+    const summary = chartSummary(
+      { chamber: 'house', label: 'On Passage of the Bill', date: 'May 22, 2025', votes, threshold: 'majority', outcome: 'PASSED' },
+      'revealed',
+    );
+    expect(summary).toBe(
+      'House. On Passage of the Bill, May 22, 2025. Passed 2 to 1. ' +
+        'Democrats voted 2 yes, 0 no. Republicans voted 0 yes, 1 no, 1 present, 1 not voting. ' +
+        'The threshold was 3 for a majority.',
+    );
+  });
+
+  test('a date already inside the label is not repeated', () => {
+    const summary = chartSummary(
+      { chamber: 'senate', label: 'Senate passage of H.R. 1, July 1, 2025', date: 'July 1, 2025', votes, threshold: 'sixty', outcome: 'REJECTED' },
+      'hidden',
+    );
+    expect(summary).toBe('Senate. Senate passage of H.R. 1, July 1, 2025. The result is hidden until you guess.');
   });
 });
 

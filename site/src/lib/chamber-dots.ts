@@ -150,6 +150,78 @@ export function tallyText(tally: Tally, state: DotsState, outcome?: string): str
   return outcome === undefined ? base : `${outcome} ${base}`;
 }
 
+export interface PartySplit {
+  party: string;
+  yea: number;
+  nay: number;
+  present: number;
+  notVoting: number;
+}
+
+const PARTY_ORDER = ['Democrat', 'Republican'];
+const PARTY_PLURALS: Record<string, string> = { Democrat: 'Democrats', Republican: 'Republicans', Independent: 'Independents' };
+
+// How each party's members voted, Democrats first, then Republicans, then any other party by name.
+export function partySplit(votes: MemberVote[]): PartySplit[] {
+  const byParty = new Map<string, PartySplit>();
+  for (const vote of votes) {
+    let split = byParty.get(vote.party);
+    if (split === undefined) {
+      split = { party: vote.party, yea: 0, nay: 0, present: 0, notVoting: 0 };
+      byParty.set(vote.party, split);
+    }
+    if (vote.vote === 'yea') split.yea += 1;
+    else if (vote.vote === 'nay') split.nay += 1;
+    else if (vote.vote === 'present') split.present += 1;
+    else split.notVoting += 1;
+  }
+  const rank = (party: string): number => {
+    const index = PARTY_ORDER.indexOf(party);
+    return index === -1 ? PARTY_ORDER.length : index;
+  };
+  return [...byParty.values()].sort((a, b) => rank(a.party) - rank(b.party) || a.party.localeCompare(b.party));
+}
+
+export interface ChartSummaryInput {
+  chamber: 'house' | 'senate';
+  label?: string; // the motion or question the chart shows
+  date?: string; // skipped when the label already carries it
+  votes: MemberVote[];
+  threshold?: Threshold;
+  outcome?: string; // 'PASSED', 'FAILED', 'REJECTED'
+}
+
+// The chart's full text alternative (the skill's accessibility reference: claim, scope, unit,
+// caveat, in sentences). Before the reveal it names the chamber, the motion, and the date and
+// says the result is hidden — it must not spoil the outcome the reader is about to guess, any
+// more than the grey dots do. After the reveal it adds the outcome, the tally, the party split
+// (computed from the same votes the dots draw), and the threshold.
+export function chartSummary(input: ChartSummaryInput, state: DotsState): string {
+  const chamberName = input.chamber === 'house' ? 'House' : 'Senate';
+  const datePart =
+    input.date !== undefined && input.label !== undefined && !input.label.includes(input.date) ? `, ${input.date}` : '';
+  const head = input.label === undefined ? `${chamberName}.` : `${chamberName}. ${input.label}${datePart}.`;
+  if (state === 'hidden') return `${head} The result is hidden until you guess.`;
+  const tally = tallyOf(input.votes);
+  const sentences = [head];
+  sentences.push(
+    input.outcome === undefined
+      ? `The vote was ${tally.yea} to ${tally.nay}.`
+      : `${input.outcome.charAt(0)}${input.outcome.slice(1).toLowerCase()} ${tally.yea} to ${tally.nay}.`,
+  );
+  for (const split of partySplit(input.votes)) {
+    const name = PARTY_PLURALS[split.party] ?? `${split.party} members`;
+    let line = `${name} voted ${split.yea} yes, ${split.nay} no`;
+    if (split.present > 0) line += `, ${split.present} present`;
+    if (split.notVoting > 0) line += `, ${split.notVoting} not voting`;
+    sentences.push(`${line}.`);
+  }
+  if (input.threshold !== null && input.threshold !== undefined) {
+    sentences.push(`The threshold was ${thresholdLabel(input.threshold, tally)}.`);
+  }
+  return sentences.join(' ');
+}
+
 // The pause between staggered reveals after a guess. Under prefers-reduced-motion the reveals
 // still happen — the evidence is the point — but all at once: the skill's rule is that the reduced
 // version shows the same final state, just without the motion (Dec 9, 2026 skill pass).
@@ -184,5 +256,11 @@ export function revealDots(figure: HTMLElement): void {
   const svg = figure.querySelector('svg');
   if (svg !== null && svg.dataset.ariaBase !== undefined) {
     svg.setAttribute('aria-label', `${svg.dataset.ariaBase}: ${text}`);
+  }
+  // The full text alternative swaps from its spoiler-free version to the complete summary the
+  // component rendered into data-desc-revealed.
+  const desc = figure.querySelector<HTMLElement>('[data-chart-desc]');
+  if (desc !== null && desc.dataset.descRevealed !== undefined) {
+    desc.textContent = desc.dataset.descRevealed;
   }
 }

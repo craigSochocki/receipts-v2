@@ -4,9 +4,11 @@
 // A level page flips data-state to "revealed" when its guess is answered; the dots and tally follow.
 // For screen readers the figure is one named image — chamber plus the motion, extended with the
 // outcome on reveal — the dots themselves are hidden from AT, and the tally is a live region so a
-// reveal announces itself (Dec 9, 2026 skill pass). No vote set currently carries per-dot links;
-// if one ever does, the aria-hidden group around the dots has to go with it.
-import { DOTS_LEGEND, placeDots, tallyOf, tallyText, thresholdLabel, thresholdSpoke, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
+// reveal announces itself (Dec 9, 2026 skill pass). The image also carries a full text alternative
+// (chartSummary in lib/chamber-dots.ts) through aria-describedby: spoiler-free before the guess,
+// the complete summary after it (pass 2). No vote set currently carries per-dot links; if one ever
+// does, the aria-hidden group around the dots has to go with it.
+import { chartSummary, DOTS_LEGEND, placeDots, tallyOf, tallyText, thresholdLabel, thresholdSpoke, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
 
 interface Props {
   chamber: 'house' | 'senate';
@@ -16,6 +18,9 @@ interface Props {
   outcome?: string;
   // The motion this chart shows ("On Passage of H.R. 1"), named in the figure's accessible name.
   label?: string;
+  // The vote's date ("May 22, 2025"), for the text alternative; the summary skips it when the
+  // label already carries it.
+  date?: string;
   // Per-dot <title> tooltips cost one element per member. The scrolling course renders thousands
   // of dots and has no per-dot interaction, so it opts out; the level pages keep them.
   titles?: boolean;
@@ -24,17 +29,21 @@ interface Props {
   legend?: boolean;
 }
 
-const { chamber, votes, threshold = null, state = 'hidden', outcome, label, titles = true, legend = false } = Astro.props as Props;
+const { chamber, votes, threshold = null, state = 'hidden', outcome, label, date, titles = true, legend = false } = Astro.props as Props;
 const tally = tallyOf(votes);
 const placed = placeDots(votes, state);
 const spoke = thresholdSpoke(threshold, tally, votes.length);
 const chamberName = chamber === 'house' ? 'House' : 'Senate';
 const ariaBase = label !== undefined ? `${chamberName}: ${label}` : `${chamberName} votes`;
 const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state, outcome)}` : ariaBase;
+const descId = `dots-desc-${Math.random().toString(36).slice(2, 10)}`;
+const summaryInput = { chamber, label, date, votes, threshold, outcome };
+const summaryHidden = chartSummary(summaryInput, 'hidden');
+const summaryRevealed = chartSummary(summaryInput, 'revealed');
 ---
 
 <figure class="chamber-dots" data-chamber={chamber} data-state={state}>
-  <svg viewBox="0 0 200 100" role="img" aria-label={ariaLabel} data-aria-base={ariaBase}>
+  <svg viewBox="0 0 200 100" role="img" aria-label={ariaLabel} aria-describedby={descId} data-aria-base={ariaBase}>
     <g aria-hidden="true">
     {
       placed.map(({ vote, point, className }) =>
@@ -62,5 +71,6 @@ const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state,
     }
   </svg>
   <figcaption class="sm tally" data-tally data-outcome={outcome} aria-live="polite">{tallyText(tally, state, outcome)}</figcaption>
+  <p class="sr-only" id={descId} data-chart-desc data-desc-revealed={state === 'hidden' ? summaryRevealed : undefined}>{state === 'revealed' ? summaryRevealed : summaryHidden}</p>
   {legend && <p class="sm dots-legend">{DOTS_LEGEND}</p>}
 </figure>

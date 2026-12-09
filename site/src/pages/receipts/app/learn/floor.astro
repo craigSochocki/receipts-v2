@@ -71,7 +71,7 @@ const scrollOrder = floorScenes
           {level.visual?.kind === 'dots' && (
             <div class="panel-dots">
               <p class="sm"><b>{level.visual.label}</b></p>
-              <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} label={level.visual.label} state="hidden" titles={false} />
+              <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} label={level.visual.label} date={hr1Votes(level.visual.source as Hr1VoteKey).date} state="hidden" titles={false} />
             </div>
           )}
           {level.visual?.kind === 'dots-pair' && (
@@ -80,7 +80,7 @@ const scrollOrder = floorScenes
                 {level.visual.sources.map((source) => (
                   <div class="pair-half">
                     <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).chamber === 'house' ? 'House' : 'Senate'} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                    <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
+                    <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} date={hr1Votes(source as Hr1VoteKey).date} state="hidden" titles={false} />
                   </div>
                 ))}
               </div>
@@ -150,7 +150,7 @@ const scrollOrder = floorScenes
                 {level.visual.sources.map((source, i) => (
                   <div>
                     <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
+                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} date={hr1Votes(source as Hr1VoteKey).date} state="hidden" titles={false} />
                   </div>
                 ))}
               </div>
