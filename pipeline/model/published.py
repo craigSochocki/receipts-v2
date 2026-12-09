@@ -282,7 +282,8 @@ class Vote:
     a name as the position). position is yes, no, present or not_voting (Aye and Guilty read yes, No and Not Guilty
     read no, any Present wording reads present); position_as_filed is the word the file prints. member_id is the ID
     as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files. A vote whose member the
-    roster lacks blocks the build, so bioguide_id is never null. Not loaded into D1: too many rows.
+    roster lacks blocks the build, so bioguide_id is never null; a member-elect never sworn in (listed in
+    members_never_sworn) is left out. Not loaded into D1: too many rows.
     """
 
     chamber: str
