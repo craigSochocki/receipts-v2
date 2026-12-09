@@ -115,6 +115,11 @@ at a time. US spelling. Placeholder data is labeled. Flag anything not asked for
 visual. Never tune verdicts toward far-right authoritarian ends.
 
 ## Other open items
+- Values-weighted verdict (VERDICT.md): design approved by Craig Dec 9, 2026. The verdict blends a
+  votes factor (passage, plus procedural under the Learn spec's gates, tiers and caps) with a funding
+  factor (share of money raised, from the marks record), weighted by visitor dials; default money
+  weight 35%. Not built. Build order: bills step 3 (whole votes) first, then the funding factor, then
+  the verdict screen.
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Step 1 (amendments)
