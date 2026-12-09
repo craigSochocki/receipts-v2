@@ -5,8 +5,9 @@
 -- The wordings are the ones the Clerk and the Senate print, read from the 115th to 119th Congress's files
 -- (docs: HANDOFF.md). The House varies one question many ways (concurring alone has about 15), so it is matched by
 -- pattern; the Senate prints generic questions, so "On the Motion" is told apart by the start of its vote title.
--- An amendment vote whose bill the file does not name keeps a null bill_key and stays in: the Senate's
--- amendment_to_document_number, not yet staged, is what keys it.
+-- A Senate amendment vote keys to the document the amendment amends, which the file names in
+-- amendment_to_document_number; a second-degree amendment, whose target is another amendment, and any
+-- amendment vote whose bill the file does not name keep a null bill_key and stay in.
 with both_chambers as (
     select
         chamber, congress, session, roll_number, vote_date, question, cast(null as varchar) as title,
@@ -21,7 +22,8 @@ with both_chambers as (
     from {{ ref('stg_house__roll_calls') }}
     union all
     select
-        chamber, congress, session, roll_number, vote_date, question, title, document_name,
+        chamber, congress, session, roll_number, vote_date, question, title,
+        coalesce(document_name, amendment_to_document_number),
         case
             when question = 'On Overriding the Veto' then 'veto_override'
             when question = 'On the Conference Report' then 'conference_report'
