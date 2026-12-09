@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { definition, TERMS, withTerms } from './glossary';
+import { definition, glossaryRows, TERMS, withTerms } from './glossary';
 import { markup } from './sheet';
 
 describe('the glossary', () => {
@@ -27,5 +27,13 @@ describe('the sheet', () => {
     expect(html).toContain('role="dialog" aria-modal="true"');
     expect(html).toContain('hidden');
     expect(html).toContain('data-sheet-close');
+  });
+});
+
+describe('glossaryRows', () => {
+  test('lists every term once with its meaning', () => {
+    const html = glossaryRows();
+    expect(html.split('class="lr"').length - 1).toBe(Object.keys(TERMS).length);
+    expect(html.includes('Dark money')).toBe(true);
   });
 });

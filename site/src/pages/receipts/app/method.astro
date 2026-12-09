@@ -1,0 +1,79 @@
+---
+// How the new app works out what it shows: the match score, the verdict stamp, the money and the votes. The cut-offs come from
+// the same constants the stamp uses, so this page cannot drift from the code. Written by hand (Claude, Dec 9, 2026);
+// the cut-offs are Craig's. The older Methodology page keeps the money rules for the roster pages.
+import AppLayout from '../../../layouts/AppLayout.astro';
+import { glossaryRows } from '../../../lib/glossary';
+import { EARNED_OVER, NOT_FOR_YOU_UNDER } from '../../../lib/verdict-stamp';
+---
+
+<AppLayout
+  title="How we know · The Receipts"
+  description="How the match score, the verdict stamp, the money figures and the votes are worked out."
+  path="/receipts/app/method"
+>
+  <h1>How we know</h1>
+  <p>How every number in the app is worked out, in plain words. Each figure links back to its record.</p>
+
+  <h2>Match score</h2>
+  <p class="sm">
+    A bill matches when you chose Support and the member voted yes, or you chose Oppose and they voted no. Bills you
+    skipped, and bills they did not vote on, are left out. The score is matches divided by the bills that count, rounded to
+    a whole percent. Money never changes the match score; it is shown beside each vote.
+  </p>
+
+  <h2>Verdict stamp</h2>
+  <p class="sm">
+    The stamp comes from the match score: <b>Earned it</b> above {EARNED_OVER}%, <b>Not for you</b> below {NOT_FOR_YOU_UNDER}%,
+    and <b>On notice</b> from {NOT_FOR_YOU_UNDER}% to {EARNED_OVER}%. With no counted bill there is no score and no verdict.
+    The cut-offs are a choice made by the site's editor.
+  </p>
+
+  <h2>Which bills you are asked about</h2>
+  <p class="sm">
+    Bills with a recorded vote that passed a chamber, concurred, came out of conference, overrode a veto, or were an
+    amendment. Bills that passed both chambers come first, then the closest margins, then the most recent. A bill keeps one
+    amendment card: the amendment whose vote was closest. Each card shows who lobbied on the bill. A lobbying filing says who
+    lobbied, not which side they took.
+  </p>
+
+  <h2>The money</h2>
+  <p class="sm">
+    Every dollar comes from FEC filings, to the cent. A member's figures are the itemized individual gifts and the committee
+    gifts filed for the cycle, with the date filed through and the date of FEC's own summary shown beside them. Rows FEC marks
+    as memo entries are listed as filed and left out of every total.
+  </p>
+  <p class="sm">
+    <b>By giver:</b> a committee is one giver by its FEC committee ID. A person is one giver by name and city, so two people
+    with the same name in the same city would show as one. A giver's total is what was kept, with refunds taken off.
+  </p>
+  <p class="sm">
+    <b>Blocs:</b> AIPAC's PAC and corporate PACs are matched by a published rule, shown on each member page. A bloc is a
+    money fact about a gift, not a judgment of the person who took it.
+  </p>
+  <p class="sm">
+    The older <a class="lnk" href="/methodology">Methodology page</a> has the money rules behind the roster and results pages,
+    including the Clean mark.
+  </p>
+
+  <h2>Not here yet</h2>
+  <p class="sm">
+    Outside spending in a member's totals, promises, challengers, forecasts, the money ladder and the votes-against-democracy
+    box are planned and not shown. Nothing on this page describes them until they exist.
+  </p>
+
+  <h2>Words we use</h2>
+  <div class="ledger" set:html={glossaryRows()} />
+
+  <h2>Sources</h2>
+  <p class="sm">
+    FEC filings, House and Senate roll calls, and lobbying disclosures are the record. Everything else is a cross-check. The
+    <a class="lnk" href="/data">data sources page</a> lists the files.
+  </p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>
