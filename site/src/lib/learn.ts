@@ -195,6 +195,15 @@ export const floorGlossary: GlossaryTerm[] = glossaryEntries
 // carries the hand-picked record where one is already verified; levels whose content rework is still
 // ahead (chunk 6) carry no record and the template labels the block PLACEHOLDER. The Senate pages
 // (06s, 07s) join this list when their PLACEHOLDER copy is drafted (chunk 9).
+// A level's visual (the design plan's section 10a): every level gets at least one, built only from
+// the shared kit. Dots visuals name their H.R. 1 vote set (lib/hr1.ts) and start hidden; the guess
+// reveals them.
+export type LevelVisual =
+  | { kind: 'bill-path'; steps?: string[]; at: number; skip?: number; note?: string }
+  | { kind: 'dots'; source: string; threshold: 'majority' | 'two-thirds' | 'sixty'; outcome: string; label: string; note?: string }
+  | { kind: 'dots-pair'; sources: [string, string]; threshold: 'majority' | 'two-thirds' | 'sixty'; outcome: string; note?: string }
+  | { kind: 'dots-sequence'; sources: string[]; threshold: 'majority' | 'two-thirds' | 'sixty'; outcomes: string[]; pathAt: number; pathAdvanceTo: number };
+
 export interface LevelPage {
   slug: string; // the route and the tick id's second half: 'floor/07h'
   code: string; // the header label: '07H'
@@ -203,6 +212,7 @@ export interface LevelPage {
   body: string;
   record?: { lines: string[]; sourceLabel: string; sourceUrl: string };
   guess?: TryIt;
+  visual?: LevelVisual;
   next?: string; // slug of the next level page
 }
 
@@ -222,11 +232,12 @@ function page(slug: string, code: string, title: string, level: LearnLevel, extr
 }
 
 export const floorLevelPages: LevelPage[] = [
-  page('01', '01', 'Why rules exist', shared(1), { next: '02' }),
-  page('02', '02', 'Separate jobs', shared(2), { next: '03' }),
-  page('03', '03', 'Federal jobs and bills', shared(3), { next: '04' }),
+  page('01', '01', 'Why rules exist', shared(1), { next: '02', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0 } }),
+  page('02', '02', 'Separate jobs', shared(2), { next: '03', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0, note: 'Three separate boxes on purpose: each branch can check the others, and none holds the whole job.' } }),
+  page('03', '03', 'Federal jobs and bills', shared(3), { next: '04', visual: { kind: 'bill-path', at: 0, note: 'Every bill starts here: introduced, given a number, and sent to committee. H.R. 1, this track\u2019s running example, started exactly here.' } }),
   page('04', '04', 'Two chambers', shared(4), {
     next: '05',
+    visual: { kind: 'dots-pair', sources: ['house-passage', 'senate-passage'], threshold: 'majority', outcome: 'PASSED', note: 'Both chambers passed H.R. 1 — but not the same words. The Senate changed the text, so the House had to pass the Senate\u2019s version before it could become law.' },
     record: {
       lines: [
         'H.R. 1, House passage, May 22, 2025: 215-214',
@@ -237,9 +248,10 @@ export const floorLevelPages: LevelPage[] = [
       sourceUrl: '/receipts/votes',
     },
   }),
-  page('05', '05', 'Committees and the floor', shared(5), { next: '06h' }),
+  page('05', '05', 'Committees and the floor', shared(5), { next: '06h', visual: { kind: 'bill-path', at: 1, note: 'The committee step is where most bills quietly end; the marker sits there because that is where the work — and the stopping — happens.' } }),
   page('06h', '06H', 'Reading the House floor', house(6), {
     next: '07h',
+    visual: { kind: 'dots-sequence', sources: ['prev-question', 'rule', 'recommit', 'house-passage'], threshold: 'majority', outcomes: ['PASSED', 'PASSED', 'FAILED', 'PASSED'], pathAt: 2, pathAdvanceTo: 3 },
     record: {
       lines: [
         'H.R. 1, May 22, 2025, in order:',
@@ -254,13 +266,14 @@ export const floorLevelPages: LevelPage[] = [
   }),
   page('07h', '07H', 'Kill votes', house(7), {
     next: '08',
+    visual: { kind: 'dots', source: 'recommit', threshold: 'majority', outcome: 'FAILED', label: 'The motion to recommit H.R. 1, May 22, 2025' },
     record: {
       lines: ['H.R. 1, motion to recommit, May 22, 2025: failed, 212-216'],
       sourceLabel: 'House Clerk roll call 144',
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll144.xml',
     },
   }),
-  page('08', '08', 'Workarounds', floorSharedFinalLevel),
+  page('08', '08', 'Workarounds', floorSharedFinalLevel, { visual: { kind: 'bill-path', at: 3, skip: 1, note: 'One workaround drawn in: a discharge petition pulls a bill out of a committee that will not move it — the path jumps the committee step entirely.' } }),
 ];
 
 // The track page's level list (the design plan's section 4): the written pages in order, with the

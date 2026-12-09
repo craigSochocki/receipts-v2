@@ -61,3 +61,9 @@ describe('BillPath logic', () => {
     expect(pathSteps(['A', 'B'], 9)[1]?.state).toBe('here');
   });
 });
+
+describe('BillPath skip', () => {
+  test('a skipped step renders as skipped, wherever the marker is', () => {
+    expect(pathSteps(STANDARD_PATH, 3, 1).map((s) => s.state)).toEqual(['done', 'skipped', 'done', 'here', 'ahead', 'ahead', 'ahead']);
+  });
+});

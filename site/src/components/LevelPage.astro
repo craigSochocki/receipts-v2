@@ -4,7 +4,10 @@
 // localStorage (section 7). Levels whose record-first rework is still ahead (chunk 6) show a labeled
 // PLACEHOLDER record block instead of inventing a record.
 import AppLayout from '../layouts/AppLayout.astro';
+import BillPath from './BillPath.astro';
+import ChamberDots from './ChamberDots.astro';
 import LearnTerms from './LearnTerms.astro';
+import { hr1Votes, type Hr1VoteKey } from '../lib/hr1';
 import type { LevelPage } from '../lib/learn';
 
 interface Props {
@@ -39,6 +42,49 @@ const levelId = `floor/${level.slug}`;
       <div class="record-block">
         <p class="sm rec-head">THE RECORD</p>
         <p class="rec-line">PLACEHOLDER — this level's hand-picked record lands with its content rework.</p>
+      </div>
+    )
+  }
+
+  {
+    level.visual?.kind === 'bill-path' && (
+      <div>
+        <BillPath steps={level.visual.steps} at={level.visual.at} skip={level.visual.skip} />
+        {level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
+      </div>
+    )
+  }
+  {
+    level.visual?.kind === 'dots' && (
+      <div>
+        <p class="sm"><b>{level.visual.label}</b></p>
+        <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} state="hidden" />
+      </div>
+    )
+  }
+  {
+    level.visual?.kind === 'dots-pair' && (
+      <div>
+        {level.visual.sources.map((source) => (
+          <div>
+            <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+            <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} state="hidden" />
+          </div>
+        ))}
+        {level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
+      </div>
+    )
+  }
+  {
+    level.visual?.kind === 'dots-sequence' && (
+      <div>
+        <BillPath at={level.visual.pathAt} advanceTo={level.visual.pathAdvanceTo} />
+        {level.visual.sources.map((source, i) => (
+          <div>
+            <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+            <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} state="hidden" />
+          </div>
+        ))}
       </div>
     )
   }
@@ -84,6 +130,7 @@ const levelId = `floor/${level.slug}`;
 
 <script>
   import { browserStorage, recordDone } from '../lib/learn-progress';
+  import { revealDots } from '../lib/chamber-dots';
 
   const end = document.getElementById('level-end');
   const levelId = end?.dataset.levelId;
@@ -111,6 +158,20 @@ const levelId = `floor/${level.slug}`;
         }
         const explain = box.querySelector<HTMLElement>('.tryit-explain');
         if (explain !== null) explain.hidden = false;
+        const figures = [...document.querySelectorAll<HTMLElement>('.chamber-dots')];
+        figures.forEach((figure, i) => {
+          window.setTimeout(() => revealDots(figure), i * 700);
+        });
+        const path = document.querySelector<HTMLElement>('.bill-path');
+        if (path !== null && path.dataset.advanceTo !== undefined) {
+          const target = Number(path.dataset.advanceTo);
+          window.setTimeout(() => {
+            const items = path.querySelectorAll('li');
+            items.forEach((item, i) => {
+              item.className = i < target ? 'bp-done' : i === target ? 'bp-here' : 'bp-ahead';
+            });
+          }, figures.length * 700);
+        }
         tick();
       });
     }

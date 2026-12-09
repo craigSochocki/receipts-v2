@@ -4,14 +4,17 @@
 
 export const STANDARD_PATH = ['Introduced', 'Committee', 'Rules', 'House floor', 'Senate', 'Conference', 'President'];
 
-export type StepState = 'done' | 'here' | 'ahead';
+export type StepState = 'done' | 'here' | 'ahead' | 'skipped';
 
 export interface PathStep {
   label: string;
   state: StepState;
 }
 
-export function pathSteps(labels: string[], at: number): PathStep[] {
+export function pathSteps(labels: string[], at: number, skip?: number): PathStep[] {
   const marker = Math.max(0, Math.min(at, labels.length - 1));
-  return labels.map((label, i) => ({ label, state: i < marker ? 'done' : i === marker ? 'here' : 'ahead' }));
+  return labels.map((label, i) => ({
+    label,
+    state: i === skip ? 'skipped' : i < marker ? 'done' : i === marker ? 'here' : 'ahead',
+  }));
 }

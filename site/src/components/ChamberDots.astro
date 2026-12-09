@@ -24,25 +24,25 @@ const lineX = thresholdX(threshold, tally, votes.length);
       placed.map(({ vote, point, className }) =>
         vote.href !== undefined ? (
           <a href={vote.href}>
-            <circle class={className} cx={point.x} cy={point.y} r="2.1">
+            <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
               <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
             </circle>
           </a>
         ) : (
-          <circle class={className} cx={point.x} cy={point.y} r="2.1">
+          <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
             <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
           </circle>
         ),
       )
     }
     {
-      state === 'revealed' && lineX !== null && (
-        <g>
+      lineX !== null && (
+        <g data-threshold-group hidden={state === 'hidden' ? true : undefined}>
           <line class="threshold-line" x1={lineX} y1="4" x2={lineX} y2="92" />
           <text class="threshold-text" x={lineX > 130 ? lineX - 2 : lineX + 2} y="99" text-anchor={lineX > 130 ? 'end' : 'start'}>{thresholdLabel(threshold, tally)}</text>
         </g>
       )
     }
   </svg>
-  <figcaption class="sm tally">{tallyText(tally, state, outcome)}</figcaption>
+  <figcaption class="sm tally" data-tally data-outcome={outcome}>{tallyText(tally, state, outcome)}</figcaption>
 </figure>
