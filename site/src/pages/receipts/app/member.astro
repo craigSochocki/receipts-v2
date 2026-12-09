@@ -111,33 +111,53 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   // A filing opens in place; tapping it again folds it. A failed load can be tried again.
-  // Loads every filing page of the member, groups the gifts by giver, and shows the biggest first.
+  const PARALLEL = 6;
+
+  // Loads the member's filing pages six at a time and redraws the givers as each one lands, so the first results show
+  // at once. A giver the visitor has opened stays open through a redraw.
   async function showGivers(screen: MemberScreen, snapshot: string, button: HTMLButtonElement): Promise<void> {
     const slot = target.querySelector('#givers') as HTMLElement;
-    button.hidden = true;
+    const refs = screen.ledger_pages;
     const rows: LedgerRow[] = [];
-    try {
-      const refs = screen.ledger_pages;
-      for (const [i, ref] of refs.entries()) {
-        slot.innerHTML = `<p class="xs mut">Loading filing ${i + 1} of ${refs.length}…</p>`;
-        rows.push(...(await loadScreen<LedgerPage>(ref.path, snapshot)).screen.rows);
-      }
-    } catch {
-      slot.innerHTML = '';
-      button.hidden = false;
-      button.textContent = 'The gifts did not load. Try again';
-      return;
-    }
-    const givers = groupGivers(rows);
     let shown = GIVERS_SHOWN;
+    let loaded = 0;
+    let failed = false;
+    button.hidden = true;
+
     const draw = (): void => {
-      slot.innerHTML = renderGivers(givers, shown);
+      const open = new Set([...slot.querySelectorAll<HTMLElement>('details[open][data-key]')].map((el) => el.dataset.key));
+      const status = loaded < refs.length && !failed ? `<p class="xs mut">Loaded ${loaded} of ${refs.length} filings…</p>` : '';
+      slot.innerHTML = status + renderGivers(groupGivers(rows), shown);
+      for (const el of slot.querySelectorAll<HTMLDetailsElement>('details[data-key]')) el.open = open.has(el.dataset.key);
     };
     slot.addEventListener('click', (event) => {
       if ((event.target as HTMLElement).id !== 'givers-more') return;
       shown += GIVERS_SHOWN;
       draw();
     });
+
+    let next = 0;
+    async function worker(): Promise<void> {
+      while (next < refs.length && !failed) {
+        const ref = refs[next++];
+        try {
+          rows.push(...(await loadScreen<LedgerPage>(ref.path, snapshot)).screen.rows);
+        } catch {
+          failed = true;
+          return;
+        }
+        loaded++;
+        draw();
+      }
+    }
+    slot.innerHTML = `<p class="xs mut">Loaded 0 of ${refs.length} filings…</p>`;
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, refs.length) }, worker));
+    if (failed) {
+      slot.innerHTML = '';
+      button.hidden = false;
+      button.textContent = 'The gifts did not load. Try again';
+      return;
+    }
     draw();
   }
 

@@ -50,6 +50,7 @@ describe('renderGivers', () => {
     expect(html.includes('3 gifts')).toBe(true);
     expect(html.includes('FEC row a · image 2026000001')).toBe(true);
     expect(html.includes('Not counted: memo rows')).toBe(true);
+    expect(html.includes('data-key="C90000002"')).toBe(true);
   });
   test('says so when nothing is filed', () => {
     expect(renderGivers({ list: [], memos: [] }, GIVERS_SHOWN).includes('No filed gifts yet.')).toBe(true);
