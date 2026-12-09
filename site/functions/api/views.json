@@ -160,5 +160,17 @@
       "contribution_count",
       "rows_thru"
     ]
+  },
+  "ask_amendments": {
+    "about": "Each amendment a counted roll call voted on (BILLS_MODEL.md, step 1).\n\namendment_key is \"<congress>-<chamber>-<number>\", e.g. 119-s-2360, the number as filed: the Senate's\n\"S.Amdt. 2360\" reads 2360, the House Clerk's amendment-num reads as printed. bill_key is the bill the\namendment amends, null when the file names none (a second-degree amendment names another amendment).\nauthor is as the Clerk prints it (\"Grothman of Wisconsin Part A Amendment No. 316\"); the Senate file\nprints no author. purpose is the Senate's; the House file prints none.",
+    "columns": [
+      "amendment_key",
+      "congress",
+      "chamber",
+      "amendment_number",
+      "bill_key",
+      "author",
+      "purpose"
+    ]
   }
 }

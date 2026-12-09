@@ -270,3 +270,23 @@ SELECT t.candidate_id, t.office, t.employer, t.amount_cents, t.contribution_coun
 FROM employer_gifts AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS amendments (
+  amendment_key TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  chamber TEXT NOT NULL,
+  amendment_number TEXT NOT NULL,
+  bill_key TEXT,
+  author TEXT,
+  purpose TEXT,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_amendments;
+CREATE VIEW ask_amendments AS
+SELECT t.amendment_key, t.congress, t.chamber, t.amendment_number, t.bill_key, t.author, t.purpose
+FROM amendments AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
