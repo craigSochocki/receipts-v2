@@ -81,8 +81,13 @@ never guessed into a position.
   is where the counted-only rule now lives, along with the screen
   models: roll-calls.json and member-votes keep showing counted
   votes, unchanged in shape.
-- The Parquet archive as the store. None of these tables enters D1
-  under this note.
+- The Parquet archive as the store. D1 inclusion is Craig's call
+  of Dec 9, 2026: bills and roll_calls load into D1 as serving
+  tables for the ask box; votes does not (its roughly three
+  million rows and their initial load do not fit the free tier's
+  write budget, and the ask box's member questions wait on the
+  Workers Paid decision). Before the remodel, the D1 bills table
+  is today's bills; after it, identity and details both load.
 
 ## Build order
 

@@ -86,7 +86,8 @@ keyed like roll_calls.bill_key); none is loaded into D1.
 A redesign of this corner is approved and written up in
 BILLS_MODEL.md: bills split into identity and details, votes
 published whole, amendments as a table of their own. Not yet
-built.
+built. Craig's related call, Dec 9, 2026: bills and roll_calls
+will load into D1 for the ask box; votes will not.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
