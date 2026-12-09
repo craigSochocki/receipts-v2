@@ -16,7 +16,7 @@ describe('shareCard', () => {
     const html = shareCard(who, 92, 4);
     expect(html.includes('EARNED')).toBe(true);
     expect(html.includes('Matches you: 92%')).toBe(true);
-    expect(html.includes('Alex &lt;Placeholder&gt;')).toBe(true);
+    expect(html.includes('Alex &#60;Placeholder&#62;')).toBe(true);
     expect(html.includes('You supported')).toBe(false);
   });
   test('the sheet has a Share button', () => {
