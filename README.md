@@ -96,8 +96,11 @@ client_funders ties a lobbying client to a PAC it sponsors, and
 bill_lobbying says which funders lobbied on which bills.
 swipe_bills ranks the bills a visitor swipes, and verdict.json
 carries the ranked cards to the app, each with its bill's titles,
-its counted votes and the funders who lobbied on it, with a link
-to each filing on lda.gov and the day the filings were fetched.
+its counted votes, how each money group's members voted on them
+(AIPAC, corporate PACs, other money, nothing filed: the funding
+story's groups, from what each member's own campaign took) and the
+funders who lobbied on it, with a link to each filing on lda.gov
+and the day the filings were fetched.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is

@@ -471,13 +471,26 @@ class SwipeFunder:
 
 
 @dataclass(frozen=True)
+class SwipeBloc:
+    """How one money group's members voted on a card's counted votes: yes, no, and every other position
+    (present, did not vote) as other. group is aipac, corporate, other or none, as in the funding story.
+    """
+
+    group: str
+    yes: int
+    no: int
+    other: int
+
+
+@dataclass(frozen=True)
 class SwipeCard:
     """One card of the swipe, in the rule's order (rules/models/votes/swipe_bills.sql).
 
     card_kind is bill, or amendment for one vote on agreeing to an amendment to the bill. chambers is both, house
     or senate. margin_pct is the closer chamber's margin, yeas minus nays over yeas plus nays. reason says it in
     plain words. summary_first_sentence is the Congressional Research Service's, null where it has written none.
-    amendment_purpose is the Senate's, for an amendment card.
+    amendment_purpose is the Senate's, for an amendment card. blocs has each money group's votes on the card, all four
+    groups, zeros included; a member the seats table does not hold is not counted.
     """
 
     rank: int
@@ -495,6 +508,7 @@ class SwipeCard:
     amendment_purpose: str | None
     rolls: tuple[SwipeRoll, ...]
     funders: tuple[SwipeFunder, ...]
+    blocs: tuple[SwipeBloc, ...]
 
 
 @dataclass(frozen=True)

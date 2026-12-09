@@ -332,6 +332,13 @@ export interface SwipeFunder {
   filings: string[];
 }
 
+export interface SwipeBloc {
+  group: string;
+  yes: number;
+  no: number;
+  other: number;
+}
+
 export interface SwipeCard {
   rank: number;
   card_key: string;
@@ -348,6 +355,7 @@ export interface SwipeCard {
   amendment_purpose: string | null;
   rolls: SwipeRoll[];
   funders: SwipeFunder[];
+  blocs: SwipeBloc[];
 }
 
 export interface VerdictScreen {

@@ -24,3 +24,15 @@ models:
       - unique:
           arguments:
             column_name: "chamber || '|' || congress || '|' || session || '|' || roll_number || '|' || member_id"
+  - name: int_member_groups
+    description: >
+      Each member's money group (aipac, corporate, other or none) by what their own campaign took this cycle, the same
+      rule as groupOf in site/src/lib/story.ts. One row per Bioguide ID.
+    columns:
+      - name: bioguide_id
+        data_tests: [not_null, unique]
+      - name: money_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [aipac, corporate, other, none]

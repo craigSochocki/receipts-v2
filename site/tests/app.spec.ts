@@ -186,7 +186,7 @@ function swipeCard(rank: number) {
     short_title: `Placeholder Act ${rank}`, summary_first_sentence: 'This bill changes a placeholder.',
     congressgov_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1', chambers: 'house', margin_pct: 2,
     last_vote_date: '2026-03-01', reason: 'House voted 216 to 214; 1 funder lobbied on it', amendment_purpose: null,
-    rolls: [], funders: [{ client_name: 'PLACEHOLDER CORP', filing_count: 1, filings: [] }],
+    rolls: [], blocs: [], funders: [{ client_name: 'PLACEHOLDER CORP', filing_count: 1, filings: [] }],
   };
 }
 
