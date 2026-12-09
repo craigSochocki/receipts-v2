@@ -2,6 +2,7 @@
 // bills. The percent rests only on the visitor's own ratings; money never moves it. Pure builders.
 
 import type { Rating, Ratings } from './app-swipe';
+import { money } from './format';
 import { escapeHtml } from './member-receipt';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
@@ -15,6 +16,8 @@ export interface Pick {
   seat: string;
   chamber: 'H' | 'S';
   party: string | null;
+  mark: string | null; // this term's Clean mark from the story file
+  aipac_cents: number | null; // AIPAC's PAC money this cycle; null when explore.json did not load
 }
 
 export type Position = 'yes' | 'no' | 'present' | 'not_voting';
@@ -32,11 +35,19 @@ export interface Score {
   percent: number | null;
 }
 
+function aipacCents(dot: Dot): number | null {
+  if (dot.money === null) return null;
+  return dot.money.blocs.filter((line) => line.bloc === 'aipac').reduce((sum, line) => sum + line.amount_cents, 0);
+}
+
 // Seats with a sworn member the visitor can pick, by name, House and Senate alike.
 export function pickable(dots: Dot[]): Pick[] {
   return dots.flatMap((dot) =>
     dot.seat.candidate_id !== null && dot.seat.name !== null
-      ? [{ candidate_id: dot.seat.candidate_id, name: dot.seat.name, seat: dot.seat.seat, chamber: dot.chamber, party: dot.seat.party }]
+      ? [{
+          candidate_id: dot.seat.candidate_id, name: dot.seat.name, seat: dot.seat.seat, chamber: dot.chamber,
+          party: dot.seat.party, mark: dot.seat.current_mark, aipac_cents: aipacCents(dot),
+        }]
       : [],
   );
 }
@@ -102,6 +113,18 @@ export function renderChoices(choices: Pick[], text: string): string {
   ).join('');
 }
 
+const MARKS: Record<string, string> = {
+  clean: 'Clean this term: no corporate PAC or AIPAC money kept',
+  not_clean: 'Not Clean this term: kept corporate PAC or AIPAC money',
+};
+
+// One line on the member's money, from the marks and AIPAC gifts already published; the tier rungs wait on SPEC question 8.
+export function moneyLine(pick: Pick): string {
+  const parts = [MARKS[pick.mark ?? '']];
+  if (pick.aipac_cents !== null && pick.aipac_cents > 0) parts.push(`AIPAC's PAC gave ${money(pick.aipac_cents)} this cycle`);
+  return parts.filter((part): part is string => part !== undefined).join(' · ');
+}
+
 export function renderResult(pick: Pick, reasons: Reason[]): string {
   const score = scoreOf(reasons);
   const line = score.percent === null
@@ -109,7 +132,9 @@ export function renderResult(pick: Pick, reasons: Reason[]): string {
     : `<div class="bigfig"><div>Matches you: ${score.percent}%</div></div>` +
       `<p class="sm mut">on ${score.counted} ${score.counted === 1 ? 'bill' : 'bills'} you rated</p>`;
   return `<div class="kick">${pick.chamber === 'H' ? 'House' : 'Senate'} · ${escapeHtml(pick.seat)}</div>` +
-    `<h2>${escapeHtml(pick.name)}</h2>${line}${reasons.map((reason) => reasonRow(reason, pick.name)).join('')}` +
+    `<h2>${escapeHtml(pick.name)}</h2>` +
+    `<p class="sm mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}</p>` +
+    `${line}${moneyLine(pick) === '' ? '' : `<p class="sm">${escapeHtml(moneyLine(pick))}</p>`}${reasons.map((reason) => reasonRow(reason, pick.name)).join('')}` +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +
     `<a class="lnk" href="/receipts/app/member?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
 }

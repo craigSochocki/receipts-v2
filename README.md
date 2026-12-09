@@ -206,7 +206,9 @@ built on the same snapshot; its home page is now /, with the
 two front doors. Door 2 at /receipts/app/verdict shows the swipe
 bills, then a member picker and the match score (Support matches a
 yes, Oppose a no; skips and absences are left out) with one reason
-per rated bill. Door 1 is the funding
+per rated bill, the member's party and seat, a money line (this
+term's Clean mark and AIPAC's PAC gifts) and a Start over link.
+Door 1 is the funding
 story at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
 and shaded by party, then the money steps and the blocs. Step 9 steps
