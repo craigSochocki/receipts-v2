@@ -83,6 +83,10 @@ rules/models/votes) and votes (each member's position on the
 counted ones), and bills (each bill's titles, CRS summary,
 sponsor and latest action from GovInfo's Bill Status record,
 keyed like roll_calls.bill_key); none is loaded into D1.
+A redesign of this corner is approved and written up in
+BILLS_MODEL.md: bills split into identity and details, votes
+published whole, amendments as a table of their own. Not yet
+built.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
