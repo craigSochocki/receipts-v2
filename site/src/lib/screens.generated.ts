@@ -317,3 +317,42 @@ export interface MemberVotesScreen {
   filed_thru: string | null;
   votes: MemberVoteLine[];
 }
+
+export interface SwipeRoll {
+  roll: string;
+  chamber: string;
+  kind: string;
+  yea: number;
+  nay: number;
+}
+
+export interface SwipeFunder {
+  client_name: string;
+  filing_count: number;
+  filings: string[];
+}
+
+export interface SwipeCard {
+  rank: number;
+  card_key: string;
+  card_kind: string;
+  bill_key: string;
+  title: string;
+  short_title: string | null;
+  summary_first_sentence: string | null;
+  congressgov_url: string;
+  chambers: string;
+  margin_pct: number;
+  last_vote_date: string;
+  reason: string;
+  amendment_purpose: string | null;
+  rolls: SwipeRoll[];
+  funders: SwipeFunder[];
+}
+
+export interface VerdictScreen {
+  schema: "verdict/1";
+  filed_thru: string | null;
+  lobbying_retrieved_on: string | null;
+  cards: SwipeCard[];
+}

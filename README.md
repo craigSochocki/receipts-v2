@@ -94,8 +94,10 @@ report it amends. bill_mentions (rules/models/lobbying) says which
 filings name which bills, by printed number or exact short title;
 client_funders ties a lobbying client to a PAC it sponsors, and
 bill_lobbying says which funders lobbied on which bills.
-swipe_bills ranks the bills a visitor swipes. Nothing publishes
-them yet.
+swipe_bills ranks the bills a visitor swipes, and verdict.json
+carries the ranked cards to the app, each with its bill's titles,
+its counted votes and the funders who lobbied on it, with a link
+to each filing on lda.gov and the day the filings were fetched.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is

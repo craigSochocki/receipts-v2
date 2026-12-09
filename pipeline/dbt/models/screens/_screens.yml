@@ -85,3 +85,10 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: verdict_screen
+    description: "verdict.json: the ranked swipe cards with their votes and funders, shaped like model.screens.VerdictScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
