@@ -10,9 +10,12 @@ interface Props {
   threshold?: Threshold;
   state?: DotsState;
   outcome?: string;
+  // Per-dot <title> tooltips cost one element per member. The scrolling course renders thousands
+  // of dots and has no per-dot interaction, so it opts out; the level pages keep them.
+  titles?: boolean;
 }
 
-const { chamber, votes, threshold = null, state = 'hidden', outcome } = Astro.props as Props;
+const { chamber, votes, threshold = null, state = 'hidden', outcome, titles = true } = Astro.props as Props;
 const tally = tallyOf(votes);
 const placed = placeDots(votes, state);
 const lineX = thresholdX(threshold, tally, votes.length);
@@ -25,12 +28,12 @@ const lineX = thresholdX(threshold, tally, votes.length);
         vote.href !== undefined ? (
           <a href={vote.href}>
             <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
-              <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
+              {titles && <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>}
             </circle>
           </a>
         ) : (
           <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
-            <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
+            {titles && <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>}
           </circle>
         ),
       )
