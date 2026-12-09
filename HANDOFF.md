@@ -62,6 +62,10 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
 - Next: read the senate_motion_titles table, write the swipe-kind rule from these strings, show Craig the in/out list, then build
   Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
   2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
+- Dec 9: the dry run's Fetch failed twice (48193528698, attempts 1 and 2) on a Senate vote file that is not
+  well-formed XML (`mismatched tag: line 33, column 2`), so it is a standing bad file, not a glitch. The error did not
+  name it; the next commit makes `senate.save_vote` name the URL. Read the URL from the next failure, open it,
+  and decide with Craig whether to skip that one file (logged loudly, never silently) or wait for the Senate to fix it.
 - Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
 
 ## Plans and where each stands
