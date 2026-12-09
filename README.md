@@ -104,8 +104,12 @@ the static skeleton, is built: the hub at /receipts/app/learn,
 the Floor track with the shared levels, the House path, the
 Senate path's labeled slot, and the glossary, with the
 Elections and Money tracks present as labeled outlines. The
-decoder, the Floor Story, and the Procedural Record are not
-built yet.
+Floor track has its course pass: level text deepens as the
+ladder climbs, three try-its check Levels 4, 6, and 7 against
+real roll calls (H.R. 1's path through both chambers), the
+page remembers the furthest level a visitor reached, and
+Level 8 ends with doors out to the record. The decoder, the
+Floor Story, and the Procedural Record are not built yet.
 Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
 A values-weighted verdict is approved and written up in
