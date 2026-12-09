@@ -30,7 +30,7 @@ def table_markdown(name: str, rows: int, columns: list[tuple[str, str]], sample:
 def preview(connection) -> str:
     parts = ["## Published tables, a preview", ""]
     for name in PUBLISHED:
-        rows = connection.sql(f'select count(*) from "{name}"').fetchone()[0]
+        rows = connection.sql(f'select count(*) from "{name}"').fetchall()[0][0]
         columns = [(row[0], row[1]) for row in connection.sql(f'describe "{name}"').fetchall()]
         sample = connection.sql(f'select * from "{name}" limit {SAMPLE_ROWS}').fetchall()
         parts.append(table_markdown(name, rows, columns, sample))
