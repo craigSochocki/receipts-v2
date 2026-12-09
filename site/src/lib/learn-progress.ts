@@ -58,3 +58,14 @@ export function browserStorage(): Storage | null {
     return null;
   }
 }
+
+// The first level in order that has no tick yet — the one the track list bolds. Null when all are done.
+export function nextUnread(done: string[], order: string[]): string | null {
+  return order.find((id) => !done.includes(id)) ?? null;
+}
+
+// "3 of 8" once a visitor has started a track; null before the first tick (the hub shows nothing then).
+export function progressLine(done: string[], order: string[]): string | null {
+  const count = order.filter((id) => done.includes(id)).length;
+  return count === 0 ? null : `${count} of ${order.length}`;
+}
