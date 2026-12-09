@@ -242,3 +242,16 @@ def test_a_short_title_for_portions_of_a_bill_is_not_the_bills_name():
     ]
     assert short_title(titles) == "The Whole Bill Act"
     assert short_title(titles[:1]) is None
+
+
+def test_a_bill_renamed_by_the_senate_takes_its_latest_name_not_the_house_one():
+    titles = [
+        {"titleType": "Short Title(s) from PCS (Placed on Senate Calendar) bill text", "title": "House Name Act"},
+        {"titleType": "Short Title(s) as Passed House", "title": "House Name Act"},
+        {"titleType": "Short Title(s) as Introduced", "title": "House Name Act"},
+        {"titleType": "Short Title(s) from Engrossed Amendment Senate bill text", "title": "Senate Name Act"},
+    ]
+    assert short_title(titles) == "Senate Name Act"
+    enrolled = [{"titleType": "Short Titles from ENR (Enrolled) bill text", "title": "Enrolled Name Act"}, *titles]
+    assert short_title(enrolled) == "Enrolled Name Act"
+    assert short_title(titles[:3]) == "House Name Act"

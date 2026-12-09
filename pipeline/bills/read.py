@@ -13,7 +13,10 @@ from html import unescape
 
 from bills.keys import BillKey
 
-SHORT_TITLE_STAGES = ("Enacted", "Passed", "Reported", "Introduced")
+# Latest stage first. A Senate amendment can replace a House bill's text and name (H.R. 6500 passed the House as the
+# "AGOA Extension Act" and was enrolled as the "Continuing Appropriations and Extensions Act, 2027"), so the enrolled and
+# Senate-amended titles come before the House ones. "Placed on Calendar" titles repeat the House name and are not a stage.
+SHORT_TITLE_STAGES = ("Enacted", "Enrolled", "Engrossed Amendment", "Passed", "Reported", "Introduced")
 PARAGRAPH = re.compile(r"<p[^>]*>(.*?)</p>", re.DOTALL | re.IGNORECASE)
 TAG = re.compile(r"<[^>]+>")
 HEADING_ONLY = re.compile(r"\s*<(strong|b)>.*</\1>\s*", re.DOTALL | re.IGNORECASE)
