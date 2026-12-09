@@ -92,7 +92,9 @@ night. stg_lda__activities reads them, one row per lobbying
 activity, registrations left out, an amendment standing in for the
 report it amends. bill_mentions (rules/models/lobbying) says which
 filings name which bills, by printed number or exact short title;
-nothing joins them to funders yet.
+client_funders ties a lobbying client to a PAC it sponsors, and
+bill_lobbying says which funders lobbied on which bills. Nothing
+publishes them yet.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is
