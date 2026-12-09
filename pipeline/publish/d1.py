@@ -35,8 +35,10 @@ from model.d1 import BOOKKEEPING, D1_TABLES, D1Table, columns, create_table, sch
 if TYPE_CHECKING:  # the store needs boto3, which the loader's own tests don't
     from publish.store import ObjectStore
 
-# Workers Free allows 100,000 written rows a day across the account; the rest is left for slack.
-DAILY_WRITE_BUDGET = 90_000
+# Workers Paid includes 50 million written rows a month (Craig subscribed Dec 9, 2026). Two million a
+# day lets a big load finish in a night or two; an ordinary night's incremental load is a small
+# fraction of it, and the day's runs share the one budget.
+DAILY_WRITE_BUDGET = 2_000_000
 KEPT_DAYS = 30  # closed rows stay this long, so a share can be rerun on the snapshot it was made on
 STATEMENT_CHARS = 90_000  # D1 refuses statements over 100 KB
 HASHES_PER_UPDATE = 1_000
