@@ -353,3 +353,86 @@ models:
         data_tests: [not_null]
       - name: rows_thru
         data_type: date
+  - name: roll_calls
+    description: "Every House and Senate roll call from the 115th Congress on, with the kind of vote the swipe rule counts."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: session
+        data_type: bigint
+        data_tests: [not_null]
+      - name: roll_number
+        data_type: bigint
+        data_tests: [not_null]
+      - name: vote_date
+        data_type: date
+        data_tests: [not_null]
+      - name: question
+        data_type: varchar
+        data_tests: [not_null]
+      - name: result
+        data_type: varchar
+      - name: swipe_kind
+        data_type: varchar
+      - name: bill_key
+        data_type: varchar
+      - name: document
+        data_type: varchar
+      - name: title
+        data_type: varchar
+      - name: amendment_number
+        data_type: varchar
+      - name: amendment_purpose
+        data_type: varchar
+      - name: yea
+        data_type: bigint
+      - name: nay
+        data_type: bigint
+      - name: present
+        data_type: bigint
+      - name: not_voting
+        data_type: bigint
+      - name: source_url
+        data_type: varchar
+        data_tests: [not_null]
+  - name: votes
+    description: "Each member's position on each counted roll call, joined to their Bioguide ID through the roster."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: session
+        data_type: bigint
+        data_tests: [not_null]
+      - name: roll_number
+        data_type: bigint
+        data_tests: [not_null]
+      - name: member_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bioguide_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: party
+        data_type: varchar
+      - name: state
+        data_type: varchar
+      - name: position
+        data_type: varchar
+        data_tests: [not_null]
+      - name: position_as_filed
+        data_type: varchar
+        data_tests: [not_null]

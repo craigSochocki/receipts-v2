@@ -72,6 +72,12 @@ describe('resolve', () => {
     expect(shardKeys('ledger/S4VT00033/C00411330-1234567-1.json')?.[0]).toBe('ledger-VT');
     expect(shardKeys('donors/C00123456.json')?.[0]).toBe('donors-56');
     expect(shardKeys('story.json')).toEqual(['story']);
+    expect(shardKeys('member-votes/S4VT00033.json')).toEqual([
+      'member-votes-VT',
+      'member-votes-VT-00',
+      'member-votes-VT-00-S4VT00033',
+    ]);
+    expect(shardKeys('roll-calls.json')).toEqual(['roll-calls']);
     expect(shardKeys('preview.json')).toEqual(['preview']);
     expect(shardKeys('votes.json')).toEqual(['votes']);
     expect(shardKeys('explore.json')).toEqual(['explore']);

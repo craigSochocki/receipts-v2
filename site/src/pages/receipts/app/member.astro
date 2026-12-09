@@ -1,6 +1,6 @@
 ---
 // A member's page in the new app: their money this cycle and the evidence ledger, every filed gift with
-// FEC's ID for it (SPEC.md, evidence screen). Votes and promises wait for their steps.
+// FEC's ID for it (SPEC.md, evidence screen), and a Votes tab. Promises wait for their step.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -17,9 +17,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 <script>
   import { showFiledThru } from '../../../lib/app';
   import { renderAppLedger, renderAppMember } from '../../../lib/app-member';
+  import { PAGE_SIZE, renderAppVotes } from '../../../lib/app-votes';
   import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { ExploreScreen, LedgerPage, MemberScreen } from '../../../lib/screens.generated';
+  import type {
+    ExploreScreen,
+    LedgerPage,
+    MemberScreen,
+    MemberVotesScreen,
+    RollCallsScreen,
+  } from '../../../lib/screens.generated';
 
   const target = document.getElementById('member') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
@@ -51,9 +58,54 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     for (const button of target.querySelectorAll<HTMLButtonElement>('.ledger-open')) {
       button.addEventListener('click', () => toggleLedger(button, snapshot));
     }
+    showTabs(id, snapshot);
     const share = document.getElementById('share') as HTMLButtonElement;
     share.hidden = false;
     share.addEventListener('click', () => copyShareLink(id, snapshot));
+  }
+
+  // The Votes tab loads its two files the first time it opens; a failed load can be tried again by tapping the tab.
+  function showTabs(id: string, snapshot: string): void {
+    const tabs = target.querySelector('#member-tabs') as HTMLElement;
+    const panels: Record<string, HTMLElement> = {
+      money: target.querySelector('#member-money') as HTMLElement,
+      votes: target.querySelector('#member-votes') as HTMLElement,
+    };
+    let loaded: { votes: MemberVotesScreen; rolls: RollCallsScreen } | null = null;
+    let shown = PAGE_SIZE;
+
+    async function showVotes(): Promise<void> {
+      const panel = panels.votes as HTMLElement;
+      if (loaded === null) {
+        panel.innerHTML = '<p class="xs mut">Loading the votes…</p>';
+        try {
+          const [votes, rolls] = await Promise.all([
+            loadScreen<MemberVotesScreen>(`member-votes/${id}.json`, snapshot),
+            loadScreen<RollCallsScreen>('roll-calls.json', snapshot),
+          ]);
+          loaded = { votes: votes.screen, rolls: rolls.screen };
+        } catch {
+          panel.innerHTML = '<p class="sm mut">The votes did not load. Tap Votes again to try again.</p>';
+          return;
+        }
+      }
+      panel.innerHTML = renderAppVotes(loaded.votes, loaded.rolls, shown);
+      panel.querySelector('#votes-more')?.addEventListener('click', (event) => {
+        shown = Number((event.currentTarget as HTMLElement).dataset.shown);
+        void showVotes();
+      });
+    }
+
+    tabs.addEventListener('click', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]');
+      if (tab === null) return;
+      const name = tab.dataset.tab ?? 'money';
+      for (const other of tabs.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+        other.setAttribute('aria-selected', String(other === tab));
+      }
+      for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== name;
+      if (name === 'votes') void showVotes();
+    });
   }
 
   // A filing opens in place; tapping it again folds it. A failed load can be tried again.

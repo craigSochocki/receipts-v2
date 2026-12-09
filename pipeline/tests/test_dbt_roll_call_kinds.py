@@ -153,13 +153,13 @@ def kinds(tmp_path_factory):
     return {(chamber, roll): (kind, key) for chamber, roll, kind, key in rows}
 
 
-@pytest.mark.parametrize("roll, case", enumerate(HOUSE_CASES, start=100))
+@pytest.mark.parametrize("roll, case", list(enumerate(HOUSE_CASES, start=100)))
 def test_a_house_wording_is_in_or_out_as_decided(kinds, roll, case):
     _, question, _, expected = case
     assert kinds[("H", roll)][0] == expected, question
 
 
-@pytest.mark.parametrize("roll, case", enumerate(SENATE_CASES, start=100))
+@pytest.mark.parametrize("roll, case", list(enumerate(SENATE_CASES, start=100)))
 def test_a_senate_wording_is_in_or_out_as_decided(kinds, roll, case):
     _, question, title, _, expected = case
     assert kinds[("S", roll)][0] == expected, f"{question}: {title}"

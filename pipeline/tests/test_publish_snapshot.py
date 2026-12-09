@@ -252,3 +252,12 @@ def test_the_donor_list_has_a_shard_apart_from_each_donors_file():
 
 def test_the_review_queue_has_a_shard_of_its_own():
     assert shard_keys("review.json") == ["review"]
+
+
+def test_a_members_votes_file_shards_like_the_members_file_and_the_roll_calls_file_stands_alone():
+    assert shard_keys("member-votes/S4VT00033.json") == [
+        "member-votes-VT",
+        "member-votes-VT-00",
+        "member-votes-VT-00-S4VT00033",
+    ]
+    assert shard_keys("roll-calls.json") == ["roll-calls"]

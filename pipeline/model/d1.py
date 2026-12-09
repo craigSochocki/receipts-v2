@@ -43,11 +43,18 @@ class D1Table:
     where: str | None = None  # DuckDB filter on the archived Parquet; None loads every row
 
 
+# Published tables the free plan can't hold or the ask box doesn't read yet. Craig's call to add them later.
+NOT_IN_D1 = {
+    "votes": "too many rows for the free plan's daily writes",
+    "roll_calls": "the ask box does not read votes yet",
+}
+
 # Every published table but single individual gifts, which the free plan can't hold (choice 2); employer_gifts
 # stands in for them.
 D1_TABLES: dict[str, D1Table] = {
     name: D1Table(row, "donor_kind <> 'individual'" if name == "contributions" else None)
     for name, row in PUBLISHED.items()
+    if name not in NOT_IN_D1
 }
 
 BOOKKEEPING = """CREATE TABLE IF NOT EXISTS loads (

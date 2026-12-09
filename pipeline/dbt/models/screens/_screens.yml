@@ -71,3 +71,17 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: roll_calls_screen
+    description: "roll-calls.json: the counted roll calls of the sitting Congress and the one before, shaped like model.screens.RollCallsScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
+  - name: member_votes_screens
+    description: "One JSON file per member in the seats table: their positions on the counted roll calls, shaped like model.screens.MemberVotesScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]

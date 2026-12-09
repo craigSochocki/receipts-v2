@@ -5,6 +5,7 @@ export const SNAPSHOT_ID = /^\d{4}-\d{2}-\d{2}(\.\d+)?$/;
 const HASH = /^[0-9a-f]{64}$/;
 
 const MEMBER = /^members\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
+const MEMBER_VOTES = /^member-votes\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
 const LEDGER = /^ledger\/([HS]\d([A-Z]{2})(\d{2})\w{3})\/(C\d{8})-\d+-\d+\.json$/;
 const DONOR = /^donors\/C\d{5}(\d)(\d{2})\.json$/;
 
@@ -19,6 +20,7 @@ const SINGLE_FILES: Record<string, string> = {
   'explore.json': 'explore',
   'donors.json': 'donor-index',
   'ask-samples.json': 'ask-samples',
+  'roll-calls.json': 'roll-calls',
 };
 
 // Shard keys for a path, broadest first; null when the path isn't a screen file.
@@ -29,6 +31,15 @@ export function shardKeys(path: string): string[] | null {
   if (match) {
     const [, candidate, state, district] = match;
     return [`members-${state}`, `members-${state}-${district}`, `members-${state}-${district}-${candidate}`];
+  }
+  match = MEMBER_VOTES.exec(path);
+  if (match) {
+    const [, candidate, state, district] = match;
+    return [
+      `member-votes-${state}`,
+      `member-votes-${state}-${district}`,
+      `member-votes-${state}-${district}-${candidate}`,
+    ];
   }
   match = LEDGER.exec(path);
   if (match) {

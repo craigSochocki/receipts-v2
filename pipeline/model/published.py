@@ -243,6 +243,61 @@ class EmployerGifts:
     rows_thru: date | None
 
 
+@dataclass(frozen=True)
+class RollCall:
+    """Every House and Senate roll call from the 115th Congress on, with the kind of vote the swipe rule counts.
+
+    swipe_kind is passage, concur, conference_report, veto_override or amendment when the rule counts the vote
+    (votes plan choice 2), else null. bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, null when the file
+    names no bill. document and title are as the Clerk (legis-num, vote-desc) or the Senate (document name, vote
+    title) print them; amendment_number and amendment_purpose are the Senate's. The counts are the file's own
+    totals (null where it prints none, as in a Speaker election), the Senate's absent counted as not_voting. source_url is the House or Senate file the row came from.
+    """
+
+    chamber: str
+    congress: int
+    session: int
+    roll_number: int
+    vote_date: date
+    question: str
+    result: str | None
+    swipe_kind: str | None
+    bill_key: str | None
+    document: str | None
+    title: str | None
+    amendment_number: str | None
+    amendment_purpose: str | None
+    yea: int | None
+    nay: int | None
+    present: int | None
+    not_voting: int | None
+    source_url: str
+
+
+@dataclass(frozen=True)
+class Vote:
+    """Each member's position on each counted roll call, joined to their Bioguide ID through the roster.
+
+    Counted means the roll call's swipe_kind is not null; other roll calls are left out (a Speaker election prints
+    a name as the position). position is yes, no, present or not_voting (Aye and Guilty read yes, No and Not Guilty
+    read no, any Present wording reads present); position_as_filed is the word the file prints. member_id is the ID
+    as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files. A vote whose member the
+    roster lacks blocks the build, so bioguide_id is never null; a member-elect never sworn in (listed in
+    members_never_sworn) is left out. Not loaded into D1: too many rows.
+    """
+
+    chamber: str
+    congress: int
+    session: int
+    roll_number: int
+    member_id: str
+    bioguide_id: str
+    party: str | None
+    state: str | None
+    position: str
+    position_as_filed: str
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -255,4 +310,6 @@ PUBLISHED: dict[str, type] = {
     "seats": Seat,
     "member_marks": MemberMark,
     "employer_gifts": EmployerGifts,
+    "roll_calls": RollCall,
+    "votes": Vote,
 }

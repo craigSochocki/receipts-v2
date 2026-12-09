@@ -387,6 +387,65 @@ class AskSamplesScreen:
     samples: tuple[AskSample, ...]
 
 
+@dataclass(frozen=True)
+class CountedRollCall:
+    """One roll call the swipe rule counts, as the member votes files refer to it by roll key.
+
+    roll is "<congress>-<session>-<chamber>-<roll number>", e.g. 119-2-H-23. swipe_kind is passage, concur,
+    conference_report, veto_override or amendment. document and title are as the Clerk or the Senate print them.
+    The counts are the file's own totals, null where it prints none. source_url is the Clerk's or the Senate's vote file.
+    """
+
+    roll: str
+    congress: int
+    session: int
+    chamber: str  # H or S
+    roll_number: int
+    vote_date: date
+    question: str
+    result: str | None
+    swipe_kind: str
+    bill_key: str | None
+    document: str | None
+    title: str | None
+    amendment_purpose: str | None
+    yea: int | None
+    nay: int | None
+    present: int | None
+    not_voting: int | None
+    source_url: str
+
+
+@dataclass(frozen=True)
+class RollCallsScreen:
+    """The counted roll calls of the sitting Congress and the one before it, newest first."""
+
+    schema: Literal["roll-calls/1"]
+    filed_thru: date | None  # the newest roll call's date
+    roll_calls: tuple[CountedRollCall, ...]
+
+
+@dataclass(frozen=True)
+class MemberVoteLine:
+    roll: str  # a roll key from roll-calls.json
+    position: str  # yes, no, present or not_voting
+
+
+@dataclass(frozen=True)
+class MemberVotesScreen:
+    """One member's positions on the counted roll calls in roll-calls.json, newest first.
+
+    Keyed by the FEC candidate ID the member's seat names; votes are found by Bioguide ID, never by name.
+    A member with no counted vote in the window has an empty list.
+    """
+
+    schema: Literal["member-votes/1"]
+    candidate_id: str
+    bioguide_id: str
+    filed_thru: date | None  # the date of the member's newest counted roll call
+    votes: tuple[MemberVoteLine, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -398,4 +457,6 @@ SCREENS: dict[str, type] = {
     "donor_index": DonorIndexScreen,
     "review_screen": ReviewScreen,
     "ask_samples": AskSamplesScreen,
+    "roll_calls_screen": RollCallsScreen,
+    "member_votes_screens": MemberVotesScreen,
 }

@@ -1,0 +1,39 @@
+-- One file per member of the House or Senate in the seats table: member-votes/<candidate_id>.json, shaped like
+-- model.screens.MemberVotesScreen. The member's position on each roll call in roll-calls.json, newest first, by
+-- roll key; a member with no vote in the window gets an empty list. Joined by Bioguide ID, never by name.
+with newest as (
+    select max(congress) as congress from {{ ref('roll_calls') }}
+),
+
+members as (
+    select distinct candidate_id, bioguide_id
+    from {{ ref('seats') }}
+    where candidate_id is not null and bioguide_id is not null
+),
+
+lines as (
+    select
+        members.candidate_id,
+        list({
+            'roll': votes.congress || '-' || votes.session || '-' || votes.chamber || '-' || votes.roll_number,
+            'position': votes.position
+        } order by roll_calls.vote_date desc, votes.session desc, votes.roll_number desc) as votes,
+        max(roll_calls.vote_date) as filed_thru
+    from members
+    inner join {{ ref('votes') }} as votes using (bioguide_id)
+    inner join {{ ref('roll_calls') }} as roll_calls using (chamber, congress, session, roll_number)
+    inner join newest on votes.congress >= newest.congress - 1
+    group by members.candidate_id
+)
+
+select
+    'member-votes/' || members.candidate_id || '.json' as path,
+    to_json({
+        'schema': 'member-votes/1',
+        'candidate_id': members.candidate_id,
+        'bioguide_id': members.bioguide_id,
+        'filed_thru': lines.filed_thru,
+        'votes': coalesce(lines.votes, [])
+    }) as body
+from members
+left join lines using (candidate_id)

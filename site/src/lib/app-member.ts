@@ -1,5 +1,5 @@
 // The new app's member page (SPEC.md, evidence screen): one member's money and every filed gift behind it,
-// in the app's receipt look. Votes and promises wait for their steps. Pure builders, so tests read the markup.
+// in the app's receipt look, and the Votes tab (lib/app-votes.ts). Promises wait for their step. Pure builders, so tests read the markup.
 
 import type { Change } from './data';
 import { filingLink } from './filing-link';
@@ -84,11 +84,12 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
   return [
     `<p class="kick">${escapeHtml(where(screen))}</p>`,
     `<h1>${escapeHtml(screen.display_name ?? 'Name not filed')}</h1>`,
-    '<div class="tabs" role="tablist">' +
-      '<button role="tab" aria-selected="true">Money</button>' +
-      '<button role="tab" aria-selected="false" aria-disabled="true" title="Comes with the votes step">Votes</button>' +
+    '<div class="tabs" role="tablist" id="member-tabs">' +
+      '<button role="tab" aria-selected="true" aria-controls="member-money" data-tab="money">Money</button>' +
+      '<button role="tab" aria-selected="false" aria-controls="member-votes" data-tab="votes">Votes</button>' +
       '<button role="tab" aria-selected="false" aria-disabled="true" title="Comes with the promises step">Promises</button>' +
       '</div>',
+    '<div id="member-money" role="tabpanel">',
     changes(options.changes ?? [], options.pinned ?? null),
     empty,
     peopleFundedLine(options.seat ?? null),
@@ -101,6 +102,8 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
     '<p class="sm mut">Each filing opens to its gifts, one row each, with FEC\'s own ID for the row.</p>',
     `<div class="ledger">${ledgerList(screen.ledger_pages)}</div>`,
     `<p class="xs mut">Filed thru ${escapeHtml(shortDate(screen.filed_thru))} · FEC summary thru ${escapeHtml(shortDate(screen.summary_as_of))}</p>`,
+    '</div>',
+    '<div id="member-votes" role="tabpanel" hidden></div>',
   ].join('');
 }
 

@@ -75,6 +75,14 @@ and one per member's position. A roll call whose members don't
 add up to the totals its file prints blocks the publish. This is
 the votes step's first slice; votes.json feeds a hidden preview
 page, /receipts/votes, linked from the footer.
+The archive also holds roll_calls (every roll call since the 115th
+Congress, with the swipe rule's kind and bill key from
+rules/models/votes) and votes (each member's position on the
+counted ones); neither is loaded into D1.
+Two screen files carry them to the app: roll-calls.json, the
+counted roll calls of the sitting Congress and the one before, and
+member-votes/<candidate id>.json, each seated member's positions
+on them by roll key.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is
@@ -183,7 +191,10 @@ that gave the most (donors.json, the top 500 this cycle), each
 opening a hub of where its money went. /receipts/app/member?id=
 shows one member's money this cycle, their bloc money with each
 rule, and the evidence ledger: each filing opens to its gifts, one
-row each with FEC's own ID for it. Ledger rows show FEC image
+row each with FEC's own ID for it; its Votes tab lists the member's
+position on every counted roll call of the sitting Congress and the
+one before (member-votes/ and roll-calls.json), newest first, each
+linking the House Clerk's or the Senate's own file. Ledger rows show FEC image
 numbers as text
 until a filing link is confirmed.
 

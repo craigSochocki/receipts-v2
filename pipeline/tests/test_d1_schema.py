@@ -73,3 +73,10 @@ def test_every_view_waits_for_the_last_table_to_finish_a_load():
 
 def test_committed_views_list_matches_the_classes():
     assert VIEWS.read_text() == views_json()
+
+
+def test_votes_and_roll_calls_are_published_but_not_loaded_into_d1():
+    from model.published import PUBLISHED
+
+    assert {"roll_calls", "votes"} <= set(PUBLISHED)
+    assert not {"roll_calls", "votes"} & set(D1_TABLES)

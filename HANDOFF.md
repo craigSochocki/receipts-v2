@@ -15,26 +15,38 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
 
 ## Working now
 
-- Branch `claude/receipts-handoff-ddedzi` (Craig's PR): votes Task 6, PR 1 of 3. `rules/models/votes/roll_call_kinds.sql`
-  gives every roll call a `swipe_kind` (passage, concur, conference_report, veto_override, amendment, else null) and its
-  `bill_key`, matched on the wordings in `pipeline/tests/test_dbt_roll_call_kinds.py` (47 real wordings from the
-  115th-119th files). The temporary audit models and their log steps are removed. Not run locally (no dbt or duckdb
-  here): the Pipeline (nightly) run on the PR is its first run. Not published yet; PR 2 publishes `roll_calls`.
-- Craig approved the in/out list on Dec 9: passage, concur, conference report, veto override, amendment; only bills
-  and joint resolutions (hr, s, hjres, sjres); amendment votes that name no bill stay in with a null bill_key.
+- PR 99 merged (b7ccdff, Dec 9): `roll_call_kinds` rule (votes Task 6, PR 1). The branch `claude/receipts-handoff-ddedzi`
+  was restarted from master for PR 2.
+- PR 2 (branch above, no PR opened yet; Craig opens it): published `roll_calls` and `votes` (`published/roll_calls.sql`,
+  `votes.sql`, dataclasses in `model/published.py`, generated `_contracts.yml`, `test_dbt_roll_calls.py`). Deviations from
+  plan Task 6, flagged: `votes` holds counted roll calls only (a Speaker election prints names as positions), and has no
+  `candidate_ids` (join through the roster); `roll_calls` has no `swipe_kind` filter. Both are kept OUT of D1
+  (`NOT_IN_D1` in `model/d1.py`; votes is too many rows, roll_calls waits for the ask box). Not run locally; a dry run
+  is dispatched on the branch.
+- On the branch after PR 2 (commit "Publish the vote screen files"): screen files `roll-calls.json` (counted roll calls of the
+  sitting Congress and the one before, once) and `member-votes/<candidate_id>.json` (positions by roll key, keyed by the
+  candidate ID of the member's seat in `seats`; found by Bioguide ID). Registered in `publish/snapshot.py` and
+  `site/functions/data/resolve.ts` (mirrored shard rules), types regenerated into `site/src/lib/screens.generated.ts`.
+  Size note: a House member's file is about 50 bytes a vote; if nightly uploads grow too big, cut the window to the
+  sitting Congress. Tests: `test_dbt_member_votes.py` (own roster world: real states, fixture votes). Not run locally.
+- On the branch after that (commit "Add the Votes tab to the member page", site only): `site/src/lib/app-votes.ts` (+ test),
+  `app-member.ts` (Votes tab open, money wrapped in a panel), `member.astro` (loads `member-votes/<id>.json` and
+  `roll-calls.json` when the tab opens; pages 25 votes at a time). Tested here with a vitest shim and tsc on the lib
+  files only; `astro check` and the Playwright spec run in CI. Absence reads "Did not vote", never a side.
+- Next: the Bills tab (Decided view; needs `bills` published, Task 6) and story step 9 (needs the swipe rule, Task 7).
+  Also: stage the Senate `amendment_to_document_number`; a Playwright spec for the Votes tab; the home page Door 2 text.
+  Then bills published (Task 6), stage the Senate `amendment_to_document_number` for amendment keys.
 - Wordings seen in the real files (kept for the next agent): the House spells one question many ways, so it is matched by
-  pattern (concur has about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a
-  concur vote only when its vote_title STARTS "Motion to Concur" or "Senate Concurs" (waiver titles quote the motion).
-  The one en bloc Senate joint resolution (20 resolutions) is left out. Disapproval joint resolutions count as passage.
-- Next: PR 2: published `roll_calls`, `votes`, `bills` with their contracts, D1 schema and the blocking checks (positions
-  add up, one row per member per roll call, every member served that day). PR 3: stage the Senate file's
-  `amendment_to_document_number` so amendment votes key to the bill they amend (also the House's amendment keys).
-  Then the app's member Votes tab (priority 1).
+  pattern (concur about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a concur
+  vote only when its vote_title STARTS "Motion to Concur" or "Senate Concurs". The one en bloc Senate joint resolution
+  is left out. Disapproval joint resolutions count as passage.
 - Dec 9 fetch failures, for the record: a Senate vote file that was not well-formed XML, then a Call the Map checksum
-  mismatch, both the publishers' files changing underneath us; the same code went green on rerun (48194474764).
-  `senate.save_vote` names the URL of a malformed file (d79724a). Fetch still stops on one bad file; skipping with a
-  loud log line instead is Craig's call.
+  mismatch, both the publishers' files changing underneath us; the same code went green on rerun. `senate.save_vote`
+  names the URL of a malformed file. Fetch still stops on one bad file; skipping with a loud log line is Craig's call.
 - Job logs are readable from here: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`.
+- A dry run without a PR: `gh api -X POST repos/craigSochocki/receipts-v2/actions/workflows/pipeline-nightly.yml/dispatches
+  -f ref=<branch> -F 'inputs[dry_run]=true'`.
+- Repo is not ruff-format clean at baseline: run `ruff check`, not `ruff format`, on existing files.
 - Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
 
 ## Plans and where each stands
