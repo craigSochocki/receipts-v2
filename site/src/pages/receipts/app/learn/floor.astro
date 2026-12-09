@@ -1,185 +1,69 @@
 ---
-// Track A, Read the Floor (READ_THE_FLOOR.md): shared levels 1-5, a fork at level 6, the House path
-// built first, the Senate path's slot present and labeled, and the shared level 8 where they rejoin.
-// The course pass (Dec 9 interview): depth grows with the ladder, try-its sit only where a check tests
-// the level's idea and are built on the real record, the page remembers the furthest level reached,
-// and level 8 ends with doors out to the record.
+// Read the Floor, the track page (the design plan's section 4): a list of levels, one row each, with
+// quiet ticks from the visitor's own browser and the next unread level bold with an arrow. At 06 the
+// list forks into the House and Senate mini paths, then rejoins at 08. The Senate rows are
+// PLACEHOLDER until their pages are drafted (chunk 9). Level content lives on the level pages.
 import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
-import { floorHouseLevels, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels } from '../../../../lib/learn';
-import type { LearnLevel } from '../../../../lib/learn';
-
-const finalLevel = floorSharedFinalLevel;
+import { floorTrackRows } from '../../../../lib/learn';
 ---
 
 <AppLayout
   title="Read the Floor · Learn · The Receipts"
-  description="How the House and Senate floor actually work, from the three branches to the votes that quietly kill bills."
+  description="Eight levels that teach you to watch the House and Senate floor and know what is actually happening."
   path="/receipts/app/learn/floor"
 >
   <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
   <h1>Read the Floor</h1>
   <p class="sm">
-    Each level also has its own page:
-    <a class="lnk" href="/receipts/app/learn/floor/01">01</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/02">02</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/03">03</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/04">04</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/05">05</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/06h">06H</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/07h">07H</a> ·
-    <a class="lnk" href="/receipts/app/learn/floor/08">08</a>
-  </p>
-  <p>
-    Power is split on purpose, so an outcome requires different actors to agree — and procedure is where
-    that agreement is won, lost, or hidden. Eight levels, one new idea each.
-  </p>
-  <p class="sm" id="continue-line" hidden>
-    Last time you reached <b id="continue-level"></b>. <a class="lnk" id="continue-link" href="#">Continue there →</a>
+    Eight levels, one new idea each. A tick appears next to a level once you have finished it; the next
+    one is bold. At Level 6 the track forks — pick the chamber you watch — and comes back together at 8.
   </p>
 
-  {
-    floorSharedLevels.map((level) => (
-      <section id={`level-${level.n}`} data-step={level.n}>
-        <h2>Level {level.n} · {level.name}</h2>
-        <p class="sm"><b>{level.idea}</b></p>
-        <p class="sm">{level.body}</p>
-        {level.tryIt && (
-          <div class="tryit" data-answer={level.tryIt.answer}>
-            <p class="sm"><b>Try it.</b> {level.tryIt.prompt}</p>
-            {level.tryIt.options.map((option, i) => (
-              <button type="button" class="tryit-opt" data-i={i}>{option}</button>
-            ))}
-            <p class="sm tryit-explain" hidden>
-              {level.tryIt.explain}{' '}
-              <a class="lnk" href={level.tryIt.sourceUrl}>Source: {level.tryIt.sourceLabel}</a>
-            </p>
-          </div>
-        )}
-      </section>
-    ))
-  }
+  <div class="levels">
+    {
+      floorTrackRows.map((row) => (
+        <p class="level-row" data-level-id={row.id}>
+          <span class="tick" aria-hidden="true" />
+          {row.href !== undefined ? (
+            <a class="lnk level-link" href={row.href}>
+              {row.code} {row.title}
+            </a>
+          ) : (
+            <span>
+              {row.code} {row.title}
+            </span>
+          )}
+          {row.placeholder === true && <span class="mut"> — PLACEHOLDER, copy in draft</span>}
+          <span class="next-arrow" aria-hidden="true" />
+        </p>
+      ))
+    }
+  </div>
 
-  <h2>Level 6 · Which floor are you watching?</h2>
   <p class="sm">
-    The chambers stop sharing a path here. The House and the Senate run on different machinery, and mixing
-    them is where floor-watching gets confusing. Pick the chamber in front of you.
-  </p>
-
-  <h3>The House path</h3>
-  {
-    floorHouseLevels.map((level: LearnLevel) => (
-      <section id={`level-${level.n}-house`} data-step={level.n}>
-        <h4>Level {level.n} · {level.name}</h4>
-        <p class="sm"><b>{level.idea}</b></p>
-        <p class="sm">{level.body}</p>
-        {level.tryIt && (
-          <div class="tryit" data-answer={level.tryIt.answer}>
-            <p class="sm"><b>Try it.</b> {level.tryIt.prompt}</p>
-            {level.tryIt.options.map((option, i) => (
-              <button type="button" class="tryit-opt" data-i={i}>{option}</button>
-            ))}
-            <p class="sm tryit-explain" hidden>
-              {level.tryIt.explain}{' '}
-              <a class="lnk" href={level.tryIt.sourceUrl}>Source: {level.tryIt.sourceLabel}</a>
-            </p>
-          </div>
-        )}
-      </section>
-    ))
-  }
-
-  <h3>The Senate path</h3>
-  {
-    floorSenateLevels.map((level: LearnLevel) => (
-      <section id={`level-${level.n}-senate`} data-step={level.n}>
-        <h4>Level {level.n} · {level.name}</h4>
-        <p class="sm"><b>{level.idea}</b></p>
-        <p class="sm">{level.body}</p>
-        {level.tryIt && (
-          <div class="tryit" data-answer={level.tryIt.answer}>
-            <p class="sm"><b>Try it.</b> {level.tryIt.prompt}</p>
-            {level.tryIt.options.map((option, i) => (
-              <button type="button" class="tryit-opt" data-i={i}>{option}</button>
-            ))}
-            <p class="sm tryit-explain" hidden>
-              {level.tryIt.explain}{' '}
-              <a class="lnk" href={level.tryIt.sourceUrl}>Source: {level.tryIt.sourceLabel}</a>
-            </p>
-          </div>
-        )}
-      </section>
-    ))
-  }
-
-  <section id={`level-${finalLevel.n}`} data-step={finalLevel.n}>
-    <h2>Level {finalLevel.n} · {finalLevel.name}</h2>
-    <p class="sm"><b>{finalLevel.idea}</b></p>
-    <p class="sm">{finalLevel.body}</p>
-  </section>
-
-  <h2>Now use it</h2>
-  <p class="sm">
-    The course ends where the record begins:
-  </p>
-  <p class="sm">
-    → <a class="lnk" href="/receipts/votes">Every roll call</a> — find the votes this track taught you to spot.<br />
-    → <a class="lnk" href="/receipts/app/explore">Explore the chamber</a> — tap a member and read their record with new eyes.<br />
-    → <a class="lnk" href="/receipts/app/learn/glossary">The glossary</a> — every floor word, in plain English, when one stops you.
+    Floor words live in the <a class="lnk" href="/receipts/app/learn/glossary">glossary</a>.
   </p>
   <LearnTerms />
 </AppLayout>
 
 <style>
-  .tryit { border: 1px dashed var(--strong); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
-  .tryit-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--strong); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
-  .tryit-opt.right { border-color: var(--good, green); font-weight: 700; }
-  .tryit-opt.wrong { opacity: 0.55; }
+  .level-row { margin: 8px 0; font-size: 15px; }
+  .level-row .tick { display: inline-block; width: 18px; color: var(--good, green); }
+  .level-row.done .tick::before { content: "✓"; }
+  .level-row.next .level-link { font-weight: 700; }
+  .level-row.next .next-arrow::before { content: " →"; }
 </style>
 
 <script>
-  import { showFiledThru } from '../../../../lib/app';
+  import { browserStorage, nextUnread, readProgress } from '../../../../lib/learn-progress';
+  import { floorTrackOrder } from '../../../../lib/learn';
 
-  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
-
-  // Try-its: one tap answers, right or wrong, and the explanation with its source opens either way.
-  for (const box of document.querySelectorAll<HTMLElement>('.tryit')) {
-    const answer = Number(box.dataset.answer);
-    const explain = box.querySelector<HTMLElement>('.tryit-explain');
-    box.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tryit-opt');
-      if (button === null || explain === null) return;
-      for (const opt of box.querySelectorAll<HTMLButtonElement>('.tryit-opt')) {
-        opt.classList.toggle('right', Number(opt.dataset.i) === answer);
-        opt.classList.toggle('wrong', Number(opt.dataset.i) !== answer && opt === button);
-      }
-      explain.hidden = false;
-    });
+  const { done } = readProgress(browserStorage());
+  const next = nextUnread(done, floorTrackOrder);
+  for (const row of document.querySelectorAll<HTMLElement>('.level-row')) {
+    const id = row.dataset.levelId;
+    if (id !== undefined && done.includes(id)) row.classList.add('done');
+    if (id !== undefined && id === next) row.classList.add('next');
   }
-
-  // Saved place: remember the furthest level reached and offer it on return. Nothing else is tracked.
-  const KEY = 'learn-floor-step';
-  const saved = Number(localStorage.getItem(KEY) ?? 0);
-  if (saved >= 2) {
-    const line = document.getElementById('continue-line');
-    const label = document.getElementById('continue-level');
-    const link = document.getElementById('continue-link') as HTMLAnchorElement | null;
-    const target = document.querySelector<HTMLElement>(`[data-step="${saved}"]`);
-    if (line !== null && label !== null && link !== null && target !== null) {
-      label.textContent = `Level ${saved}`;
-      link.href = `#${target.id}`;
-      line.hidden = false;
-    }
-  }
-  const seen = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const step = Number((entry.target as HTMLElement).dataset.step);
-        if (step > Number(localStorage.getItem(KEY) ?? 0)) localStorage.setItem(KEY, String(step));
-      }
-    },
-    { rootMargin: '0px 0px -55% 0px' },
-  );
-  for (const section of document.querySelectorAll<HTMLElement>('[data-step]')) seen.observe(section);
 </script>

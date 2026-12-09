@@ -262,3 +262,24 @@ export const floorLevelPages: LevelPage[] = [
   }),
   page('08', '08', 'Workarounds', floorSharedFinalLevel),
 ];
+
+// The track page's level list (the design plan's section 4): the written pages in order, with the
+// Senate pair shown as PLACEHOLDER rows at the fork until chunk 9 drafts their pages.
+export interface TrackRow {
+  id: string; // the tick id: 'floor/07h'
+  code: string;
+  title: string;
+  href?: string; // absent while the level's page does not exist yet
+  placeholder?: boolean;
+}
+
+export const floorTrackOrder: string[] = floorLevelPages.map((p) => `floor/${p.slug}`);
+
+export const floorTrackRows: TrackRow[] = [
+  ...floorLevelPages.slice(0, 5).map((p) => ({ id: `floor/${p.slug}`, code: p.code, title: p.title, href: `/receipts/app/learn/floor/${p.slug}` })),
+  { id: 'floor/06h', code: '06H', title: 'Reading the House floor', href: '/receipts/app/learn/floor/06h' },
+  { id: 'floor/07h', code: '07H', title: 'Kill votes', href: '/receipts/app/learn/floor/07h' },
+  { id: 'floor/06s', code: '06S', title: 'Reading the Senate floor', placeholder: true },
+  { id: 'floor/07s', code: '07S', title: 'The filibuster', placeholder: true },
+  { id: 'floor/08', code: '08', title: 'Workarounds', href: '/receipts/app/learn/floor/08' },
+];

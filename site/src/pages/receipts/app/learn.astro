@@ -28,6 +28,7 @@ import { tracks } from '../../../lib/learn';
           <b>{track.question}</b>
         </p>
         <p class="sm">{track.throughLine}</p>
+        {track.slug === 'floor' && <p class="sm mut" data-progress="floor" hidden />}
       </section>
     ))
   }
@@ -38,6 +39,20 @@ import { tracks } from '../../../lib/learn';
   </p>
   <LearnTerms />
 </AppLayout>
+
+<script>
+  import { browserStorage, progressLine, readProgress } from '../../../lib/learn-progress';
+  import { floorTrackOrder } from '../../../lib/learn';
+
+  const el = document.querySelector<HTMLElement>('[data-progress="floor"]');
+  if (el !== null) {
+    const line = progressLine(readProgress(browserStorage()).done, floorTrackOrder);
+    if (line !== null) {
+      el.textContent = `Your progress: ${line} levels done.`;
+      el.hidden = false;
+    }
+  }
+</script>
 
 <script>
   import { showFiledThru } from '../../../lib/app';
