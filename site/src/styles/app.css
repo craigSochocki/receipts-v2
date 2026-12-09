@@ -163,3 +163,25 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .trust { display: grid; gap: 8px; margin: 18px 0; }
 .trust div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
 .trust b { min-width: 18px; font-family: var(--mono); }
+
+/* The result as a receipt slip with a verdict stamp (ported from the prototype). */
+:root { --green: light-dark(#1a7f37, #56c271); --slip: light-dark(#f6dc7a, #4d3f0e); --slipink: light-dark(#3a2d00, #f7e6a6); --tape: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18)); }
+.slip{filter:drop-shadow(0 2px 4px var(--shadow));margin:18px 0 22px}
+.rcpt{position:relative;background:var(--paper);padding:22px 16px 24px;font:13px/1.5 var(--mono);
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x}
+.rh{text-align:center;letter-spacing:.42em;font-weight:700;font-size:14px;margin:0 0 2px;padding-left:.42em}
+.rcpt .ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rcpt .ln>:last-child:not(:first-child){text-align:end;white-space:nowrap}
+.rcpt hr{border:0;border-top:2px dashed var(--strong);margin:10px 0}
+.rcpt .who{font:700 15px/1.3 var(--sans);margin-top:4px}
+.barcode{height:28px;margin:10px 12px 2px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
+.vstamp{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0 6px}
+.seal{width:116px;height:116px;border-radius:50%;color:var(--green);border:4px solid currentColor;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 6px currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-10deg);font:900 14px/1.1 var(--mono);letter-spacing:1.5px}
+.seal .ck{font-size:40px;line-height:1;font-family:var(--sans)}
+.notice{position:relative;background:var(--slip);color:var(--slipink);padding:14px 24px 12px;transform:rotate(2deg);text-align:center;box-shadow:0 1px 3px var(--shadow)}
+.notice::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:20px;margin-left:-32px;background:var(--tape);border:1px solid rgba(0,0,0,.06);transform:rotate(-4deg)}
+.notice b{display:block;font:900 22px/1 var(--mono);letter-spacing:5px}
+.notice span{font:600 13px/1.8 var(--sans)}
+.stamp.nfy{color:var(--red);font-size:20px;letter-spacing:3px;padding:10px 14px;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px currentColor}
+.pct{font:700 15px/1.3 var(--mono);text-align:center}

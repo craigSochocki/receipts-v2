@@ -283,6 +283,7 @@ test('after rating, the visitor picks a member and sees the match score', async 
   await page.getByRole('button', { name: /Alex Placeholder/ }).click();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
   await expect(page.getByText('on 2 bills you rated')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'On notice' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
   await page.getByRole('link', { name: /Placeholder Act 1/ }).click();

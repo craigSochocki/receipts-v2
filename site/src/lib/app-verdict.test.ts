@@ -51,7 +51,7 @@ describe('the match', () => {
 
   test('the result says so without a score, and shows each reason', () => {
     const html = renderResult(pick, reasonsFor(cards, { c: 'support' }, votes, 'H'));
-    expect(html).toContain('No match score');
+    expect(html).toContain('no match score');
     expect(html).toContain('did not vote');
     expect(renderResult(pick, reasonsFor(cards, { a: 'support' }, votes, 'H'))).toContain('Matches you: 100%');
   });
