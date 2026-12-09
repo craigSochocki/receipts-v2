@@ -44,3 +44,4 @@ jobs:
               for item in bill.findall("titles/item"):
                   print(item.findtext("titleType"), "|", item.findtext("title"), "|", item.findtext("billTextVersionName"))
           PY
+# rerun
