@@ -63,6 +63,17 @@ test('the home page welcomes back a visitor who has rated bills, and states what
   await expect(page.getByRole('link', { name: 'How we know' })).toHaveAttribute('href', '/methodology');
 });
 
+test('the theme switch forces dark, keeps the choice across a reload, and goes back to the phone setting', async ({ page }) => {
+  await serveStory(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Match my phone' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+});
+
 test('the funding story draws one dot per seat and shades them by party at step 3', async ({ page }) => {
   await serveStory(page);
   await page.goto('/receipts/app/story.html');
