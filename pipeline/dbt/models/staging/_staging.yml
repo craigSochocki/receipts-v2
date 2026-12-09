@@ -182,6 +182,23 @@ models:
         data_tests: [not_null]
       - name: source_url
         data_tests: [not_null]
+  - name: stg_lda__activities
+    description: >
+      One row per lobbying activity in the LD-2 quarterly reports saved from lda.gov: the filing, its registrant and
+      client, the general issue code, the free-text description, income and expenses in cents (the filing's own,
+      one or neither), the filing's page on lda.gov, and the day the files were fetched. Registrations are left
+      out; of a registrant's reports for a client and quarter, the newest posted stands.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    columns:
+      - name: filing_uuid
+        data_tests: [not_null]
+      - name: client_name
+        data_tests: [not_null]
+      - name: general_issue_code
+        data_tests: [not_null]
+      - name: filing_document_url
+        data_tests: [not_null]
   - name: stg_senate__positions
     description: Each senator's position on each Senate roll call saved, as filed.
     config:

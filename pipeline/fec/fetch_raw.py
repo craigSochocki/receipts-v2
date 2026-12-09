@@ -10,6 +10,7 @@ house_schedule fetches each week's House floor schedule file of the Congress now
 next week, packed into one zip.
 congressgov_bills fetches Congress.gov's record of every bill a saved roll call of the sitting Congress
 was on (bills.congressgov), so it comes after both; it reads CONGRESS_GOV_API_KEY.
+lda_filings fetches lobbying filings from lda.gov, one zip per quarter (lobbying.lda).
 govinfo_bills fetches GovInfo's Bill Status zips of the sitting Congress, one per bill type (bills.govinfo).
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
@@ -49,6 +50,7 @@ from zipfile import ZipFile
 from bills import congressgov, govinfo
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
+from lobbying import lda
 from polls import ces
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
@@ -142,6 +144,8 @@ def fetch_key(
         return fetch_bills(cycle, raw_dir, date.today(), last_night)
     if key == govinfo.KEY:
         return fetch_govinfo_bills(cycle, raw_dir, date.today())
+    if key == lda.KEY:
+        return fetch_lobbying(cycle, raw_dir, date.today(), last_night)
     return fetch_other(key, cycle, raw_dir)
 
 
@@ -398,6 +402,27 @@ def fetch_govinfo_bills(cycle: int, raw_dir: Path, today: date) -> list[RawFile]
     ]
 
 
+def fetch_lobbying(
+    cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None
+) -> list[RawFile]:
+    """Lobbying filings (LD-2) from lda.gov, one zip per filing quarter from lobbying.lda.SINCE_YEAR on.
+
+    A quarter restored from last night gets only the filings posted since. LDA_SAMPLE_PAGES, set on a
+    PR's dry run, fetches only that many pages of each quarter.
+    """
+    api_key = lda.api_key()
+    sample = os.environ.get(lda.SAMPLE_VARIABLE)
+    raw_files = []
+    for year, period in lda.quarters(today):
+        url = lda.quarter_url(year, period)
+        folder = raw_dir / str(cycle) / lda.KEY / f"{year}_{period}"
+        if not sample:
+            restore_packed(lda.KEY, url, raw_dir, last_night)
+        archive = lda.fetch_quarter(year, period, folder, api_key, int(sample) if sample else None)
+        raw_files.append(describe_packed(lda.KEY, url, archive, raw_dir))
+    return raw_files
+
+
 def describe_packed(key: str, url: str, archive: Path, raw_dir: Path) -> RawFile:
     """A zip of vote or bill files, stored as it is; its rows count the files in it."""
     raw_file = RawFile(
@@ -479,7 +504,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, congressgov.KEY, govinfo.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",
