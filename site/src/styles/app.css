@@ -151,3 +151,9 @@ details.bill[open] summary { margin-bottom: 6px; }
 .pd-D { background: var(--blue); }
 .pd-R { background: var(--red); }
 .pd-I { background: var(--ind); }
+
+details.giver { border-top: 1px solid var(--line); padding: 8px 0; }
+details.giver summary { cursor: pointer; list-style: none; }
+details.giver summary::-webkit-details-marker { display: none; }
+details.giver[open] summary { margin-bottom: 6px; }
+details.giver.paid summary .ln span:first-child { color: var(--red); }

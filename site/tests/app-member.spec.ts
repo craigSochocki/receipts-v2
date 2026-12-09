@@ -25,7 +25,7 @@ const ledger = {
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('a member page shows the money and opens a filing to its gifts', async ({ page }) => {
+test('a member page shows the money and loads every gift by giver', async ({ page }) => {
   await page.route('**/data/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
@@ -39,11 +39,12 @@ test('a member page shows the money and opens a filing to its gifts', async ({ p
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.getByText('Who gave the most')).toBeVisible();
   await expect(page.locator('#member-money')).toContainText('PLACEHOLDER TRACKED PAC');
-  await page.getByRole('button', { name: /Filing 1000001/ }).click();
-  await expect(page.getByText('PLACEHOLDER, JAMIE')).toBeVisible();
-  await expect(page.getByText('FEC row 4032620261234567890 · image 202611309000000001')).toBeVisible();
-  await page.getByRole('button', { name: /Filing 1000001/ }).click();
-  await expect(page.getByText('PLACEHOLDER, JAMIE')).toBeHidden();
+  await page.getByRole('button', { name: 'Load every gift' }).click();
+  const giver = page.locator('details.giver', { hasText: 'PLACEHOLDER, JAMIE' });
+  await expect(giver).toBeVisible();
+  await expect(giver.getByText('FEC row 4032620261234567890 · image 202611309000000001')).toBeHidden();
+  await giver.locator('summary').click();
+  await expect(giver.getByText('FEC row 4032620261234567890 · image 202611309000000001')).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
