@@ -261,3 +261,4 @@ def test_a_members_votes_file_shards_like_the_members_file_and_the_roll_calls_fi
         "member-votes-VT-00-S4VT00033",
     ]
     assert shard_keys("roll-calls.json") == ["roll-calls"]
+    assert shard_keys("verdict.json") == ["verdict"]

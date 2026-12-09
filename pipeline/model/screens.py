@@ -446,6 +446,71 @@ class MemberVotesScreen:
     votes: tuple[MemberVoteLine, ...]
 
 
+@dataclass(frozen=True)
+class SwipeRoll:
+    """One counted vote behind a swipe card. roll is a roll key from roll-calls.json."""
+
+    roll: str
+    chamber: str  # H or S
+    kind: str  # passage, concur, conference_report, veto_override or amendment
+    yea: int
+    nay: int
+
+
+@dataclass(frozen=True)
+class SwipeFunder:
+    """A lobbying client that is a funder (rules/models/lobbying/client_funders.sql) and lobbied on the bill.
+
+    filings are the LD-2 filings on lda.gov that name the bill. A filing says a client lobbied on a bill, never for
+    or against.
+    """
+
+    client_name: str
+    filing_count: int
+    filings: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SwipeCard:
+    """One card of the swipe, in the rule's order (rules/models/votes/swipe_bills.sql).
+
+    card_kind is bill, or amendment for one vote on agreeing to an amendment to the bill. chambers is both, house
+    or senate. margin_pct is the closer chamber's margin, yeas minus nays over yeas plus nays. reason says it in
+    plain words. summary_first_sentence is the Congressional Research Service's, null where it has written none.
+    amendment_purpose is the Senate's, for an amendment card.
+    """
+
+    rank: int
+    card_key: str
+    card_kind: str
+    bill_key: str
+    title: str
+    short_title: str | None
+    summary_first_sentence: str | None
+    congressgov_url: str
+    chambers: str
+    margin_pct: float
+    last_vote_date: date
+    reason: str
+    amendment_purpose: str | None
+    rolls: tuple[SwipeRoll, ...]
+    funders: tuple[SwipeFunder, ...]
+
+
+@dataclass(frozen=True)
+class VerdictScreen:
+    """The ranked swipe cards: five to start, then as many more as the visitor wants.
+
+    filed_thru is the newest vote's date. lobbying_retrieved_on is the day the lobbying filings were fetched from
+    lda.gov, which the Senate Office of Public Records' terms ask a screen to cite; null where it is not known.
+    """
+
+    schema: Literal["verdict/1"]
+    filed_thru: date | None
+    lobbying_retrieved_on: date | None
+    cards: tuple[SwipeCard, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -459,4 +524,5 @@ SCREENS: dict[str, type] = {
     "ask_samples": AskSamplesScreen,
     "roll_calls_screen": RollCallsScreen,
     "member_votes_screens": MemberVotesScreen,
+    "verdict_screen": VerdictScreen,
 }

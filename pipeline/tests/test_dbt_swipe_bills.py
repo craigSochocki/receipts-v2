@@ -24,7 +24,7 @@ SENATE = """<?xml version="1.0" encoding="UTF-8"?>
 <modify_date>December 1, 2026, 09:00 AM</modify_date><question>{question}</question>
 <vote_title>{title}</vote_title><majority_requirement>1/2</majority_requirement><vote_result>Agreed to</vote_result>
 <document><document_name>{document}</document_name></document>
-<amendment><amendment_number></amendment_number><amendment_purpose></amendment_purpose></amendment>
+<amendment><amendment_number>{number}</amendment_number><amendment_purpose>{purpose}</amendment_purpose></amendment>
 <count><yeas>{yea}</yeas><nays>{nay}</nays><present>0</present><absent>0</absent></count><members></members></roll_call_vote>
 """
 MONTHS = {"Jan": "January", "Feb": "February", "Mar": "March"}
@@ -39,8 +39,14 @@ def house(raw, roll, document, yea, nay, date="7-Jan-2026", congress=119, sessio
     (folder / f"roll{roll}.xml").write_text(text)
 
 
-def senate(raw, roll, document, yea, nay, date="January 9, 2026", question="On Passage of the Bill", title="A bill"):
-    text = SENATE.format(roll=roll, document=document, yea=yea, nay=nay, date=date, question=question, title=title)
+def senate(
+    raw, roll, document, yea, nay, date="January 9, 2026", question="On Passage of the Bill", title="A bill",
+    number="", purpose="",
+):
+    text = SENATE.format(
+        roll=roll, document=document, yea=yea, nay=nay, date=date, question=question, title=title, number=number,
+        purpose=purpose,
+    )
     (raw / "2026" / "senate_votes" / "119_2" / f"vote_119_2_{roll:05d}.xml").write_text(text)
 
 
@@ -106,7 +112,10 @@ def cards(tmp_path_factory):
     house(raw, 111, "H R 111", 400, 20, date="1-Feb-2026")
     house(raw, 112, "H R 111", 330, 100, date="1-Mar-2026", question="On Motion to Concur in the Senate Amendment")
     # 106: a Senate amendment vote, its own card, on a bill with a funder.
-    senate(raw, 106, "S. 106", 52, 48, question="On the Amendment", title="Test Amdt. No. 1")
+    senate(
+        raw, 106, "S. 106", 52, 48, question="On the Amendment", title="Test Amdt. No. 1", number="S.Amdt. 1",
+        purpose="To test the swipe",
+    )
     work = tmp_path / "work"
     assert install_packages(raw, work, DBT_PROJECT).returncode == 0
     # These rolls print totals but list no members, so the two checks that members add up to the totals are skipped.
@@ -160,3 +169,40 @@ def test_ranks_run_from_one_with_no_gaps(cards):
     ranks = [row[0] for row in query(cards, "select rank from swipe_bills order by rank")]
     assert ranks == list(range(1, len(ranks) + 1))
     assert len(ranks) == 8
+
+
+def verdict(work) -> dict:
+    [(body,)] = query(work, "select body from verdict_screen")
+    return json.loads(body)
+
+
+def test_verdict_json_lists_the_cards_in_rank_order_with_their_bills_and_votes(cards):
+    screen = verdict(cards)
+    assert screen["schema"] == "verdict/1"
+    assert [card["rank"] for card in screen["cards"]] == list(range(1, 9))
+    first = screen["cards"][0]
+    assert (first["card_key"], first["chambers"], first["margin_pct"]) == ("119-hr-102", "both", 2.0)
+    assert first["title"].startswith("Swipe Test hr 102")
+    assert first["rolls"] == [
+        {"roll": "119-2-H-102", "chamber": "H", "kind": "passage", "yea": 300, "nay": 100},
+        {"roll": "119-2-S-102", "chamber": "S", "kind": "passage", "yea": 51, "nay": 49},
+    ]
+    assert first["reason"].startswith("House voted 300 to 100 and Senate voted 51 to 49")
+
+
+def test_a_card_lists_the_funders_who_lobbied_with_a_link_to_each_filing(cards):
+    first = verdict(cards)["cards"][0]
+    [funder] = first["funders"]
+    assert funder["client_name"] == "PLACEHOLDER CORPORATION"
+    assert funder["filing_count"] == len(funder["filings"]) == 1
+    assert funder["filings"][0].startswith("https://lda.gov/filings/public/filing/")
+
+
+def test_an_amendment_card_carries_the_amendments_purpose_and_a_bill_card_does_not(cards):
+    by_key = {card["card_key"]: card for card in verdict(cards)["cards"]}
+    assert by_key["119-s-106/amdt/S-119-2-106"]["amendment_purpose"] == "To test the swipe"
+    assert by_key["119-hr-102"]["amendment_purpose"] is None
+
+
+def test_verdict_json_says_when_the_lobbying_was_fetched_only_when_it_is_known(cards):
+    assert verdict(cards)["lobbying_retrieved_on"] is None
