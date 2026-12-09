@@ -318,3 +318,14 @@ test('a link with ?tab=donors opens the Donors tab', async ({ page }) => {
   await page.goto('/receipts/app/explore.html?tab=donors');
   await expect(page.getByRole('tab', { name: 'Donors' })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('a term in a story caption opens its definition in a sheet that Escape closes', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/story.html');
+  await page.locator('.step[data-step="7"] .term').first().click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText('A political action committee');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});

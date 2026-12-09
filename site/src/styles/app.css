@@ -137,6 +137,12 @@ details.bill { border-top: 1px solid var(--line); padding: 8px 0; }
 details.bill summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 600; min-height: 36px; align-items: center; }
 details.bill[open] summary { margin-bottom: 6px; }
 
+.term { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+.term::after { content: "?"; font-size: 10px; vertical-align: super; margin-left: 1px; color: var(--mut); }
+.sheet-root[hidden] { display: none; }
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 40; }
+.sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(440px, 100%); max-height: 82vh; overflow: auto; background: var(--card); border-radius: 12px 12px 0 0; z-index: 41; padding: 8px 16px 28px; border: 1px solid var(--line); box-sizing: border-box; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--strong); margin: 4px auto 6px; }
 .pd { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: light-dark(#fff, #111); font: 800 11px/1 var(--mono); vertical-align: middle; margin-right: 4px; }
 .pd-D { background: var(--blue); }
 .pd-R { background: var(--red); }

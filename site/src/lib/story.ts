@@ -3,6 +3,7 @@
 
 import { seatPoints } from './congress';
 import { money, number } from './format';
+import { withTerms } from './glossary';
 import { escapeHtml } from './member-receipt';
 import type { CongressLine, ExploreScreen, ExploreSeat, SeatLine, StoryScreen } from './screens.generated';
 
@@ -401,7 +402,7 @@ export function renderSteps(steps: Step[], total: number): string {
   return steps.map((step, i) =>
     `<section class="step" data-step="${i}"><div class="cap${step.placeholder ? ' placeholder' : ''}">` +
       `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · placeholder' : ''}</div>` +
-      `${escapeHtml(step.caption)}${renderLink(step)}${step.carousel ? '<div class="carousel" id="story-carousel"></div>' : ''}</div></section>`,
+      `${withTerms(escapeHtml(step.caption))}${renderLink(step)}${step.carousel ? '<div class="carousel" id="story-carousel"></div>' : ''}</div></section>`,
   ).join('');
 }
 
