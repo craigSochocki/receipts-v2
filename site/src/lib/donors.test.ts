@@ -38,7 +38,7 @@ const seats = seatsById([seat('H6XX01001', 'Democrat')]);
 describe('the donor list', () => {
   test('ranks donors with their bloc tags and offers more when some are hidden', () => {
     const html = donorRows(index, 2);
-    expect(html).toContain('1. Placeholder PAC C00000001 ›');
+    expect(html).toContain('<span class="rank">1</span><span>Placeholder PAC C00000001&nbsp;›</span>');
     expect(html).toContain("AIPAC&#39;s PAC · gave to 2 candidates");
     expect(html).toContain('Corporate PAC · gave to 2 candidates');
     expect(html).not.toContain('C00000003 ›');

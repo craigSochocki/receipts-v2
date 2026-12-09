@@ -168,3 +168,6 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .trust b { min-width: 18px; font-family: var(--mono); }
 
 .theme-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 10px 0; }
+
+.rank-name { display: flex; gap: 8px; }
+.rank-name .rank { flex: none; min-width: 2ch; text-align: end; color: var(--mut); font-family: var(--mono); }

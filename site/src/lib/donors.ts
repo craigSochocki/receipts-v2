@@ -42,7 +42,8 @@ export function donorRows(index: DonorIndexScreen, shown: number): string {
   const rows = index.donors.slice(0, shown).map((line, i) => {
     const about = [...donorTags(line), `gave to ${plural(line.recipient_count, 'candidate')}`].join(' · ');
     return `<button type="button" class="lr donor-open" data-committee="${escapeHtml(line.committee_id)}">` +
-      `<div class="ln"><span>${i + 1}. ${escapeHtml(line.name ?? line.committee_id)} ›</span>` +
+      `<div class="ln"><span class="rank-name"><span class="rank">${i + 1}</span>` +
+      `<span>${escapeHtml(line.name ?? line.committee_id)}&nbsp;›</span></span>` +
       `<span>${escapeHtml(money(line.given_cents))}</span></div><div class="xs mut">${escapeHtml(about)}</div></button>`;
   });
   const left = index.donors.length - shown;
