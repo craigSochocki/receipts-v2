@@ -1,12 +1,12 @@
 # The Receipts: Product Spec
 
-Last updated Dec 6, 2026.
+Last updated Dec 9, 2026.
 
 ## Overview and vision
 
 The Receipts answers one question for a voter: does my politician deserve another term? Money is the hook; the record is the product.
 
-The site has two front doors. The **funding story** teaches who funds Congress, from seat basics to the hidden money coalitions that cut across party lines. The **verdict** lets a visitor react to real bills and get a personal score for their own member, with money tied to every vote. Every verdict expands to its evidence, and every piece of evidence taps through to the filing or roll call behind it.
+The site has three front doors. The **funding story** teaches who funds Congress, from seat basics to the hidden money coalitions that cut across party lines. The **verdict** lets a visitor react to real bills and get a personal score for their own member, with money tied to every vote. **Learn** teaches how it all works — how the floor runs, how elections go, how the money moves — as progressive ladders that end on the real record; it is specified in READ_THE_FLOOR.md (Craig's call, Dec 9, 2026, amending the earlier two-door decision). Every verdict expands to its evidence, and every piece of evidence taps through to the filing or roll call behind it.
 
 This spec covers the voter-facing product decided on Dec 6, 2026, and is written for the `receipts-v2` repo. It builds on what v2 already has: pinned FEC bulk files, the exporters that turn them into JSON in `docs/`, the Person / Candidate / Race / Result model, and the Astro site with its receipt front page, Candidates, Results, Data sources and Methodology pages. `VISION.md` and `AGENTS.md` stay in force and win any disagreement.
 
@@ -75,7 +75,7 @@ Decided Dec 6, 2026, starting from v2's receipt styling. The prototype at `site/
 
 ## Site map
 
-The home page offers two front doors. There is no third door: exploring the data lives at the end of the funding story.
+The home page offers three front doors (the third added Dec 9, 2026, superseding the earlier "no third door" line): exploring the data lives at the end of the funding story, and learning how the system works lives in Door 3.
 
 - **Home**
   - **Door 1: Funding story** (open to everyone, no input needed)
@@ -90,6 +90,11 @@ The home page offers two front doors. There is no third door: exploring the data
     - Evidence screen per reason
     - Challenger comparison
     - Member record: full votes and the full promises list
+  - **Door 3: Learn** (open to everyone, no input needed; specified in READ_THE_FLOOR.md)
+    - Track 1: Read the Floor (shared levels, then a House path and a Senate path)
+    - Track 2: How Elections Work
+    - Track 3: How the Money Works
+    - Watch-along: a day's floor schedule, decoded, fed by the Forecasts data
 - **Methodology**, plus Candidates, Results and Data sources (all already built)
 
 The funding story's last step links to Door 2, so a visitor who starts with the money ends at the verdict. v2's existing pages (the receipt front page, Candidates, Results, Data sources, Methodology) stay; how the receipt front page and the funding story share the home page is an open question below.
@@ -240,7 +245,7 @@ A member's campaign statements from before they were elected, checked against ho
 - **On the member's record:** the full list with counts for Kept, Broken and No vote yet.
 - Each promise pairs the dashed statement (with its source) with the solid vote or filing that settles it. A promise about money can be settled by a filing, not only a vote.
 - **Promises come from every campaign** for the seat, each labeled with the year of that run. Older campaigns' words come from Internet Archive captures of the campaign site from that run, plus press releases and debate transcripts still online.
-- **The settling vote** is final passage in the member's own chamber. Procedural votes and amendments on the bill are listed under the promise and never scored (Dec 7).
+- **The settling vote** is final passage in the member's own chamber. Procedural votes and amendments on the bill are listed under the promise and never scored *for the promise* (Dec 7). Procedural votes score separately in the verdict under their own rule (see Procedural votes, Dec 9).
 - **The window:** a promise covers the term right after the campaign it was made in. Made again in a later campaign, it carries into that term too (Dec 7).
 - A challenger who wins keeps their stances as promises for the term they won.
 - **Why we paired these** opens the reasoning behind each pairing. Pairing takes judgment, so the reasoning is always shown.
@@ -275,6 +280,16 @@ The verdict shows separate components, never one blended number, so every input 
 - Score = matches ÷ counted bills, shown as a whole percent with "on N bills you rated".
 - With zero counted bills, no score is shown.
 - Funders' money never changes the match score. Money is shown beside each vote instead.
+
+### Procedural votes (Dec 9, 2026)
+
+Craig's call, made in the Read the Floor spec (READ_THE_FLOOR.md, where the full rule lives): procedural votes are included in the verdict, carefully weighted and only in context. They are never scored *as* passage votes, and the promises rule below is unchanged: a promise still settles on final passage alone.
+
+- Procedural votes form a **separate component** of the votes factor, shown as its own line with its weight stated, never blended invisibly into the passage score.
+- A procedural vote scores only when it passes the **context gates**: it was a terminal gate (the measure died or advanced there), the member cast no later passage vote on the same measure that supersedes it, and the measure's text did not materially change after it. The context is displayed with the score.
+- **Weights** (passage = 1.0): terminal cloture on passage, or a successful motion to table the bill itself, 0.5; motion to table an amendment, or motion to recommit, 0.35; vote on the rule, or on the previous question, 0.25; cloture on the motion to proceed, 0.15. Anything else is evidence only.
+- **Caps:** the procedural component is at most 25% of the votes factor's weight, and procedural votes alone cannot drop a stamp more than one level, with the stamp saying why — the same one-level limit as broken promises.
+- Where the values-weighted verdict blend applies, procedural votes sit inside its votes factor under this cap, not as a separate dial.
 
 ### Anti-democracy votes
 

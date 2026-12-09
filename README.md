@@ -96,6 +96,11 @@ BILLS_MODEL.md: bills split into identity and details, votes
 published whole, amendments as a table of their own. Steps 1
 (amendments) and 2 (the bills split, with the D1 load) are
 built; whole votes is not.
+READ_THE_FLOOR.md specifies the Learn hub (Door 3, added to
+SPEC.md Dec 9, 2026): progressive ladders for the floor,
+elections, and the money, plus the roll-call decoder and the
+procedural record whole votes will feed. Nothing in it is
+built yet.
 Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
 Two screen files carry them to the app: roll-calls.json, the
