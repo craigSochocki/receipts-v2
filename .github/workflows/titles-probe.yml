@@ -2,7 +2,7 @@ name: titles2.probe
 on:
   pull_request:
     paths:
-      - ".github/workflows/titles2.probe.yml"
+      - ".github/workflows/titles-probe.yml"
 jobs:
   probe:
     runs-on: ubuntu-latest
