@@ -116,6 +116,11 @@ def cards(tmp_path_factory):
         raw, 106, "S. 106", 52, 48, question="On the Amendment", title="Test Amdt. No. 1", number="S.Amdt. 1",
         purpose="To test the swipe",
     )
+    # 113: a second, wider amendment vote on the same bill; the bill keeps only its closest one.
+    senate(
+        raw, 113, "S. 106", 60, 40, question="On the Amendment", title="Test Amdt. No. 2", number="S.Amdt. 2",
+        purpose="To test the cap",
+    )
     work = tmp_path / "work"
     assert install_packages(raw, work, DBT_PROJECT).returncode == 0
     # These rolls print totals but list no members, so the two checks that members add up to the totals are skipped.
@@ -206,3 +211,8 @@ def test_an_amendment_card_carries_the_amendments_purpose_and_a_bill_card_does_n
 
 def test_verdict_json_says_when_the_lobbying_was_fetched_only_when_it_is_known(cards):
     assert verdict(cards)["lobbying_retrieved_on"] is None
+
+
+def test_a_bill_keeps_only_its_closest_amendment_vote(cards):
+    rows = query(cards, "select card_key from swipe_bills where bill_key = '119-s-106' order by rank")
+    assert rows == [("119-s-106/amdt/S-119-2-106",)]
