@@ -12,11 +12,15 @@ const member: MemberScreen = {
     { key: 'bloc:aipac', label: 'Gifts matched to aipac', value: 500000 },
   ],
   blocs: [{ bloc: 'aipac', rule: 'listed as AIPAC in named_committees', amount_cents: 500000, contribution_count: 1 }],
+  top_donors: [
+    { name: 'PLACEHOLDER TRACKED PAC', kind: 'committee', committee_id: 'C90000002', city: null, amount_cents: 500000, gift_count: 1, blocs: ['aipac'] },
+    { name: 'PLACEHOLDER, RILEY', kind: 'individual', committee_id: null, city: 'PLACEHOLDER CITY', amount_cents: 30000, gift_count: 2, blocs: [] },
+  ],
   ledger_pages: [{ path: 'ledger/H6XX01001/C90000001-1000001-1.json', committee_id: 'C90000001', file_number: '1000001', page: 1, rows: 2 }],
 };
 
 const empty: MemberScreen = {
-  ...member, summary_status: 'matches', filed_thru: null, summary_as_of: null, blocs: [], ledger_pages: [],
+  ...member, summary_status: 'matches', filed_thru: null, summary_as_of: null, blocs: [], top_donors: [], ledger_pages: [],
   figures: member.figures.slice(0, 2).map((figure) => ({ ...figure, value: null })),
 };
 
@@ -90,6 +94,19 @@ describe('renderAppMember', () => {
     });
     expect(changed).toContain('Changed since 2026-12-01');
   });
+
+  test('the top givers come before the blocs, with their kind, gift count and bloc, and the grouping rule', () => {
+    const html = renderAppMember(member);
+    expect(html.indexOf('Who gave the most') < html.indexOf('Money from blocs')).toBe(true);
+    expect(html).toContain('PLACEHOLDER TRACKED PAC');
+    expect(html).toContain('Committee · 1 gift');
+    expect(html).toContain('Person, PLACEHOLDER CITY · 2 gifts');
+    expect(html).toContain('A person is one giver by name and city');
+  });
+
+  test('a member with no gifts shows no top-givers section', () => {
+    expect(renderAppMember(empty)).not.toContain('Who gave the most');
+  });
 });
 
 describe('renderAppLedger', () => {
@@ -105,4 +122,5 @@ describe('renderAppLedger', () => {
     expect(html).toContain('memo, not counted · AIPAC');
     expect(html).toContain('lr paid memo');
   });
+
 });
