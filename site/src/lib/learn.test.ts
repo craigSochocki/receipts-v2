@@ -85,3 +85,13 @@ describe('the level pages', () => {
     expect(floorLevelPages.filter((p) => p.record !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
   });
 });
+
+describe('level visuals (section 10a)', () => {
+  test('every written level carries a visual from the shared kit', () => {
+    for (const p of floorLevelPages) expect(p.visual, p.slug).toBeDefined();
+    expect(floorLevelPages.find((p) => p.slug === '04')?.visual?.kind).toBe('dots-pair');
+    expect(floorLevelPages.find((p) => p.slug === '06h')?.visual?.kind).toBe('dots-sequence');
+    expect(floorLevelPages.find((p) => p.slug === '07h')?.visual?.kind).toBe('dots');
+    expect(floorLevelPages.find((p) => p.slug === '08')?.visual).toMatchObject({ kind: 'bill-path', skip: 1 });
+  });
+});

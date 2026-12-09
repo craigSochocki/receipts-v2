@@ -7,13 +7,15 @@ import { pathSteps, STANDARD_PATH } from '../lib/bill-path';
 interface Props {
   steps?: string[];
   at: number;
+  skip?: number;
+  advanceTo?: number;
 }
 
-const { steps = STANDARD_PATH, at } = Astro.props as Props;
-const rendered = pathSteps(steps, at);
+const { steps = STANDARD_PATH, at, skip } = Astro.props as Props;
+const rendered = pathSteps(steps, at, skip);
 ---
 
-<ol class="bill-path">
+<ol class="bill-path" data-at={at} data-advance-to={Astro.props.advanceTo}>
   {
     rendered.map((step) => (
       <li class={`bp-${step.state}`}>

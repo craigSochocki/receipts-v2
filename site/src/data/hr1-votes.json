@@ -1,0 +1,9180 @@
+{
+ "source": "House Clerk and Senate roll call files for H.R. 1 (119th Congress), fetched Dec 9, 2026",
+ "votes": {
+  "prev-question": {
+   "chamber": "house",
+   "question": "On Ordering the Previous Question on the rule (H.Res. 436)",
+   "date": "May 22, 2025",
+   "votes": [
+    {
+     "name": "Adams (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Aderholt (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Aguilar (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Alford (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Allen (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Amo (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Amodei (NV) (R-NV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ansari (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Arrington (R-TX)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Auchincloss (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Babin (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bacon (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baird (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balderson (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balint (D-VT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barr (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Barrag\u00e1n (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barrett (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baumgartner (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bean (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beatty (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Begich (R-AK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bell (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bentz (R-OR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bera (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bergman (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beyer (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bice (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bilirakis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bishop (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Boebert (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bonamici (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bost (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Boyle (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brecheen (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bresnahan (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Brown (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brownley (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Buchanan (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Budzinski (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Burchett (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Burlison (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bynum (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Calvert (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cammack (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carbajal (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carey (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carson (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carter (LA) (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Casar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Case (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Casten (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castor (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castro (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cherfilus-McCormick (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Chu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ciscomani (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cisneros (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clark (MA) (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clarke (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cleaver (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cline (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cloud (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Clyburn (D-SC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clyde (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cohen (D-TN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cole (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Collins (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Comer (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Conaway (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Correa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Costa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Courtney (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Craig (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crane (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crank (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crawford (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crenshaw (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crockett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crow (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cuellar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davids (KS) (D-KS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davidson (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Davis (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davis (NC) (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "De La Cruz (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dean (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeGette (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeLauro (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DelBene (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Deluzio (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeSaulnier (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DesJarlais (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dexter (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Diaz-Balart (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dingell (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Doggett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Donalds (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Downing (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dunn (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Edwards (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Elfreth (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ellzey (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Emmer (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Escobar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Espaillat (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Estes (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ezell (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fallon (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fedorchak (R-ND)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Feenstra (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fields (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Figures (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fine (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Finstad (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fischbach (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzgerald (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzpatrick (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fleischmann (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fletcher (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Flood (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fong (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Foster (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foushee (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foxx (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Frankel, Lois (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Franklin, Scott (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Friedman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Frost (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fry (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fulcher (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Garamendi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garbarino (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Garcia (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garc\u00eda (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garcia (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gill (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gillen (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gimenez (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Golden (ME) (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gomez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gonzales, Tony (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gonzalez, V. (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gooden (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Goodlander (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gosar (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gottheimer (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Graves (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gray (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Green (TN) (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Green, Al (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Greene (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Griffith (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Grothman (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guest (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guthrie (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hageman (R-WY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hamadeh (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harder (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Haridopolos (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harrigan (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harris (MD) (R-MD)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harris (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harshbarger (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hayes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hern (OK) (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Higgins (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hill (AR) (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Himes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hinson (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Horsford (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Houchin (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Houlahan (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyer (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyle (OR) (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hudson (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Huffman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Huizenga (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hunt (R-TX)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Hurd (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Issa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ivey (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jack (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jackson (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jackson (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jacobs (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "James (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jayapal (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jeffries (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (SD) (R-SD)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jordan (R-OH)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Joyce (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Joyce (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kamlager-Dove (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kaptur (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kean (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Keating (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (MS) (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kelly (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kennedy (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kennedy (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Khanna (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kiggans (VA) (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kiley (CA) (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kim (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Knott (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Krishnamoorthi (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kustoff (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaHood (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaLota (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaMalfa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Landsman (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Langworthy (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Larsen (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Larson (CT) (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latimer (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latta (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lawler (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (NV) (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lee (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Leger Fernandez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Letlow (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Levin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Liccardo (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lieu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lofgren (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Loudermilk (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lucas (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luna (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luttrell (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lynch (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mace (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mackenzie (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Magaziner (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Malliotakis (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maloy (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mann (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mannion (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Massie (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mast (R-FL)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Matsui (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBath (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBride (D-DE)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCaul (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain Delaney (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClellan (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClintock (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McCollum (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCormick (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McDonald Rivet (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McDowell (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McGarvey (D-KY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGovern (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGuire (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McIver (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meeks (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Menendez (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meng (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Messmer (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Meuser (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mfume (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller (IL) (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller-Meeks (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mills (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Min (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moolenaar (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (WI) (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moran (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Morelle (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Morrison (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moskowitz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moulton (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mrvan (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mullin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Murphy (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nadler (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neal (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neguse (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Nehls (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Newhouse (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Norcross (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Norman (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nunn (IA) (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Obernolte (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ocasio-Cortez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ogles (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Olszewski (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Omar (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Onder (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Owens (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pallone (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Palmer (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Panetta (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pappas (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Patronis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pelosi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perez (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perry (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Peters (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pettersen (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pfluger (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pingree (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pocan (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pou (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pressley (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Quigley (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ramirez (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Randall (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Raskin (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Reschenthaler (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Riley (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rivas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rogers (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rogers (KY) (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rose (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ross (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rouzer (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Roy (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ruiz (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rulli (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rutherford (R-FL)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Ryan (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Salazar (R-FL)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Salinas (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "S\u00e1nchez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scalise (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scanlon (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schakowsky (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schmidt (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Schneider (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scholten (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schrier (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schweikert (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scott (VA) (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scott, Austin (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scott, David (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Self (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sessions (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sewell (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherrill (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Shreve (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Simon (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Simpson (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (MO) (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NE) (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NJ) (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Smucker (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sorensen (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Soto (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Spartz (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stansbury (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stanton (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stauber (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stefanik (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steil (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steube (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stevens (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strickland (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strong (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stutzman (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Subramanyam (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Suozzi (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Swalwell (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sykes (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Takano (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Taylor (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tenney (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Thanedar (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (MS) (D-MS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tiffany (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Timmons (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Titus (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tlaib (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tokuda (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tonko (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Trahan (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tran (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Turner (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Underwood (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Valadao (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Drew (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Duyne (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Orden (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Vargas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vasquez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Veasey (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vel\u00e1zquez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vindman (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wagner (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Walberg (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wasserman Schultz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Waters (D-CA)",
+     "party": "Democrat",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Watson Coleman (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Weber (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Webster (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Westerman (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Whitesides (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wied (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Williams (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Williams (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wilson (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wilson (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wittman (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Womack (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Yakym (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Zinke (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    }
+   ]
+  },
+  "rule": {
+   "chamber": "house",
+   "question": "On Agreeing to the Resolution (the rule for H.R. 1)",
+   "date": "May 22, 2025",
+   "votes": [
+    {
+     "name": "Adams (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Aderholt (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Aguilar (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Alford (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Allen (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Amo (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Amodei (NV) (R-NV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ansari (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Arrington (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Auchincloss (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Babin (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bacon (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baird (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balderson (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balint (D-VT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barr (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Barrag\u00e1n (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barrett (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baumgartner (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bean (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beatty (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Begich (R-AK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bell (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bentz (R-OR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bera (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bergman (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beyer (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bice (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bilirakis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bishop (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Boebert (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bonamici (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bost (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Boyle (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brecheen (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bresnahan (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Brown (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brownley (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Buchanan (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Budzinski (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Burchett (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Burlison (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bynum (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Calvert (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cammack (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carbajal (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carey (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carson (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carter (LA) (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Casar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Case (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Casten (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castor (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castro (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cherfilus-McCormick (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Chu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ciscomani (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cisneros (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clark (MA) (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clarke (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cleaver (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cline (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cloud (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Clyburn (D-SC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clyde (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cohen (D-TN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cole (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Collins (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Comer (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Conaway (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Correa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Costa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Courtney (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Craig (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crane (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crank (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crawford (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crenshaw (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crockett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crow (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cuellar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davids (KS) (D-KS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davidson (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Davis (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davis (NC) (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "De La Cruz (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dean (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeGette (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeLauro (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DelBene (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Deluzio (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeSaulnier (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DesJarlais (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dexter (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Diaz-Balart (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dingell (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Doggett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Donalds (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Downing (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dunn (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Edwards (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Elfreth (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ellzey (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Emmer (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Escobar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Espaillat (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Estes (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ezell (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fallon (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fedorchak (R-ND)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Feenstra (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fields (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Figures (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fine (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Finstad (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fischbach (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzgerald (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzpatrick (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fleischmann (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fletcher (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Flood (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fong (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Foster (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foushee (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foxx (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Frankel, Lois (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Franklin, Scott (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Friedman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Frost (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fry (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fulcher (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Garamendi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garbarino (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Garcia (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garc\u00eda (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garcia (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gill (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gillen (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gimenez (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Golden (ME) (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gomez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gonzales, Tony (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gonzalez, V. (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gooden (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Goodlander (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gosar (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gottheimer (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Graves (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gray (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Green (TN) (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Green, Al (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Greene (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Griffith (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Grothman (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guest (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guthrie (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hageman (R-WY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hamadeh (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harder (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Haridopolos (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harrigan (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harris (MD) (R-MD)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harris (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harshbarger (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hayes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hern (OK) (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Higgins (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hill (AR) (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Himes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hinson (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Horsford (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Houchin (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Houlahan (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyer (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyle (OR) (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hudson (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Huffman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Huizenga (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hunt (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hurd (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Issa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ivey (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jack (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jackson (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jackson (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jacobs (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "James (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jayapal (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jeffries (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (SD) (R-SD)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jordan (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Joyce (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Joyce (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kamlager-Dove (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kaptur (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kean (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Keating (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (MS) (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kelly (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kennedy (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kennedy (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Khanna (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kiggans (VA) (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kiley (CA) (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kim (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Knott (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Krishnamoorthi (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kustoff (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaHood (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaLota (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaMalfa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Landsman (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Langworthy (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Larsen (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Larson (CT) (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latimer (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latta (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lawler (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (NV) (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lee (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Leger Fernandez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Letlow (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Levin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Liccardo (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lieu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lofgren (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Loudermilk (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lucas (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luna (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luttrell (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lynch (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mace (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mackenzie (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Magaziner (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Malliotakis (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maloy (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mann (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mannion (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Massie (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mast (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Matsui (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBath (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBride (D-DE)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCaul (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain Delaney (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClellan (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClintock (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McCollum (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCormick (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McDonald Rivet (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McDowell (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McGarvey (D-KY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGovern (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGuire (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McIver (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meeks (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Menendez (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meng (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Messmer (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Meuser (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mfume (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller (IL) (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller-Meeks (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mills (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Min (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moolenaar (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (WI) (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moran (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Morelle (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Morrison (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moskowitz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moulton (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mrvan (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mullin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Murphy (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nadler (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neal (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neguse (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Nehls (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Newhouse (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Norcross (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Norman (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nunn (IA) (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Obernolte (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ocasio-Cortez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ogles (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Olszewski (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Omar (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Onder (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Owens (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pallone (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Palmer (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Panetta (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pappas (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Patronis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pelosi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perez (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perry (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Peters (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pettersen (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pfluger (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pingree (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pocan (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pou (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pressley (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Quigley (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ramirez (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Randall (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Raskin (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Reschenthaler (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Riley (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rivas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rogers (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rogers (KY) (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rose (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ross (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rouzer (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Roy (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ruiz (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rulli (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rutherford (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ryan (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Salazar (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Salinas (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "S\u00e1nchez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scalise (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scanlon (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schakowsky (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schmidt (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Schneider (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scholten (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schrier (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schweikert (R-AZ)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Scott (VA) (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scott, Austin (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scott, David (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Self (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sessions (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sewell (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherrill (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Shreve (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Simon (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Simpson (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (MO) (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NE) (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NJ) (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Smucker (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sorensen (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Soto (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Spartz (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stansbury (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stanton (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stauber (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stefanik (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steil (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steube (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stevens (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strickland (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strong (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stutzman (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Subramanyam (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Suozzi (D-NY)",
+     "party": "Democrat",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Swalwell (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sykes (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Takano (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Taylor (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tenney (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Thanedar (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (MS) (D-MS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tiffany (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Timmons (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Titus (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tlaib (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tokuda (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tonko (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Trahan (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tran (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Turner (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Underwood (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Valadao (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Drew (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Duyne (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Orden (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Vargas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vasquez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Veasey (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vel\u00e1zquez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vindman (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wagner (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Walberg (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wasserman Schultz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Waters (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Watson Coleman (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Weber (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Webster (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Westerman (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Whitesides (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wied (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Williams (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Williams (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wilson (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wilson (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wittman (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Womack (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Yakym (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Zinke (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    }
+   ]
+  },
+  "recommit": {
+   "chamber": "house",
+   "question": "On the Motion to Recommit H.R. 1",
+   "date": "May 22, 2025",
+   "votes": [
+    {
+     "name": "Adams (D-NC)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Aderholt (R-AL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Aguilar (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Alford (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Allen (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Amo (D-RI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Amodei (NV) (R-NV)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ansari (D-AZ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Arrington (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Auchincloss (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Babin (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bacon (R-NE)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Baird (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Balderson (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Balint (D-VT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Barr (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Barrag\u00e1n (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Barrett (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Baumgartner (R-WA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bean (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Beatty (D-OH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Begich (R-AK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bell (D-MO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Bentz (R-OR)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bera (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Bergman (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Beyer (D-VA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Bice (R-OK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Biggs (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Biggs (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bilirakis (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bishop (D-GA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Boebert (R-CO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bonamici (D-OR)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Bost (R-IL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Boyle (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Brecheen (R-OK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bresnahan (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Brown (D-OH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Brownley (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Buchanan (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Budzinski (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Burchett (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Burlison (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Bynum (D-OR)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Calvert (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Cammack (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Carbajal (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Carey (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Carson (D-IN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Carter (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (LA) (D-LA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Carter (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Casar (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Case (D-HI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Casten (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Castor (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Castro (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Cherfilus-McCormick (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Chu (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Ciscomani (R-AZ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Cisneros (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Clark (MA) (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Clarke (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Cleaver (D-MO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Cline (R-VA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Cloud (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Clyburn (D-SC)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Clyde (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Cohen (D-TN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Cole (R-OK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Collins (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Comer (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Conaway (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Correa (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Costa (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Courtney (D-CT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Craig (D-MN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Crane (R-AZ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Crank (R-CO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Crawford (R-AR)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Crenshaw (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Crockett (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Crow (D-CO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Cuellar (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Davids (KS) (D-KS)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Davidson (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Davis (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Davis (NC) (D-NC)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "De La Cruz (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Dean (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "DeGette (D-CO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "DeLauro (D-CT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "DelBene (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Deluzio (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "DeSaulnier (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "DesJarlais (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Dexter (D-OR)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Diaz-Balart (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Dingell (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Doggett (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Donalds (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Downing (R-MT)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Dunn (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Edwards (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Elfreth (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Ellzey (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Emmer (R-MN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Escobar (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Espaillat (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Estes (R-KS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Evans (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Evans (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Ezell (R-MS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fallon (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fedorchak (R-ND)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Feenstra (R-IA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fields (D-LA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Figures (D-AL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Fine (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Finstad (R-MN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fischbach (R-MN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fitzgerald (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fitzpatrick (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fleischmann (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fletcher (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Flood (R-NE)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fong (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Foster (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Foushee (D-NC)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Foxx (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Frankel, Lois (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Franklin, Scott (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Friedman (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Frost (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Fry (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Fulcher (R-ID)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Garamendi (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Garbarino (R-NY)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Garcia (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Garc\u00eda (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Garcia (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Gill (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gillen (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Gimenez (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Golden (ME) (D-ME)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Goldman (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Goldman (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gomez (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Gonzales, Tony (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gonzalez, V. (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Gooden (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Goodlander (D-NH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Gosar (R-AZ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gottheimer (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Graves (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gray (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Green (TN) (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Green, Al (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Greene (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Griffith (R-VA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Grothman (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Guest (R-MS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Guthrie (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Hageman (R-WY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Hamadeh (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Harder (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Haridopolos (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Harrigan (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Harris (MD) (R-MD)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Harris (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Harshbarger (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Hayes (D-CT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Hern (OK) (R-OK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Higgins (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Hill (AR) (R-AR)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Himes (D-CT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Hinson (R-IA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Horsford (D-NV)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Houchin (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Houlahan (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Hoyer (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Hoyle (OR) (D-OR)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Hudson (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Huffman (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Huizenga (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Hunt (R-TX)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Hurd (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Issa (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ivey (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Jack (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Jackson (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Jackson (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Jacobs (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "James (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Jayapal (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Jeffries (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (SD) (R-SD)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Jordan (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Joyce (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Joyce (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Kamlager-Dove (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kaptur (D-OH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kean (R-NJ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Keating (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kelly (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kelly (MS) (R-MS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Kennedy (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kennedy (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Khanna (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kiggans (VA) (R-VA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Kiley (CA) (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Kim (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Knott (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Krishnamoorthi (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Kustoff (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "LaHood (R-IL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "LaLota (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "LaMalfa (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Landsman (D-OH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Langworthy (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Larsen (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Larson (CT) (D-CT)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Latimer (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Latta (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Lawler (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Lee (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Lee (NV) (D-NV)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Leger Fernandez (D-NM)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Letlow (R-LA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Levin (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Liccardo (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Lieu (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Lofgren (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Loudermilk (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Lucas (R-OK)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Luna (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Luttrell (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Lynch (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Mace (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mackenzie (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Magaziner (D-RI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Malliotakis (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Maloy (R-UT)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mann (R-KS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mannion (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Massie (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mast (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Matsui (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McBath (D-GA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McBride (D-DE)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McCaul (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McClain (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McClain Delaney (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McClellan (D-VA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McClintock (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McCollum (D-MN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McCormick (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McDonald Rivet (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McDowell (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McGarvey (D-KY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McGovern (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "McGuire (R-VA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "McIver (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Meeks (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Menendez (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Meng (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Messmer (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Meuser (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mfume (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (IL) (R-IL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller-Meeks (R-IA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mills (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Min (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Moolenaar (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (WI) (D-WI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Moran (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Morelle (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Morrison (D-MN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Moskowitz (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Moulton (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Mrvan (D-IN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Mullin (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Murphy (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Nadler (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Neal (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Neguse (D-CO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Nehls (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Newhouse (R-WA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Norcross (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Norman (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Nunn (IA) (R-IA)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Obernolte (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ocasio-Cortez (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Ogles (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Olszewski (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Omar (D-MN)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Onder (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Owens (R-UT)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Pallone (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Palmer (R-AL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Panetta (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pappas (D-NH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Patronis (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Pelosi (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Perez (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Perry (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Peters (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pettersen (D-CO)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pfluger (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Pingree (D-ME)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pocan (D-WI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pou (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Pressley (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Quigley (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Ramirez (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Randall (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Raskin (D-MD)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Reschenthaler (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Riley (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Rivas (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Rogers (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Rogers (KY) (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Rose (R-TN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ross (D-NC)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Rouzer (R-NC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Roy (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ruiz (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Rulli (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Rutherford (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Ryan (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Salazar (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Salinas (D-OR)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "S\u00e1nchez (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Scalise (R-LA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Scanlon (D-PA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Schakowsky (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Schmidt (R-KS)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Schneider (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Scholten (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Schrier (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Schweikert (R-AZ)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Scott (VA) (D-VA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Scott, Austin (R-GA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Scott, David (D-GA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Self (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Sessions (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Sewell (D-AL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Sherman (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Sherrill (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Shreve (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Simon (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Simpson (R-ID)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Smith (MO) (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Smith (NE) (R-NE)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Smith (NJ) (R-NJ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Smith (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Smucker (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Sorensen (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Soto (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Spartz (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Stansbury (D-NM)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Stanton (D-AZ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Stauber (R-MN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Stefanik (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Steil (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Steube (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Stevens (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Strickland (D-WA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Strong (R-AL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Stutzman (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Subramanyam (D-VA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Suozzi (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Swalwell (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Sykes (D-OH)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Takano (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Taylor (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Tenney (R-NY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Thanedar (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Thompson (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Thompson (MS) (D-MS)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Thompson (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Tiffany (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Timmons (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Titus (D-NV)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Tlaib (D-MI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Tokuda (D-HI)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Tonko (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Torres (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Torres (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Trahan (D-MA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Tran (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Turner (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Underwood (D-IL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Valadao (R-CA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Van Drew (R-NJ)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Van Duyne (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Van Orden (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Vargas (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Vasquez (D-NM)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Veasey (D-TX)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Vel\u00e1zquez (D-NY)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Vindman (D-VA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Wagner (R-MO)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Walberg (R-MI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Wasserman Schultz (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Waters (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Watson Coleman (D-NJ)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Weber (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Webster (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Westerman (R-AR)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Whitesides (D-CA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Wied (R-WI)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Williams (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Williams (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Wilson (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Wilson (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Wittman (R-VA)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Womack (R-AR)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Yakym (R-IN)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Zinke (R-MT)",
+     "party": "Republican",
+     "vote": "nay"
+    }
+   ]
+  },
+  "house-passage": {
+   "chamber": "house",
+   "question": "On Passage of H.R. 1",
+   "date": "May 22, 2025",
+   "votes": [
+    {
+     "name": "Adams (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Aderholt (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Aguilar (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Alford (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Allen (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Amo (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Amodei (NV) (R-NV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ansari (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Arrington (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Auchincloss (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Babin (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bacon (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baird (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balderson (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Balint (D-VT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barr (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Barrag\u00e1n (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Barrett (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Baumgartner (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bean (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beatty (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Begich (R-AK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bell (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bentz (R-OR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bera (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bergman (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Beyer (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bice (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Biggs (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bilirakis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bishop (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Boebert (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bonamici (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Bost (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Boyle (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brecheen (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bresnahan (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Brown (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Brownley (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Buchanan (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Budzinski (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Burchett (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Burlison (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bynum (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Calvert (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cammack (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carbajal (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carey (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carson (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Carter (LA) (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Carter (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Casar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Case (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Casten (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castor (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Castro (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cherfilus-McCormick (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Chu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ciscomani (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cisneros (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clark (MA) (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clarke (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cleaver (D-MO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cline (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cloud (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Clyburn (D-SC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Clyde (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cohen (D-TN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cole (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Collins (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Comer (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Conaway (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Correa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Costa (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Courtney (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Craig (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crane (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crank (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crawford (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crenshaw (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Crockett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Crow (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cuellar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davids (KS) (D-KS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davidson (R-OH)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Davis (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Davis (NC) (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "De La Cruz (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dean (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeGette (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeLauro (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DelBene (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Deluzio (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DeSaulnier (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "DesJarlais (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dexter (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Diaz-Balart (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dingell (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Doggett (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Donalds (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Downing (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Dunn (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Edwards (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Elfreth (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ellzey (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Emmer (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Escobar (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Espaillat (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Estes (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Evans (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ezell (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fallon (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fedorchak (R-ND)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Feenstra (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fields (D-LA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Figures (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fine (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Finstad (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fischbach (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzgerald (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fitzpatrick (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fleischmann (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fletcher (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Flood (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fong (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Foster (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foushee (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Foxx (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Frankel, Lois (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Franklin, Scott (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Friedman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Frost (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Fry (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Fulcher (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Garamendi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garbarino (R-NY)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Garcia (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garc\u00eda (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Garcia (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gill (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gillen (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gimenez (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Golden (ME) (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Goldman (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gomez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gonzales, Tony (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gonzalez, V. (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gooden (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Goodlander (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Gosar (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gottheimer (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Graves (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Gray (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Green (TN) (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Green, Al (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Greene (GA) (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Griffith (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Grothman (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guest (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Guthrie (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hageman (R-WY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hamadeh (AZ) (R-AZ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harder (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Haridopolos (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harrigan (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harris (MD) (R-MD)",
+     "party": "Republican",
+     "vote": "present"
+    },
+    {
+     "name": "Harris (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Harshbarger (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hayes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hern (OK) (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Higgins (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hill (AR) (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Himes (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hinson (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Horsford (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Houchin (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Houlahan (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyer (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hoyle (OR) (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Hudson (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Huffman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Huizenga (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hunt (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Hurd (CO) (R-CO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Issa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ivey (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jack (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jackson (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jackson (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jacobs (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "James (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jayapal (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jeffries (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Johnson (LA) (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (SD) (R-SD)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Johnson (TX) (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jordan (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Joyce (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Joyce (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kamlager-Dove (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kaptur (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kean (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Keating (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (IL) (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kelly (MS) (R-MS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kelly (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kennedy (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kennedy (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Khanna (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kiggans (VA) (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kiley (CA) (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kim (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Knott (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Krishnamoorthi (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kustoff (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaHood (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaLota (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "LaMalfa (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Landsman (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Langworthy (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Larsen (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Larson (CT) (D-CT)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latimer (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Latta (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lawler (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lee (NV) (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lee (PA) (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Leger Fernandez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Letlow (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Levin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Liccardo (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lieu (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lofgren (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Loudermilk (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lucas (R-OK)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luna (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Luttrell (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lynch (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mace (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mackenzie (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Magaziner (D-RI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Malliotakis (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maloy (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mann (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mannion (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Massie (R-KY)",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Mast (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Matsui (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBath (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McBride (D-DE)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCaul (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McClain Delaney (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClellan (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McClintock (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McCollum (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McCormick (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McDonald Rivet (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McDowell (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McGarvey (D-KY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGovern (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "McGuire (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "McIver (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meeks (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Menendez (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Meng (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Messmer (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Meuser (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mfume (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Miller (IL) (R-IL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Miller-Meeks (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mills (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Min (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moolenaar (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (NC) (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (UT) (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moore (WI) (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moore (WV) (R-WV)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Moran (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Morelle (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Morrison (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moskowitz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Moulton (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mrvan (D-IN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mullin (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Murphy (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nadler (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neal (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Neguse (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Nehls (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Newhouse (R-WA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Norcross (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Norman (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Nunn (IA) (R-IA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Obernolte (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ocasio-Cortez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ogles (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Olszewski (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Omar (D-MN)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Onder (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Owens (R-UT)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pallone (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Palmer (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Panetta (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pappas (D-NH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Patronis (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pelosi (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perez (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Perry (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Peters (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pettersen (D-CO)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pfluger (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Pingree (D-ME)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pocan (D-WI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pou (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pressley (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Quigley (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ramirez (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Randall (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Raskin (D-MD)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Reschenthaler (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Riley (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rivas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rogers (AL) (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rogers (KY) (R-KY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rose (R-TN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ross (D-NC)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rouzer (R-NC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Roy (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ruiz (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rulli (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Rutherford (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ryan (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Salazar (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Salinas (D-OR)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "S\u00e1nchez (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scalise (R-LA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scanlon (D-PA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schakowsky (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schmidt (R-KS)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Schneider (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scholten (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schrier (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Schweikert (R-AZ)",
+     "party": "Republican",
+     "vote": "not-voting"
+    },
+    {
+     "name": "Scott (VA) (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Scott, Austin (R-GA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Scott, David (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Self (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sessions (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sewell (D-AL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherman (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sherrill (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Shreve (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Simon (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Simpson (R-ID)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (MO) (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NE) (R-NE)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (NJ) (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Smith (WA) (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Smucker (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Sorensen (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Soto (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Spartz (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stansbury (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stanton (D-AZ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Stauber (R-MN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stefanik (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steil (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steube (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stevens (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strickland (D-WA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Strong (R-AL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Stutzman (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Subramanyam (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Suozzi (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Swalwell (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sykes (D-OH)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Takano (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Taylor (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tenney (R-NY)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Thanedar (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (MS) (D-MS)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Thompson (PA) (R-PA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tiffany (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Timmons (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Titus (D-NV)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tlaib (D-MI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tokuda (D-HI)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tonko (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (CA) (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Torres (NY) (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Trahan (D-MA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tran (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Turner (OH) (R-OH)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Underwood (D-IL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Valadao (R-CA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Drew (R-NJ)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Duyne (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Van Orden (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Vargas (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vasquez (D-NM)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Veasey (D-TX)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vel\u00e1zquez (D-NY)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Vindman (D-VA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wagner (R-MO)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Walberg (R-MI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wasserman Schultz (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Waters (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Watson Coleman (D-NJ)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Weber (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Webster (FL) (R-FL)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Westerman (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Whitesides (D-CA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wied (R-WI)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Williams (GA) (D-GA)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Williams (TX) (R-TX)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wilson (FL) (D-FL)",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Wilson (SC) (R-SC)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Wittman (R-VA)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Womack (R-AR)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Yakym (R-IN)",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Zinke (R-MT)",
+     "party": "Republican",
+     "vote": "yea"
+    }
+   ]
+  },
+  "senate-passage": {
+   "chamber": "senate",
+   "question": "On Passage of H.R. 1, as Amended",
+   "date": "July 1, 2025",
+   "votes": [
+    {
+     "name": "Angela Alsobrooks",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tammy Baldwin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jim Banks",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Barrasso",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Michael Bennet",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Marsha Blackburn",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Richard Blumenthal",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lisa Blunt Rochester",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cory Booker",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Boozman",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Katie Britt",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ted Budd",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maria Cantwell",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Shelley Capito",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bill Cassidy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Susan Collins",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Christopher Coons",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Cornyn",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Catherine Cortez Masto",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tom Cotton",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kevin Cramer",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mike Crapo",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ted Cruz",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John  Curtis",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steve Daines",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tammy Duckworth",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Richard Durbin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Joni Ernst",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Fetterman",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Deb Fischer",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ruben Gallego",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kirsten Gillibrand",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lindsey Graham",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Chuck Grassley",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bill Hagerty",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maggie Hassan",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Josh Hawley",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Martin Heinrich",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Hickenlooper",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mazie Hirono",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Hoeven",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jon Husted",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cindy Hyde-Smith",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ron Johnson",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "James Justice",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Timothy Kaine",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mark Kelly",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Kennedy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Andy Kim",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Angus King",
+     "party": "Independent",
+     "vote": "nay"
+    },
+    {
+     "name": "Amy Klobuchar",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "James Lankford",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mike Lee",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ben Lujan",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cynthia Lummis",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Edward Markey",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Roger Marshall",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mitch McConnell",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "David McCormick",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jeff Merkley",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ashley Moody",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jerry Moran",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bernie Moreno",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Markwayne Mullin",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lisa Murkowski",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Christopher Murphy",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Patty Murray",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jon Ossoff",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Alex Padilla",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rand Paul",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gary Peters",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Reed",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pete Ricketts",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "James  Risch",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jacky Rosen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mike Rounds",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bernie Sanders",
+     "party": "Independent",
+     "vote": "nay"
+    },
+    {
+     "name": "Brian Schatz",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Adam Schiff",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Eric  Schmitt",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Charles Schumer",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rick Scott",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tim Scott",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jeanne Shaheen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tim Sheehy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Elissa Slotkin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tina Smith",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Dan Sullivan",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Thune",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Thomas Tillis",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Tommy Tuberville",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Chris Van Hollen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mark Warner",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Raphael Warnock",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Elizabeth Warren",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Peter Welch",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sheldon Whitehouse",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Roger Wicker",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ron Wyden",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Todd Young",
+     "party": "Republican",
+     "vote": "yea"
+    }
+   ]
+  }
+ }
+}

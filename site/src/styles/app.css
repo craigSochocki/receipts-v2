@@ -214,3 +214,5 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .bp-here .bp-dot { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 3px var(--line); }
 .bp-label { font-size: 11px; color: var(--mut); }
 .bp-here .bp-label { color: var(--ink); font-weight: 600; }
+.bp-skipped .bp-dot { background: none; border-style: dashed; }
+.bp-skipped .bp-label { text-decoration: line-through; opacity: 0.6; }

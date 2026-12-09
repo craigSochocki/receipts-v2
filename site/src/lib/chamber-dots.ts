@@ -94,3 +94,25 @@ export function tallyText(tally: Tally, state: DotsState, outcome?: string): str
   const base = `${tally.yea}-${tally.nay}`;
   return outcome === undefined ? base : `${outcome} ${base}`;
 }
+
+// Reveal a rendered ChamberDots figure in place (the guess was answered): fill each dot by its vote,
+// show the threshold line, and swap the tally to the outcome. The component renders every dot with
+// data-vote and data-party, and the threshold group with data-threshold-x, so this stays a thin
+// class swap — the same classes the server render would have produced.
+export function revealDots(figure: HTMLElement): void {
+  figure.dataset.state = 'revealed';
+  const votes: MemberVote[] = [];
+  for (const circle of figure.querySelectorAll<SVGCircleElement>('circle[data-vote]')) {
+    const vote: MemberVote = {
+      name: circle.dataset.name ?? '',
+      party: circle.dataset.party ?? '',
+      vote: (circle.dataset.vote ?? 'not-voting') as VoteValue,
+    };
+    votes.push(vote);
+    circle.setAttribute('class', dotClass(vote, 'revealed'));
+  }
+  const group = figure.querySelector<SVGGElement>('[data-threshold-group]');
+  if (group !== null) group.removeAttribute('hidden');
+  const caption = figure.querySelector<HTMLElement>('[data-tally]');
+  if (caption !== null) caption.textContent = tallyText(tallyOf(votes), 'revealed', caption.dataset.outcome);
+}
