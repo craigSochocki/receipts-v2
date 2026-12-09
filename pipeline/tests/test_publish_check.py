@@ -18,6 +18,7 @@ MEMBER = {
     "summary_status": "behind",
     "figures": [{"key": "individual_itemized_cents", "label": "Individual gifts", "value": None}],
     "blocs": [],
+    "top_donors": [],
     "ledger_pages": [],
 }
 
