@@ -5,6 +5,7 @@ import type { Rating, Ratings } from './app-swipe';
 import { money } from './format';
 import { evidenceLink } from './app-evidence';
 import { escapeHtml } from './member-receipt';
+import { renderStamp } from './verdict-stamp';
 import { partyDot } from './party-dot';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
@@ -129,14 +130,17 @@ export function moneyLine(pick: Pick): string {
 
 export function renderResult(pick: Pick, reasons: Reason[]): string {
   const score = scoreOf(reasons);
-  const line = score.percent === null
-    ? '<p class="sm mut">No match score: none of the bills you rated has a yes or no vote from this member.</p>'
-    : `<div class="bigfig"><div>Matches you: ${score.percent}%</div></div>` +
-      `<p class="sm mut">on ${score.counted} ${score.counted === 1 ? 'bill' : 'bills'} you rated</p>`;
-  return `<div class="kick">${pick.chamber === 'H' ? 'House' : 'Senate'} · ${escapeHtml(pick.seat)}</div>` +
-    `<h2>${partyDot(pick.party)}${escapeHtml(pick.name)}</h2>` +
-    `<p class="sm mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}</p>` +
-    `${line}${moneyLine(pick) === '' ? '' : `<p class="sm">${escapeHtml(moneyLine(pick))}</p>`}${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id)).join('')}` +
+  const where = `${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}`;
+  const moneyText = moneyLine(pick);
+  return '<div class="slip"><div class="rcpt">' +
+    '<div class="rh">THE RECEIPTS</div>' +
+    `<div class="ln xs mut"><span>YOUR VERDICT</span><span>${where}</span></div>` +
+    `<div class="who">${partyDot(pick.party)}${escapeHtml(pick.name)}</div>` +
+    `<div class="xs mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${where}</div>` +
+    `${renderStamp(score.percent, score.counted)}<hr>` +
+    `${moneyText === '' ? '' : `<p class="sm">${escapeHtml(moneyText)}</p>`}` +
+    `${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id)).join('')}` +
+    '<div class="barcode" aria-hidden="true"></div></div></div>' +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +
     `<a class="lnk" href="/receipts/app/member?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
 }
