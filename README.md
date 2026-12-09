@@ -211,6 +211,11 @@ per rated bill, each tapping through to an evidence page
 (/receipts/app/evidence: the roll calls with their source files,
 the member's vote and the lobbying filings), the member's party and seat, a money line (this
 term's Clean mark and AIPAC's PAC gifts) and a Start over link.
+Explore's Bills tab (/receipts/app/explore) lists the decided
+bills from the swipe list with their votes, funders and money
+groups; its Upcoming view says forecasts are not in the record
+yet, and "Who got their way?" waits for polls and each funder's
+position.
 Door 1 is the funding
 story at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber

@@ -132,3 +132,7 @@ a.lr { text-decoration: none; }
 .rate.skip { border-style: dashed; color: var(--mut); }
 .field { display: block; width: 100%; min-height: 44px; margin: 6px 0 10px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; box-sizing: border-box; }
 #member-choices .rate { display: block; width: 100%; text-align: start; margin: 6px 0; padding: 10px 12px; }
+
+details.bill { border-top: 1px solid var(--line); padding: 8px 0; }
+details.bill summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 600; min-height: 36px; align-items: center; }
+details.bill[open] summary { margin-bottom: 6px; }
