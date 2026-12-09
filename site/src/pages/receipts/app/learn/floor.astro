@@ -56,22 +56,19 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
       scrollOrder.map((level, i) => (
         <div class="visual-panel" data-visual-for={level.slug} hidden={i !== 0}>
           {level.visual?.kind === 'bill-path' && (
-            <div>
-              <BillPath steps={level.visual.steps} at={level.visual.at} skip={level.visual.skip} />
-              {level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
-            </div>
+            <BillPath steps={level.visual.steps} at={level.visual.at} skip={level.visual.skip} />
           )}
           {level.visual?.kind === 'dots' && (
-            <div>
+            <div class="panel-dots">
               <p class="sm"><b>{level.visual.label}</b></p>
               <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} state="hidden" />
             </div>
           )}
           {level.visual?.kind === 'dots-pair' && (
-            <div>
+            <div class="panel-pair">
               {level.visual.sources.map((source) => (
-                <div>
-                  <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+                <div class="pair-half">
+                  <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).chamber === 'house' ? 'House' : 'Senate'} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
                   <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} state="hidden" />
                 </div>
               ))}
@@ -110,6 +107,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
                 <p class="rec-line">PLACEHOLDER — this level's record lands with its own build step.</p>
               </div>
             )}
+            {level.visual?.kind === 'bill-path' && level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
             {level.visual?.kind === 'dots-sequence' && (
               <div>
                 {level.visual.sources.map((source, i) => (
@@ -162,7 +160,14 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
   .level-row.next .level-link { font-weight: 700; }
   .level-row.next .next-arrow::before { content: " →"; }
   .floor-beat h2 { margin: 4px 0 8px; }
+  .floor-beat { scroll-margin-top: 96px; }
   .visual-panel .bill-path { margin: 4px 0; }
+  .panel-dots { max-width: 330px; margin: 0 auto; }
+  .panel-pair { display: flex; gap: 10px; }
+  .panel-pair .pair-half { flex: 1; min-width: 0; }
+  .tryit { border: 1px dashed var(--strong); border-radius: 6px; padding: 10px 12px; margin: 14px 0; }
+  .tryit-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--strong); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
+  .tryit-opt.picked { border-color: var(--ink); font-weight: 700; }
 </style>
 
 <script>
