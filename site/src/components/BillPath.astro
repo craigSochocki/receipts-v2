@@ -1,0 +1,25 @@
+---
+// BillPath (Learn design plan, section 10a): the bill's road as one horizontal strip of steps, with
+// the marker on the step where this level's record sits. Labels are plain step names; on Learn pages
+// the jargon marking (chunk 2) can mark the ones that are glossary terms.
+import { pathSteps, STANDARD_PATH } from '../lib/bill-path';
+
+interface Props {
+  steps?: string[];
+  at: number;
+}
+
+const { steps = STANDARD_PATH, at } = Astro.props as Props;
+const rendered = pathSteps(steps, at);
+---
+
+<ol class="bill-path">
+  {
+    rendered.map((step) => (
+      <li class={`bp-${step.state}`}>
+        <span class="bp-dot" />
+        <span class="bp-label">{step.label}</span>
+      </li>
+    ))
+  }
+</ol>
