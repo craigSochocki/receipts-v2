@@ -207,7 +207,9 @@ built on the same snapshot; its home page is now /, with the
 two front doors. Door 2 at /receipts/app/verdict shows the swipe
 bills, then a member picker and the match score (Support matches a
 yes, Oppose a no; skips and absences are left out) with one reason
-per rated bill, the member's party and seat, a money line (this
+per rated bill, each tapping through to an evidence page
+(/receipts/app/evidence: the roll calls with their source files,
+the member's vote and the lobbying filings), the member's party and seat, a money line (this
 term's Clean mark and AIPAC's PAC gifts) and a Start over link.
 Door 1 is the funding
 story at /receipts/app/story: every seat of

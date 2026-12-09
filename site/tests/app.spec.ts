@@ -253,6 +253,18 @@ test('after rating, the visitor picks a member and sees the match score', async 
     }
     if (path === '/data/2026-12-07/story.json') return route.fulfill({ json: pickStory });
     if (path === '/data/2026-12-07/member-votes/H0XX00001.json') return route.fulfill({ json: votes });
+    if (path === '/data/2026-12-07/roll-calls.json') {
+      return route.fulfill({
+        json: {
+          schema: 'roll-calls/1', filed_thru: null,
+          roll_calls: [1, 2].map((n) => ({
+            roll: `119-2-H-${n}`, congress: 119, session: 2, chamber: 'H', roll_number: n, vote_date: '2026-03-01', question: 'On Passage',
+            result: 'Passed', swipe_kind: 'passage', bill_key: `119-hr-${n}`, document: null, title: null, amendment_purpose: null,
+            yea: 216, nay: 214, present: 0, not_voting: 0, source_url: `https://clerk.example/roll${n}`,
+          })),
+        },
+      });
+    }
     return route.fulfill({ status: 404, body: '' });
   });
   await page.goto('/receipts/app/verdict.html');
@@ -264,6 +276,11 @@ test('after rating, the visitor picks a member and sees the match score', async 
   await expect(page.getByText('on 2 bills you rated')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
+  await page.getByRole('link', { name: /Placeholder Act 1/ }).click();
+  await expect(page.getByText('You chose: Support.')).toBeVisible();
+  await expect(page.getByText('Voted yes')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'House roll call 1' })).toHaveAttribute('href', 'https://clerk.example/roll1');
+  await expect(page.getByText('PLACEHOLDER CORP')).toBeVisible();
 });
 
 test('Start over clears the ratings and the picked member', async ({ page }) => {

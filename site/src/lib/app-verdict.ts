@@ -3,6 +3,7 @@
 
 import type { Rating, Ratings } from './app-swipe';
 import { money } from './format';
+import { evidenceLink } from './app-evidence';
 import { escapeHtml } from './member-receipt';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
@@ -92,10 +93,10 @@ function title(card: SwipeCard): string {
   return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
 }
 
-function reasonRow(reason: Reason, who: string): string {
+function reasonRow(reason: Reason, who: string, candidateId: string): string {
   const said = reason.match === null ? '' : reason.match ? ' · matches you' : ' · does not match you';
   const how = reason.position === null ? `${escapeHtml(who)} had no vote on it` : `${escapeHtml(who)} ${VOTED[reason.position]}`;
-  return `<div class="lr"><div class="ln"><span>${escapeHtml(title(reason.card))}</span></div>` +
+  return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(title(reason.card))} ›</a></div>` +
     `<div class="xs mut">${RATED[reason.rating]} · ${how}${said}</div></div>`;
 }
 
@@ -134,7 +135,7 @@ export function renderResult(pick: Pick, reasons: Reason[]): string {
   return `<div class="kick">${pick.chamber === 'H' ? 'House' : 'Senate'} · ${escapeHtml(pick.seat)}</div>` +
     `<h2>${escapeHtml(pick.name)}</h2>` +
     `<p class="sm mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}</p>` +
-    `${line}${moneyLine(pick) === '' ? '' : `<p class="sm">${escapeHtml(moneyLine(pick))}</p>`}${reasons.map((reason) => reasonRow(reason, pick.name)).join('')}` +
+    `${line}${moneyLine(pick) === '' ? '' : `<p class="sm">${escapeHtml(moneyLine(pick))}</p>`}${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id)).join('')}` +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +
     `<a class="lnk" href="/receipts/app/member?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
 }
