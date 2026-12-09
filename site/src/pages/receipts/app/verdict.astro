@@ -1,0 +1,21 @@
+---
+// Door 2, the verdict (SPEC.md, Door 2). Until it is built, the story's last step lands here.
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Does my politician deserve another term? · The Receipts (preview)"
+  description="Rate real bills, then see how your member voted."
+  path="/receipts/app/verdict"
+>
+  <div class="kick">Door 2 · coming soon</div>
+  <h1>Does my politician deserve another term?</h1>
+  <p>You'll rate a few real bills, enter your zip, and see how your member voted against what you picked. This opens once the bill record is published.</p>
+  <p><a class="lnk" href="/receipts/app/story">‹ Back to the story</a> · <a class="lnk" href="/receipts/app/explore">Explore the chamber ›</a></p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

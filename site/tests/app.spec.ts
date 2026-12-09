@@ -169,3 +169,12 @@ test('the Donors tab ranks donors and opens a donor hub', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
+
+test('the last story step asks the question and links to the verdict page', async ({ page }) => {
+  await serveStory(page, true);
+  await page.goto('/receipts/app/story.html');
+  await page.locator('.step[data-step="10"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#story-stepno')).toHaveText('Step 11 of 11');
+  await page.getByRole('link', { name: 'Find out ›' }).click();
+  await expect(page.getByRole('heading', { name: 'Does my politician deserve another term?' })).toBeVisible();
+});
