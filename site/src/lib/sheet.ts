@@ -10,6 +10,13 @@ export function markup(): string {
     '<p><button type="button" class="lnk" data-sheet-close>Close</button></p></div></div>';
 }
 
+const OPEN_EVENT = 'sheet:open';
+
+// Any page opens the sheet without holding it: initSheets listens for this event.
+export function openSheet(heading: string, html: string, doc: Document = document): void {
+  doc.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { heading, html } }));
+}
+
 export function initSheets(doc: Document = document): { open: (title: string, html: string) => void; close: () => void } {
   const root = doc.getElementById('sheet-root') as HTMLElement;
   const title = doc.getElementById('sheet-title') as HTMLElement;
@@ -37,6 +44,10 @@ export function initSheets(doc: Document = document): { open: (title: string, ht
       const found = definition(key);
       if (found !== null) open(found.title, found.html);
     } else if (target.closest('[data-sheet-close]')) close();
+  });
+  doc.addEventListener(OPEN_EVENT, (event) => {
+    const { heading, html } = (event as CustomEvent<{ heading: string; html: string }>).detail;
+    open(heading, html);
   });
   doc.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !root.hidden) close();
