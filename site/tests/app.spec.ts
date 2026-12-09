@@ -178,3 +178,53 @@ test('the last story step asks the question and links to the verdict page', asyn
   await page.getByRole('link', { name: 'Find out ›' }).click();
   await expect(page.getByRole('heading', { name: 'Does my politician deserve another term?' })).toBeVisible();
 });
+
+// Placeholder swipe cards, not real bills.
+function swipeCard(rank: number) {
+  return {
+    rank, card_key: `119-hr-${rank}`, card_kind: 'bill', bill_key: `119-hr-${rank}`, title: `Placeholder Act ${rank} (record)`,
+    short_title: `Placeholder Act ${rank}`, summary_first_sentence: 'This bill changes a placeholder.',
+    congressgov_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1', chambers: 'house', margin_pct: 2,
+    last_vote_date: '2026-03-01', reason: 'House voted 216 to 214; 1 funder lobbied on it', amendment_purpose: null,
+    rolls: [], funders: [{ client_name: 'PLACEHOLDER CORP', filing_count: 1, filings: [] }],
+  };
+}
+
+async function serveVerdict(page: import('@playwright/test').Page, cards: number) {
+  const verdict = {
+    schema: 'verdict/1', filed_thru: '2026-03-01', lobbying_retrieved_on: null,
+    cards: Array.from({ length: cards }, (_, i) => swipeCard(i + 1)),
+  };
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/verdict.json') return route.fulfill({ json: verdict });
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+test('the rating cards run five to start, keep ratings across a reload, and offer more', async ({ page }) => {
+  await serveVerdict(page, 7);
+  await page.goto('/receipts/app/verdict.html');
+  await expect(page.getByText('Bill 1 of 5')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Placeholder Act 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.getByRole('button', { name: 'Oppose' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('Bill 4 of 5')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Bill 4 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await expect(page.getByText('Your ratings')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep swiping' }).click();
+  await expect(page.getByRole('heading', { name: 'Placeholder Act 6' })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});
+
+test('with no cards published the rating page says when to check back', async ({ page }) => {
+  await serveVerdict(page, 0);
+  await page.goto('/receipts/app/verdict.html');
+  await expect(page.getByText('fill in once the lobbying filings and votes are published')).toBeVisible();
+});
