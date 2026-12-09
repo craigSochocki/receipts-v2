@@ -3,7 +3,7 @@
 // What was kept nets refunds and leaves memo rows out. Pure.
 
 import { source } from './app-member';
-import { money } from './format';
+import { money, number } from './format';
 import { blocName, escapeHtml, shortDate } from './member-receipt';
 import type { LedgerRow } from './screens.generated';
 
@@ -71,12 +71,12 @@ function giverRow(giver: Giver): string {
 export function renderGivers(givers: Givers, shown: number): string {
   if (givers.list.length === 0 && givers.memos.length === 0) return '<p class="sm mut">No filed gifts yet.</p>';
   const more = givers.list.length > shown
-    ? `<button type="button" class="lnk" id="givers-more">Show ${Math.min(GIVERS_SHOWN, givers.list.length - shown)} more of ${givers.list.length}</button>`
+    ? `<button type="button" class="lnk" id="givers-more">Show ${Math.min(GIVERS_SHOWN, givers.list.length - shown)} more of ${number(givers.list.length)}</button>`
     : '';
   const memos = givers.memos.length === 0 ? '' :
     `<details class="giver"><summary><div class="ln"><span>Not counted: memo rows</span><span>${givers.memos.length}</span></div>` +
     '<div class="xs mut">Shown as filed. FEC marks these as already included elsewhere, so they are left out of every total.</div></summary>' +
     `<div class="ledger">${givers.memos.map(giftLine).join('')}</div></details>`;
-  return `<p class="xs mut">${givers.list.length} givers, most kept first. Refunds are netted. Tap one for its gifts.</p>` +
+  return `<p class="xs mut">${number(givers.list.length)} givers, most kept first. Refunds are netted. Tap one for its gifts.</p>` +
     `<div class="ledger">${givers.list.slice(0, shown).map(giverRow).join('')}</div>${more}${memos}`;
 }
