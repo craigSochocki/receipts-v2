@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { GIVERS_SHOWN, groupGivers, renderGivers } from './givers';
+import { blocGiversSheet, GIVERS_SHOWN, groupGivers, renderGivers } from './givers';
 import type { LedgerRow } from './screens.generated';
 
 // Placeholder gifts, not real filings.
@@ -60,5 +60,17 @@ describe('renderGivers', () => {
     const html = renderGivers(groupGivers(many), GIVERS_SHOWN);
     expect(html.includes('id="givers-more"')).toBe(true);
     expect(html.includes(`Show 5 more of ${GIVERS_SHOWN + 5}`)).toBe(true);
+  });
+});
+
+describe('blocGiversSheet', () => {
+  test('lists only the givers whose gifts were matched to the bloc', () => {
+    const { title, html } = blocGiversSheet(rows, 'aipac');
+    expect(title).toBe('AIPAC');
+    expect(html.includes('PLACEHOLDER PAC')).toBe(true);
+    expect(html.includes('JAMIE')).toBe(false);
+  });
+  test('says so when no gift matched', () => {
+    expect(blocGiversSheet(rows, 'corporate_pac').html.includes('No gifts in these filings')).toBe(true);
   });
 });

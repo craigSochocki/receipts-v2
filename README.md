@@ -238,7 +238,7 @@ opening a hub of where its money went. /receipts/app/member?id=
 shows one member's money this cycle, their ten biggest givers
 by what was kept (a committee by its ID, a person by name and
 city), their bloc money with each rule (AIPAC's PAC and corporate PACs
-always get a row, "None" when nothing was given), a link to the
+always get a row, and a bloc row opens the sheet with the givers behind it, "None" when nothing was given), a link to the
 Donors tab, and the evidence ledger, loaded on request and grouped by giver (a
 committee by its ID, a person by name and city; most kept first, refunds
 netted), each giver opening to its gifts with FEC's own row ID, and memo

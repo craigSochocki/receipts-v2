@@ -17,7 +17,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 <script>
   import { showFiledThru } from '../../../lib/app';
   import { renderAppMember } from '../../../lib/app-member';
-  import { GIVERS_SHOWN, groupGivers, renderGivers } from '../../../lib/givers';
+  import { blocGiversSheet, GIVERS_SHOWN, groupGivers, renderGivers } from '../../../lib/givers';
+  import { openSheet } from '../../../lib/sheet';
   import { PAGE_SIZE, renderAppVotes } from '../../../lib/app-votes';
   import { figuresChangedSince, latestSnapshot, loadScreen, pinnedSnapshot, shareUrl } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
@@ -57,6 +58,9 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
     document.title = `${screen.display_name ?? 'Member'} · The Receipts (preview)`;
     target.innerHTML = renderAppMember(screen, { changes, pinned, seat });
+    for (const row of target.querySelectorAll<HTMLButtonElement>('button[data-bloc]')) {
+      row.addEventListener('click', () => void showBloc(screen, snapshot, row));
+    }
     target.querySelector('#givers-load')?.addEventListener('click', (event) => {
       void showGivers(screen, snapshot, event.currentTarget as HTMLButtonElement);
     });
@@ -112,6 +116,44 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
   // A filing opens in place; tapping it again folds it. A failed load can be tried again.
   const PARALLEL = 6;
+  const filingRows = new Map<string, Promise<LedgerRow[]>>();
+
+  // Every gift of the member, loaded once per page and shared by the bloc sheets.
+  function allRows(screen: MemberScreen, snapshot: string): Promise<LedgerRow[]> {
+    const known = filingRows.get(screen.candidate_id);
+    if (known !== undefined) return known;
+    const refs = screen.ledger_pages;
+    const loading = (async (): Promise<LedgerRow[]> => {
+      const pages: LedgerRow[][] = new Array(refs.length);
+      let next = 0;
+      async function worker(): Promise<void> {
+        while (next < refs.length) {
+          const i = next++;
+          pages[i] = (await loadScreen<LedgerPage>(refs[i].path, snapshot)).screen.rows;
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, refs.length) }, worker));
+      return pages.flat();
+    })();
+    filingRows.set(screen.candidate_id, loading);
+    loading.catch(() => filingRows.delete(screen.candidate_id));
+    return loading;
+  }
+
+  // A bloc row opens the sheet with that member's givers in the bloc; it waits for the filings, then opens once.
+  async function showBloc(screen: MemberScreen, snapshot: string, row: HTMLButtonElement): Promise<void> {
+    const hint = row.querySelector('.xs') as HTMLElement;
+    const before = hint.textContent;
+    hint.textContent = 'Loading the gifts…';
+    try {
+      const sheet = blocGiversSheet(await allRows(screen, snapshot), row.dataset.bloc ?? '');
+      openSheet(sheet.title, sheet.html);
+    } catch {
+      hint.textContent = 'The gifts did not load. Tap to try again.';
+      return;
+    }
+    hint.textContent = before;
+  }
 
   // Loads the member's filing pages six at a time and redraws the givers as each one lands, so the first results show
   // at once. A giver the visitor has opened stays open through a redraw.
