@@ -291,3 +291,24 @@ test('Start over clears the ratings and the picked member', async ({ page }) => 
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(page.getByText('Bill 1 of 3')).toBeVisible();
 });
+
+test('the Bills tab lists decided bills with their votes and says forecasts are not in yet', async ({ page }) => {
+  await serveStory(page, true);
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/2026-12-07/verdict.json') {
+      return route.fulfill({
+        json: { schema: 'verdict/1', filed_thru: null, lobbying_retrieved_on: null, cards: [swipeCard(1)] },
+      });
+    }
+    return route.fallback();
+  });
+  await page.goto('/receipts/app/explore.html');
+  await page.getByRole('tab', { name: 'Bills' }).click();
+  await expect(page.getByText('Placeholder Act 1')).toBeVisible();
+  await expect(page.getByText('Poll support and each funder')).toBeVisible();
+  await page.getByText('Placeholder Act 1').click();
+  await expect(page.getByText('PLACEHOLDER CORP')).toBeVisible();
+  await page.getByRole('button', { name: 'Upcoming' }).click();
+  await expect(page.getByText('Nothing here is guessed in the meantime.')).toBeVisible();
+});
