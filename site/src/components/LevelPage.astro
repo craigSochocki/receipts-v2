@@ -7,6 +7,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 import BillPath from './BillPath.astro';
 import ChamberDots from './ChamberDots.astro';
 import LearnTerms from './LearnTerms.astro';
+import { FRESH_MATCHERS } from '../lib/fresh-examples';
 import { hr1Votes, type Hr1VoteKey } from '../lib/hr1';
 import type { LevelPage } from '../lib/learn';
 
@@ -106,6 +107,18 @@ const levelId = `floor/${level.slug}`;
 
   <p>{level.body}</p>
 
+  {
+    FRESH_MATCHERS[level.slug] !== undefined && (
+      <div class="record-block" data-fresh hidden>
+        <p class="sm rec-head">NOW FIND ONE — THE NEWEST IN THE RECORD</p>
+        <p class="rec-line" data-fresh-line />
+        <p class="sm">
+          <a class="lnk" href="/receipts/votes">See it on the votes screen →</a>
+        </p>
+      </div>
+    )
+  }
+
   <p class="sm level-nav">
     <a class="lnk" href="/receipts/app/learn/floor">← Back to track</a>
     {level.next !== undefined && (
@@ -131,6 +144,26 @@ const levelId = `floor/${level.slug}`;
 <script>
   import { browserStorage, recordDone } from '../lib/learn-progress';
   import { revealDots } from '../lib/chamber-dots';
+  import { loadScreen } from '../lib/data';
+  import { FRESH_MATCHERS, freshLine, newestMatch } from '../lib/fresh-examples';
+  import type { VotesScreen } from '../lib/screens.generated';
+
+  const freshBox = document.querySelector<HTMLElement>('[data-fresh]');
+  const slug = (document.getElementById('level-end')?.dataset.levelId ?? '').replace('floor/', '');
+  const matcher = FRESH_MATCHERS[slug];
+  if (freshBox !== null && matcher !== undefined) {
+    loadScreen<VotesScreen>('votes.json')
+      .then(({ screen }) => {
+        const found = newestMatch(screen, matcher);
+        if (found === null) return;
+        const line = freshBox.querySelector<HTMLElement>('[data-fresh-line]');
+        if (line !== null) line.textContent = freshLine(found);
+        freshBox.hidden = false;
+      })
+      .catch(() => {
+        // No data, no block: the plan says hide it, never fake it.
+      });
+  }
 
   const end = document.getElementById('level-end');
   const levelId = end?.dataset.levelId;
