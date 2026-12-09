@@ -59,10 +59,11 @@ describe('the floor ladder', () => {
 
 describe('the level pages', () => {
   test('run 01 to 05, fork to 06h and 07h, and rejoin at 08, with the plan\u2019s final titles', () => {
-    expect(floorLevelPages.map((p) => p.slug)).toEqual(['01', '02', '03', '04', '05', '06h', '07h', '08']);
+    expect(floorLevelPages.map((p) => p.slug)).toEqual(['01', '02', '03', '04', '05', '06h', '07h', '08', '06s', '07s']);
     expect(floorLevelPages.map((p) => `${p.code} ${p.title}`)).toEqual([
       '01 Why rules exist', '02 Separate jobs', '03 Federal jobs and bills', '04 Two chambers',
       '05 Committees and the floor', '06H Reading the House floor', '07H Kill votes', '08 Workarounds',
+      '06S Reading the Senate floor', '07S The filibuster',
     ]);
   });
 
@@ -81,8 +82,19 @@ describe('the level pages', () => {
     for (const p of floorLevelPages) {
       if (p.record !== undefined) expect(p.record.sourceUrl.length).toBeGreaterThan(0);
     }
-    expect(floorLevelPages.filter((p) => p.guess !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
-    expect(floorLevelPages.filter((p) => p.record !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
+    expect(floorLevelPages.filter((p) => p.guess !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h', '06s', '07s']);
+    expect(floorLevelPages.filter((p) => p.record !== undefined && p.placeholder !== true).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
+  });
+});
+
+describe('the Senate pages (chunk 9)', () => {
+  test('exist as PLACEHOLDER drafts on the real record, chained to 08', () => {
+    const s06 = floorLevelPages.find((p) => p.slug === '06s');
+    const s07 = floorLevelPages.find((p) => p.slug === '07s');
+    expect(s06).toMatchObject({ code: '06S', title: 'Reading the Senate floor', placeholder: true, next: '07s' });
+    expect(s07).toMatchObject({ code: '07S', title: 'The filibuster', placeholder: true, next: '08' });
+    expect(s06?.visual).toMatchObject({ kind: 'dots', source: 'senate-passage' });
+    expect(s07?.visual).toMatchObject({ kind: 'dots', source: 'cloture-hr5371', threshold: 'sixty' });
   });
 });
 

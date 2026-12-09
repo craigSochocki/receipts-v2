@@ -15,6 +15,7 @@ export const FRESH_MATCHERS: Record<string, FreshMatcher> = {
   '04': { chamber: 'H', questionPrefix: 'On Passage' },
   '06h': { chamber: 'H', questionPrefix: 'On Ordering the Previous Question' },
   '07h': { chamber: 'H', questionPrefix: 'On Motion to Recommit' },
+  '07s': { chamber: 'S', questionPrefix: 'On the Cloture Motion' },
 };
 
 export function newestMatch(screen: VotesScreen, matcher: FreshMatcher): RollCallLine | null {

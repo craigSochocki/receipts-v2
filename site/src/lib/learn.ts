@@ -213,11 +213,18 @@ export interface LevelPage {
   record?: { lines: string[]; sourceLabel: string; sourceUrl: string };
   guess?: TryIt;
   visual?: LevelVisual;
+  placeholder?: boolean; // draft copy Craig has not approved (the Senate pages, decision 11)
   next?: string; // slug of the next level page
 }
 
 const shared = (n: number): LearnLevel => floorSharedLevels.find((level) => level.n === n) as LearnLevel;
 const house = (n: number): LearnLevel => floorHouseLevels.find((level) => level.n === n) as LearnLevel;
+
+function senateLevel(n: number): LearnLevel {
+  const level = floorSenateLevels.find((l) => l.n === n);
+  if (level === undefined) throw new Error(`no Senate outline level ${n}`);
+  return level;
+}
 
 function page(slug: string, code: string, title: string, level: LearnLevel, extra: Partial<LevelPage> = {}): LevelPage {
   return {
@@ -274,6 +281,36 @@ export const floorLevelPages: LevelPage[] = [
     },
   }),
   page('08', '08', 'Workarounds', floorSharedFinalLevel, { visual: { kind: 'bill-path', at: 3, skip: 1, note: 'One workaround drawn in: a discharge petition pulls a bill out of a committee that will not move it — the path jumps the committee step entirely.' } }),
+
+  {
+    slug: '06s', code: '06S', title: 'Reading the Senate floor',
+    idea: senateLevel(6).idea, body: senateLevel(6).body, placeholder: true, next: '07s',
+    record: {
+      lines: ['H.R. 1 in the Senate, July 1, 2025: passed, 50–50, the Vice President breaking the tie, with the text changed.'],
+      sourceLabel: 'Senate roll call 372',
+      sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00372.xml',
+    },
+    guess: {
+      prompt: 'Real record, July 1, 2025: the Senate finishes voting on H.R. 1 and the count is 50 yes, 50 no. What happened to the bill?',
+      options: ['It failed — a tie loses', 'It passed — the Vice President broke the tie for it'],
+      answer: 1,
+      explain: 'The Vice President votes when the Senate ties, and broke this one for passage. But the Senate had changed the text, so the bill was still not law: the House had to pass the Senate’s version, which it did on July 3, 218–214.',
+      sourceLabel: 'Senate roll call 372, July 1, 2025',
+      sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00372.xml',
+    },
+    visual: { kind: 'dots', source: 'senate-passage', threshold: 'majority', outcome: 'PASSED', label: 'Senate passage of H.R. 1, July 1, 2025' },
+  },
+  {
+    slug: '07s', code: '07S', title: 'The filibuster',
+    idea: senateLevel(7).idea, body: senateLevel(7).body, placeholder: true, next: '08',
+    record: {
+      lines: ['Cloture on the motion to proceed to H.R. 5371 (continuing appropriations), October 1, 2025: rejected, 55–45 — the file itself notes a three-fifths majority was required.'],
+      sourceLabel: 'Senate roll call 537',
+      sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00537.xml',
+    },
+    guess: senateLevel(6).tryIt,
+    visual: { kind: 'dots', source: 'cloture-hr5371', threshold: 'sixty', outcome: 'REJECTED', label: 'Cloture on the motion to proceed to H.R. 5371, October 1, 2025' },
+  },
 ];
 
 // The track page's level list (the design plan's section 4): the written pages in order, with the
@@ -292,7 +329,7 @@ export const floorTrackRows: TrackRow[] = [
   ...floorLevelPages.slice(0, 5).map((p) => ({ id: `floor/${p.slug}`, code: p.code, title: p.title, href: `/receipts/app/learn/floor/${p.slug}` })),
   { id: 'floor/06h', code: '06H', title: 'Reading the House floor', href: '/receipts/app/learn/floor/06h' },
   { id: 'floor/07h', code: '07H', title: 'Kill votes', href: '/receipts/app/learn/floor/07h' },
-  { id: 'floor/06s', code: '06S', title: 'Reading the Senate floor', placeholder: true },
-  { id: 'floor/07s', code: '07S', title: 'The filibuster', placeholder: true },
+  { id: 'floor/06s', code: '06S', title: 'Reading the Senate floor', href: '/receipts/app/learn/floor/06s', placeholder: true },
+  { id: 'floor/07s', code: '07S', title: 'The filibuster', href: '/receipts/app/learn/floor/07s', placeholder: true },
   { id: 'floor/08', code: '08', title: 'Workarounds', href: '/receipts/app/learn/floor/08' },
 ];
