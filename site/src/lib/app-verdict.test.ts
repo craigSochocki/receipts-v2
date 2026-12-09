@@ -62,6 +62,7 @@ describe('the header and money line', () => {
     expect(moneyLine(pick)).toBe("Not Clean this term: kept corporate PAC or AIPAC money · AIPAC's PAC gave $5,000 this cycle");
     const html = renderResult(pick, []);
     expect(html).toContain('Democrat · House XX-01');
+    expect(html).toContain('pd pd-D');
     expect(html).toContain('AIPAC&#39;s PAC gave $5,000');
   });
 

@@ -240,7 +240,7 @@ by what was kept (a committee by its ID, a person by name and
 city), their bloc money with each rule (AIPAC's PAC and corporate PACs
 always get a row, "None" when nothing was given), a link to the
 Donors tab, and the evidence ledger: each filing opens to its gifts, one
-row each with FEC's own ID for it; its Votes tab lists the member's
+row each with FEC's own ID for it; its party shows as a small dot (D, R, I) beside the name; its Votes tab lists the member's
 position on every counted roll call of the sitting Congress and the
 one before (member-votes/ and roll-calls.json), newest first, each
 linking the House Clerk's or the Senate's own file. Ledger rows show FEC image

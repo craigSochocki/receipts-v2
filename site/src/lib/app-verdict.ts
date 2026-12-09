@@ -5,6 +5,7 @@ import type { Rating, Ratings } from './app-swipe';
 import { money } from './format';
 import { evidenceLink } from './app-evidence';
 import { escapeHtml } from './member-receipt';
+import { partyDot } from './party-dot';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -109,7 +110,7 @@ export function renderChoices(choices: Pick[], text: string): string {
   if (text.trim().length < 2) return '';
   if (choices.length === 0) return '<p class="sm mut">No member by that name in this Congress.</p>';
   return choices.map((pick) =>
-    `<button type="button" class="rate" data-member="${escapeHtml(pick.candidate_id)}">${escapeHtml(pick.name)}` +
+    `<button type="button" class="rate" data-member="${escapeHtml(pick.candidate_id)}">${partyDot(pick.party)}${escapeHtml(pick.name)}` +
       ` · ${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}${pick.party === null ? '' : `, ${escapeHtml(pick.party)}`}</button>`,
   ).join('');
 }
@@ -133,7 +134,7 @@ export function renderResult(pick: Pick, reasons: Reason[]): string {
     : `<div class="bigfig"><div>Matches you: ${score.percent}%</div></div>` +
       `<p class="sm mut">on ${score.counted} ${score.counted === 1 ? 'bill' : 'bills'} you rated</p>`;
   return `<div class="kick">${pick.chamber === 'H' ? 'House' : 'Senate'} · ${escapeHtml(pick.seat)}</div>` +
-    `<h2>${escapeHtml(pick.name)}</h2>` +
+    `<h2>${partyDot(pick.party)}${escapeHtml(pick.name)}</h2>` +
     `<p class="sm mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}</p>` +
     `${line}${moneyLine(pick) === '' ? '' : `<p class="sm">${escapeHtml(moneyLine(pick))}</p>`}${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id)).join('')}` +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +

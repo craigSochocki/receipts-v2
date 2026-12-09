@@ -88,6 +88,10 @@ describe('renderAppMember', () => {
     expect(blank).toContain('No filed gifts yet.');
   });
 
+  test('puts the party dot beside the name', () => {
+    expect(renderAppMember(member)).toContain('<h1><span class="pd pd-D"');
+  });
+
   test('AIPAC and corporate PACs always get a row once money is filed, "None" when there are no gifts', () => {
     const none = renderAppMember({ ...member, blocs: [] });
     expect(none).toContain('AIPAC</span><span>None');
