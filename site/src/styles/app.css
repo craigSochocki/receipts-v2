@@ -136,3 +136,8 @@ a.lr { text-decoration: none; }
 details.bill { border-top: 1px solid var(--line); padding: 8px 0; }
 details.bill summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 600; min-height: 36px; align-items: center; }
 details.bill[open] summary { margin-bottom: 6px; }
+
+.pd { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: light-dark(#fff, #111); font: 800 11px/1 var(--mono); vertical-align: middle; margin-right: 4px; }
+.pd-D { background: var(--blue); }
+.pd-R { background: var(--red); }
+.pd-I { background: var(--ind); }
