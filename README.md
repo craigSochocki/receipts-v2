@@ -105,7 +105,9 @@ a Start Here intro page in front of the tracks (three layers,
 three jobs at each, then the federal layer), the Floor track
 with the shared levels, both chamber paths, and the glossary,
 with the Elections and Money tracks present as labeled
-outlines. The Floor track is complete: level text
+outlines. The Floor track is presented in three layered
+passes: the simple road, how each chamber shapes a bill, and
+rules and workarounds. The Floor track is complete: level text
 deepens as the ladder climbs, four try-its check Levels 4, 6,
 and 7 against real roll calls (H.R. 1's path through both
 chambers on the House side; the Senate's 55-45 failed cloture

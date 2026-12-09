@@ -207,6 +207,7 @@ export type LevelVisual =
 export interface LevelPage {
   slug: string; // the route and the tick id's second half: 'floor/07h'
   code: string; // the header label: '07H'
+  pass: 1 | 2 | 3; // the layered pass this level belongs to (Craig's walkthrough, Dec 9, 2026)
   title: string; // the plan's final topic name
   idea: string;
   body: string;
@@ -226,10 +227,11 @@ function senateLevel(n: number): LearnLevel {
   return level;
 }
 
-function page(slug: string, code: string, title: string, level: LearnLevel, extra: Partial<LevelPage> = {}): LevelPage {
+function page(slug: string, code: string, pass: 1 | 2 | 3, title: string, level: LearnLevel, extra: Partial<LevelPage> = {}): LevelPage {
   return {
     slug,
     code,
+    pass,
     title,
     idea: level.idea,
     body: level.body ?? '',
@@ -239,10 +241,10 @@ function page(slug: string, code: string, title: string, level: LearnLevel, extr
 }
 
 export const floorLevelPages: LevelPage[] = [
-  page('01', '01', 'Why rules exist', shared(1), { next: '02', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0 } }),
-  page('02', '02', 'Separate jobs', shared(2), { next: '03', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0, note: 'Three separate boxes on purpose: each branch can check the others, and none holds the whole job.' } }),
-  page('03', '03', 'Federal jobs and bills', shared(3), { next: '04', visual: { kind: 'bill-path', at: 0, note: 'Every bill starts here: introduced, given a number, and sent to committee. H.R. 1, this track\u2019s running example, started exactly here.' } }),
-  page('04', '04', 'Two chambers', shared(4), {
+  page('01', '01', 1, 'Why rules exist', shared(1), { next: '02', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0 } }),
+  page('02', '02', 1, 'Separate jobs', shared(2), { next: '03', visual: { kind: 'bill-path', steps: ['Make the rule', 'Enforce the rule', 'Interpret the rule'], at: 0, note: 'Three separate boxes on purpose: each branch can check the others, and none holds the whole job.' } }),
+  page('03', '03', 1, 'Federal jobs and bills', shared(3), { next: '04', visual: { kind: 'bill-path', at: 0, note: 'Every bill starts here: introduced, given a number, and sent to committee. H.R. 1, this track\u2019s running example, started exactly here.' } }),
+  page('04', '04', 1, 'Two chambers', shared(4), {
     next: '05',
     visual: { kind: 'dots-pair', sources: ['house-passage', 'senate-passage'], threshold: 'majority', outcome: 'PASSED', note: 'Both chambers passed H.R. 1 — but not the same words. The Senate changed the text, so the House had to pass the Senate\u2019s version before it could become law.' },
     record: {
@@ -255,8 +257,8 @@ export const floorLevelPages: LevelPage[] = [
       sourceUrl: '/receipts/votes',
     },
   }),
-  page('05', '05', 'Committees and the floor', shared(5), { next: '06h', visual: { kind: 'bill-path', at: 1, note: 'The committee step is where most bills quietly end; the marker sits there because that is where the work — and the stopping — happens.' } }),
-  page('06h', '06H', 'Reading the House floor', house(6), {
+  page('05', '05', 2, 'Committees and the floor', shared(5), { next: '06h', visual: { kind: 'bill-path', at: 1, note: 'The committee step is where most bills quietly end; the marker sits there because that is where the work — and the stopping — happens.' } }),
+  page('06h', '06H', 2, 'Reading the House floor', house(6), {
     next: '07h',
     visual: { kind: 'dots-sequence', sources: ['prev-question', 'rule', 'recommit', 'house-passage'], threshold: 'majority', outcomes: ['PASSED', 'PASSED', 'FAILED', 'PASSED'], pathAt: 2, pathAdvanceTo: 3 },
     record: {
@@ -271,7 +273,7 @@ export const floorLevelPages: LevelPage[] = [
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll141.xml',
     },
   }),
-  page('07h', '07H', 'Kill votes', house(7), {
+  page('07h', '07H', 2, 'Kill votes', house(7), {
     next: '08',
     visual: { kind: 'dots', source: 'recommit', threshold: 'majority', outcome: 'FAILED', label: 'The motion to recommit H.R. 1, May 22, 2025' },
     record: {
@@ -280,10 +282,10 @@ export const floorLevelPages: LevelPage[] = [
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll144.xml',
     },
   }),
-  page('08', '08', 'Workarounds', floorSharedFinalLevel, { visual: { kind: 'bill-path', at: 3, skip: 1, note: 'One workaround drawn in: a discharge petition pulls a bill out of a committee that will not move it — the path jumps the committee step entirely.' } }),
+  page('08', '08', 3, 'Workarounds', floorSharedFinalLevel, { visual: { kind: 'bill-path', at: 3, skip: 1, note: 'One workaround drawn in: a discharge petition pulls a bill out of a committee that will not move it — the path jumps the committee step entirely.' } }),
 
   {
-    slug: '06s', code: '06S', title: 'Reading the Senate floor',
+    slug: '06s', code: '06S', pass: 2, title: 'Reading the Senate floor',
     idea: senateLevel(6).idea, body: senateLevel(6).body, placeholder: true, next: '07s',
     record: {
       lines: ['H.R. 1 in the Senate, July 1, 2025: passed, 50–50, the Vice President breaking the tie, with the text changed.'],
@@ -301,7 +303,7 @@ export const floorLevelPages: LevelPage[] = [
     visual: { kind: 'dots', source: 'senate-passage', threshold: 'majority', outcome: 'PASSED', label: 'Senate passage of H.R. 1, July 1, 2025' },
   },
   {
-    slug: '07s', code: '07S', title: 'The filibuster',
+    slug: '07s', code: '07S', pass: 2, title: 'The filibuster',
     idea: senateLevel(7).idea, body: senateLevel(7).body, placeholder: true, next: '08',
     record: {
       lines: ['Cloture on the motion to proceed to H.R. 5371 (continuing appropriations), October 1, 2025: rejected, 55–45 — the file itself notes a three-fifths majority was required.'],
@@ -318,18 +320,39 @@ export const floorLevelPages: LevelPage[] = [
 export interface TrackRow {
   id: string; // the tick id: 'floor/07h'
   code: string;
+  pass: 1 | 2 | 3;
   title: string;
   href?: string; // absent while the level's page does not exist yet
   placeholder?: boolean;
 }
 
+// The track is taught in layered passes (Craig's walkthrough, Dec 9, 2026): the same road three
+// times, one layer of complexity at a time. Groupings derive from each level's `pass` field.
+export const floorPasses: { n: 1 | 2 | 3; name: string }[] = [
+  { n: 1, name: 'The simple road' },
+  { n: 2, name: 'How each chamber shapes a bill' },
+  { n: 3, name: 'Rules, pressure, and workarounds' },
+];
+
 export const floorTrackOrder: string[] = floorLevelPages.map((p) => `floor/${p.slug}`);
 
+const rowFor = (slug: string): TrackRow => {
+  const p = floorLevelPages.find((level) => level.slug === slug) as LevelPage;
+  return {
+    id: `floor/${p.slug}`,
+    code: p.code,
+    pass: p.pass,
+    title: p.title,
+    href: `/receipts/app/learn/floor/${p.slug}`,
+    placeholder: p.placeholder,
+  };
+};
+
 export const floorTrackRows: TrackRow[] = [
-  ...floorLevelPages.slice(0, 5).map((p) => ({ id: `floor/${p.slug}`, code: p.code, title: p.title, href: `/receipts/app/learn/floor/${p.slug}` })),
-  { id: 'floor/06h', code: '06H', title: 'Reading the House floor', href: '/receipts/app/learn/floor/06h' },
-  { id: 'floor/07h', code: '07H', title: 'Kill votes', href: '/receipts/app/learn/floor/07h' },
-  { id: 'floor/06s', code: '06S', title: 'Reading the Senate floor', href: '/receipts/app/learn/floor/06s', placeholder: true },
-  { id: 'floor/07s', code: '07S', title: 'The filibuster', href: '/receipts/app/learn/floor/07s', placeholder: true },
-  { id: 'floor/08', code: '08', title: 'Workarounds', href: '/receipts/app/learn/floor/08' },
+  ...floorLevelPages.slice(0, 5).map((p) => rowFor(p.slug)),
+  rowFor('06h'),
+  rowFor('07h'),
+  rowFor('06s'),
+  rowFor('07s'),
+  rowFor('08'),
 ];

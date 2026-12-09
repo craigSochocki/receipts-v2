@@ -25,6 +25,7 @@ const levelId = `floor/${level.slug}`;
   path={`/receipts/app/learn/floor/${level.slug}`}
 >
   <p class="sm"><a class="lnk" href="/receipts/app/learn/floor">← Read the Floor</a></p>
+  <p class="sm pass-label">Pass {level.pass} · {level.code}</p>
   <h1>{level.code} {level.title}</h1>
   {
     level.placeholder === true && (
