@@ -10,10 +10,11 @@ import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
 import { hr1Votes, type Hr1VoteKey } from '../../../../lib/hr1';
 import { floorLevelPages, floorPasses, floorTrackRows, type LevelPage } from '../../../../lib/learn';
+import { floorScenes } from '../../../../lib/scenes';
 
 const bySlug = new Map(floorLevelPages.map((p) => [p.slug, p]));
-const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '08']
-  .map((slug) => bySlug.get(slug))
+const scrollOrder = floorScenes
+  .map((scene) => bySlug.get(scene.slug))
   .filter((p): p is LevelPage => p !== undefined);
 ---
 
@@ -214,6 +215,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
   import { revealDots, revealStepMs } from '../../../../lib/chamber-dots';
   import { browserStorage, nextUnread, readProgress, recordDone } from '../../../../lib/learn-progress';
   import { floorTrackOrder } from '../../../../lib/learn';
+  import { BEAT_BAND, TICK_BAND, floorScenes } from '../../../../lib/scenes';
 
   const storage = browserStorage();
   const refreshIndex = (): void => {
@@ -227,16 +229,17 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
   };
   refreshIndex();
 
-  // The pinned visual follows the scroll: the beat crossing the middle of the screen owns the zone.
+  // The pinned visual follows the scroll: the scene whose beat crosses the beat band owns the
+  // zone. The controller walks the declared scene list (lib/scenes.ts); the DOM only renders it.
   const stepNo = document.getElementById('floor-stepno');
   const panels = new Map(
     [...document.querySelectorAll<HTMLElement>('.visual-panel')].map((panel) => [panel.dataset.visualFor, panel]),
   );
   const beats = [...document.querySelectorAll<HTMLElement>('.floor-beat')];
-  const showLevel = (slug: string): void => {
-    for (const [key, panel] of panels) panel.hidden = key !== slug;
-    const index = beats.findIndex((beat) => beat.dataset.beat === slug);
-    if (stepNo !== null && index >= 0) stepNo.textContent = `Level ${index + 1} of ${beats.length}`;
+  const showLevel = (sceneId: string): void => {
+    for (const [key, panel] of panels) panel.hidden = key !== sceneId;
+    const index = floorScenes.findIndex((scene) => scene.id === sceneId);
+    if (stepNo !== null && index >= 0) stepNo.textContent = `Level ${index + 1} of ${floorScenes.length}`;
   };
   const beatObserver = new IntersectionObserver(
     (entries) => {
@@ -244,7 +247,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
         if (entry.isIntersecting) showLevel((entry.target as HTMLElement).dataset.beat ?? '');
       }
     },
-    { rootMargin: '-45% 0px -45% 0px' },
+    BEAT_BAND,
   );
   beats.forEach((beat) => beatObserver.observe(beat));
 
@@ -260,7 +263,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
         }
       }
     },
-    { rootMargin: '-30% 0px -30% 0px' },
+    TICK_BAND,
   );
   document.querySelectorAll<HTMLElement>('[data-beat-end]').forEach((el) => tickObserver.observe(el));
 

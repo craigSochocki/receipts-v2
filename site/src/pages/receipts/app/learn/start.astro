@@ -7,10 +7,12 @@
 import BillPath from '../../../../components/BillPath.astro';
 import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
+import { startScenes } from '../../../../lib/scenes';
 
 const roadSteps = ['Introduced', 'House floor', 'Senate', 'Agreeing on one text', 'President'];
 
-const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
+// The beats are scenes, declared in lib/scenes.ts; the panels and sections below key off these ids.
+const beats = startScenes.map((scene) => scene.id);
 ---
 
 <AppLayout
@@ -184,16 +186,19 @@ const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
 </style>
 
 <script>
-  // The pinned visual follows the scroll: the beat crossing the middle of the screen owns the zone.
+  import { BEAT_BAND, startScenes } from '../../../../lib/scenes';
+
+  // The pinned visual follows the scroll: the scene whose beat crosses the beat band owns the
+  // zone. The controller walks the declared scene list (lib/scenes.ts); the DOM only renders it.
   const stepNo = document.getElementById('start-stepno');
   const panels = new Map(
     [...document.querySelectorAll<HTMLElement>('.visual-panel')].map((panel) => [panel.dataset.visualFor, panel]),
   );
   const beats = [...document.querySelectorAll<HTMLElement>('.start-beat')];
-  const showBeat = (slug: string): void => {
-    for (const [key, panel] of panels) panel.hidden = key !== slug;
-    const index = beats.findIndex((beat) => beat.dataset.beat === slug);
-    if (stepNo !== null && index >= 0) stepNo.textContent = `Beat ${index + 1} of ${beats.length}`;
+  const showBeat = (sceneId: string): void => {
+    for (const [key, panel] of panels) panel.hidden = key !== sceneId;
+    const index = startScenes.findIndex((scene) => scene.id === sceneId);
+    if (stepNo !== null && index >= 0) stepNo.textContent = `Beat ${index + 1} of ${startScenes.length}`;
   };
   const observer = new IntersectionObserver(
     (entries) => {
@@ -201,7 +206,7 @@ const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
         if (entry.isIntersecting) showBeat((entry.target as HTMLElement).dataset.beat ?? '');
       }
     },
-    { rootMargin: '-45% 0px -45% 0px' },
+    BEAT_BAND,
   );
   beats.forEach((beat) => observer.observe(beat));
 </script>
