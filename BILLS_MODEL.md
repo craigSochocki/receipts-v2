@@ -86,8 +86,10 @@ never guessed into a position.
   tables for the ask box; votes does not (its roughly three
   million rows and their initial load do not fit the free tier's
   write budget, and the ask box's member questions wait on the
-  Workers Paid decision). Before the remodel, the D1 bills table
-  is today's bills; after it, identity and details both load.
+  Workers Paid decision). The load is folded into this remodel
+  (Craig's sequencing call, Dec 9, 2026): it lands with step 2 of
+  the build order, against the split shape, so identity and
+  details both load and D1 never carries the combined table.
 
 ## Build order
 
@@ -96,7 +98,8 @@ Each step is its own pull request, in this order:
 1. Stage the Senate amendment target field; build amendments from
    both chambers' files; point `roll_calls.amendment_key` at it.
 2. Build bills identity from the vote files; split today's bills
-   into bills and bill_details.
+   into bills and bill_details. The D1 load of bills (identity and
+   details) and roll_calls lands in this step.
 3. Publish votes whole; move the counted-only filter from the
    votes model into the screen models that need it.
 
