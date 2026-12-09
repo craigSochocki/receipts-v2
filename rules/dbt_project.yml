@@ -28,6 +28,7 @@ seeds:
       key: varchar
       bioguide_id: varchar
       committee_id: varchar
+      client_name: varchar
       name: varchar
       field: varchar
       code: varchar

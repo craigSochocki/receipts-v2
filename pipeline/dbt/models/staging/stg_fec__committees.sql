@@ -4,6 +4,7 @@ select
     CMTE_TP as committee_type,
     CMTE_DSGN as designation,
     ORG_TP as organization_type,
+    nullif(CONNECTED_ORG_NM, '') as connected_org_name,
     nullif(CAND_ID, '') as candidate_id,
     {{ file_cycle() }} as cycle,
     'cm' as source_file

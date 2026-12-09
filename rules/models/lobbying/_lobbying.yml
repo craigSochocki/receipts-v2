@@ -20,3 +20,28 @@ models:
           - accepted_values:
               arguments:
                 values: [number, short_title]
+
+  - name: client_funders
+    description: >
+      Lobbying clients that are funders: a client whose name is the connected organization of a PAC that gave to a
+      candidate or spent outside money (connected_org), or a row in seeds/lobbying_client_overrides.csv (override).
+      A client with an override row uses only its override rows.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "client_name || '|' || committee_id"
+    columns:
+      - name: matched_by
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [connected_org, override]
+
+  - name: bill_lobbying
+    description: >
+      One row per bill and funder: the funders whose lobbying filings name the bill, with the filings behind each
+      row. It says a funder lobbied on a bill, never for or against.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "bill_key || '|' || committee_id || '|' || client_name"
