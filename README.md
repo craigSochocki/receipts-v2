@@ -101,15 +101,17 @@ SPEC.md Dec 9, 2026): progressive ladders for the floor,
 elections, and the money, plus the roll-call decoder and the
 procedural record whole votes will feed. Its build step 1,
 the static skeleton, is built: the hub at /receipts/app/learn,
-the Floor track with the shared levels, the House path, the
-Senate path's labeled slot, and the glossary, with the
-Elections and Money tracks present as labeled outlines. The
-Floor track has its course pass: level text deepens as the
-ladder climbs, three try-its check Levels 4, 6, and 7 against
-real roll calls (H.R. 1's path through both chambers), the
-page remembers the furthest level a visitor reached, and
-Level 8 ends with doors out to the record. The decoder, the
-Floor Story, and the Procedural Record are not built yet.
+the Floor track with the shared levels, both chamber paths,
+and the glossary, with the Elections and Money tracks present
+as labeled outlines. The Floor track is complete: level text
+deepens as the ladder climbs, four try-its check Levels 4, 6,
+and 7 against real roll calls (H.R. 1's path through both
+chambers on the House side; the Senate's 55-45 failed cloture
+vote on the funding bill, October 1, 2025, on the Senate
+side), the page remembers the furthest level a visitor
+reached, and Level 8 ends with doors out to the record. The
+decoder, the Floor Story, and the Procedural Record are not
+built yet.
 Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
 A values-weighted verdict is approved and written up in

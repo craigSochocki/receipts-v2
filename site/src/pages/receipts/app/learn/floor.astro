@@ -5,7 +5,7 @@
 // the level's idea and are built on the real record, the page remembers the furthest level reached,
 // and level 8 ends with doors out to the record.
 import AppLayout from '../../../../layouts/AppLayout.astro';
-import { floorHouseLevels, floorSharedFinalLevel, floorSharedLevels } from '../../../../lib/learn';
+import { floorHouseLevels, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels } from '../../../../lib/learn';
 import type { LearnLevel } from '../../../../lib/learn';
 
 const finalLevel = floorSharedFinalLevel;
@@ -78,11 +78,27 @@ const finalLevel = floorSharedFinalLevel;
   }
 
   <h3>The Senate path</h3>
-  <p class="sm">
-    <b>Not built yet — this is its slot.</b> The Senate levels will cover unanimous consent, cloture and the
-    60-vote gate, and the amendment tree, in the same two levels. They land as the next build of this track,
-    in this place, not as a separate ladder.
-  </p>
+  {
+    floorSenateLevels.map((level: LearnLevel) => (
+      <section id={`level-${level.n}-senate`} data-step={level.n}>
+        <h4>Level {level.n} · {level.name}</h4>
+        <p class="sm"><b>{level.idea}</b></p>
+        <p class="sm">{level.body}</p>
+        {level.tryIt && (
+          <div class="tryit" data-answer={level.tryIt.answer}>
+            <p class="sm"><b>Try it.</b> {level.tryIt.prompt}</p>
+            {level.tryIt.options.map((option, i) => (
+              <button type="button" class="tryit-opt" data-i={i}>{option}</button>
+            ))}
+            <p class="sm tryit-explain" hidden>
+              {level.tryIt.explain}{' '}
+              <a class="lnk" href={level.tryIt.sourceUrl}>Source: {level.tryIt.sourceLabel}</a>
+            </p>
+          </div>
+        )}
+      </section>
+    ))
+  }
 
   <section id={`level-${finalLevel.n}`} data-step={finalLevel.n}>
     <h2>Level {finalLevel.n} · {finalLevel.name}</h2>
