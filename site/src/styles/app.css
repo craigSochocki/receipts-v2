@@ -192,3 +192,6 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 
 .rank-name { display: flex; gap: 8px; }
 .rank-name .rank { flex: none; min-width: 2ch; text-align: end; color: var(--mut); font-family: var(--mono); }
+.btn { min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px/1.2 var(--sans); border-radius: 6px; cursor: pointer; }
+.btn.pri { background: var(--ink); color: var(--paper); }
+.btn.full { width: 100%; }
