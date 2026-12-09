@@ -24,6 +24,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import {
     EMPTY, FIRST_ROUND, nextCard, ratedCount, readRatings, renderCard, renderRound, STORAGE_KEY, type Rating, type Ratings,
   } from '../../../lib/app-swipe';
+  import { attachSwipe } from '../../../lib/swipe-gesture';
   import {
     findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, type Pick,
   } from '../../../lib/app-verdict';
@@ -138,6 +139,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       }
       resultBox.innerHTML = '';
       box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length));
+      const swipeCard = box.querySelector<HTMLElement>('.swipe-card');
+      if (swipeCard) {
+        attachSwipe(swipeCard, (rating) => swipeCard.querySelector<HTMLElement>(`[data-rate="${rating}"]`)?.click(),
+          matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
     }
 
     box.addEventListener('click', (event) => {
