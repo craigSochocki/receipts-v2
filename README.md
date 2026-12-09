@@ -80,7 +80,7 @@ page, /receipts/votes, linked from the footer.
 The archive also holds roll_calls (every roll call since the 115th
 Congress, with the swipe rule's kind and bill key from
 rules/models/votes) and votes (each member's position on the
-counted ones), and bills (each bill's titles, CRS summary,
+counted ones), and bills (each bill's titles, with the short title taken from the latest stage that has one: enacted, enrolled, Senate-amended, then House-passed, reported and introduced, so a bill the Senate renamed shows its new name; CRS summary,
 sponsor and latest action from GovInfo's Bill Status record,
 keyed like roll_calls.bill_key); none is loaded into D1.
 Two screen files carry them to the app: roll-calls.json, the
