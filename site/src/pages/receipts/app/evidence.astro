@@ -1,0 +1,63 @@
+---
+// The evidence behind one reason on Door 2's result (SPEC.md, Door 2, "Each reason"): ?card=<card key>&member=<candidate ID>.
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="The evidence · The Receipts"
+  description="The votes and the lobbying filings behind one reason on your result."
+  path="/receipts/app/evidence"
+>
+  <div id="evidence" aria-live="polite"><p class="mut">Loading the evidence…</p></div>
+  <p class="sm"><a class="lnk" href="/receipts/app/verdict">‹ Back to your result</a></p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+  import { renderEvidence } from '../../../lib/app-evidence';
+  import { readRatings, STORAGE_KEY } from '../../../lib/app-swipe';
+  import { pickable } from '../../../lib/app-verdict';
+  import { latestSnapshot, loadScreen } from '../../../lib/data';
+  import { escapeHtml } from '../../../lib/member-receipt';
+  import type { MemberVotesScreen, RollCallsScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
+  import { storyDots } from '../../../lib/story';
+
+  const box = document.getElementById('evidence') as HTMLElement;
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+
+  function say(text: string): void {
+    box.innerHTML = `<p class="mut">${escapeHtml(text)}</p>`;
+  }
+
+  function savedRatings(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  async function load(): Promise<void> {
+    const params = new URLSearchParams(location.search);
+    const key = params.get('card');
+    const member = params.get('member');
+    if (key === null || member === null || !/^[HS]\d[A-Z]{2}\d{2}\w{3}$/.test(member)) return say('No bill and member in the link.');
+    const snapshot = await latestSnapshot();
+    const [verdict, story, votes, rolls] = await Promise.all([
+      loadScreen<VerdictScreen>('verdict.json', snapshot),
+      loadScreen<StoryScreen>('story.json', snapshot),
+      loadScreen<MemberVotesScreen>(`member-votes/${member}.json`, snapshot),
+      loadScreen<RollCallsScreen>('roll-calls.json', snapshot),
+    ]);
+    const card = verdict.screen.cards.find((item) => item.card_key === key);
+    const pick = pickable(storyDots(story.screen)).find((item) => item.candidate_id === member);
+    if (card === undefined) return say('This bill is no longer on the list.');
+    if (pick === undefined) return say('This member is not in the current Congress.');
+    box.innerHTML = renderEvidence({
+      card, memberName: pick.name, memberChamber: pick.chamber, rating: readRatings(savedRatings())[key] ?? null,
+      votes: votes.screen, rolls: rolls.screen, retrievedOn: verdict.screen.lobbying_retrieved_on,
+    });
+  }
+
+  load().catch(() => say('The evidence did not load. Try again later.'));
+</script>

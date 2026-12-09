@@ -16,7 +16,7 @@ const CHOICES: { rating: Rating; label: string }[] = [
   { rating: 'oppose', label: 'Oppose' },
   { rating: 'skip', label: 'Skip' },
 ];
-const LABELS: Record<Rating, string> = { support: 'Support', oppose: 'Oppose', skip: 'Skipped' };
+export const RATING_LABELS: Record<Rating, string> = { support: 'Support', oppose: 'Oppose', skip: 'Skipped' };
 const SHOWN_FUNDERS = 3;
 
 export function readRatings(stored: string | null): Ratings {
@@ -84,7 +84,7 @@ export function renderRound(cards: SwipeCard[], ratings: Ratings): string {
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
       (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(title(card))}</span>` +
-        `<span>${LABELS[ratings[card.card_key]]}</span></div></div>`,
+        `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div></div>`,
     )
     .join('');
   const more = nextCard(cards, ratings) === null
