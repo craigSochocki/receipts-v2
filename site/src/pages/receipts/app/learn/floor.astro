@@ -142,7 +142,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
                 {level.visual.sources.map((source, i) => (
                   <div>
                     <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} state="hidden" titles={false} />
+                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
                   </div>
                 ))}
               </div>
