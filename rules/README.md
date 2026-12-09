@@ -12,6 +12,10 @@ To dispute a match, open an issue naming the donor, the bloc and the rule shown 
 
 `seeds/members_never_sworn.csv` lists members-elect who appear on a roll call but never took office, so congress-legislators has no entry for them, each with the reason. A listed member may only appear as Not Voting; any other vote from an ID missing from congress-legislators still fails the nightly build.
 
+## Lobbying
+
+`models/lobbying/bill_mentions.sql` finds which lobbying filings name which bills (votes plan choice 7: bill numbers plus exact short titles). Each filing is read in the Congress its year falls in. A **number** match is a printed bill number in an activity's description ("H.R. 1234", "H. R. 1234", "HR1234", "S. 56", "H.J.Res. 7"); a bare S counts only when capital and not after a dot or a letter, so "U.S. 2025" is no bill, and a list ("H.R. 1 and 2") gives only its first number. A **short_title** match is a bill's exact short title, up to case and punctuation, as whole words, three words at least. Every row carries the rule that made it. Only bills the vote record holds are kept. Overrides for a wrong or missed match are not built yet.
+
 ## Clean marks
 
 `models/clean/clean_marks.sql` is Craig's clean rule, decided December 7, 2026. Every member and winner in the 119th and 120th Congresses gets two marks: **Clean** reads their current term, from the election that won it (a class 3 senator elected in 2022 is judged on 2021 to 2026), and **Career Clean** reads every FEC cycle on file. The rule's plain words travel with every mark:

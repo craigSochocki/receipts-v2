@@ -19,6 +19,8 @@ models:
       +materialized: table
     votes:
       +materialized: table
+    lobbying:
+      +materialized: table
 
 seeds:
   receipts_rules:

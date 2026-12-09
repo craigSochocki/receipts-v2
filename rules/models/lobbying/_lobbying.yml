@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: bill_mentions
+    description: >
+      Which lobbying filings name which bills the vote record holds, each with the rule that found it: number (a
+      printed bill number in an activity's description) or short_title (the bill's exact short title, up to case and
+      punctuation). One row per filing and bill; a filing that matches both ways shows number.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "filing_uuid || '|' || bill_key"
+    columns:
+      - name: filing_uuid
+        data_tests: [not_null]
+      - name: bill_key
+        data_tests: [not_null]
+      - name: matched_by
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [number, short_title]
