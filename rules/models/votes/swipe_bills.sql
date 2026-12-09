@@ -9,6 +9,8 @@
 --   2. the closest margin first: a bill's margin is its closer chamber's, |yeas - nays| over (yeas + nays);
 --   3. the later vote date;
 --   4. the card key, so the same data always ranks the same way.
+-- A bill keeps one amendment card, its closest vote, so a bill with many amendment votes (a defense bill has dozens)
+-- cannot fill the list; Craig, Dec 9, until amendment purposes are staged and a card says what its amendment does.
 -- A chamber's margin is its newest counted final vote on the bill. A roll call with no printed totals (a Speaker
 -- election) cannot be ranked and is left out. An amendment vote whose bill the file does not name has no bill to
 -- lobby on and stays out until the Senate's amendment_to_document_number is staged.
@@ -72,6 +74,9 @@ amendment_cards as (
         )] as roll_calls
     from counted
     where swipe_kind = 'amendment'
+    qualify row_number() over (
+        partition by bill_key order by abs(yea - nay) * 1.0 / (yea + nay), vote_date desc, roll_number desc, chamber
+    ) = 1
 ),
 
 funders as (

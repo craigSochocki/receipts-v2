@@ -96,7 +96,8 @@ report it amends. bill_mentions (rules/models/lobbying) says which
 filings name which bills, by printed number or exact short title;
 client_funders ties a lobbying client to a PAC it sponsors, and
 bill_lobbying says which funders lobbied on which bills.
-swipe_bills ranks the bills a visitor swipes, and verdict.json
+swipe_bills ranks the bills a visitor swipes (a bill keeps one
+amendment card, its closest vote), and verdict.json
 carries the ranked cards to the app, each with its bill's titles,
 its counted votes, how each money group's members voted on them
 (AIPAC, corporate PACs, other money, nothing filed: the funding
