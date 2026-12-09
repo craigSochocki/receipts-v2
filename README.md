@@ -98,6 +98,11 @@ published whole, amendments as a table of their own. Steps 1
 built; whole votes is not.
 Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
+A values-weighted verdict is approved and written up in
+VERDICT.md: the score blends a votes factor (passage, plus
+procedural votes under gates, tiers and caps) with a funding
+factor, weighted by dials the visitor sets. Not yet built;
+its first build step is whole votes (step 3 above).
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
