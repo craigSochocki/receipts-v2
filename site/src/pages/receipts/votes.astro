@@ -2,6 +2,7 @@
 // A hidden preview of the votes step, read from the latest published snapshot at /data.
 // Linked from the home page footer for Craig's preview; noindex until he says it can be found.
 import Layout from '../../layouts/Layout.astro';
+import TermMarking from '../../components/TermMarking.astro';
 ---
 
 <Layout
@@ -13,6 +14,7 @@ import Layout from '../../layouts/Layout.astro';
   <main class="receipt member-receipt">
     <div id="votes" aria-live="polite"><p class="receipt-about">Loading…</p></div>
   </main>
+  <TermMarking />
 </Layout>
 
 <script>

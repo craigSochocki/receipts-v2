@@ -1,6 +1,7 @@
 ---
 // The evidence behind one reason on Door 2's result (SPEC.md, Door 2, "Each reason"): ?card=<card key>&member=<candidate ID>.
 import AppLayout from '../../../layouts/AppLayout.astro';
+import TermMarking from '../../../components/TermMarking.astro';
 ---
 
 <AppLayout
@@ -10,6 +11,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 >
   <div id="evidence" aria-live="polite"><p class="mut">Loading the evidence…</p></div>
   <p class="sm"><a class="lnk" href="/receipts/app/verdict">‹ Back to your result</a></p>
+  <TermMarking />
 </AppLayout>
 
 <script>

@@ -3,6 +3,7 @@
 // All 11 steps: the seats from story.json, the money and blocs from explore.json. Step 7 is a labeled
 // placeholder until the donor web is published; step 9 fills in when verdict.json has cards; step 11 links to the verdict page.
 import AppLayout from '../../../layouts/AppLayout.astro';
+import TermMarking from '../../../components/TermMarking.astro';
 ---
 
 <AppLayout
@@ -21,6 +22,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <section class="step step-end">
     <div class="cap">That's the story so far in this preview. The groups by shared funders, the votes and the verdict fill in as they're published.<br><a class="lnk" href="/receipts/app/explore">Explore the chamber ›</a></div>
   </section>
+  <TermMarking />
 </AppLayout>
 
 <script>
