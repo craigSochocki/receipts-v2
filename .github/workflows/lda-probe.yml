@@ -11,19 +11,32 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Read the API's front pages
+      - name: Read the API page's rules, as text
         run: |
-          for url in https://lda.gov/api/ https://lda.gov/api/redoc/v1/ https://lda.gov/api/v1/ https://lda.gov/api/v1/swagger.json https://lda.gov/api/openapi/v1/; do
-            echo "=== $url"
-            curl -sS -m 60 -L -w "\nHTTP %{http_code} %{content_type}\n" "$url" | head -c 6000
-          done
-      - name: Read one filings page with the key
+          curl -sS -m 60 -L https://lda.gov/api/ | python3 -c "
+          import re, sys, html
+          t = sys.stdin.read()
+          t = re.sub(r'(?s)<(script|style|nav|head)[^>]*>.*?</\\1>', '', t)
+          t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
+          print(re.sub(r'\\s+', ' ', t)[:7000])"
+      - name: Read the constants, headers and page sizes
         env:
           LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
         run: |
-          echo "key present: $([ -n "$LDA_API_KEY" ] && echo yes || echo no)"
-          for auth in "Token $LDA_API_KEY" "Bearer $LDA_API_KEY"; do
-            echo "=== filings with the ${auth%% *} scheme"
-            curl -sS -m 60 -H "Authorization: $auth" -w "\nHTTP %{http_code}\n" \
-              "https://lda.gov/api/v1/filings/?filing_year=2025&filing_period=first_quarter&page_size=1" | head -c 6000
+          base=https://lda.gov/api/v1
+          echo "=== filing types"; curl -sS -m 60 "$base/constants/filing/filingtypes/" | head -c 3000; echo
+          echo "=== headers with the key (Token)"
+          curl -sS -m 60 -D - -o /dev/null -H "Authorization: Token $LDA_API_KEY" "$base/filings/?filing_year=2025&page_size=1" | grep -ai "^HTTP\|ratelimit\|rate-limit\|retry\|throttl\|x-"
+          echo "=== headers with no key"
+          curl -sS -m 60 -D - -o /dev/null "$base/filings/?filing_year=2025&page_size=1" | grep -ai "^HTTP\|ratelimit\|rate-limit\|retry\|throttl\|x-"
+          echo "=== headers with a wrong key"
+          curl -sS -m 60 -D - -o /dev/null -H "Authorization: Token notakey" "$base/filings/?filing_year=2025&page_size=1" | grep -ai "^HTTP\|ratelimit\|rate-limit\|retry\|throttl\|x-"
+          for size in 25 100 500; do
+            echo "=== page_size=$size (Token)"
+            curl -sS -m 90 -H "Authorization: Token $LDA_API_KEY" "$base/filings/?filing_year=2025&filing_period=first_quarter&page_size=$size" \
+              | python3 -c "import sys,json; d=json.load(sys.stdin); print(list(d)[:5], len(d.get('results', [])), d.get('detail'))"
           done
+          echo "=== a quarterly report's own fields"
+          curl -sS -m 60 -H "Authorization: Token $LDA_API_KEY" "$base/filings/?filing_year=2025&filing_type=Q1&page_size=1" | head -c 2500; echo
+          echo "=== a posted-after filter"
+          curl -sS -m 60 -H "Authorization: Token $LDA_API_KEY" "$base/filings/?filing_dt_posted_after=2026-12-01&page_size=1" | head -c 400; echo
