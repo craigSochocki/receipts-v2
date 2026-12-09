@@ -1,58 +1,33 @@
 ---
-import moneyJson from '../../../docs/money.json';
-import spotlightsJson from '../../../docs/spotlights.json';
-import vocabulariesJson from '../../../docs/vocabularies.json';
-import candidatesJson from '../../../docs/candidates.json';
-import {
-  candidatesSchema,
-  moneySchema,
-  spotlightsSchema,
-  vocabulariesSchema,
-} from '../lib/schemas';
-
-const money = moneySchema.parse(moneyJson);
-const spotlights = spotlightsSchema.parse(spotlightsJson);
-const vocabularies = vocabulariesSchema.parse(vocabulariesJson);
-const candidates = candidatesSchema.parse(candidatesJson);
-import Layout from '../layouts/Layout.astro';
-import PaidOffList from '../components/PaidOffList.astro';
-import ReceiptHeader from '../components/ReceiptHeader.astro';
-import ReceiptFooter from '../components/ReceiptFooter.astro';
-
-const [year, month, day] = money.through.split('-');
-const filedThrough = `${month}/${day}/${year}`;
-
-const candidateTotal = candidates.reduce(
-  (sum, row) => sum + row.running_2026,
-  0,
-);
-
-const partyLabels = Object.fromEntries(
-  vocabularies.party.map((member) => [member.code, member.label]),
-);
+// The home page: the two front doors (SPEC.md, Site map). Cut over from the receipt front page on Dec 9, 2026
+// (Craig); the receipt moved to /receipt, and the app's header and footer link the older pages.
+import AppLayout from '../layouts/AppLayout.astro';
 ---
 
-<Layout
+<AppLayout
   title="The Receipts"
-  description="Every candidate for Congress, and the money behind them, traced to the FEC filings: AIPAC, the United Democracy Project, and corporate PAC money, candidate by candidate."
-  url="https://receipts-v2.pages.dev/"
+  description="Who funds Congress, and does your politician deserve another term?"
+  path="/"
 >
-  <div class="receipt">
-    <ReceiptHeader filedThrough={filedThrough} />
-    <PaidOffList
-      paid={spotlights.paid}
-      totalCents={spotlights.paid_total_cents}
-      markedCount={spotlights.counts.paid}
-      partyLabels={partyLabels}
-    />
-    <div class="receipt-rule"></div>
-    <div id="about">
-      <p class="receipt-head">Why these three?</p>
-      <p class="receipt-about">This site tracks AIPAC, its allied super PAC
-      the United Democracy Project, and corporate PACs, because each moves
-      money at a scale that can move elections. The selection is an
-      editorial choice. It is stated here so you can judge it.</p>
-    </div>
-    <ReceiptFooter count={candidateTotal} />
-  </div>
-</Layout>
+  <div class="kick">Congress · 2025–26 cycle</div>
+  <h1>Every dollar leaves a receipt. So does every vote.</h1>
+  <p>We line them up, so you can decide if your politician deserves another term.</p>
+
+  <a class="door main" href="/receipts/app/story">
+    <span class="k">Door 1 · no input needed</span>
+    <span class="h">Who funds Congress?</span>
+    <span class="sm mut">Scroll through the money, from the seats you vote for to the blocs that fund them.</span>
+  </a>
+
+  <a class="door" href="/receipts/app/verdict">
+    <span class="k">Door 2 · rate real bills</span>
+    <span class="h">Does my politician deserve another term?</span>
+    <span class="sm mut">Rate real bills, then see how your member voted.</span>
+  </a>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

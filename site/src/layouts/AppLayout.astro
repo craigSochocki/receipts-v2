@@ -1,6 +1,6 @@
 ---
-// The new app's frame: wordmark header, a preview tag, and the FILED THRU footer filled in by the page.
-// Every page in it is noindex and linked only from the footer's previews until Craig's cutover.
+// The app's frame: wordmark header with a small nav, the FILED THRU footer filled in by the page, and a line
+// back to the older pages the app is replacing (kept until the cleanup, CUTOVER.md).
 interface Props {
   title: string;
   description: string;
@@ -19,18 +19,29 @@ import '../styles/app.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex" />
     <link rel="canonical" href={`https://receipts-v2.pages.dev${path}`} />
   </head>
   <body>
     <div class="app">
       <header>
-        <div class="bar"><a class="wm" href="/receipts/app">The Receipts<i>.</i></a></div>
-        <div class="preview-tag">Preview · not public yet</div>
+        <div class="bar"><a class="wm" href="/">The Receipts<i>.</i></a></div>
+        <nav class="appnav" aria-label="The app">
+          <a href="/receipts/app/story">Who funds Congress</a>
+          <a href="/receipts/app/verdict">Rate bills</a>
+          <a href="/receipts/app/explore">Explore</a>
+        </nav>
       </header>
       <main>
         <slot />
         <p class="app-foot" id="filed-thru">Filed thru —</p>
+        <nav class="legacy" aria-label="Older pages">
+          Older pages:
+          <a href="/receipt">The receipt</a> ·
+          <a href="/candidates">Candidates</a> ·
+          <a href="/results">Results</a> ·
+          <a href="/methodology">Methodology</a> ·
+          <a href="/data">Data sources</a>
+        </nav>
       </main>
     </div>
   </body>

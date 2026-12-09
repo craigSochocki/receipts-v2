@@ -30,6 +30,6 @@ test('the preview loads from the latest snapshot and links senators to their mem
 });
 
 test('the home page footer links the hidden preview', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/receipt.html');
   await expect(page.getByRole('link', { name: 'Incoming Congress' })).toHaveAttribute('href', '/receipts/preview');
 });

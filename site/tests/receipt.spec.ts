@@ -21,7 +21,7 @@ test('the receipt renders from the exported data', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
-  await page.goto('/');
+  await page.goto('/receipt.html');
 
   await expect(page).toHaveTitle('The Receipts');
   await expect(page.locator('.receipt')).toBeVisible();
@@ -54,7 +54,7 @@ test('the receipt renders from the exported data', async ({ page }) => {
 
 test('the receipt fits a phone viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/receipt.html');
 
   await expect(page.locator('.receipt')).toBeVisible();
   const overflow = await page.evaluate(

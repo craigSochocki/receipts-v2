@@ -42,13 +42,14 @@ async function serveStory(page: import('@playwright/test').Page, withMoney = fal
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('the new app opens on two doors, hidden from search, with the filing date', async ({ page }) => {
+test('the home page opens on two doors, indexable, with the filing date and a way back to the older pages', async ({ page }) => {
   await serveStory(page);
-  await page.goto('/receipts/app.html');
+  await page.goto('/');
   await expect(page.getByText('Who funds Congress?')).toBeVisible();
   await expect(page.getByText('Does my politician deserve another term?')).toBeVisible();
   await expect(page.locator('#filed-thru')).toHaveText('Filed thru 11/30/2026');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Candidates' })).toHaveAttribute('href', '/candidates');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });

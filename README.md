@@ -14,9 +14,11 @@ step and on Craig's yes to each of its steps.
 
 ## Status
 
-The site is live at https://receipts-v2.pages.dev :
-a receipt front page (the five most paid off candidates of the
-2026 cycle, itemized), a candidates page (spotlights and the
+The site is live at https://receipts-v2.pages.dev . Its home page is
+the new app's two front doors (cut over Dec 9, 2026; the app's other
+pages are still under /receipts/app/), with a nav to the older pages.
+Those are the receipt front page, now at /receipt (the five most
+paid off candidates of the 2026 cycle, itemized), a candidates page (spotlights and the
 full roster, each candidate marked for AIPAC, United Democracy
 Project, and corporate PAC money), a results page (every
 candidate who took tracked money or benefited from tracked
