@@ -62,7 +62,7 @@ function giftLine(row: LedgerRow): string {
 function giverRow(giver: Giver): string {
   const n = giver.gifts.length;
   const flags = giver.blocs.map(blocName).join(', ');
-  return `<details class="giver${giver.blocs.length > 0 ? ' paid' : ''}"><summary><div class="ln"><span>${escapeHtml(giver.name)}</span>` +
+  return `<details class="giver${giver.blocs.length > 0 ? ' paid' : ''}" data-key="${escapeHtml(giver.key)}"><summary><div class="ln"><span>${escapeHtml(giver.name)}</span>` +
     `<span>${escapeHtml(money(giver.kept_cents))}</span></div>` +
     `<div class="xs mut">${escapeHtml(giver.where)} · ${n} ${n === 1 ? 'gift' : 'gifts'}${flags === '' ? '' : ` · ${escapeHtml(flags)}`}</div></summary>` +
     `<div class="ledger">${giver.gifts.map(giftLine).join('')}</div></details>`;
