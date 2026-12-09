@@ -20,6 +20,7 @@ const member: MemberScreen = {
     { key: 'bloc:aipac', label: 'Gifts matched to aipac', value: 500000 },
   ],
   blocs: [{ bloc: 'aipac', rule: 'Named committee: AIPAC PAC', amount_cents: 500000, contribution_count: 1 }],
+  top_donors: [],
   ledger_pages: [{ path: 'ledger/H6XX01001/C90000001-1000001-1.json', committee_id: 'C90000001', file_number: '1000001', page: 1, rows: 2 }],
 };
 
