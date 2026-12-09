@@ -1,5 +1,6 @@
 ---
-// Door 2, the verdict (SPEC.md, Door 2). Until it is built, the story's last step lands here.
+// Door 2, the verdict (SPEC.md, Door 2), first piece: the rating cards. Ratings stay in the visitor's browser.
+// Picking a member and the result screen come next.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -8,14 +9,87 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   description="Rate real bills, then see how your member voted."
   path="/receipts/app/verdict"
 >
-  <div class="kick">Door 2 · coming soon</div>
+  <div class="kick">Door 2 · rate real bills</div>
   <h1>Does my politician deserve another term?</h1>
-  <p>You'll rate a few real bills, enter your zip, and see how your member voted against what you picked. This opens once the bill record is published.</p>
-  <p><a class="lnk" href="/receipts/app/story">‹ Back to the story</a> · <a class="lnk" href="/receipts/app/explore">Explore the chamber ›</a></p>
+  <p>Rate a few real bills first. Then you'll see how your own member voted on them.</p>
+  <div id="swipe" aria-live="polite"><p class="mut">Loading the bills…</p></div>
+  <p class="sm"><a class="lnk" href="/receipts/app/story">‹ Back to the story</a></p>
 </AppLayout>
 
 <script>
   import { showFiledThru } from '../../../lib/app';
+  import { latestSnapshot, loadScreen } from '../../../lib/data';
+  import {
+    EMPTY, FIRST_ROUND, nextCard, ratedCount, readRatings, renderCard, renderRound, STORAGE_KEY, type Rating, type Ratings,
+  } from '../../../lib/app-swipe';
+  import { escapeHtml } from '../../../lib/member-receipt';
+  import type { VerdictScreen } from '../../../lib/screens.generated';
 
+  const box = document.getElementById('swipe') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+
+  // A browser that blocks storage still lets the visitor rate; the ratings last until the page closes.
+  function stored(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function save(ratings: Ratings): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ratings));
+    } catch {
+      // not saved; the page still works
+    }
+  }
+
+  function start(screen: VerdictScreen): void {
+    const cards = [...screen.cards].sort((a, b) => a.rank - b.rank);
+    if (cards.length === 0) {
+      box.innerHTML = `<p class="mut">${escapeHtml(EMPTY)}</p>`;
+      return;
+    }
+    const ratings = readRatings(stored());
+    // A round ends after the first five ratings, and after each "Keep swiping" card the visitor rates.
+    let roundEnds = Math.max(FIRST_ROUND, ratedCount(cards, ratings) > FIRST_ROUND ? ratedCount(cards, ratings) : FIRST_ROUND);
+
+    function show(): void {
+      const rated = ratedCount(cards, ratings);
+      const card = nextCard(cards, ratings);
+      if (card === null || rated >= roundEnds) {
+        box.innerHTML = renderRound(cards, ratings);
+        return;
+      }
+      box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length));
+    }
+
+    box.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const rate = target.closest<HTMLElement>('[data-rate]')?.dataset.rate as Rating | undefined;
+      const key = target.closest<HTMLElement>('[data-card]')?.dataset.card;
+      if (rate !== undefined && key !== undefined) {
+        ratings[key] = rate;
+        save(ratings);
+        show();
+      } else if (target.closest('#swipe-more')) {
+        roundEnds = ratedCount(cards, ratings) + 1;
+        show();
+      }
+    });
+    show();
+  }
+
+  async function load(): Promise<void> {
+    try {
+      const snapshot = await latestSnapshot();
+      start((await loadScreen<VerdictScreen>('verdict.json', snapshot)).screen);
+    } catch {
+      box.innerHTML = '<p class="mut">The bills are not available right now. <button type="button" class="rate" id="swipe-retry">Try again</button></p>';
+      document.getElementById('swipe-retry')?.addEventListener('click', () => void load(), { once: true });
+    }
+  }
+
+  void load();
 </script>

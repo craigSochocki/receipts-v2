@@ -118,3 +118,13 @@ a.lr { text-decoration: none; }
 .vnav { display: flex; gap: 8px; margin-top: 8px; }
 .vnav button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; border-radius: 4px; cursor: pointer; }
 .vnav button:disabled { opacity: 0.4; cursor: default; }
+
+/* Door 2's rating cards */
+.swipe-card { border: 2px solid var(--ink); border-radius: 6px; padding: 16px; background: var(--paper); margin: 12px 0; }
+.swipe-card h2 { font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 8px; }
+.rates { display: flex; gap: 8px; margin-top: 12px; }
+.rate { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: 700 15px/1 var(--sans, inherit); cursor: pointer; }
+.rates .rate { flex: 1; }
+.rate.support { border-color: var(--green, var(--ink)); }
+.rate.oppose { border-color: var(--red); color: var(--red); }
+.rate.skip { border-style: dashed; color: var(--mut); }
