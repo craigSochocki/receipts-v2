@@ -13,6 +13,16 @@ export interface BlocLine {
   contribution_count: number;
 }
 
+export interface TopDonor {
+  name: string;
+  kind: string;
+  committee_id: string | null;
+  city: string | null;
+  amount_cents: number;
+  gift_count: number;
+  blocs: string[];
+}
+
 export interface LedgerPageRef {
   path: string;
   committee_id: string;
@@ -34,6 +44,7 @@ export interface MemberScreen {
   summary_status: string;
   figures: Figure[];
   blocs: BlocLine[];
+  top_donors: TopDonor[];
   ledger_pages: LedgerPageRef[];
 }
 

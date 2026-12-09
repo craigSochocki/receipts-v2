@@ -39,6 +39,22 @@ class LedgerPageRef:
 
 
 @dataclass(frozen=True)
+class TopDonor:
+    """One of a member's ten biggest givers by what was kept (memos left out, refunds netted).
+
+    A committee is one giver by its ID; a person is one giver by name and city.
+    """
+
+    name: str
+    kind: str
+    committee_id: str | None
+    city: str | None
+    amount_cents: int
+    gift_count: int
+    blocs: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class MemberScreen:
     """A House or Senate candidate's money record.
 
@@ -60,6 +76,7 @@ class MemberScreen:
     summary_status: str
     figures: tuple[Figure, ...]
     blocs: tuple[BlocLine, ...]
+    top_donors: tuple[TopDonor, ...]
     ledger_pages: tuple[LedgerPageRef, ...]
 
 

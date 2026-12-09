@@ -9,6 +9,7 @@ const member = {
     { key: 'committee_contributions_cents', label: 'Committee gifts', value: null },
   ],
   blocs: [],
+  top_donors: [{ name: 'PLACEHOLDER TRACKED PAC', kind: 'committee', committee_id: 'C90000002', city: null, amount_cents: 500_000, gift_count: 1, blocs: ['aipac'] }],
   ledger_pages: [{ path: 'ledger/H6XX01001/C90000001-1000001-1.json', committee_id: 'C90000001', file_number: '1000001', page: 1, rows: 1 }],
 };
 
@@ -36,6 +37,8 @@ test('a member page shows the money and opens a filing to its gifts', async ({ p
   await expect(page.getByRole('heading', { name: 'Alex Placeholder' })).toBeVisible();
   await expect(page.getByText('Democrat · XX district 1')).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.getByText('Who gave the most')).toBeVisible();
+  await expect(page.locator('#member-money')).toContainText('PLACEHOLDER TRACKED PAC');
   await page.getByRole('button', { name: /Filing 1000001/ }).click();
   await expect(page.getByText('PLACEHOLDER, JAMIE')).toBeVisible();
   await expect(page.getByText('FEC row 4032620261234567890 · image 202611309000000001')).toBeVisible();

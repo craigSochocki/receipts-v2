@@ -152,3 +152,18 @@ def test_blanks_fec_filed_reach_the_screens_as_null(tmp_path):
     story = screen_file(tmp_path, "story_screen", "story.json")
     assert None in {line["party"] for line in story["parties"]}
     assert "Money to party not filed" in {figure["label"] for figure in story["figures"]}
+
+
+def test_a_members_top_donors_net_refunds_leave_out_memos_and_carry_blocs(built):
+    donors = screen_file(built, "member_screens", "members/H6XX01001.json")["top_donors"]
+    assert [(d["name"], d["kind"], d["amount_cents"], d["blocs"]) for d in donors] == [
+        ("PLACEHOLDER TRACKED PAC", "committee", 500000, ["aipac"]),
+        ('O"BRIEN, PAT', "individual", 250050, []),
+        ("PLACEHOLDER CORPORATION PAC", "committee", 100000, ["corporate_pac"]),
+        ("PLACEHOLDER, RILEY", "individual", 30000, []),
+    ]
+    assert not any(donor["name"].startswith("PLACEHOLDER, JORDAN") for donor in donors)  # refunded, nets below zero
+
+
+def test_a_member_with_no_gifts_has_no_top_donors(built):
+    assert screen_file(built, "member_screens", "members/H6XX02002.json")["top_donors"] == []
