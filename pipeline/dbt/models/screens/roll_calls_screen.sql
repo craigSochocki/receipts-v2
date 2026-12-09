@@ -6,9 +6,10 @@ with newest as (
 ),
 
 counted as (
-    select roll_calls.*
+    select roll_calls.*, amendments.purpose as amendment_purpose
     from {{ ref('roll_calls') }} as roll_calls
     inner join newest on roll_calls.congress >= newest.congress - 1
+    left join {{ ref('amendments') }} as amendments using (amendment_key)
     where roll_calls.swipe_kind is not null
 )
 

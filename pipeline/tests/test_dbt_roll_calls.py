@@ -28,20 +28,27 @@ def test_a_house_passage_publishes_with_its_kind_bill_and_the_files_totals(built
     )
 
 
-def test_a_senate_amendment_vote_publishes_with_its_amendment_and_the_bill_it_names(built):
+def test_a_senate_amendment_vote_publishes_with_its_amendment_key_and_the_bill_it_names(built):
     [row] = query(
         built,
-        "select swipe_kind, bill_key, document, amendment_number, amendment_purpose, not_voting"
+        "select swipe_kind, bill_key, document, amendment_key, not_voting"
         " from roll_calls where chamber = 'S' and roll_number = 3",
     )
-    assert row == (
-        "amendment",
-        "119-s-9999",
-        "S. 9999",
-        "S.Amdt. 9998",
-        "To make a placeholder change.",
-        1,
+    assert row == ("amendment", "119-s-9999", "S. 9999", "119-s-9998", 1)
+
+
+def test_a_house_amendment_vote_publishes_with_its_amendment_key(built):
+    [(key,)] = query(
+        built, "select amendment_key from roll_calls where chamber = 'H' and roll_number = 3"
     )
+    assert key == "119-h-1"
+
+
+def test_a_vote_that_is_not_on_an_amendment_has_no_amendment_key(built):
+    [(key,)] = query(
+        built, "select amendment_key from roll_calls where chamber = 'H' and roll_number = 2"
+    )
+    assert key is None
 
 
 def test_a_roll_call_the_rule_does_not_count_publishes_with_no_kind(built):

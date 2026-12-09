@@ -33,9 +33,11 @@ funders_per_bill as (
 
 purposes as (
     select
-        congress::varchar || '-' || session::varchar || '-' || chamber || '-' || roll_number::varchar as roll,
-        amendment_purpose
-    from {{ ref('roll_calls') }}
+        roll_calls.congress::varchar || '-' || roll_calls.session::varchar || '-' || roll_calls.chamber
+            || '-' || roll_calls.roll_number::varchar as roll,
+        amendments.purpose as amendment_purpose
+    from {{ ref('roll_calls') }} as roll_calls
+    left join {{ ref('amendments') }} as amendments using (amendment_key)
 ),
 
 card_rolls as (

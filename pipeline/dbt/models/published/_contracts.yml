@@ -383,13 +383,11 @@ models:
         data_type: varchar
       - name: bill_key
         data_type: varchar
+      - name: amendment_key
+        data_type: varchar
       - name: document
         data_type: varchar
       - name: title
-        data_type: varchar
-      - name: amendment_number
-        data_type: varchar
-      - name: amendment_purpose
         data_type: varchar
       - name: yea
         data_type: bigint
@@ -481,3 +479,27 @@ models:
       - name: source_url
         data_type: varchar
         data_tests: [not_null]
+  - name: amendments
+    description: "Each amendment a counted roll call voted on (BILLS_MODEL.md, step 1)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: amendment_key
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: amendment_number
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bill_key
+        data_type: varchar
+      - name: author
+        data_type: varchar
+      - name: purpose
+        data_type: varchar

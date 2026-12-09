@@ -250,8 +250,9 @@ class RollCall:
     swipe_kind is passage, concur, conference_report, veto_override or amendment when the rule counts the vote
     (votes plan choice 2), else null. bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, null when the file
     names no bill. document and title are as the Clerk (legis-num, vote-desc) or the Senate (document name, vote
-    title) print them; amendment_number and amendment_purpose are the Senate's. The counts are the file's own
-    totals (null where it prints none, as in a Speaker election), the Senate's absent counted as not_voting. source_url is the House or Senate file the row came from.
+    title) print them; amendment_key names the amendment in amendments when the vote was on one, else null. The
+    counts are the file's own totals (null where it prints none, as in a Speaker election), the Senate's absent
+    counted as not_voting. source_url is the House or Senate file the row came from.
     """
 
     chamber: str
@@ -263,10 +264,9 @@ class RollCall:
     result: str | None
     swipe_kind: str | None
     bill_key: str | None
+    amendment_key: str | None
     document: str | None
     title: str | None
-    amendment_number: str | None
-    amendment_purpose: str | None
     yea: int | None
     nay: int | None
     present: int | None
@@ -326,6 +326,26 @@ class Bill:
     source_url: str
 
 
+@dataclass(frozen=True)
+class Amendment:
+    """Each amendment a counted roll call voted on (BILLS_MODEL.md, step 1).
+
+    amendment_key is "<congress>-<chamber>-<number>", e.g. 119-s-2360, the number as filed: the Senate's
+    "S.Amdt. 2360" reads 2360, the House Clerk's amendment-num reads as printed. bill_key is the bill the
+    amendment amends, null when the file names none (a second-degree amendment names another amendment).
+    author is as the Clerk prints it ("Grothman of Wisconsin Part A Amendment No. 316"); the Senate file
+    prints no author. purpose is the Senate's; the House file prints none.
+    """
+
+    amendment_key: Annotated[str, UNIQUE]
+    congress: int
+    chamber: str
+    amendment_number: str
+    bill_key: str | None
+    author: str | None
+    purpose: str | None
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -341,4 +361,5 @@ PUBLISHED: dict[str, type] = {
     "roll_calls": RollCall,
     "votes": Vote,
     "bills": Bill,
+    "amendments": Amendment,
 }
