@@ -66,6 +66,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .lr.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .lr.tot { border-bottom: 1.5px solid var(--ink); font-weight: 700; }
 .lr.memo { color: var(--mut); }
+.lr.vote.not_voting { color: var(--mut); }
 button.lr { cursor: pointer; }
 .ledger-slot { padding-left: 12px; }
 .fid { color: var(--mut); font: 11px/1.4 var(--mono); letter-spacing: 0.2px; }

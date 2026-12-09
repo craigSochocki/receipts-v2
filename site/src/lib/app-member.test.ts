@@ -66,9 +66,15 @@ describe('renderAppMember', () => {
     expect(html).toContain("Behind FEC&#39;s own summary");
   });
 
-  test('opens each filing from a button, with votes and promises waiting', () => {
+  test('opens each filing from a button, with promises waiting', () => {
     expect(html).toContain('data-path="ledger/H6XX01001/C90000001-1000001-1.json"');
     expect(html).toContain('aria-disabled="true"');
+  });
+
+  test('the Votes tab is open, beside the money, which is the tab shown first', () => {
+    expect(html).toContain('data-tab="votes">Votes</button>');
+    expect(html).toContain('<div id="member-votes" role="tabpanel" hidden></div>');
+    expect(html.indexOf('id="member-money"')).toBeLessThan(html.indexOf('Individual gifts'));
   });
 
   test('a member with nothing filed gets the grey stamp and dashes, never $0', () => {

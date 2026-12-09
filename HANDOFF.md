@@ -29,8 +29,12 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
   `site/functions/data/resolve.ts` (mirrored shard rules), types regenerated into `site/src/lib/screens.generated.ts`.
   Size note: a House member's file is about 50 bytes a vote; if nightly uploads grow too big, cut the window to the
   sitting Congress. Tests: `test_dbt_member_votes.py` (own roster world: real states, fixture votes). Not run locally.
-- Next: the app's member Votes tab (site only, `site/src/lib/app-member.ts`, member page): loads both files, lists each
-  vote with its question, bill title, result and the member's position, and links the roll call file.
+- On the branch after that (commit "Add the Votes tab to the member page", site only): `site/src/lib/app-votes.ts` (+ test),
+  `app-member.ts` (Votes tab open, money wrapped in a panel), `member.astro` (loads `member-votes/<id>.json` and
+  `roll-calls.json` when the tab opens; pages 25 votes at a time). Tested here with a vitest shim and tsc on the lib
+  files only; `astro check` and the Playwright spec run in CI. Absence reads "Did not vote", never a side.
+- Next: the Bills tab (Decided view; needs `bills` published, Task 6) and story step 9 (needs the swipe rule, Task 7).
+  Also: stage the Senate `amendment_to_document_number`; a Playwright spec for the Votes tab; the home page Door 2 text.
   Then bills published (Task 6), stage the Senate `amendment_to_document_number` for amendment keys.
 - Wordings seen in the real files (kept for the next agent): the House spells one question many ways, so it is matched by
   pattern (concur about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a concur
