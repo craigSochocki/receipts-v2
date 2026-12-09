@@ -108,6 +108,17 @@ a.lr { text-decoration: none; }
 .hub line { stroke: var(--line); stroke-width: 0.8; }
 .hub-donor { fill: var(--ink); }
 
+.carousel { margin-top: 10px; }
+.vcard { border-top: 1px solid var(--line); padding-top: 8px; }
+.vt { font-weight: 600; margin: 2px 0 6px; }
+.pile { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+.pile .bar { display: flex; height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.pile .bar .y { background: var(--ink); }
+.pile .bar .n { background: var(--strong); }
+.vnav { display: flex; gap: 8px; margin-top: 8px; }
+.vnav button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; border-radius: 4px; cursor: pointer; }
+.vnav button:disabled { opacity: 0.4; cursor: default; }
+
 /* Door 2's rating cards */
 .swipe-card { border: 2px solid var(--ink); border-radius: 6px; padding: 16px; background: var(--paper); margin: 12px 0; }
 .swipe-card h2 { font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 8px; }

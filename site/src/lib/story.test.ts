@@ -207,6 +207,14 @@ describe('bloc steps', () => {
     expect(renderSteps(steps, 11)).toContain('Step 7 of 11 · placeholder');
   });
 
+  test('step 9 is a real step with a carousel once bills are published', () => {
+    const step = storySteps(dots, true)[8];
+    expect(step.placeholder).toBe(false);
+    expect(step.carousel).toBe(true);
+    expect(renderSteps(storySteps(dots, true), 11)).toContain('id="story-carousel"');
+    expect(renderSteps(storySteps(dots), 11)).not.toContain('id="story-carousel"');
+  });
+
   test('step 11 asks the question and links to the verdict', () => {
     const steps = storySteps(dots);
     expect(steps[10].caption).toContain('Does my politician deserve another term?');
