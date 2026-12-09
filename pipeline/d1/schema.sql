@@ -270,3 +270,100 @@ SELECT t.candidate_id, t.office, t.employer, t.amount_cents, t.contribution_coun
 FROM employer_gifts AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS roll_calls (
+  chamber TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  session INTEGER NOT NULL,
+  roll_number INTEGER NOT NULL,
+  vote_date TEXT NOT NULL,
+  question TEXT NOT NULL,
+  result TEXT,
+  swipe_kind TEXT,
+  bill_key TEXT,
+  amendment_key TEXT,
+  document TEXT,
+  title TEXT,
+  yea INTEGER,
+  nay INTEGER,
+  present INTEGER,
+  not_voting INTEGER,
+  source_url TEXT NOT NULL,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_roll_calls;
+CREATE VIEW ask_roll_calls AS
+SELECT t.chamber, t.congress, t.session, t.roll_number, t.vote_date, t.question, t.result, t.swipe_kind, t.bill_key, t.amendment_key, t.document, t.title, t.yea, t.nay, t.present, t.not_voting, t.source_url
+FROM roll_calls AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS bills (
+  bill_key TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  bill_type TEXT NOT NULL,
+  bill_number INTEGER NOT NULL,
+  title_as_printed TEXT,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_bills;
+CREATE VIEW ask_bills AS
+SELECT t.bill_key, t.congress, t.bill_type, t.bill_number, t.title_as_printed
+FROM bills AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS bill_details (
+  bill_key TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  bill_type TEXT NOT NULL,
+  bill_number INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  short_title TEXT,
+  summary_text TEXT,
+  summary_first_sentence TEXT,
+  policy_area TEXT,
+  sponsor_bioguide_id TEXT,
+  cosponsor_count INTEGER,
+  introduced_on TEXT,
+  latest_action_on TEXT,
+  latest_action TEXT,
+  congressgov_url TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_bill_details;
+CREATE VIEW ask_bill_details AS
+SELECT t.bill_key, t.congress, t.bill_type, t.bill_number, t.title, t.short_title, t.summary_text, t.summary_first_sentence, t.policy_area, t.sponsor_bioguide_id, t.cosponsor_count, t.introduced_on, t.latest_action_on, t.latest_action, t.congressgov_url, t.source_url
+FROM bill_details AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
+CREATE TABLE IF NOT EXISTS amendments (
+  amendment_key TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  chamber TEXT NOT NULL,
+  amendment_number TEXT NOT NULL,
+  bill_key TEXT,
+  author TEXT,
+  purpose TEXT,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_amendments;
+CREATE VIEW ask_amendments AS
+SELECT t.amendment_key, t.congress, t.chamber, t.amendment_number, t.bill_key, t.author, t.purpose
+FROM amendments AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);

@@ -118,7 +118,9 @@ visual. Never tune verdicts toward far-right authoritarian ends.
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Step 1 (amendments)
-  is built on claude/bills-model-amendments, awaiting Craig's merge; steps 2 and 3 follow stacked on it.
+  is built on claude/bills-model-amendments, awaiting Craig's merge. Step 2 (the bills split, with bills,
+  bill_details and roll_calls now loading into D1) is built on claude/bills-model-bills-split, stacked on
+  step 1, also awaiting merge. Step 3 follows.
   Related call, also
   Dec 9: bills and roll_calls load into D1 for the ask box; votes stays out. Per Craig's sequencing call the
   loader change (D1 table entries, regenerated schema and views, ask views) is folded into the remodel: it

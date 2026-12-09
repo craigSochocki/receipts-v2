@@ -160,5 +160,70 @@
       "contribution_count",
       "rows_thru"
     ]
+  },
+  "ask_roll_calls": {
+    "about": "Every House and Senate roll call from the 115th Congress on, with the kind of vote the swipe rule counts.\n\nswipe_kind is passage, concur, conference_report, veto_override or amendment when the rule counts the vote\n(votes plan choice 2), else null. bill_key is \"<congress>-<type>-<number>\", e.g. 119-hr-9999, null when the file\nnames no bill. document and title are as the Clerk (legis-num, vote-desc) or the Senate (document name, vote\ntitle) print them; amendment_key names the amendment in amendments when the vote was on one, else null. The\ncounts are the file's own totals (null where it prints none, as in a Speaker election), the Senate's absent\ncounted as not_voting. source_url is the House or Senate file the row came from.",
+    "columns": [
+      "chamber",
+      "congress",
+      "session",
+      "roll_number",
+      "vote_date",
+      "question",
+      "result",
+      "swipe_kind",
+      "bill_key",
+      "amendment_key",
+      "document",
+      "title",
+      "yea",
+      "nay",
+      "present",
+      "not_voting",
+      "source_url"
+    ]
+  },
+  "ask_bills": {
+    "about": "Each bill a roll call names, one row, built from the vote files themselves (BILLS_MODEL.md, step 2).\n\nbill_key is \"<congress>-<type>-<number>\", e.g. 119-hr-9999, the key roll_calls.bill_key points at.\ntitle_as_printed is the title on the bill's newest final roll call (passage, concur, conference report\nor veto override), else on its newest roll call: the vote files' own words, not GovInfo's. The GovInfo\nrecord lives in bill_details. Loaded into D1 with roll_calls (Craig, Dec 9, 2026).",
+    "columns": [
+      "bill_key",
+      "congress",
+      "bill_type",
+      "bill_number",
+      "title_as_printed"
+    ]
+  },
+  "ask_bill_details": {
+    "about": "Each fetched bill's GovInfo Bill Status record, one row (BILLS_MODEL.md, step 2).\n\nbill_key points at bills. summary_text is the newest CRS summary as plain text and\nsummary_first_sentence its first sentence; both are None while CRS has written none. title is the\ndisplay title, short_title the short one when the bill has any. congressgov_url is the bill's page on\nCongress.gov, source_url the Bill Status file the row came from. A bill with no row here has not been\nfetched, never does not exist. Loaded into D1 with bills (Craig, Dec 9, 2026).",
+    "columns": [
+      "bill_key",
+      "congress",
+      "bill_type",
+      "bill_number",
+      "title",
+      "short_title",
+      "summary_text",
+      "summary_first_sentence",
+      "policy_area",
+      "sponsor_bioguide_id",
+      "cosponsor_count",
+      "introduced_on",
+      "latest_action_on",
+      "latest_action",
+      "congressgov_url",
+      "source_url"
+    ]
+  },
+  "ask_amendments": {
+    "about": "Each amendment a counted roll call voted on (BILLS_MODEL.md, step 1).\n\namendment_key is \"<congress>-<chamber>-<number>\", e.g. 119-s-2360, the number as filed: the Senate's\n\"S.Amdt. 2360\" reads 2360, the House Clerk's amendment-num reads as printed. bill_key is the bill the\namendment amends, null when the file names none (a second-degree amendment names another amendment).\nauthor is as the Clerk prints it (\"Grothman of Wisconsin Part A Amendment No. 316\"); the Senate file\nprints no author. purpose is the Senate's; the House file prints none.",
+    "columns": [
+      "amendment_key",
+      "congress",
+      "chamber",
+      "amendment_number",
+      "bill_key",
+      "author",
+      "purpose"
+    ]
   }
 }
