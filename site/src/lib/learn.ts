@@ -287,7 +287,7 @@ export const floorLevelPages: LevelPage[] = [
 
   {
     slug: '06s', code: '06S', pass: 2, title: 'Reading the Senate floor',
-    idea: senateLevel(6).idea, body: senateLevel(6).body, placeholder: true, next: '07s',
+    idea: senateLevel(6).idea, body: senateLevel(6).body ?? '', placeholder: true, next: '07s',
     record: {
       lines: ['H.R. 1 in the Senate, July 1, 2025: passed, 50–50, the Vice President breaking the tie, with the text changed.'],
       sourceLabel: 'Senate roll call 372',
@@ -305,7 +305,7 @@ export const floorLevelPages: LevelPage[] = [
   },
   {
     slug: '07s', code: '07S', pass: 2, title: 'The filibuster',
-    idea: senateLevel(7).idea, body: senateLevel(7).body, placeholder: true, next: '08',
+    idea: senateLevel(7).idea, body: senateLevel(7).body ?? '', placeholder: true, next: '08',
     record: {
       lines: ['Cloture on the motion to proceed to H.R. 5371 (continuing appropriations), October 1, 2025: rejected, 55–45 — the file itself notes a three-fifths majority was required.'],
       sourceLabel: 'Senate roll call 537',
