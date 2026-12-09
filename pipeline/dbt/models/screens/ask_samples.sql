@@ -15,6 +15,10 @@
     'seats': none,
     'member_marks': none,
     'employer_gifts': none,
+    'amendments': none,
+    'bills': none,
+    'bill_details': none,
+    'roll_calls': none,
 } %}
 {%- set samples = [] %}
 {%- if execute %}

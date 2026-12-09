@@ -42,6 +42,9 @@ class RollCall:
     document_number: str | None
     document_name: str | None  # "H.J.Res. 213"
     amendment_number: str | None  # "S.Amdt. 1234", blank when the vote is not on an amendment
+    # What the amendment amends: a document ("H.R. 1"), or another amendment for a second-degree one.
+    amendment_to_document_number: str | None
+    amendment_to_amendment_number: str | None
     amendment_purpose: str | None
     yea_total: int
     nay_total: int
@@ -88,6 +91,8 @@ def read_roll_call(xml: bytes) -> RollCall:
         document_number=optional_text(root, "document/document_number"),
         document_name=optional_text(root, "document/document_name"),
         amendment_number=optional_text(root, "amendment/amendment_number"),
+        amendment_to_document_number=optional_text(root, "amendment/amendment_to_document_number"),
+        amendment_to_amendment_number=optional_text(root, "amendment/amendment_to_amendment_number"),
         amendment_purpose=optional_text(root, "amendment/amendment_purpose"),
         yea_total=count(root, "yeas"),
         nay_total=count(root, "nays"),

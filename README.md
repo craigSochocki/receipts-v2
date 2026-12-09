@@ -80,13 +80,22 @@ page, /receipts/votes, linked from the footer.
 The archive also holds roll_calls (every roll call since the 115th
 Congress, with the swipe rule's kind and bill key from
 rules/models/votes) and votes (each member's position on the
-counted ones), and bills (each bill's titles, CRS summary,
-sponsor and latest action from GovInfo's Bill Status record,
-keyed like roll_calls.bill_key); none is loaded into D1.
+counted ones), bills (each bill a roll call names, built from the
+vote files themselves, so every roll call's bill key resolves in
+every Congress on file) and bill_details (each fetched bill's
+GovInfo Bill Status record: titles, CRS summary, sponsor and
+latest action). bills, bill_details and roll_calls are loaded
+into D1 for the ask box; votes is not.
+It also holds amendments, each amendment a counted roll call
+voted on, keyed like a bill (119-s-2360): a roll call on an
+amendment carries its amendment_key, and a Senate amendment vote
+now carries the bill key of the bill it amends.
 A redesign of this corner is approved and written up in
 BILLS_MODEL.md: bills split into identity and details, votes
-published whole, amendments as a table of their own. Not yet
-built. Craig's related call, Dec 9, 2026: bills and roll_calls
+published whole, amendments as a table of their own. Steps 1
+(amendments) and 2 (the bills split, with the D1 load) are
+built; whole votes is not.
+Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and

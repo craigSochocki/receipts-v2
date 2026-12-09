@@ -43,11 +43,10 @@ class D1Table:
     where: str | None = None  # DuckDB filter on the archived Parquet; None loads every row
 
 
-# Published tables the free plan can't hold or the ask box doesn't read yet. Craig's call to add them later.
+# Published tables kept out of D1. Craig's call, Dec 9, 2026 (BILLS_MODEL.md): bills, bill_details and
+# roll_calls load; votes stays out.
 NOT_IN_D1 = {
     "votes": "too many rows for the free plan's daily writes",
-    "roll_calls": "the ask box does not read votes yet",
-    "bills": "the ask box does not read bills yet",
 }
 
 # Every published table but single individual gifts, which the free plan can't hold (choice 2); employer_gifts

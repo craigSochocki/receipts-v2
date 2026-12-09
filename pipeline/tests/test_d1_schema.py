@@ -75,8 +75,9 @@ def test_committed_views_list_matches_the_classes():
     assert VIEWS.read_text() == views_json()
 
 
-def test_votes_roll_calls_and_bills_are_published_but_not_loaded_into_d1():
+def test_votes_is_published_but_not_loaded_into_d1_and_the_bill_tables_are_loaded():
     from model.published import PUBLISHED
 
-    assert {"roll_calls", "votes", "bills"} <= set(PUBLISHED)
-    assert not {"roll_calls", "votes", "bills"} & set(D1_TABLES)
+    assert {"roll_calls", "votes", "bills", "bill_details"} <= set(PUBLISHED)
+    assert "votes" not in D1_TABLES
+    assert {"roll_calls", "bills", "bill_details"} <= set(D1_TABLES)
