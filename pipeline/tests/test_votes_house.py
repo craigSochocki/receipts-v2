@@ -30,6 +30,31 @@ def test_a_passage_vote_reads_with_its_totals_and_every_position():
     assert roll_call.positions[1] == Position(member_id="P000001", party="D", state="XX", position="Nay")
 
 
+AMENDMENT_VOTE = b"""<?xml version="1.0" encoding="UTF-8"?>
+<rollcall-vote><vote-metadata><majority>R</majority><congress>119</congress><session>1st</session>
+<rollcall-num>9</rollcall-num><legis-num>H R 9999</legis-num>
+<vote-question>On Agreeing to the Amendment</vote-question>
+<amendment-num>25</amendment-num><amendment-author>Placeholder of Wisconsin Part A Amendment No. 316</amendment-author>
+<vote-type>RECORDED VOTE</vote-type><vote-result>Failed</vote-result>
+<action-date>7-Jan-2026</action-date><action-time time-etz="15:40">3:40 PM</action-time>
+<vote-desc></vote-desc><vote-totals><totals-by-vote><total-stub>Totals</total-stub><yea-total>1</yea-total>
+<nay-total>2</nay-total><present-total>0</present-total><not-voting-total>0</not-voting-total></totals-by-vote>
+</vote-totals></vote-metadata><vote-data></vote-data></rollcall-vote>"""
+
+
+def test_an_amendment_vote_reads_its_number_and_author():
+    roll_call = read_roll_call(AMENDMENT_VOTE)
+    assert (roll_call.amendment_number, roll_call.amendment_author) == (
+        "25", "Placeholder of Wisconsin Part A Amendment No. 316",
+    )
+    assert roll_call.legis_num == "H R 9999"
+
+
+def test_a_passage_vote_has_no_amendment_fields():
+    roll_call = read_roll_call((ROLLS / "roll002.xml").read_bytes())
+    assert (roll_call.amendment_number, roll_call.amendment_author) == (None, None)
+
+
 def test_a_quorum_call_has_no_measure_and_keeps_present_as_filed():
     roll_call = read_roll_call((ROLLS / "roll001.xml").read_bytes())
     assert (roll_call.legis_num, roll_call.description, roll_call.result) == (None, None, None)

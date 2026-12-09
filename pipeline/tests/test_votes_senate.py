@@ -58,6 +58,30 @@ def test_the_vice_presidents_tie_breaking_vote_is_kept_on_the_roll_call_not_as_a
     assert (roll_call.amendment_number, roll_call.amendment_purpose) == (
         "S.Amdt. 9998", "To make a placeholder change.",
     )
+    assert (roll_call.amendment_to_document_number, roll_call.amendment_to_amendment_number) == (None, None)
+
+
+AMENDMENT_ON_A_BILL = b"""<?xml version="1.0" encoding="UTF-8"?>
+<roll_call_vote><congress>119</congress><session>2</session><congress_year>2026</congress_year>
+<vote_number>00004</vote_number><vote_date>January 9, 2026, 04:00 PM</vote_date>
+<modify_date>January 9, 2026, 04:05 PM</modify_date><question>On the Amendment</question>
+<vote_title>Placeholder Amdt. No. 9997</vote_title><majority_requirement>1/2</majority_requirement>
+<vote_result>Amendment Agreed to</vote_result>
+<document><document_type>S.Amdt.</document_type><document_number></document_number><document_name></document_name></document>
+<amendment><amendment_number>S.Amdt. 9997</amendment_number>
+<amendment_to_document_number>S. 9999</amendment_to_document_number>
+<amendment_purpose>In the nature of a substitute.</amendment_purpose></amendment>
+<count><yeas>2</yeas><nays>1</nays><present>0</present><absent>0</absent></count>
+<members><member><lis_member_id>S901</lis_member_id><party>R</party><state>XX</state><vote_cast>Yea</vote_cast></member></members>
+</roll_call_vote>"""
+
+
+def test_an_amendment_vote_names_the_document_it_amends():
+    roll_call = read_roll_call(AMENDMENT_ON_A_BILL)
+    assert roll_call.amendment_number == "S.Amdt. 9997"
+    assert roll_call.amendment_to_document_number == "S. 9999"
+    assert roll_call.amendment_to_amendment_number is None
+    assert roll_call.document_name is None
 
 
 def test_a_vote_with_no_tie_has_no_tie_breaker():
