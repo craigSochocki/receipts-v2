@@ -435,7 +435,27 @@ models:
         data_type: varchar
         data_tests: [not_null]
   - name: bills
-    description: "Each bill of the Congresses fetched, one row, from GovInfo's Bill Status record."
+    description: "Each bill a roll call names, one row, built from the vote files themselves (BILLS_MODEL.md, step 2)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: bill_key
+        data_type: varchar
+        data_tests: [not_null, unique]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: bill_type
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bill_number
+        data_type: bigint
+        data_tests: [not_null]
+      - name: title_as_printed
+        data_type: varchar
+  - name: bill_details
+    description: "Each fetched bill's GovInfo Bill Status record, one row (BILLS_MODEL.md, step 2)."
     config:
       contract:
         enforced: true

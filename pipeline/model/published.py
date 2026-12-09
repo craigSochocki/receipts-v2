@@ -300,12 +300,30 @@ class Vote:
 
 @dataclass(frozen=True)
 class Bill:
-    """Each bill of the Congresses fetched, one row, from GovInfo's Bill Status record.
+    """Each bill a roll call names, one row, built from the vote files themselves (BILLS_MODEL.md, step 2).
 
-    bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, the key roll_calls.bill_key points at. summary_text
-    is the newest CRS summary as plain text and summary_first_sentence its first sentence; both are None while CRS
-    has written none. title is the display title, short_title the short one when the bill has any.
-    congressgov_url is the bill's page on Congress.gov, source_url the Bill Status file the row came from. Not loaded into D1: the ask box does not read bills yet.
+    bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, the key roll_calls.bill_key points at.
+    title_as_printed is the title on the bill's newest final roll call (passage, concur, conference report
+    or veto override), else on its newest roll call: the vote files' own words, not GovInfo's. The GovInfo
+    record lives in bill_details. Loaded into D1 with roll_calls (Craig, Dec 9, 2026).
+    """
+
+    bill_key: Annotated[str, UNIQUE]
+    congress: int
+    bill_type: str
+    bill_number: int
+    title_as_printed: str | None
+
+
+@dataclass(frozen=True)
+class BillDetails:
+    """Each fetched bill's GovInfo Bill Status record, one row (BILLS_MODEL.md, step 2).
+
+    bill_key points at bills. summary_text is the newest CRS summary as plain text and
+    summary_first_sentence its first sentence; both are None while CRS has written none. title is the
+    display title, short_title the short one when the bill has any. congressgov_url is the bill's page on
+    Congress.gov, source_url the Bill Status file the row came from. A bill with no row here has not been
+    fetched, never does not exist. Loaded into D1 with bills (Craig, Dec 9, 2026).
     """
 
     bill_key: Annotated[str, UNIQUE]
@@ -361,5 +379,6 @@ PUBLISHED: dict[str, type] = {
     "roll_calls": RollCall,
     "votes": Vote,
     "bills": Bill,
+    "bill_details": BillDetails,
     "amendments": Amendment,
 }
