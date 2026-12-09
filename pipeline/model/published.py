@@ -298,6 +298,34 @@ class Vote:
     position_as_filed: str
 
 
+@dataclass(frozen=True)
+class Bill:
+    """Each bill of the Congresses fetched, one row, from GovInfo's Bill Status record.
+
+    bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, the key roll_calls.bill_key points at. summary_text
+    is the newest CRS summary as plain text and summary_first_sentence its first sentence; both are None while CRS
+    has written none. title is the display title, short_title the short one when the bill has any.
+    congressgov_url is the bill's page on Congress.gov, source_url the Bill Status file the row came from. Not loaded into D1: the ask box does not read bills yet.
+    """
+
+    bill_key: Annotated[str, UNIQUE]
+    congress: int
+    bill_type: str
+    bill_number: int
+    title: str
+    short_title: str | None
+    summary_text: str | None
+    summary_first_sentence: str | None
+    policy_area: str | None
+    sponsor_bioguide_id: str | None
+    cosponsor_count: int | None
+    introduced_on: date | None
+    latest_action_on: date | None
+    latest_action: str | None
+    congressgov_url: str
+    source_url: str
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -312,4 +340,5 @@ PUBLISHED: dict[str, type] = {
     "employer_gifts": EmployerGifts,
     "roll_calls": RollCall,
     "votes": Vote,
+    "bills": Bill,
 }
