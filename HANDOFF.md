@@ -47,25 +47,28 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
   - "Suspend the Rules and Pass Certain Bills" (and "... and Concur in ...") have document MOTION, no bill key: out
     until a bill key exists. "Suspend the Rules and Agree" documents are all H RES / H CON RES: out (settled).
   - so the rule needs the document type too: only hr, s, hjres, sjres count (simple and concurrent resolutions out).
-- Senate rows (chamber S) are generic: question is "On Passage of the Bill" (104), "On the Joint Resolution" (105),
-  "On the Conference Report" (8), "On Overriding the Veto" (12), "On the Amendment" (467), "On the Motion" (284),
-  "On the Resolution" (22), "On the Concurrent Resolution" (11), plus cloture, nomination, motion to proceed,
-  table, discharge, etc. (out). Clear in: Passage of the Bill, the Joint Resolution, Conference Report, Overriding
-  the Veto. UNSETTLED: "On the Motion" may hold "motion to concur in the House amendment" and "On the Amendment"
-  may hold non-bill amendments; the title tells which. The Senate's vote_question_text is NOT staged, vote_title is.
-  Added a second audit model `senate_motion_titles` (log step "Show the Senate motion titles") to read the titles;
-  read its output from the next run's log before writing the Senate side of the rule.
-  First run: every "On the Amendment" title is "<senator> Amdt. No. N" (467 votes, so all are named amendments), and
-  many have a NULL document, so the bill an amendment amends is not staged: stage the Senate file's
-  amendment_to_document_number for amendment keys. The 150-row limit hid the "On the Motion" and "On the Joint
-  Resolution" titles; the model now collapses amendments to one row (with a no_document count), so rerun and read those.
-- Next: read the senate_motion_titles table, write the swipe-kind rule from these strings, show Craig the in/out list, then build
+- Senate rows (chamber S) are generic, so the title decides (from `senate_motion_titles`, green run 48194474764):
+  - in: question "On Passage of the Bill" (104); "On the Joint Resolution" (105: S.J.Res and H.J.Res, many spacing
+    spellings, includes disapproval resolutions); "On the Conference Report" (8); "On Overriding the Veto" (12);
+    "On the Motion" whose title starts "Motion to Concur in the House Amend..." or "Senate Concurs in the House
+    Amendment..." (about 45 across 15+ spellings) is a concur vote.
+  - in as amendment: "On the Amendment" (467); every title is "<senator> Amdt. No. N". Many have no document, so stage
+    the Senate file's amendment_to_document_number (and amendment_to_document_short_title) to key them.
+  - out: all other "On the Motion" (waive budgetary discipline about 150, commit, instruct, insist on the Senate
+    amendment and request conference, recess, doors, journal, extend debate, subpoena), cloture, nomination, motion to
+    proceed, table, discharge, resolution, concurrent resolution, resolution of ratification, decision of the chair,
+    point of order, guilty or not guilty, objection.
+  - watch: one "On the Joint Resolution" vote is en bloc ("S.J.Res. N, N, ... and N", 20 resolutions): cannot key to one
+    bill, leave out. A waiver title can mention "the Motion to Concur" ("Waive ... Re: The Motion to Concur..."): match
+    the title's START, not a substring.
+- Next: show Craig the in/out list below the findings, then write the swipe-kind rule from these strings, show Craig the in/out list, then build
   Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
   2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
-- Dec 9: the dry run's Fetch failed twice (48193528698, attempts 1 and 2) on a Senate vote file that is not
-  well-formed XML (`mismatched tag: line 33, column 2`), so it is a standing bad file, not a glitch. The error did not
-  name it; the next commit makes `senate.save_vote` name the URL. Read the URL from the next failure, open it,
-  and decide with Craig whether to skip that one file (logged loudly, never silently) or wait for the Senate to fix it.
+- Dec 9: the dry run's Fetch failed on a Senate vote file that was not well-formed XML (attempts at 00:10-00:17 UTC), then a
+  Call the Map checksum mismatch (publisher updating), then went GREEN on rerun (48194474764 attempt 2). Both were the
+  publishers' files changing underneath us, not our code. `senate.save_vote` now names the URL of a malformed file
+  (d79724a), so the next one is diagnosable. Not changed: Fetch still stops on one bad file; whether to skip a file with a
+  loud log line instead is Craig's call.
 - Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
 
 ## Plans and where each stands
