@@ -1,6 +1,7 @@
 -- verdict.json: the ranked swipe cards (rules/models/votes/swipe_bills.sql), shaped like model.screens.VerdictScreen.
 -- Each card carries its bill's titles and CRS opening sentence, the counted votes behind it (by roll key, as in
--- roll-calls.json) and the funders who lobbied on the bill with a link to each filing on lda.gov.
+-- roll-calls.json), how each money group's members voted on them (int_member_groups) and the funders who lobbied on the
+-- bill with a link to each filing on lda.gov.
 with filing_urls as (
     select distinct filing_uuid, filing_document_url from {{ ref('stg_lda__activities') }}
 ),
@@ -37,6 +38,40 @@ purposes as (
     from {{ ref('roll_calls') }}
 ),
 
+card_rolls as (
+    select card_key, unnest(roll_calls) as roll from {{ ref('swipe_bills') }}
+),
+
+group_counts as (
+    select
+        card_rolls.card_key,
+        member_groups.money_group,
+        count(*) filter (where votes.position = 'yes') as yes,
+        count(*) filter (where votes.position = 'no') as no,
+        count(*) filter (where votes.position not in ('yes', 'no')) as other
+    from card_rolls
+    inner join {{ ref('votes') }} as votes
+        on votes.chamber = card_rolls.roll.chamber and votes.congress = card_rolls.roll.congress
+        and votes.session = card_rolls.roll.session and votes.roll_number = card_rolls.roll.roll_number
+    inner join {{ ref('int_member_groups') }} as member_groups using (bioguide_id)
+    group by card_rolls.card_key, member_groups.money_group
+),
+
+blocs_per_card as (
+    select
+        swipe.card_key,
+        list({
+            'group': groups.name,
+            'yes': coalesce(group_counts.yes, 0),
+            'no': coalesce(group_counts.no, 0),
+            'other': coalesce(group_counts.other, 0)
+        } order by groups.position) as blocs
+    from {{ ref('swipe_bills') }} as swipe
+    cross join (values ('aipac', 1), ('corporate', 2), ('other', 3), ('none', 4)) as groups(name, position)
+    left join group_counts on group_counts.card_key = swipe.card_key and group_counts.money_group = groups.name
+    group by swipe.card_key
+),
+
 cards as (
     select
         swipe.rank,
@@ -63,10 +98,12 @@ cards as (
             'yea': r.yea,
             'nay': r.nay
         }) as rolls,
-        funders_per_bill.funders
+        funders_per_bill.funders,
+        blocs_per_card.blocs
     from {{ ref('swipe_bills') }} as swipe
     inner join {{ ref('bills') }} as bills using (bill_key)
     inner join funders_per_bill using (bill_key)
+    inner join blocs_per_card using (card_key)
 )
 
 select
@@ -81,7 +118,7 @@ select
                 'short_title': short_title, 'summary_first_sentence': summary_first_sentence,
                 'congressgov_url': congressgov_url, 'chambers': chambers, 'margin_pct': margin_pct,
                 'last_vote_date': last_vote_date, 'reason': reason, 'amendment_purpose': amendment_purpose,
-                'rolls': rolls, 'funders': funders
+                'rolls': rolls, 'funders': funders, 'blocs': blocs
             } order by rank) from cards
         ), [])
     }) as body
