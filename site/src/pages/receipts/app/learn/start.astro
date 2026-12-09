@@ -1,0 +1,207 @@
+---
+// Start Here: the intro page in front of the tracks (Craig's walkthrough, Dec 9, 2026). Before any
+// track, a cold visitor gets the basic idea of a government — three layers, three jobs at each —
+// then the course scopes in on the federal layer, where this app lives. Same story pattern as the
+// Floor track: a sticky zone pins the current beat's picture while the beats scroll underneath.
+// No vote data lives on this page, so nothing here can invent a tally.
+import BillPath from '../../../../components/BillPath.astro';
+import LearnTerms from '../../../../components/LearnTerms.astro';
+import AppLayout from '../../../../layouts/AppLayout.astro';
+
+const roadSteps = ['Introduced', 'House floor', 'Senate', 'Agreeing on one text', 'President'];
+
+const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
+---
+
+<AppLayout
+  title="Start Here · Learn · The Receipts"
+  description="The basic idea of government — three layers, three jobs at each — then a zoom into the federal layer this app covers."
+  path="/receipts/app/learn/start"
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
+  <h1>Start here: how government works</h1>
+  <p class="sm">
+    New to all of this? Start with the basic idea, then zoom in. Five short beats, no background assumed.
+  </p>
+
+  <div class="stk">
+    <div class="stepno" id="start-stepno">Beat 1 of {beats.length}</div>
+
+    <div class="visual-panel" data-visual-for="layers">
+      <div class="layers-grid" role="img" aria-label="Three layers of government, each with the same three jobs: make the rules, carry them out, settle arguments about them.">
+        <span class="lg-head" />
+        <span class="lg-head">Make</span>
+        <span class="lg-head">Enforce</span>
+        <span class="lg-head">Judge</span>
+        <span class="lg-layer">City / county</span>
+        <span>City council</span>
+        <span>Mayor</span>
+        <span>Local judge</span>
+        <span class="lg-layer">State</span>
+        <span>State legislature</span>
+        <span>Governor</span>
+        <span>State courts</span>
+        <span class="lg-layer">Federal</span>
+        <span>Congress</span>
+        <span>President</span>
+        <span>Federal courts</span>
+      </div>
+    </div>
+
+    <div class="visual-panel" data-visual-for="federal" hidden>
+      <div class="fed-row">
+        <div class="fed-box"><b>Congress</b><span>makes the laws</span></div>
+        <div class="fed-box"><b>President</b><span>carries them out</span></div>
+        <div class="fed-box"><b>Federal courts</b><span>district → appeals → Supreme Court</span></div>
+      </div>
+    </div>
+
+    <div class="visual-panel" data-visual-for="bill" hidden>
+      <div class="bill-card">
+        <p class="sm bill-no">A BILL</p>
+        <p class="bill-line">A written idea for a law. A draft — not a law yet.</p>
+        <p class="sm">The seats it must pass are filled by people voters elect.</p>
+      </div>
+    </div>
+
+    <div class="visual-panel" data-visual-for="road" hidden>
+      <BillPath steps={roadSteps} at={0} />
+    </div>
+
+    <div class="visual-panel" data-visual-for="doors" hidden>
+      <BillPath steps={roadSteps} at={4} />
+    </div>
+  </div>
+
+  {
+    /* Without JavaScript the pinned zone can never swap panels, so the fallback is the skill's
+       stacked-frames pattern: un-pin the zone and show every beat's visual once, in order, as
+       stills above the beats. The beats' text carries each claim either way. */
+  }
+  <noscript>
+    <style is:inline>
+      .stk { position: static !important; height: auto !important; display: block !important; }
+      .stk .stepno { display: none; }
+      .visual-panel { display: block !important; margin: 14px 0; }
+    </style>
+  </noscript>
+
+  <div id="start-beats">
+    <section class="step start-beat" data-beat="layers">
+      <div class="cap">
+        <h2>Three layers, three jobs</h2>
+        <p>
+          Government in the United States happens in three layers: your city or county, your state,
+          and the federal government, which covers the whole country. At every layer the work splits
+          the same three ways. Some people make the rules, some carry them out, and some settle
+          arguments about what the rules mean. Your own neighborhood runs on this pattern: the city
+          council makes the local rules, the mayor carries them out, and the judge at the courthouse
+          near you settles disputes about them. That judge works for your city or state — not for
+          the federal government, even though the job looks the same.
+        </p>
+      </div>
+    </section>
+
+    <section class="step start-beat" data-beat="federal">
+      <div class="cap">
+        <h2>Zoom in: the federal layer</h2>
+        <p>
+          Now zoom in on the top layer, the federal one — it is the layer this app covers. Congress
+          makes the rules: it writes the laws. The President carries them out, through the
+          departments and agencies that run things day to day. The federal courts settle arguments
+          about what the laws mean, and federal judging is a ladder, not a single courtroom: most
+          cases start with a district judge, can be appealed to a higher court, and a few reach the
+          Supreme Court, which has the last word. Same three jobs as your city — just for the whole
+          country.
+        </p>
+      </div>
+    </section>
+
+    <section class="step start-beat" data-beat="bill">
+      <div class="cap">
+        <h2>What a bill is</h2>
+        <p>
+          Almost everything Congress does starts as a bill: a written idea for a law, with a number.
+          A bill is only a draft. It does nothing — changes nothing, requires nothing — until it
+          finishes a long trip and becomes a law, and most bills never finish the trip. The people
+          a bill has to pass are not in their seats for life: members of Congress are chosen by
+          voters, in elections held on a regular schedule. How those elections work is a whole
+          track of its own, later in this section. For now, what matters is the trip itself.
+        </p>
+      </div>
+    </section>
+
+    <section class="step start-beat" data-beat="road">
+      <div class="cap">
+        <h2>The simple road</h2>
+        <p>
+          Here is the trip in its simplest form. A bill can be introduced in either chamber — the
+          House or the Senate — with one exception: bills that raise money must start in the
+          House. Whichever chamber starts it, the other chamber has to pass it too, and both must
+          agree on exactly the same words. Then the bill goes to the President, who can sign it
+          into law or send it back with a veto. That is the whole skeleton: two chambers, one
+          text, one signature. Everything else in this course is detail hung on that frame.
+        </p>
+      </div>
+    </section>
+
+    <section class="step start-beat" data-beat="doors">
+      <div class="cap">
+        <h2>Now walk it with a real bill</h2>
+        <p>
+          You now hold the map the rest of Learn uses. The Floor track walks this same road with a
+          real bill — H.R. 1, in 2025 — in passes of increasing detail: first the simple road, then
+          how each chamber shapes a bill, then the rules and the workarounds. Start there when you
+          are ready.
+        </p>
+        <p>
+          <a class="lnk" href="/receipts/app/learn/floor">Read the Floor ›</a>{' · '}
+          <a class="lnk" href="/receipts/app/learn/glossary">The glossary ›</a>
+        </p>
+      </div>
+    </section>
+  </div>
+  <LearnTerms />
+</AppLayout>
+
+<style>
+  .start-beat h2 { margin: 4px 0 8px; }
+  /* One fixed height for the pinned zone, whatever panel is showing, so the page below does not
+     jump at every swap; each panel centers in the zone to fill it. */
+  .stk { height: 184px; display: flex; flex-direction: column; }
+  .visual-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .visual-panel[hidden] { display: none; }
+  .layers-grid { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 4px 8px; font-size: 12px; align-items: baseline; }
+  .layers-grid .lg-head { color: var(--mut); letter-spacing: 0.06em; font-size: 11px; text-transform: uppercase; }
+  .layers-grid .lg-layer { font-weight: 700; }
+  .fed-row { display: flex; gap: 8px; }
+  .fed-box { flex: 1; min-width: 0; border: 1px solid var(--strong); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .fed-box span { font-size: 12px; color: var(--mut); }
+  .bill-card { border: 1px dashed var(--strong); border-radius: 8px; padding: 10px 12px; }
+  .bill-card .bill-no { letter-spacing: 0.08em; color: var(--mut); margin: 0; }
+  .bill-card .bill-line { margin: 4px 0; }
+  .visual-panel .bill-path { margin: 4px 0; }
+</style>
+
+<script>
+  // The pinned visual follows the scroll: the beat crossing the middle of the screen owns the zone.
+  const stepNo = document.getElementById('start-stepno');
+  const panels = new Map(
+    [...document.querySelectorAll<HTMLElement>('.visual-panel')].map((panel) => [panel.dataset.visualFor, panel]),
+  );
+  const beats = [...document.querySelectorAll<HTMLElement>('.start-beat')];
+  const showBeat = (slug: string): void => {
+    for (const [key, panel] of panels) panel.hidden = key !== slug;
+    const index = beats.findIndex((beat) => beat.dataset.beat === slug);
+    if (stepNo !== null && index >= 0) stepNo.textContent = `Beat ${index + 1} of ${beats.length}`;
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) showBeat((entry.target as HTMLElement).dataset.beat ?? '');
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  beats.forEach((beat) => observer.observe(beat));
+</script>

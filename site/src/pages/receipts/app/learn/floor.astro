@@ -9,7 +9,7 @@ import ChamberDots from '../../../../components/ChamberDots.astro';
 import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
 import { hr1Votes, type Hr1VoteKey } from '../../../../lib/hr1';
-import { floorLevelPages, floorTrackRows, type LevelPage } from '../../../../lib/learn';
+import { floorLevelPages, floorPasses, floorTrackRows, type LevelPage } from '../../../../lib/learn';
 
 const bySlug = new Map(floorLevelPages.map((p) => [p.slug, p]));
 const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '08']
@@ -19,33 +19,41 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
 
 <AppLayout
   title="Read the Floor · Learn · The Receipts"
-  description="Eight levels that teach you to watch the House and Senate floor and know what is actually happening."
+  description="Ten levels in three passes that teach you to watch the House and Senate floor and know what is actually happening."
   path="/receipts/app/learn/floor"
 >
   <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
   <h1>Read the Floor</h1>
   <p class="sm">
     Scroll through the course: the picture stays pinned at the top and changes as each level arrives.
-    A tick appears in the index once you have finished a level.
+    A tick appears in the index once you have finished a level. The track runs in three passes — the
+    same road each time, one layer of detail deeper. About 15 minutes for the whole track.
   </p>
 
   <div class="levels">
     {
-      floorTrackRows.map((row) => (
-        <p class="level-row" data-level-id={row.id}>
-          <span class="tick" aria-hidden="true" />
-          {row.href !== undefined ? (
-            <a class="lnk level-link" href={row.href}>
-              {row.code} {row.title}
-            </a>
-          ) : (
-            <span>
-              {row.code} {row.title}
-            </span>
-          )}
-          {row.placeholder === true && <span class="mut"> — PLACEHOLDER, copy in draft</span>}
-          <span class="next-arrow" aria-hidden="true" />
-        </p>
+      floorPasses.map((pass) => (
+        <div class="pass-group">
+          <p class="pass-head">Pass {pass.n} — {pass.name}</p>
+          {floorTrackRows
+            .filter((row) => row.pass === pass.n)
+            .map((row) => (
+              <p class="level-row" data-level-id={row.id}>
+                <span class="tick" aria-hidden="true" />
+                {row.href !== undefined ? (
+                  <a class="lnk level-link" href={row.href}>
+                    {row.code} {row.title}
+                  </a>
+                ) : (
+                  <span>
+                    {row.code} {row.title}
+                  </span>
+                )}
+                {row.placeholder === true && <span class="mut"> — PLACEHOLDER, copy in draft</span>}
+                <span class="next-arrow" aria-hidden="true" />
+              </p>
+            ))}
+        </div>
       ))
     }
   </div>
@@ -61,7 +69,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
           {level.visual?.kind === 'dots' && (
             <div class="panel-dots">
               <p class="sm"><b>{level.visual.label}</b></p>
-              <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} state="hidden" />
+              <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} label={level.visual.label} state="hidden" titles={false} />
             </div>
           )}
           {level.visual?.kind === 'dots-pair' && (
@@ -69,7 +77,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
               {level.visual.sources.map((source) => (
                 <div class="pair-half">
                   <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).chamber === 'house' ? 'House' : 'Senate'} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                  <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} state="hidden" />
+                  <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
                 </div>
               ))}
             </div>
@@ -82,9 +90,30 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
     }
   </div>
 
+  {
+    /* Without JavaScript the pinned zone can never swap panels, so the fallback is the skill's
+       stacked-frames pattern: un-pin the zone and show every level's visual once, in order, as
+       stills above the beats. The beats' text carries each claim either way. */
+  }
+  <noscript>
+    <style is:inline>
+      .stk { position: static !important; height: auto !important; display: block !important; }
+      .stk .stepno { display: none; }
+      .visual-panel { display: block !important; margin: 14px 0; }
+    </style>
+  </noscript>
+
   <div id="floor-beats">
     {
-      scrollOrder.map((level) => (
+      scrollOrder.map((level, i) => (
+        <>
+          {(i === 0 || scrollOrder[i - 1].pass !== level.pass) && (
+            <section class="pass-divider">
+              <p class="pass-head">
+                Pass {level.pass} — {floorPasses.find((p) => p.n === level.pass)?.name}
+              </p>
+            </section>
+          )}
         <section class="step floor-beat" data-beat={level.slug}>
           <div class="cap">
             <div class="stepno">{level.code} · <a class="lnk" href={`/receipts/app/learn/floor/${level.slug}`}>Open this level on its own page</a></div>
@@ -113,7 +142,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
                 {level.visual.sources.map((source, i) => (
                   <div>
                     <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
-                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} state="hidden" />
+                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} label={hr1Votes(source as Hr1VoteKey).question} state="hidden" titles={false} />
                   </div>
                 ))}
               </div>
@@ -138,6 +167,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
             <span data-beat-end={level.slug} />
           </div>
         </section>
+        </>
       ))
     }
   </div>
@@ -154,6 +184,8 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
 </AppLayout>
 
 <style>
+  .pass-head { letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--mut); margin: 16px 0 4px; }
+  .pass-divider { margin: 28px 0 4px; border-top: 1px solid var(--strong); }
   .level-row { margin: 8px 0; font-size: 15px; }
   .level-row .tick { display: inline-block; width: 18px; color: var(--good, green); }
   .level-row.done .tick::before { content: "✓"; }
@@ -161,6 +193,14 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
   .level-row.next .next-arrow::before { content: " →"; }
   .floor-beat h2 { margin: 4px 0 8px; }
   .floor-beat { scroll-margin-top: 96px; }
+  /* One fixed height for the pinned zone, whatever panel is showing: before this, a BillPath
+     panel stood 83px and a dot chart 276px, so the page below jumped at every swap. The dot
+     charts are height-capped and each panel centers in the zone to fill it. */
+  .stk { height: 248px; display: flex; flex-direction: column; }
+  .visual-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .visual-panel[hidden] { display: none; }
+  .stk .chamber-dots { margin: 2px 0; }
+  .stk .panel-dots > p { line-height: 1.25; }
   .visual-panel .bill-path { margin: 4px 0; }
   .panel-dots { max-width: 330px; margin: 0 auto; }
   .panel-pair { display: flex; gap: 10px; }
@@ -171,7 +211,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
 </style>
 
 <script>
-  import { revealDots } from '../../../../lib/chamber-dots';
+  import { revealDots, revealStepMs } from '../../../../lib/chamber-dots';
   import { browserStorage, nextUnread, readProgress, recordDone } from '../../../../lib/learn-progress';
   import { floorTrackOrder } from '../../../../lib/learn';
 
@@ -237,7 +277,8 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
         ...(panel?.querySelectorAll<HTMLElement>('.chamber-dots') ?? []),
         ...box.closest('.floor-beat')!.querySelectorAll<HTMLElement>('.chamber-dots'),
       ];
-      figures.forEach((figure, i) => window.setTimeout(() => revealDots(figure), i * 700));
+      const stepMs = revealStepMs();
+      figures.forEach((figure, i) => window.setTimeout(() => revealDots(figure), i * stepMs));
       const path = panel?.querySelector<HTMLElement>('.bill-path');
       if (path !== undefined && path !== null && path.dataset.advanceTo !== undefined) {
         const target = Number(path.dataset.advanceTo);
@@ -245,7 +286,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
           path.querySelectorAll('li').forEach((item, i) => {
             item.className = i < target ? 'bp-done' : i === target ? 'bp-here' : 'bp-ahead';
           });
-        }, figures.length * 700);
+        }, figures.length * stepMs);
       }
       recordDone(`floor/${slug}`, storage);
       refreshIndex();

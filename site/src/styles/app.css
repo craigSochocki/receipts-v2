@@ -200,19 +200,26 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .dot-grey { fill: none; stroke: var(--strong); stroke-width: 0.6; }
 .chamber-dots { margin: 8px 0; }
 .chamber-dots svg { width: 100%; height: auto; display: block; }
+/* In a pinned zone the chart is height-capped so the zone can hold one fixed height for every
+   panel (the scrolling Floor page); the drawing letterboxes inside the capped box. */
+.stk .chamber-dots svg { max-height: 96px; }
 .chamber-dots circle { transition: fill 0.45s ease, stroke 0.45s ease; }
 .chamber-dots .tally { font-family: var(--mono, monospace); margin-top: 2px; }
 .threshold-line { stroke: var(--ink); stroke-width: 0.7; stroke-dasharray: 3 2; }
 .threshold-text { fill: var(--mut); font-size: 6.5px; }
 @media (prefers-reduced-motion: reduce) { .chamber-dots circle { transition: none; } }
 .bill-path { display: flex; gap: 0; list-style: none; margin: 10px 0; padding: 0; overflow-x: auto; }
-.bill-path li { flex: 1 0 auto; text-align: center; position: relative; padding: 0 2px; }
+.bill-path li { flex: 1 1 auto; min-width: min-content; text-align: center; position: relative; padding: 0 1px; }
 .bill-path li::before { content: ""; position: absolute; top: 5px; left: -50%; width: 100%; border-top: 1px solid var(--line); }
 .bill-path li:first-child::before { display: none; }
 .bp-dot { display: block; width: 9px; height: 9px; border-radius: 50%; margin: 0 auto 4px; background: var(--paper); border: 1px solid var(--strong); position: relative; z-index: 1; }
 .bp-done .bp-dot { background: var(--strong); }
 .bp-here .bp-dot { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 3px var(--line); }
-.bp-label { font-size: 11px; color: var(--mut); }
+/* Labels wrap inside their step: at phone width the seven steps are wider than the screen on
+   one line, and the long step names ("Agreeing on one text") used to run off the end of the
+   strip and clip. Steps size by content and shrink only to their longest word, so multi-word
+   labels wrap instead of pushing the strip sideways — and single words never collide. */
+.bp-label { display: block; font-size: 11px; color: var(--mut); }
 .bp-here .bp-label { color: var(--ink); font-weight: 600; }
 .bp-skipped .bp-dot { background: none; border-style: dashed; }
 .bp-skipped .bp-label { text-decoration: line-through; opacity: 0.6; }

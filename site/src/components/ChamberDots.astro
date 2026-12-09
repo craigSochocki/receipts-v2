@@ -2,6 +2,10 @@
 // ChamberDots (Learn design plan, section 10a): the chamber as dots, grey until the guess, filled by
 // the reveal. Reuses the story's hemicycle layout (congress.ts seatPoints) and seat color classes.
 // A level page flips data-state to "revealed" when its guess is answered; the dots and tally follow.
+// For screen readers the figure is one named image — chamber plus the motion, extended with the
+// outcome on reveal — the dots themselves are hidden from AT, and the tally is a live region so a
+// reveal announces itself (Dec 9, 2026 skill pass). No vote set currently carries per-dot links;
+// if one ever does, the aria-hidden group around the dots has to go with it.
 import { placeDots, tallyOf, tallyText, thresholdLabel, thresholdX, type DotsState, type MemberVote, type Threshold } from '../lib/chamber-dots';
 
 interface Props {
@@ -10,39 +14,49 @@ interface Props {
   threshold?: Threshold;
   state?: DotsState;
   outcome?: string;
+  // The motion this chart shows ("On Passage of H.R. 1"), named in the figure's accessible name.
+  label?: string;
+  // Per-dot <title> tooltips cost one element per member. The scrolling course renders thousands
+  // of dots and has no per-dot interaction, so it opts out; the level pages keep them.
+  titles?: boolean;
 }
 
-const { chamber, votes, threshold = null, state = 'hidden', outcome } = Astro.props as Props;
+const { chamber, votes, threshold = null, state = 'hidden', outcome, label, titles = true } = Astro.props as Props;
 const tally = tallyOf(votes);
 const placed = placeDots(votes, state);
 const lineX = thresholdX(threshold, tally, votes.length);
+const chamberName = chamber === 'house' ? 'House' : 'Senate';
+const ariaBase = label !== undefined ? `${chamberName}: ${label}` : `${chamberName} votes`;
+const ariaLabel = state === 'revealed' ? `${ariaBase}: ${tallyText(tally, state, outcome)}` : ariaBase;
 ---
 
 <figure class="chamber-dots" data-chamber={chamber} data-state={state}>
-  <svg viewBox="0 0 200 100" role="img" aria-label={`${chamber === 'house' ? 'House' : 'Senate'} votes`}>
+  <svg viewBox="0 0 200 100" role="img" aria-label={ariaLabel} data-aria-base={ariaBase}>
+    <g aria-hidden="true">
     {
       placed.map(({ vote, point, className }) =>
         vote.href !== undefined ? (
           <a href={vote.href}>
             <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
-              <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
+              {titles && <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>}
             </circle>
           </a>
         ) : (
           <circle class={className} cx={point.x} cy={point.y} r="2.1" data-vote={vote.vote} data-party={vote.party} data-name={vote.name}>
-            <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>
+            {titles && <title>{`${vote.name} (${vote.party}): ${vote.vote}`}</title>}
           </circle>
         ),
       )
     }
+    </g>
     {
       lineX !== null && (
-        <g data-threshold-group style={state === 'hidden' ? 'display:none' : undefined}>
+        <g data-threshold-group aria-hidden="true" style={state === 'hidden' ? 'display:none' : undefined}>
           <line class="threshold-line" x1={lineX} y1="4" x2={lineX} y2="92" />
           <text class="threshold-text" x={lineX > 130 ? lineX - 2 : lineX + 2} y="99" text-anchor={lineX > 130 ? 'end' : 'start'}>{thresholdLabel(threshold, tally)}</text>
         </g>
       )
     }
   </svg>
-  <figcaption class="sm tally" data-tally data-outcome={outcome}>{tallyText(tally, state, outcome)}</figcaption>
+  <figcaption class="sm tally" data-tally data-outcome={outcome} aria-live="polite">{tallyText(tally, state, outcome)}</figcaption>
 </figure>

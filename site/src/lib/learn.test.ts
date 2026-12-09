@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { electionsOutline, floorGlossary, floorHouseLevels, floorLevelPages, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, moneyOutline, tracks } from './learn';
+import { electionsOutline, floorGlossary, floorHouseLevels, floorLevelPages, floorPasses, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, floorTrackRows, moneyOutline, tracks } from './learn';
 
 describe('learn tracks', () => {
   test('the tracks are in the decided order: floor, elections, money', () => {
@@ -51,7 +51,7 @@ describe('the floor ladder', () => {
 
   test('the glossary explains the procedural votes the ladder names', () => {
     const terms = floorGlossary.map((entry) => entry.term);
-    for (const term of ['Previous question', 'Motion to table', 'Cloture', 'Procedural vote']) {
+    for (const term of ['Previous question', 'Motion to table', 'Cloture', 'Procedural vote', 'Filibuster', 'Hold', 'Amendment', 'Continuing resolution', 'Markup', 'Point of order', 'Discharge petition']) {
       expect(terms).toContain(term);
     }
   });
@@ -84,6 +84,25 @@ describe('the level pages', () => {
     }
     expect(floorLevelPages.filter((p) => p.guess !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h', '06s', '07s']);
     expect(floorLevelPages.filter((p) => p.record !== undefined && p.placeholder !== true).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
+  });
+});
+
+describe('the layered passes', () => {
+  test('Pass 1 is the simple road, Pass 2 is both chambers shaping, Pass 3 is workarounds', () => {
+    const bySlug = new Map(floorLevelPages.map((p) => [p.slug, p.pass]));
+    expect(['01', '02', '03', '04'].map((s) => bySlug.get(s))).toEqual([1, 1, 1, 1]);
+    expect(['05', '06h', '07h', '06s', '07s'].map((s) => bySlug.get(s))).toEqual([2, 2, 2, 2, 2]);
+    expect(bySlug.get('08')).toBe(3);
+    expect(floorPasses.map((p) => p.name)).toEqual([
+      'The simple road',
+      'How each chamber shapes a bill',
+      'Rules, pressure, and workarounds',
+    ]);
+  });
+
+  test('the track rows carry the same passes as the level pages', () => {
+    const byId = new Map(floorLevelPages.map((p) => [`floor/${p.slug}`, p.pass]));
+    for (const row of floorTrackRows) expect(row.pass).toBe(byId.get(row.id));
   });
 });
 
