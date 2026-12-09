@@ -14,7 +14,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <p>Rate a few real bills first. Then you'll see how your own member voted on them.</p>
   <div id="swipe" aria-live="polite"><p class="mut">Loading the bills…</p></div>
   <div id="result" aria-live="polite"></div>
-  <p class="sm"><a class="lnk" href="/receipts/app/story">‹ Back to the story</a></p>
+  <p class="sm"><a class="lnk" href="/receipts/app/story">‹ Back to the story</a>
+    <span id="start-over-box" hidden> · <button type="button" class="lnk" id="start-over">Start over</button></span></p>
 </AppLayout>
 
 <script>
@@ -27,7 +28,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, type Pick,
   } from '../../../lib/app-verdict';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
+  import type { ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { storyDots } from '../../../lib/story';
 
   const box = document.getElementById('swipe') as HTMLElement;
@@ -71,8 +72,11 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   // The picker, or the result for the member the visitor picked before. Shown once a round of ratings is done.
   async function showResult(cards: VerdictScreen['cards'], ratings: Ratings): Promise<void> {
     const snapshot = await latestSnapshot();
-    const { screen } = await loadScreen<StoryScreen>('story.json', snapshot);
-    const picks = pickable(storyDots(screen));
+    const [{ screen }, explore] = await Promise.all([
+      loadScreen<StoryScreen>('story.json', snapshot),
+      loadScreen<ExploreScreen>('explore.json', snapshot).then(({ screen: file }) => file, () => null),
+    ]);
+    const picks = pickable(storyDots(screen, explore));
     const chosen = picks.find((pick) => pick.candidate_id === storedMember()) ?? null;
 
     async function result(pick: Pick): Promise<void> {
@@ -109,6 +113,18 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       return;
     }
     const ratings = readRatings(stored());
+    const startOver = document.getElementById('start-over') as HTMLButtonElement;
+    const startOverBox = document.getElementById('start-over-box') as HTMLElement;
+    startOverBox.hidden = Object.keys(ratings).length === 0;
+    startOver.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(MEMBER_KEY);
+      } catch {
+        // nothing saved to clear
+      }
+      location.reload();
+    });
     // A round ends after the first five ratings, and after each "Keep swiping" card the visitor rates.
     let roundEnds = Math.max(FIRST_ROUND, ratedCount(cards, ratings) > FIRST_ROUND ? ratedCount(cards, ratings) : FIRST_ROUND);
 
@@ -131,6 +147,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       if (rate !== undefined && key !== undefined) {
         ratings[key] = rate;
         save(ratings);
+        startOverBox.hidden = false;
         show();
       } else if (target.closest('#swipe-more')) {
         roundEnds = ratedCount(cards, ratings) + 1;

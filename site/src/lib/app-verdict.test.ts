@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findPicks, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
+import { findPicks, moneyLine, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -27,7 +27,7 @@ const cards = [
   card('d', [{ roll: '119-2-S-4', chamber: 'S' }]),
   card('e', [{ roll: '119-2-H-9', chamber: 'H' }]),
 ];
-const pick = { candidate_id: 'H0XX00001', name: 'Alex Placeholder', seat: 'XX-01', chamber: 'H' as const, party: 'Democrat' };
+const pick = { candidate_id: 'H0XX00001', name: 'Alex Placeholder', seat: 'XX-01', chamber: 'H' as const, party: 'Democrat', mark: 'not_clean', aipac_cents: 5_000_00 };
 
 describe('the match', () => {
   test('support matches yes and oppose matches no', () => {
@@ -57,11 +57,25 @@ describe('the match', () => {
   });
 });
 
+describe('the header and money line', () => {
+  test('names the party and seat, the mark and the AIPAC gifts', () => {
+    expect(moneyLine(pick)).toBe("Not Clean this term: kept corporate PAC or AIPAC money · AIPAC's PAC gave $5,000 this cycle");
+    const html = renderResult(pick, []);
+    expect(html).toContain('Democrat · House XX-01');
+    expect(html).toContain('AIPAC&#39;s PAC gave $5,000');
+  });
+
+  test('says nothing about money it does not have', () => {
+    expect(moneyLine({ ...pick, mark: null, aipac_cents: null })).toBe('');
+    expect(moneyLine({ ...pick, mark: 'clean', aipac_cents: 0 })).toBe('Clean this term: no corporate PAC or AIPAC money kept');
+  });
+});
+
 describe('the picker', () => {
   const dots = [
-    { chamber: 'H', seat: { seat: 'XX-01', party: 'Democrat', name: 'Alex Placeholder', candidate_id: 'H0XX00001' } },
-    { chamber: 'S', seat: { seat: 'XX', party: 'Republican', name: 'Sam Placeholder', candidate_id: 'S0XX00002' } },
-    { chamber: 'H', seat: { seat: 'XX-02', party: null, name: null, candidate_id: null } },
+    { chamber: 'H', seat: { seat: 'XX-01', party: 'Democrat', name: 'Alex Placeholder', candidate_id: 'H0XX00001' }, money: null },
+    { chamber: 'S', seat: { seat: 'XX', party: 'Republican', name: 'Sam Placeholder', candidate_id: 'S0XX00002' }, money: null },
+    { chamber: 'H', seat: { seat: 'XX-02', party: null, name: null, candidate_id: null }, money: null },
   ] as unknown as Dot[];
 
   test('lists sworn members and finds them by name', () => {

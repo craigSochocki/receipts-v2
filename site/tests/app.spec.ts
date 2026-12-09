@@ -265,3 +265,12 @@ test('after rating, the visitor picks a member and sees the match score', async 
   await page.reload();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
 });
+
+test('Start over clears the ratings and the picked member', async ({ page }) => {
+  await serveVerdict(page, 3);
+  await page.goto('/receipts/app/verdict.html');
+  await expect(page.getByRole('button', { name: 'Start over' })).toBeHidden();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByText('Bill 1 of 3')).toBeVisible();
+});
