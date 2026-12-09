@@ -38,7 +38,8 @@ TIMEOUT = 120
 SINCE_YEAR = 2025
 PERIODS = ("first_quarter", "second_quarter", "third_quarter", "fourth_quarter")
 USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
-SAMPLE_VARIABLE = "LDA_SAMPLE_PAGES"  # set on PR dry runs: how many pages of each quarter to fetch
+SAMPLE_MARK = "sample.json"  # an empty page that tells the next run this quarter is partial
+SAMPLE_VARIABLE = "LDA_SAMPLE_PAGES"  # set on PR dry runs and sample runs: how many pages of each quarter to fetch
 
 
 def quarters(today: date) -> list[tuple[int, str]]:
@@ -83,6 +84,13 @@ def save_pages(params: dict[str, int | str], folder: Path, stem: str, api_key: s
         page += 1
 
 
+def forget_sample(folder: Path) -> None:
+    """A quarter restored from a sample run holds only part of it, so the next run fetches the whole quarter."""
+    if (folder / SAMPLE_MARK).exists():
+        for path in folder.glob("*.json"):
+            path.unlink()
+
+
 def newest_posted(folder: Path) -> str | None:
     """The date (YYYY-MM-DD) of the newest posting in the folder's pages."""
     posted = [
@@ -96,6 +104,7 @@ def newest_posted(folder: Path) -> str | None:
 def fetch_quarter(year: int, period: str, folder: Path, api_key: str, limit: int | None = None) -> Path:
     """The quarter's pages in the folder, packed. A folder restored from last night gets only what was posted since."""
     folder.mkdir(parents=True, exist_ok=True)
+    forget_sample(folder)
     newest = newest_posted(folder)
     if newest is None:
         save_pages({"filing_year": year, "filing_period": period}, folder, "page", api_key, limit)
@@ -105,6 +114,8 @@ def fetch_quarter(year: int, period: str, folder: Path, api_key: str, limit: int
         params = {"filing_year": year, "filing_period": period, "filing_dt_posted_after": since}
         added = save_pages(params, folder, f"since-{since}", api_key, limit)
         logging.info(f"{folder.name}: {added:,} filings posted since {since}")
+    if limit is not None:
+        (folder / SAMPLE_MARK).write_text(json.dumps({"results": [], "sample_pages": limit}) + "\n")
     return pack(folder, "*.json")
 
 

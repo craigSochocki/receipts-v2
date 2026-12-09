@@ -184,6 +184,10 @@ last night's stored downloads, so its dry run reads that night's
 data. If that night can't be restored in full, the run fetches. A
 hand-run dry run does the same with reuse_night; scheduled runs
 always fetch.
+A hand run can also set lda_sample_pages (say 4) to fetch only that
+many pages of each quarter of lobbying filings, for a quick preview
+of the bills data. Each sample quarter is stored with a sample.json
+mark, and the next run fetches those quarters whole.
 A Pages Function (site/functions/data/) serves the bucket
 read-only at /data/latest and /data/<snapshot>/<path>. Hidden
 pages read it, each

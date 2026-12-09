@@ -97,3 +97,16 @@ def test_a_refused_key_stops_the_fetch_with_the_status(monkeypatch, tmp_path):
     FakeLda(monkeypatch, [filing("u1", "2025-01-10")])
     with pytest.raises(SystemExit, match="refused it .401."):
         lda.fetch_quarter(2025, "first_quarter", tmp_path / "2025_first_quarter", "bad-key")
+
+
+def test_a_quarter_restored_from_a_sample_run_is_fetched_whole(monkeypatch, tmp_path):
+    folder = tmp_path / "2026" / "lda_filings" / "2025_first_quarter"
+    filings = [filing(f"u{i}", "2025-01-10") for i in range(5)]
+    FakeLda(monkeypatch, filings)
+    unpack(lda.fetch_quarter(2025, "first_quarter", folder, "good-key", limit=1))
+    assert len(lda.read_saved(tmp_path)) == 2
+    whole = FakeLda(monkeypatch, filings)
+    lda.fetch_quarter(2025, "first_quarter", folder, "good-key")
+    assert all("filing_dt_posted_after" not in query for query, _ in whole.requests)
+    assert len(lda.read_saved(tmp_path)) == 5
+    assert not (folder / lda.SAMPLE_MARK).exists()
