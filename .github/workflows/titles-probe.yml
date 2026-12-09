@@ -23,14 +23,24 @@ jobs:
         run: python3 -m publish restore-night --store r2
       - name: Print the titles of two bills
         run: |
-          for n in hr1 hr8800; do
-            f=$(find pipeline/.raw -name "BILLSTATUS-119${n}.xml" | head -1)
-            echo "== $n $f"
-            python3 - "$f" <<'PY'
-          import sys, xml.etree.ElementTree as ET
-          bill = ET.parse(sys.argv[1]).getroot().find("bill")
-          print("title:", bill.findtext("title"))
-          for item in bill.findall("titles/item"):
-              print(item.findtext("titleType"), "|", item.findtext("title"), "|", item.findtext("billTextVersionName"))
+          find pipeline/.raw -path '*govinfo_bills*' | head -20
+          python3 - <<'PY'
+          import glob, io, zipfile
+          import xml.etree.ElementTree as ET
+          for name in ("BILLSTATUS-119hr1.xml", "BILLSTATUS-119hr8800.xml"):
+              data = None
+              for path in glob.glob("pipeline/.raw/**/*.zip", recursive=True):
+                  with zipfile.ZipFile(path) as archive:
+                      if name in archive.namelist():
+                          data = archive.read(name)
+              if data is None:
+                  loose = glob.glob(f"pipeline/.raw/**/{name}", recursive=True)
+                  data = open(loose[0], "rb").read() if loose else None
+              print("==", name, "found" if data else "MISSING")
+              if data is None:
+                  continue
+              bill = ET.fromstring(data).find("bill")
+              print("title:", bill.findtext("title"))
+              for item in bill.findall("titles/item"):
+                  print(item.findtext("titleType"), "|", item.findtext("title"), "|", item.findtext("billTextVersionName"))
           PY
-          done
