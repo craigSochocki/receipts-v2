@@ -1,11 +1,20 @@
 ---
-// Read the Floor, the track page (the design plan's section 4): a list of levels, one row each, with
-// quiet ticks from the visitor's own browser and the next unread level bold with an arrow. At 06 the
-// list forks into the House and Senate mini paths, then rejoins at 08. The Senate rows are
-// PLACEHOLDER until their pages are drafted (chunk 9). Level content lives on the level pages.
+// Read the Floor, the track page: the scrolling course (Craig's call, Dec 9, 2026 — the story's
+// pattern). A sticky zone pins the current level's visual while the levels scroll underneath as
+// beats; the level index sits at the top with the visitor's ticks; the per-level pages remain for
+// deep links. One idea per beat: record, text, guess. A guess answered up in the beat fills the
+// dots pinned above it.
+import BillPath from '../../../../components/BillPath.astro';
+import ChamberDots from '../../../../components/ChamberDots.astro';
 import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
-import { floorTrackRows } from '../../../../lib/learn';
+import { hr1Votes, type Hr1VoteKey } from '../../../../lib/hr1';
+import { floorLevelPages, floorTrackRows, type LevelPage } from '../../../../lib/learn';
+
+const bySlug = new Map(floorLevelPages.map((p) => [p.slug, p]));
+const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '08']
+  .map((slug) => bySlug.get(slug))
+  .filter((p): p is LevelPage => p !== undefined);
 ---
 
 <AppLayout
@@ -16,8 +25,8 @@ import { floorTrackRows } from '../../../../lib/learn';
   <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
   <h1>Read the Floor</h1>
   <p class="sm">
-    Eight levels, one new idea each. A tick appears next to a level once you have finished it; the next
-    one is bold. At Level 6 the track forks — pick the chamber you watch — and comes back together at 8.
+    Scroll through the course: the picture stays pinned at the top and changes as each level arrives.
+    A tick appears in the index once you have finished a level.
   </p>
 
   <div class="levels">
@@ -41,9 +50,108 @@ import { floorTrackRows } from '../../../../lib/learn';
     }
   </div>
 
-  <p class="sm">
-    Floor words live in the <a class="lnk" href="/receipts/app/learn/glossary">glossary</a>.
-  </p>
+  <div class="stk">
+    <div class="stepno" id="floor-stepno">Level 1 of {scrollOrder.length}</div>
+    {
+      scrollOrder.map((level, i) => (
+        <div class="visual-panel" data-visual-for={level.slug} hidden={i !== 0}>
+          {level.visual?.kind === 'bill-path' && (
+            <div>
+              <BillPath steps={level.visual.steps} at={level.visual.at} skip={level.visual.skip} />
+              {level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
+            </div>
+          )}
+          {level.visual?.kind === 'dots' && (
+            <div>
+              <p class="sm"><b>{level.visual.label}</b></p>
+              <ChamberDots chamber={hr1Votes(level.visual.source as Hr1VoteKey).chamber} votes={hr1Votes(level.visual.source as Hr1VoteKey).votes} threshold={level.visual.threshold} outcome={level.visual.outcome} state="hidden" />
+            </div>
+          )}
+          {level.visual?.kind === 'dots-pair' && (
+            <div>
+              {level.visual.sources.map((source) => (
+                <div>
+                  <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+                  <ChamberDots chamber={hr1Votes(source as Hr1VoteKey).chamber} votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-pair' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-pair' ? level.visual.outcome : undefined} state="hidden" />
+                </div>
+              ))}
+            </div>
+          )}
+          {level.visual?.kind === 'dots-sequence' && (
+            <BillPath at={level.visual.pathAt} advanceTo={level.visual.pathAdvanceTo} />
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div id="floor-beats">
+    {
+      scrollOrder.map((level) => (
+        <section class="step floor-beat" data-beat={level.slug}>
+          <div class="cap">
+            <div class="stepno">{level.code} · <a class="lnk" href={`/receipts/app/learn/floor/${level.slug}`}>Open this level on its own page</a></div>
+            <h2>{level.code} {level.title}</h2>
+            {level.placeholder === true && (
+              <p class="sm"><b>PLACEHOLDER</b> — draft copy. This text has not been approved yet; read it as a draft.</p>
+            )}
+            <p><b>{level.idea}</b></p>
+            {level.record !== undefined ? (
+              <div class="record-block">
+                <p class="sm rec-head">THE RECORD</p>
+                {level.record.lines.map((line) => <p class="rec-line">{line}</p>)}
+                <p class="sm">
+                  Source: <a class="lnk" href={level.record.sourceUrl}>{level.record.sourceLabel}</a>
+                </p>
+              </div>
+            ) : (
+              <div class="record-block">
+                <p class="sm rec-head">THE RECORD</p>
+                <p class="rec-line">PLACEHOLDER — this level's record lands with its own build step.</p>
+              </div>
+            )}
+            {level.visual?.kind === 'dots-sequence' && (
+              <div>
+                {level.visual.sources.map((source, i) => (
+                  <div>
+                    <p class="sm"><b>{hr1Votes(source as Hr1VoteKey).question} — {hr1Votes(source as Hr1VoteKey).date}</b></p>
+                    <ChamberDots chamber="house" votes={hr1Votes(source as Hr1VoteKey).votes} threshold={level.visual?.kind === 'dots-sequence' ? level.visual.threshold : 'majority'} outcome={level.visual?.kind === 'dots-sequence' ? level.visual.outcomes[i] : undefined} state="hidden" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {level.visual?.kind === 'dots-pair' && level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
+            {level.visual?.kind === 'dots' && level.visual.note !== undefined && <p class="sm">{level.visual.note}</p>}
+            <p>{level.body}</p>
+            {level.guess && (
+              <div class="tryit" data-tryit={level.slug}>
+                <p class="sm">
+                  <b>Your guess.</b> {level.guess.prompt}
+                </p>
+                {level.guess.options.map((option, i) => (
+                  <button type="button" class="tryit-opt" data-i={i}>{option}</button>
+                ))}
+                <p class="sm tryit-explain" hidden>
+                  {level.guess.explain}{' '}
+                  <a class="lnk" href={level.guess.sourceUrl}>Source: {level.guess.sourceLabel}</a>
+                </p>
+              </div>
+            )}
+            <span data-beat-end={level.slug} />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="step step-end">
+    <div class="cap">
+      <b>Now use it.</b> The votes screen shows the newest roll calls the way these levels taught you to
+      read them, and every member page carries the record behind it.<br />
+      <a class="lnk" href="/receipts/votes">See the newest votes ›</a>{' · '}
+      <a class="lnk" href="/receipts/app/learn/glossary">The glossary ›</a>
+    </div>
+  </section>
   <LearnTerms />
 </AppLayout>
 
@@ -53,17 +161,89 @@ import { floorTrackRows } from '../../../../lib/learn';
   .level-row.done .tick::before { content: "✓"; }
   .level-row.next .level-link { font-weight: 700; }
   .level-row.next .next-arrow::before { content: " →"; }
+  .floor-beat h2 { margin: 4px 0 8px; }
+  .visual-panel .bill-path { margin: 4px 0; }
 </style>
 
 <script>
-  import { browserStorage, nextUnread, readProgress } from '../../../../lib/learn-progress';
+  import { revealDots } from '../../../../lib/chamber-dots';
+  import { browserStorage, nextUnread, readProgress, recordDone } from '../../../../lib/learn-progress';
   import { floorTrackOrder } from '../../../../lib/learn';
 
-  const { done } = readProgress(browserStorage());
-  const next = nextUnread(done, floorTrackOrder);
-  for (const row of document.querySelectorAll<HTMLElement>('.level-row')) {
-    const id = row.dataset.levelId;
-    if (id !== undefined && done.includes(id)) row.classList.add('done');
-    if (id !== undefined && id === next) row.classList.add('next');
+  const storage = browserStorage();
+  const refreshIndex = (): void => {
+    const { done } = readProgress(storage);
+    const next = nextUnread(done, floorTrackOrder);
+    for (const row of document.querySelectorAll<HTMLElement>('.level-row')) {
+      const id = row.dataset.levelId;
+      row.classList.toggle('done', id !== undefined && done.includes(id));
+      row.classList.toggle('next', id !== undefined && id === next);
+    }
+  };
+  refreshIndex();
+
+  // The pinned visual follows the scroll: the beat crossing the middle of the screen owns the zone.
+  const stepNo = document.getElementById('floor-stepno');
+  const panels = new Map(
+    [...document.querySelectorAll<HTMLElement>('.visual-panel')].map((panel) => [panel.dataset.visualFor, panel]),
+  );
+  const beats = [...document.querySelectorAll<HTMLElement>('.floor-beat')];
+  const showLevel = (slug: string): void => {
+    for (const [key, panel] of panels) panel.hidden = key !== slug;
+    const index = beats.findIndex((beat) => beat.dataset.beat === slug);
+    if (stepNo !== null && index >= 0) stepNo.textContent = `Level ${index + 1} of ${beats.length}`;
+  };
+  const beatObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) showLevel((entry.target as HTMLElement).dataset.beat ?? '');
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  beats.forEach((beat) => beatObserver.observe(beat));
+
+  // A level ticks when its beat's end has been on screen, or when its guess is answered.
+  const tickObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const slug = (entry.target as HTMLElement).dataset.beatEnd;
+        if (slug !== undefined) {
+          recordDone(`floor/${slug}`, storage);
+          refreshIndex();
+        }
+      }
+    },
+    { rootMargin: '-30% 0px -30% 0px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-beat-end]').forEach((el) => tickObserver.observe(el));
+
+  // Guesses: mark the pick, explain, and fill that level's pinned dots (or its in-beat sequence).
+  for (const box of document.querySelectorAll<HTMLElement>('[data-tryit]')) {
+    const slug = box.dataset.tryit ?? '';
+    box.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tryit-opt');
+      if (button === null) return;
+      const explain = box.querySelector<HTMLElement>('.tryit-explain');
+      if (explain !== null) explain.hidden = false;
+      const panel = panels.get(slug);
+      const figures = [
+        ...(panel?.querySelectorAll<HTMLElement>('.chamber-dots') ?? []),
+        ...box.closest('.floor-beat')!.querySelectorAll<HTMLElement>('.chamber-dots'),
+      ];
+      figures.forEach((figure, i) => window.setTimeout(() => revealDots(figure), i * 700));
+      const path = panel?.querySelector<HTMLElement>('.bill-path');
+      if (path !== undefined && path !== null && path.dataset.advanceTo !== undefined) {
+        const target = Number(path.dataset.advanceTo);
+        window.setTimeout(() => {
+          path.querySelectorAll('li').forEach((item, i) => {
+            item.className = i < target ? 'bp-done' : i === target ? 'bp-here' : 'bp-ahead';
+          });
+        }, figures.length * 700);
+      }
+      recordDone(`floor/${slug}`, storage);
+      refreshIndex();
+    });
   }
 </script>
