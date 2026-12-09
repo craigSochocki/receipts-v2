@@ -55,6 +55,10 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
   may hold non-bill amendments; the title tells which. The Senate's vote_question_text is NOT staged, vote_title is.
   Added a second audit model `senate_motion_titles` (log step "Show the Senate motion titles") to read the titles;
   read its output from the next run's log before writing the Senate side of the rule.
+  First run: every "On the Amendment" title is "<senator> Amdt. No. N" (467 votes, so all are named amendments), and
+  many have a NULL document, so the bill an amendment amends is not staged: stage the Senate file's
+  amendment_to_document_number for amendment keys. The 150-row limit hid the "On the Motion" and "On the Joint
+  Resolution" titles; the model now collapses amendments to one row (with a no_document count), so rerun and read those.
 - Next: read the senate_motion_titles table, write the swipe-kind rule from these strings, show Craig the in/out list, then build
   Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
   2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
