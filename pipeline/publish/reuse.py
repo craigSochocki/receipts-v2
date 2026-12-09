@@ -21,6 +21,7 @@ class StoredNight:
     def __init__(self, store: ObjectStore, snapshot_id: str, manifest: dict) -> None:
         self.store = store
         self.snapshot_id = snapshot_id
+        self.manifest = manifest
         self.entries = {(entry["key"], entry["url"]): entry for entry in manifest["files"]}
 
     def find(self, key: str, url: str) -> dict | None:
@@ -42,6 +43,21 @@ class StoredNight:
             logging.warning(f"{key}: not in the bucket (raw copies expire after 7 days)")
             return False
         return checked(path, sha256)
+
+
+def restore_night(store: ObjectStore, raw_dir: Path) -> str:
+    """Put the newest night's whole raw folder back, manifest included, so a build can skip the fetch.
+
+    Raises if there is no earlier night or a copy is gone, so the caller can fall back to fetching.
+    """
+    night = last_night(store)
+    if night is None:
+        raise SystemExit("no earlier night in the bucket to restore")
+    for entry in night.manifest["files"]:
+        if not night.restore(entry, raw_dir):
+            raise SystemExit(f"{entry['key']}: night {night.snapshot_id} can't be restored in full")
+    (raw_dir / "manifest.json").write_text(json.dumps(night.manifest, indent=2) + "\n")
+    return night.snapshot_id
 
 
 def checked(path: Path, sha256: str) -> bool:

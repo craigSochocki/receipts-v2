@@ -9,6 +9,10 @@ on:
         description: "Publish to a folder and attach it to the run instead of writing to R2"
         type: boolean
         default: false
+      reuse_night:
+        description: "Skip the fetch: build from last night's stored downloads (dry run only)"
+        type: boolean
+        default: false
   # A PR that changes the pipeline gets a dry run on real FEC data before merge.
   pull_request:
     paths:
@@ -94,9 +98,43 @@ jobs:
             !pipeline/.raw/2026/
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
+      # A PR that leaves the fetching code alone builds from last night's stored downloads instead of fetching.
+      # Its dry run then reads last night's data; a PR that touches fetching, and every scheduled run, fetches.
+      - name: Decide whether to fetch
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          skip=false
+          if [ "${{ inputs.reuse_night && inputs.dry_run }}" = true ]; then skip=true; fi
+          if [ -n "$PR" ]; then
+            changed=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' \
+              | grep -E '^(pipeline/fec/|pipeline/votes/|pipeline/publish/reuse\.py$|\.github/workflows/pipeline-nightly\.yml$)' || true)
+            if [ -z "$changed" ]; then skip=true; else echo "Fetching, because the PR changes: $changed"; fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+      - name: Restore last night's downloads
+        id: night
+        if: ${{ steps.plan.outputs.skip == 'true' }}
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          python3 -m publish restore-night --store "$store"
+      - name: Say the fetch was skipped
+        if: ${{ steps.night.outcome == 'success' }}
+        run: |
+          echo "::notice::Fetch skipped. Built from last night's stored downloads."
       # An FEC file whose date and size match last night's manifest is restored from its stored copy
       # instead of downloaded. A PR's dry run reads last night's copies from R2 too; it never writes there.
       - name: Fetch
+        if: ${{ steps.night.outcome != 'success' }}
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

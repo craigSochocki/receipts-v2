@@ -35,6 +35,7 @@ from model.published import PUBLISHED
 from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
 from publish.d1 import DAILY_WRITE_BUDGET, load_from_store, open_d1
+from publish.reuse import restore_night
 from publish.snapshot import (
     SNAPSHOT_ID,
     checked_files,
@@ -203,7 +204,7 @@ def main(argv: list[str] | None = None) -> None:
     d1.add_argument("--snapshot", type=snapshot_arg, required=True)
     d1.add_argument("--d1", required=True, help="cloudflare or sqlite:<file>")
     d1.add_argument("--budget", type=int, default=DAILY_WRITE_BUDGET, help="rows to write at most")
-    for name in ("closed", "restore-closed"):
+    for name in ("closed", "restore-closed", "restore-night"):
         command = commands.add_parser(name)
         command.add_argument("--store", required=True, help="r2 or local:<dir>")
         command.add_argument(
@@ -216,6 +217,8 @@ def main(argv: list[str] | None = None) -> None:
         print(store_closed(store, args.raw_dir))
     elif args.command == "restore-closed":
         restore_closed(store, args.raw_dir, args.current_cycle)
+    elif args.command == "restore-night":
+        print(restore_night(store, args.raw_dir))
     elif args.command == "d1":
         load_from_store(store, open_d1(args.d1), args.snapshot, args.budget, datetime.now(UTC).date())
     elif args.command == "raw":
