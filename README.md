@@ -77,6 +77,7 @@ and one per member's position. A roll call whose members don't
 add up to the totals its file prints blocks the publish. This is
 the votes step's first slice; votes.json feeds a hidden preview
 page, /receipts/votes, linked from the footer.
+Every pipeline run prints a preview of each published table (row count, columns and types, three rows) in its log and on the run page (`python3 -m publish.preview`).
 The archive also holds roll_calls (every roll call since the 115th
 Congress, with the swipe rule's kind and bill key from
 rules/models/votes) and votes (each member's position on the
