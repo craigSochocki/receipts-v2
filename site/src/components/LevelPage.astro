@@ -26,6 +26,13 @@ const levelId = `floor/${level.slug}`;
 >
   <p class="sm"><a class="lnk" href="/receipts/app/learn/floor">← Read the Floor</a></p>
   <h1>{level.code} {level.title}</h1>
+  {
+    level.placeholder === true && (
+      <p class="sm">
+        <b>PLACEHOLDER</b> — draft copy. This text has not been approved yet; read it as a draft.
+      </p>
+    )
+  }
   <p><b>{level.idea}</b></p>
 
   {

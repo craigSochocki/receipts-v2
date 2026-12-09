@@ -5,7 +5,7 @@
 import data from '../data/hr1-votes.json';
 import type { MemberVote } from './chamber-dots';
 
-export type Hr1VoteKey = 'prev-question' | 'rule' | 'recommit' | 'house-passage' | 'senate-passage';
+export type Hr1VoteKey = 'prev-question' | 'rule' | 'recommit' | 'house-passage' | 'senate-passage' | 'cloture-hr5371';
 
 interface Hr1VoteSet {
   chamber: 'house' | 'senate';

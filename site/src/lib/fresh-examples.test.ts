@@ -27,6 +27,7 @@ describe('fresh examples', () => {
     expect(FRESH_MATCHERS['07h']).toEqual({ chamber: 'H', questionPrefix: 'On Motion to Recommit' });
     expect(FRESH_MATCHERS['06h']?.questionPrefix).toBe('On Ordering the Previous Question');
     expect(FRESH_MATCHERS['04']?.questionPrefix).toBe('On Passage');
+    expect(FRESH_MATCHERS['07s']).toEqual({ chamber: 'S', questionPrefix: 'On the Cloture Motion' });
   });
 
   test('picks the newest match in the right chamber, by date then roll number', () => {

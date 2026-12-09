@@ -1,5 +1,5 @@
 {
- "source": "House Clerk and Senate roll call files for H.R. 1 (119th Congress), fetched Dec 9, 2026",
+ "source": "House Clerk and Senate roll call files (H.R. 1, 119th Congress; Senate roll 537, H.R. 5371 cloture), fetched Dec 9, 2026",
  "votes": {
   "prev-question": {
    "chamber": "house",
@@ -9123,6 +9123,513 @@
      "name": "Thomas Tillis",
      "party": "Republican",
      "vote": "nay"
+    },
+    {
+     "name": "Tommy Tuberville",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Chris Van Hollen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mark Warner",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Raphael Warnock",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Elizabeth Warren",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Peter Welch",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Sheldon Whitehouse",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Roger Wicker",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ron Wyden",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Todd Young",
+     "party": "Republican",
+     "vote": "yea"
+    }
+   ]
+  },
+  "cloture-hr5371": {
+   "chamber": "senate",
+   "question": "On Cloture on the Motion to Proceed to H.R. 5371",
+   "date": "October 1, 2025",
+   "votes": [
+    {
+     "name": "Angela Alsobrooks",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tammy Baldwin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jim Banks",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Barrasso",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Michael Bennet",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Marsha Blackburn",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Richard Blumenthal",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lisa Blunt Rochester",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cory Booker",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Boozman",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Katie Britt",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ted Budd",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maria Cantwell",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Shelley Capito",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bill Cassidy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Susan Collins",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Christopher Coons",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Cornyn",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Catherine Cortez Masto",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Tom Cotton",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Kevin Cramer",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mike Crapo",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ted Cruz",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John  Curtis",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Steve Daines",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tammy Duckworth",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Richard Durbin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Joni Ernst",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Fetterman",
+     "party": "Democrat",
+     "vote": "yea"
+    },
+    {
+     "name": "Deb Fischer",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ruben Gallego",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Kirsten Gillibrand",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Lindsey Graham",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Chuck Grassley",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bill Hagerty",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Maggie Hassan",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Josh Hawley",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Martin Heinrich",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Hickenlooper",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mazie Hirono",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Hoeven",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jon Husted",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Cindy Hyde-Smith",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ron Johnson",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "James Justice",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Timothy Kaine",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mark Kelly",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Kennedy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Andy Kim",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Angus King",
+     "party": "Independent",
+     "vote": "yea"
+    },
+    {
+     "name": "Amy Klobuchar",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "James Lankford",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mike Lee",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Ben Lujan",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Cynthia Lummis",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Edward Markey",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Roger Marshall",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Mitch McConnell",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "David McCormick",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jeff Merkley",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Ashley Moody",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jerry Moran",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bernie Moreno",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Markwayne Mullin",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Lisa Murkowski",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Christopher Murphy",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Patty Murray",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Jon Ossoff",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Alex Padilla",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rand Paul",
+     "party": "Republican",
+     "vote": "nay"
+    },
+    {
+     "name": "Gary Peters",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "John Reed",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Pete Ricketts",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "James  Risch",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jacky Rosen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Mike Rounds",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Bernie Sanders",
+     "party": "Independent",
+     "vote": "nay"
+    },
+    {
+     "name": "Brian Schatz",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Adam Schiff",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Eric  Schmitt",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Charles Schumer",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Rick Scott",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Tim Scott",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Jeanne Shaheen",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tim Sheehy",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Elissa Slotkin",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Tina Smith",
+     "party": "Democrat",
+     "vote": "nay"
+    },
+    {
+     "name": "Dan Sullivan",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "John Thune",
+     "party": "Republican",
+     "vote": "yea"
+    },
+    {
+     "name": "Thomas Tillis",
+     "party": "Republican",
+     "vote": "yea"
     },
     {
      "name": "Tommy Tuberville",
