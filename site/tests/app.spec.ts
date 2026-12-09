@@ -127,7 +127,7 @@ test('the bloc steps label their placeholders and pack the groups', async ({ pag
   await page.locator('.step[data-step="6"]').scrollIntoViewIfNeeded();
   await expect(page.locator('#story-stepno')).toHaveText('Step 7 of 11');
   await expect(page.locator('#story-picture')).toHaveClass(/dim/);
-  await expect(page.getByText('Step 7 of 11 · placeholder')).toBeVisible();
+  await expect(page.getByText('Step 7 of 11 · coming soon')).toBeVisible();
   await page.locator('.step[data-step="7"]').scrollIntoViewIfNeeded();
   await expect(page.locator('#story-stepno')).toHaveText('Step 8 of 11');
   await expect(page.locator('#story-labels text')).toHaveCount(2);

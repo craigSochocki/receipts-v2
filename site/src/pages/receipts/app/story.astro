@@ -29,6 +29,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { escapeHtml } from '../../../lib/member-receipt';
   import type { ExploreScreen, StoryScreen, SwipeCard, VerdictScreen } from '../../../lib/screens.generated';
   import { clampPosition, renderCarousel } from '../../../lib/story-votes';
+  import { blocSheet } from '../../../lib/bloc-sheet';
+  import { openSheet } from '../../../lib/sheet';
   import { applyStep, renderFigure, renderPicture, renderSteps, storyDots, storySteps } from '../../../lib/story';
 
   const figure = document.getElementById('story-figure') as HTMLElement;
@@ -46,6 +48,12 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const steps = storySteps(dots, cards.length > 0);
     figure.innerHTML = renderPicture(dots, steps[0]);
     stepsBox.innerHTML = renderSteps(steps, 11);
+    stepsBox.addEventListener('click', (event) => {
+      const bloc = (event.target as HTMLElement).closest<HTMLElement>('[data-bloc]')?.dataset.bloc;
+      if (bloc === undefined) return;
+      const sheet = blocSheet(dots, bloc);
+      openSheet(sheet.title, sheet.html);
+    });
     const svg = figure.querySelector('svg') as SVGSVGElement;
     const carousel = document.getElementById('story-carousel');
     let position = 0;
