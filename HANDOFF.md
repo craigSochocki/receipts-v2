@@ -15,60 +15,26 @@ All three need the votes plan's Task 6 (published `roll_calls`, `votes`, `bills`
 
 ## Working now
 
-- Branch `claude/receipts-handoff-ddedzi` (Craig's PR): adds the temporary audit model `roll_call_questions`
-  (`pipeline/dbt/models/audit/`) and a log step "Show the roll-call question wordings" in `pipeline-nightly.yml`.
-  Run 48189200527 is GREEN. Job logs ARE readable from here:
-  `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs` (job id from `.../runs/<run id>/jobs`).
-  Later runs on the branch (48190638508, 48189034602) were still going at handoff.
-- House wordings found (115th-119th, count of roll calls). The House prints the same question with two vote types
-  (YEA-AND-NAY, RECORDED VOTE, and 2/3 versions under suspension), so match on the question, not the type:
-  - passage: "On Passage" (599 + 127); "On Motion to Suspend the Rules and Pass" (534 + 6) and "..., as Amended" (569 + 9)
-  - concur: "On Motion to Concur in the Senate Amendment" (12), "... with an Amendment" (10), "On Motion to Suspend the
-    Rules and Concur in the Senate Amendment" (22), "On Motion to Concur in the Senate Adt to the House Adt to the
-    Senate Adt" (4)
-  - conference report: "On Agreeing to the Conference Report" (9)
-  - veto override: "Passage, Objections of the President To The Contrary Notwithstanding" (9)
-  - amendment: "On Agreeing to the Amendment" (1249 + 225); its document is sometimes an H RES (a rule's amendment),
-    and the title is often null, so amendment keys need the bill it amends (Task 4 amendments)
-  - out by choice 2: Ordering the Previous Question, Agreeing to the Resolution (rules), Recommit, Journal, Adjourn,
-    Table, Speaker, Call of the House, Instruct Conferees, Refer, Discharge, Commit
-  - UNSETTLED: "On Motion to Suspend the Rules and Agree" (49 + 6) and "..., as Amended" (37 + 4) are used for simple
-    and concurrent resolutions (example H RES 1299, a House concurrence resolution). Choice 2 leaves simple
-    resolutions out; ask Craig only if a bill or joint resolution shows up under these.
-- Rest of the House table (151 rows total; Craig pasted it): more spellings, so match by pattern, not exact string:
-  - concur: any question with "Concur" or "Concurring" and "Senate Am" (Amdt, Amendment, Amendments, "Adt to the House
-    Adt", "with Amdt Specified in Section 4(a)...", "(Divisions ...)"); about 15 variants, mostly 1-4 roll calls.
-    Out: "Disagree to the Senate Amendments and Request a Conference".
-  - conference report: "On Agreeing to the Conference Report" and "Suspend the Rules and Agree to the Conference
-    Report". Out: Recommit Conference Report, Closing Portions, go to Conference, Instruct Conferees.
-  - veto: three spellings, all contain "Objections of the President" (one reads "Not Withstanding").
-  - amendment: "On Agreeing to the Amendment", "... as Modified", and named ones ("On Agreeing to the Buck of Colorado
-    Amendment to the Title", "Massie of Kentucky..."). Out: Article/Title of the Resolution, "Retaining Title/Division".
-  - "Suspend the Rules and Pass Certain Bills" (and "... and Concur in ...") have document MOTION, no bill key: out
-    until a bill key exists. "Suspend the Rules and Agree" documents are all H RES / H CON RES: out (settled).
-  - so the rule needs the document type too: only hr, s, hjres, sjres count (simple and concurrent resolutions out).
-- Senate rows (chamber S) are generic, so the title decides (from `senate_motion_titles`, green run 48194474764):
-  - in: question "On Passage of the Bill" (104); "On the Joint Resolution" (105: S.J.Res and H.J.Res, many spacing
-    spellings, includes disapproval resolutions); "On the Conference Report" (8); "On Overriding the Veto" (12);
-    "On the Motion" whose title starts "Motion to Concur in the House Amend..." or "Senate Concurs in the House
-    Amendment..." (about 45 across 15+ spellings) is a concur vote.
-  - in as amendment: "On the Amendment" (467); every title is "<senator> Amdt. No. N". Many have no document, so stage
-    the Senate file's amendment_to_document_number (and amendment_to_document_short_title) to key them.
-  - out: all other "On the Motion" (waive budgetary discipline about 150, commit, instruct, insist on the Senate
-    amendment and request conference, recess, doors, journal, extend debate, subpoena), cloture, nomination, motion to
-    proceed, table, discharge, resolution, concurrent resolution, resolution of ratification, decision of the chair,
-    point of order, guilty or not guilty, objection.
-  - watch: one "On the Joint Resolution" vote is en bloc ("S.J.Res. N, N, ... and N", 20 resolutions): cannot key to one
-    bill, leave out. A waiver title can mention "the Motion to Concur" ("Waive ... Re: The Motion to Concur..."): match
-    the title's START, not a substring.
-- Next: show Craig the in/out list below the findings, then write the swipe-kind rule from these strings, show Craig the in/out list, then build
-  Task 6 in small PRs: 1. `roll_calls` with `swipe_kind` and `bill_key` (remove the audit model and log step there);
-  2. `votes` and `bills` published tables and their blocking checks; 3. amendment keys.
-- Dec 9: the dry run's Fetch failed on a Senate vote file that was not well-formed XML (attempts at 00:10-00:17 UTC), then a
-  Call the Map checksum mismatch (publisher updating), then went GREEN on rerun (48194474764 attempt 2). Both were the
-  publishers' files changing underneath us, not our code. `senate.save_vote` now names the URL of a malformed file
-  (d79724a), so the next one is diagnosable. Not changed: Fetch still stops on one bad file; whether to skip a file with a
+- Branch `claude/receipts-handoff-ddedzi` (Craig's PR): votes Task 6, PR 1 of 3. `rules/models/votes/roll_call_kinds.sql`
+  gives every roll call a `swipe_kind` (passage, concur, conference_report, veto_override, amendment, else null) and its
+  `bill_key`, matched on the wordings in `pipeline/tests/test_dbt_roll_call_kinds.py` (47 real wordings from the
+  115th-119th files). The temporary audit models and their log steps are removed. Not run locally (no dbt or duckdb
+  here): the Pipeline (nightly) run on the PR is its first run. Not published yet; PR 2 publishes `roll_calls`.
+- Craig approved the in/out list on Dec 9: passage, concur, conference report, veto override, amendment; only bills
+  and joint resolutions (hr, s, hjres, sjres); amendment votes that name no bill stay in with a null bill_key.
+- Wordings seen in the real files (kept for the next agent): the House spells one question many ways, so it is matched by
+  pattern (concur has about 15 spellings; veto override 3). The Senate prints generic questions; "On the Motion" is a
+  concur vote only when its vote_title STARTS "Motion to Concur" or "Senate Concurs" (waiver titles quote the motion).
+  The one en bloc Senate joint resolution (20 resolutions) is left out. Disapproval joint resolutions count as passage.
+- Next: PR 2: published `roll_calls`, `votes`, `bills` with their contracts, D1 schema and the blocking checks (positions
+  add up, one row per member per roll call, every member served that day). PR 3: stage the Senate file's
+  `amendment_to_document_number` so amendment votes key to the bill they amend (also the House's amendment keys).
+  Then the app's member Votes tab (priority 1).
+- Dec 9 fetch failures, for the record: a Senate vote file that was not well-formed XML, then a Call the Map checksum
+  mismatch, both the publishers' files changing underneath us; the same code went green on rerun (48194474764).
+  `senate.save_vote` names the URL of a malformed file (d79724a). Fetch still stops on one bad file; skipping with a
   loud log line instead is Craig's call.
+- Job logs are readable from here: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`.
 - Never guess a wording: the sandbox cannot reach clerk.house.gov or senate.gov.
 
 ## Plans and where each stands
