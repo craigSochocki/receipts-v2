@@ -100,7 +100,7 @@
       ],
       "id": "motion-to-table",
       "level": "floor/07h",
-      "plain": "A motion to set something aside for good, with no debate. Whatever it targets — a bill, an amendment, an appeal — is dead if the motion passes.",
+      "plain": "A motion to set something aside for good, with no debate. Rare in the House; in the Senate it is the majority leader's routine way to kill a bill or an amendment. Whatever it targets is dead if the motion passes.",
       "term": "Motion to table"
     },
     {
@@ -120,7 +120,7 @@
       ],
       "chamber": "senate",
       "id": "cloture",
-      "plain": "The Senate vote to end debate. It takes 60 of 100 senators. Most big Senate bills live or die here, because passage itself needs only a majority of those voting.",
+      "plain": "The Senate vote to end debate. It takes three-fifths of the senators duly chosen and sworn — 60 of 100 when there are no vacancies. On nominations a majority is enough, since the Senate changed its precedents in 2013 and 2017. Most big Senate bills live or die here, because passage itself needs only a majority of those voting.",
       "term": "Cloture"
     },
     {
@@ -148,7 +148,7 @@
       "chamber": "house",
       "id": "suspension-of-the-rules",
       "level": "floor/07h",
-      "plain": "The House fast track: limited debate, no amendments, and two-thirds must vote yes. Used for bills leadership expects to be uncontroversial.",
+      "plain": "The House fast track: limited debate, no amendments, and two-thirds of those present must vote yes. Used for bills leadership expects to be uncontroversial — and it carries a large share of the laws that get enacted.",
       "term": "Suspension of the rules"
     },
     {
@@ -178,8 +178,79 @@
       "chamber": "senate",
       "id": "reconciliation",
       "level": "floor/08",
-      "plain": "A Senate budget process that skips the filibuster: debate is limited and 51 votes pass the bill. Only for bills that change taxes, spending, or the debt limit.",
+      "plain": "A Senate budget process that skips the filibuster: debate is limited, and a majority of those voting passes the bill — the Vice President breaks a tie. Only for bills that change taxes, spending, or the debt limit.",
       "term": "Reconciliation"
+    },
+    {
+      "aliases": [
+        "filibusters",
+        "filibuster"
+      ],
+      "chamber": "senate",
+      "id": "filibuster",
+      "level": "floor/07s",
+      "plain": "A delay tactic: talking, or threatening to talk, to keep the Senate from voting. In the movies one senator talks for hours; today nobody has to — the filibuster is the 60-vote cloture test. If 41 senators will not vote to end debate, the bill stops.",
+      "term": "Filibuster"
+    },
+    {
+      "aliases": [
+        "a hold"
+      ],
+      "chamber": "senate",
+      "id": "hold",
+      "level": "floor/07s",
+      "plain": "One senator's notice that they will object to unanimous consent on a bill or nomination. Informal, and sometimes anonymous, but a leader usually schedules around it rather than through it.",
+      "term": "Hold"
+    },
+    {
+      "aliases": [
+        "amendments",
+        "amendment"
+      ],
+      "id": "amendment",
+      "level": "floor/06h",
+      "plain": "A change offered to a bill's text while the bill is being debated. Amendments can rewrite a bill piece by piece; each one is debated and voted on before the bill itself.",
+      "term": "Amendment"
+    },
+    {
+      "aliases": [
+        "continuing resolutions",
+        "continuing resolution"
+      ],
+      "id": "continuing-resolution",
+      "level": "floor/07s",
+      "plain": "A stopgap spending bill that keeps the government funded, at about last year's levels, when the regular spending bills are not done. H.R. 5371, in Level 07S's record, is one.",
+      "term": "Continuing resolution"
+    },
+    {
+      "aliases": [
+        "markups",
+        "markup"
+      ],
+      "id": "markup",
+      "level": "floor/05",
+      "plain": "The committee meeting where a bill is edited line by line and voted on — the session where the committee's changes to the text actually happen.",
+      "term": "Markup"
+    },
+    {
+      "aliases": [
+        "points of order",
+        "point of order"
+      ],
+      "id": "point-of-order",
+      "level": "floor/06h",
+      "plain": "A member's claim, made on the floor, that the chamber is breaking its own rules. The chair rules on it, and the ruling can stop or reshape what happens next.",
+      "term": "Point of order"
+    },
+    {
+      "aliases": [
+        "discharge petitions",
+        "discharge petition"
+      ],
+      "id": "discharge-petition",
+      "level": "floor/08",
+      "plain": "A petition that pries a bill out of a committee that will not move it. In the House it needs 218 signatures, public — and the threat of one sometimes moves the bill by itself.",
+      "term": "Discharge petition"
     }
   ]
 }

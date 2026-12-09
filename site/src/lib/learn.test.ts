@@ -51,7 +51,7 @@ describe('the floor ladder', () => {
 
   test('the glossary explains the procedural votes the ladder names', () => {
     const terms = floorGlossary.map((entry) => entry.term);
-    for (const term of ['Previous question', 'Motion to table', 'Cloture', 'Procedural vote']) {
+    for (const term of ['Previous question', 'Motion to table', 'Cloture', 'Procedural vote', 'Filibuster', 'Hold', 'Amendment', 'Continuing resolution', 'Markup', 'Point of order', 'Discharge petition']) {
       expect(terms).toContain(term);
     }
   });
