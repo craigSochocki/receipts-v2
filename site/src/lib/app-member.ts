@@ -5,6 +5,7 @@ import type { Change } from './data';
 import { filingLink } from './filing-link';
 import { money } from './format';
 import { blocName, escapeHtml, hasNoMoney, shortDate } from './member-receipt';
+import { partyDot } from './party-dot';
 import { peopleFundedLine } from './people-funded';
 import type { ExploreSeat, Figure, LedgerPage, LedgerPageRef, LedgerRow, MemberScreen } from './screens.generated';
 
@@ -83,7 +84,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
   const mark = MARKS[screen.summary_status];
   return [
     `<p class="kick">${escapeHtml(where(screen))}</p>`,
-    `<h1>${escapeHtml(screen.display_name ?? 'Name not filed')}</h1>`,
+    `<h1>${partyDot(screen.party)}${escapeHtml(screen.display_name ?? 'Name not filed')}</h1>`,
     '<div class="tabs" role="tablist" id="member-tabs">' +
       '<button role="tab" aria-selected="true" aria-controls="member-money" data-tab="money">Money</button>' +
       '<button role="tab" aria-selected="false" aria-controls="member-votes" data-tab="votes">Votes</button>' +

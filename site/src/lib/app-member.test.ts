@@ -84,6 +84,10 @@ describe('renderAppMember', () => {
     expect(blank).toContain('No filed gifts yet.');
   });
 
+  test('puts the party dot beside the name', () => {
+    expect(renderAppMember(member)).toContain('<h1><span class="pd pd-D"');
+  });
+
   test('shows what changed since a shared snapshot', () => {
     const changed = renderAppMember(member, {
       pinned: '2026-12-01', changes: [{ key: 'individual_itemized_cents', label: 'Individual gifts', was: 100, now: 280050 }],
