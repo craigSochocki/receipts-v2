@@ -176,3 +176,10 @@ def test_last_nights_zip_is_kept_and_only_its_newest_votes_are_fetched_again(tmp
     [raw_file] = fetch_votes(senate.KEY, 2026, tmp_path / "raw", date(2026, 3, 1), StoredSession(stored))
     assert fetched == [senate.menu_url(119, 1), senate.menu_url(119, 2), senate.vote_url(119, 2, 3)]
     assert raw_file.rows == 3
+
+
+def test_a_vote_file_that_is_not_well_formed_fails_the_fetch_naming_its_address(tmp_path, monkeypatch):
+    broken = b"<roll_call_vote><congress>119</congress></roll_call_vote"
+    monkeypatch.setattr(senate, "fetch", lambda url: broken)
+    with pytest.raises(ValueError, match=senate.vote_url(119, 2, 7)):
+        senate.save_vote(tmp_path, 119, 2, 7)

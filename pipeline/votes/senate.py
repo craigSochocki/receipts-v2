@@ -156,7 +156,10 @@ def save_vote(folder: Path, congress: int, session: int, roll: int) -> Path:
     body = fetch(url)
     if body is None:
         raise FileNotFoundError(f"{url} is on the session's menu but not served")
-    read_roll_call(body)
+    try:
+        read_roll_call(body)
+    except ElementTree.ParseError as error:
+        raise ValueError(f"{url} is not well-formed XML: {error}") from error
     path = folder / file_name(congress, session, roll)
     path.write_bytes(body)
     return path

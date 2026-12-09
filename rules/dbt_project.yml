@@ -17,6 +17,8 @@ models:
       +materialized: table
     forecasts:
       +materialized: table
+    votes:
+      +materialized: table
 
 seeds:
   receipts_rules:
