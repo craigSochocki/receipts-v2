@@ -265,8 +265,9 @@ per published table, with single individual gifts left out, and
 an ask_ view for each, which is all the ask box may read. After
 each nightly publish, python3 -m publish d1 loads the snapshot
 into D1, writing only rows that changed, smallest tables first,
-and stopping before 90,000 written rows (the free plan allows
-100,000 a day). The 90,000 is the day's allowance, not each run's:
+and stopping before 2,000,000 written rows a day (Workers Paid,
+taken Dec 9, 2026, includes 50 million a month). The 2,000,000 is
+the day's allowance, not each run's:
 every run tallies its writes in D1 itself, so the day's runs share
 it, and a run that finds it spent leaves the load for the next
 day. A load that doesn't finish resumes on the next run, unless a
