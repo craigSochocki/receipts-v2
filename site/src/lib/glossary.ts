@@ -64,3 +64,10 @@ export function definition(key: string): { title: string; html: string } | null 
   const term = TERMS[key];
   return term === undefined ? null : { title: term.title, html: `<p>${term.text}</p>` };
 }
+
+// Every term with its plain-language meaning, for the Methodology page's "Words we use".
+export function glossaryRows(): string {
+  return Object.values(TERMS)
+    .map((term) => `<div class="lr"><div class="b">${term.title}</div><div class="sm">${term.text}</div></div>`)
+    .join('');
+}

@@ -60,7 +60,7 @@ test('the home page welcomes back a visitor who has rated bills, and states what
   await page.goto('/');
   await expect(page.locator('#door-two-text')).toContainText('You have rated 2 bills.');
   await expect(page.getByText('Every dollar comes from FEC filings, to the cent.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'How we know' })).toHaveAttribute('href', '/methodology');
+  await expect(page.getByRole('link', { name: 'How we know' })).toHaveAttribute('href', '/receipts/app/method');
 });
 
 test('the theme switch forces dark, keeps the choice across a reload, and goes back to the phone setting', async ({ page }) => {
@@ -72,6 +72,14 @@ test('the theme switch forces dark, keeps the choice across a reload, and goes b
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Match my phone' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+});
+
+test('the How we know page states the stamp cut-offs and the glossary', async ({ page }) => {
+  await serveStory(page);
+  await page.goto('/receipts/app/method.html');
+  await expect(page.getByRole('heading', { name: 'How we know' })).toBeVisible();
+  await expect(page.getByText('Earned it above 85%')).toBeVisible();
+  await expect(page.getByText('Dark money')).toBeVisible();
 });
 
 test('the funding story draws one dot per seat and shades them by party at step 3', async ({ page }) => {
