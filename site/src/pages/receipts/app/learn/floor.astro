@@ -4,6 +4,7 @@
 // The course pass (Dec 9 interview): depth grows with the ladder, try-its sit only where a check tests
 // the level's idea and are built on the real record, the page remembers the furthest level reached,
 // and level 8 ends with doors out to the record.
+import LearnTerms from '../../../../components/LearnTerms.astro';
 import AppLayout from '../../../../layouts/AppLayout.astro';
 import { floorHouseLevels, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels } from '../../../../lib/learn';
 import type { LearnLevel } from '../../../../lib/learn';
@@ -115,6 +116,7 @@ const finalLevel = floorSharedFinalLevel;
     → <a class="lnk" href="/receipts/app/explore">Explore the chamber</a> — tap a member and read their record with new eyes.<br />
     → <a class="lnk" href="/receipts/app/learn/glossary">The glossary</a> — every floor word, in plain English, when one stops you.
   </p>
+  <LearnTerms />
 </AppLayout>
 
 <style>

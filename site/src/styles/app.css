@@ -196,3 +196,4 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .btn { min-height: 44px; padding: 10px 14px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px/1.2 var(--sans); border-radius: 6px; cursor: pointer; }
 .btn.pri { background: var(--ink); color: var(--paper); }
 .btn.full { width: 100%; }
+.jargon { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-decoration-color: var(--mut); text-underline-offset: 3px; cursor: help; }
