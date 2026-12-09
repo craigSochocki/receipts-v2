@@ -1,0 +1,71 @@
+---
+// Track A, Read the Floor (READ_THE_FLOOR.md): shared levels 1-5, a fork at level 6, the House path
+// built first, the Senate path's slot present and labeled, and the shared level 8 where they rejoin.
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import { floorHouseLevels, floorSharedFinalLevel, floorSharedLevels } from '../../../../lib/learn';
+
+const finalLevel = floorSharedFinalLevel;
+---
+
+<AppLayout
+  title="Read the Floor · Learn · The Receipts"
+  description="How the House and Senate floor actually work, from the three branches to the votes that quietly kill bills."
+  path="/receipts/app/learn/floor"
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
+  <h1>Read the Floor</h1>
+  <p>
+    Power is split on purpose, so an outcome requires different actors to agree — and procedure is where
+    that agreement is won, lost, or hidden. Eight levels, one new idea each.
+  </p>
+
+  {
+    floorSharedLevels.map((level) => (
+      <section>
+        <h2>Level {level.n} · {level.name}</h2>
+        <p class="sm"><b>{level.idea}</b></p>
+        <p class="sm">{level.body}</p>
+      </section>
+    ))
+  }
+
+  <h2>Level 6 · Which floor are you watching?</h2>
+  <p class="sm">
+    The chambers stop sharing a path here. The House and the Senate run on different machinery, and mixing
+    them is where floor-watching gets confusing. Pick the chamber in front of you.
+  </p>
+
+  <h3>The House path</h3>
+  {
+    floorHouseLevels.map((level) => (
+      <section>
+        <h4>Level {level.n} · {level.name}</h4>
+        <p class="sm"><b>{level.idea}</b></p>
+        <p class="sm">{level.body}</p>
+      </section>
+    ))
+  }
+
+  <h3>The Senate path</h3>
+  <p class="sm">
+    <b>Not built yet — this is its slot.</b> The Senate levels will cover unanimous consent, cloture and the
+    60-vote gate, and the amendment tree, in the same two levels. They land as the next build of this track,
+    in this place, not as a separate ladder.
+  </p>
+
+  <section>
+    <h2>Level {finalLevel.n} · {finalLevel.name}</h2>
+    <p class="sm"><b>{finalLevel.idea}</b></p>
+    <p class="sm">{finalLevel.body}</p>
+  </section>
+
+  <p class="sm">
+    The words, in plain English: <a class="lnk" href="/receipts/app/learn/glossary">glossary</a>.
+  </p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

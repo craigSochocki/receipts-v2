@@ -1,0 +1,44 @@
+---
+// Door 3, Learn (SPEC.md site map; READ_THE_FLOOR.md): three ladders that teach how the system works,
+// each ending on the real record. The Floor track is built first; Elections and Money ship as outlines.
+import AppLayout from '../../../layouts/AppLayout.astro';
+import { tracks } from '../../../lib/learn';
+---
+
+<AppLayout
+  title="Learn · The Receipts"
+  description="Understand how it works: how the floor runs, how elections go, and how the money moves, one level at a time."
+  path="/receipts/app/learn"
+>
+  <h1>Understand how it works</h1>
+  <p>
+    Records only hold people to account if you can read them. Each track below is a ladder: eight levels,
+    one new idea per level, plain English first. Stop at any level and use the site; go deeper when you want.
+  </p>
+
+  {
+    tracks.map((track) => (
+      <section>
+        <h2>
+          <a class="lnk" href={`/receipts/app/learn/${track.slug}`}>{track.title}</a>
+          {track.status === 'outline' && <span class="mut"> — outline, full text coming</span>}
+        </h2>
+        <p class="sm">
+          <b>{track.question}</b>
+        </p>
+        <p class="sm">{track.throughLine}</p>
+      </section>
+    ))
+  }
+
+  <h2>Words we use</h2>
+  <p class="sm">
+    Floor words, in plain English, in the <a class="lnk" href="/receipts/app/learn/glossary">glossary</a>.
+  </p>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

@@ -1,0 +1,38 @@
+---
+// Track C, How the Money Works (READ_THE_FLOOR.md): Door 1's funding story re-cut as a ladder. Ships as
+// a labeled outline in the Learn skeleton; the full text is this track's own build step.
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import { moneyOutline, tracks } from '../../../../lib/learn';
+
+const track = tracks[2];
+---
+
+<AppLayout
+  title="How the Money Works · Learn · The Receipts"
+  description="What kind of money a figure is, which channel it moved through, and why blending kinds hides the record: the ladder's outline, full text coming."
+  path="/receipts/app/learn/money"
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
+  <h1>{track.title}</h1>
+  <p>{track.throughLine}</p>
+  <p class="sm">
+    <b>Outline.</b> The eight levels below are the plan for this track; the full text is written in this
+    track's own build step. The material itself already lives in
+    <a class="lnk" href="/receipts/app/story">Who funds Congress</a>, told as a story.
+  </p>
+
+  {
+    moneyOutline.map((level) => (
+      <section>
+        <h2>Level {level.n} · {level.name}</h2>
+        <p class="sm">{level.idea}</p>
+      </section>
+    ))
+  }
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

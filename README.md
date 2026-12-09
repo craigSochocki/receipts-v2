@@ -99,7 +99,12 @@ built; whole votes is not.
 READ_THE_FLOOR.md specifies the Learn hub (Door 3, added to
 SPEC.md Dec 9, 2026): progressive ladders for the floor,
 elections, and the money, plus the roll-call decoder and the
-procedural record whole votes will feed. Nothing in it is
+procedural record whole votes will feed. Its build step 1,
+the static skeleton, is built: the hub at /receipts/app/learn,
+the Floor track with the shared levels, the House path, the
+Senate path's labeled slot, and the glossary, with the
+Elections and Money tracks present as labeled outlines. The
+decoder, the Floor Story, and the Procedural Record are not
 built yet.
 Craig's related call, Dec 9, 2026: bills and roll_calls
 will load into D1 for the ask box; votes will not.
