@@ -37,7 +37,7 @@ const lineX = thresholdX(threshold, tally, votes.length);
     }
     {
       lineX !== null && (
-        <g data-threshold-group hidden={state === 'hidden' ? true : undefined}>
+        <g data-threshold-group style={state === 'hidden' ? 'display:none' : undefined}>
           <line class="threshold-line" x1={lineX} y1="4" x2={lineX} y2="92" />
           <text class="threshold-text" x={lineX > 130 ? lineX - 2 : lineX + 2} y="99" text-anchor={lineX > 130 ? 'end' : 'start'}>{thresholdLabel(threshold, tally)}</text>
         </g>

@@ -216,3 +216,6 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .bp-here .bp-label { color: var(--ink); font-weight: 600; }
 .bp-skipped .bp-dot { background: none; border-style: dashed; }
 .bp-skipped .bp-label { text-decoration: line-through; opacity: 0.6; }
+/* At the side-by-side size on the scrolling Floor page, the threshold line carries the meaning;
+   its text label would crowd the dots. */
+.panel-pair .threshold-text { display: none; }

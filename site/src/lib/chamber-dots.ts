@@ -112,7 +112,7 @@ export function revealDots(figure: HTMLElement): void {
     circle.setAttribute('class', dotClass(vote, 'revealed'));
   }
   const group = figure.querySelector<SVGGElement>('[data-threshold-group]');
-  if (group !== null) group.removeAttribute('hidden');
+  if (group !== null) group.style.removeProperty('display');
   const caption = figure.querySelector<HTMLElement>('[data-tally]');
   if (caption !== null) caption.textContent = tallyText(tallyOf(votes), 'revealed', caption.dataset.outcome);
 }
