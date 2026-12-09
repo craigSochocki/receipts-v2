@@ -204,7 +204,7 @@ draws the House and Senate of the 119th and 120th Congresses seat
 by seat, shaded by party, Clean or Career Clean, with a list of
 every seat. /receipts/app/* is the new app,
 built on the same snapshot; its home page is now /, with the
-two front doors, with the total the seats raised (summed from explore.json, counting up unless reduced motion is asked for), a trust strip, and Door 2 saying how many bills a returning visitor has rated. Door 2 at /receipts/app/verdict shows the swipe
+two front doors (every app page has a Theme switch in its footer: match the phone, light or dark, kept in the browser), with the total the seats raised (summed from explore.json, counting up unless reduced motion is asked for), a trust strip, and Door 2 saying how many bills a returning visitor has rated. Door 2 at /receipts/app/verdict shows the swipe
 bills (drag a card right to support, left to oppose, down to skip, with ink stamps; arrow keys and buttons work too), then a member picker and the match score as a receipt slip with a verdict stamp (EARNED IT over 85%, NOT FOR YOU under 50%, ON NOTICE between; Craig's cut-offs, Dec 9) (Support matches a
 yes, Oppose a no; skips and absences are left out) with one reason
 per rated bill, each tapping through to an evidence page
