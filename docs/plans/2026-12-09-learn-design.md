@@ -22,6 +22,8 @@ The record only holds people to account if visitors can read it. Learn teaches a
 | 8 | Where examples come from | A hand-picked teaching record inside the lesson, plus a fresh one at the end: the newest matching record from the nightly data. |
 | 9 | Guess step | One guess, then reveal the answer and why. No retry, no score. |
 | 10 | Next track | Close out Read the Floor first, then Money (it can open on FEC filings the pipeline already fetches), then Elections. |
+| 11 | Senate path | Mirror the House path: 06S reads the Senate floor (unanimous consent, holds, who controls the floor); 07S shows the filibuster, where a cloture vote is often the real decision (60 vs 51). |
+| 12 | Level name style | Short topics, not questions. Final Floor names in section 9. |
 
 ## 3. Information architecture
 
@@ -82,9 +84,12 @@ Level 08 keeps its note that the record shows actions, not motives.
 
 ## 9. Read the Floor: content work to close it out
 
-- Rename all levels to number plus topic. Suggested titles (Craig may edit): `01 Why rules exist`, `02 Separate jobs`, `03 Federal jobs and bills`, `04 Two chambers`, `05 Committees and the floor`, `06H Reading the House floor`, `07H Kill votes`, `08 Workarounds`.
+- Rename all levels to these final names (decided): `01 Why rules exist`, `02 Separate jobs`, `03 Federal jobs and bills`, `04 Two chambers`, `05 Committees and the floor`, `06H Reading the House floor`, `07H Kill votes`, `06S Reading the Senate floor`, `07S The filibuster`, `08 Workarounds`.
 - Rework 04, 06H and 07H to record-first with the existing "Try it" questions as the guess step. 06H keeps the four May 22, 2025 votes on H.R. 1 as its record.
-- **Senate path (06S, 07S):** not yet written. Proposed topics, to confirm with Craig: `06S Reading the Senate floor` (unanimous consent, cloture, holds) and `07S The filibuster and cloture votes`. Use the H.R. 1 Senate passage on July 1, 2025 (50-50) as a hand-picked record where it fits. Until written, show the outline row as "Coming" and keep the House path fully usable.
+- **Senate path (decided topics, copy still to write):** mirrors the House path.
+  - `06S Reading the Senate floor`: who controls the floor, unanimous consent, holds. Record: the H.R. 1 Senate passage, July 1, 2025 (50-50, with changes), hand-picked.
+  - `07S The filibuster`: a cloture vote is often the real decision; 60 to end debate vs 51 to pass. Record: a hand-picked cloture vote; fresh ending = newest Senate cloture vote, if the votes data includes Senate roll calls. If it doesn't, hide the fresh block (section 5) until it does.
+  - Copy for both levels: draft it, mark it PLACEHOLDER until Craig approves, and keep it in the plain-English style of the House levels.
 - Add every term used in Floor levels to the glossary with `plain` and `level` set.
 
 ## 10. Visual rules
@@ -109,12 +114,11 @@ Level 08 keeps its note that the record shows actions, not motives.
 5. Move Floor content into the template; rename levels; rework 04, 06H, 07H to record-first.
 6. Fresh-example matchers for levels that have them.
 7. Roll jargon marking out to story, verdict, explore, votes and evidence screens.
-8. Senate path 06S and 07S once Craig confirms topics and copy.
+8. Senate path 06S and 07S: draft copy as PLACEHOLDER; Craig approves before it goes live.
 
 Site-only PRs run only site checks. No pipeline dry run unless a PR changes fetching. Craig merges.
 
 ## 13. Open for Craig
 
-- Final level titles for Floor (section 9 has suggestions).
-- Senate path topics and copy.
+- Approve Senate path copy (06S, 07S).
 - Money track design interview (next).

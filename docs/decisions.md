@@ -32,3 +32,10 @@ From the design interview with Craig; full plan in
 10. **Next track: close out Read the Floor first, then
     Money** (it can open on FEC filings the pipeline already
     fetches), **then Elections.**
+11. **Senate path: mirror the House path.** 06S reads the
+    Senate floor (unanimous consent, holds, who controls the
+    floor); 07S shows the filibuster, where a cloture vote is
+    often the real decision (60 vs 51). Copy is drafted and
+    marked PLACEHOLDER until Craig approves it.
+12. **Level name style: short topics, not questions.** The
+    final Floor names are in the plan's section 9.
