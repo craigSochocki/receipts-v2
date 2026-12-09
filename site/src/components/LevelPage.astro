@@ -151,7 +151,7 @@ const levelId = `floor/${level.slug}`;
 
 <script>
   import { browserStorage, recordDone } from '../lib/learn-progress';
-  import { revealDots } from '../lib/chamber-dots';
+  import { revealDots, revealStepMs } from '../lib/chamber-dots';
   import { loadScreen } from '../lib/data';
   import { FRESH_MATCHERS, freshLine, newestMatch } from '../lib/fresh-examples';
   import type { VotesScreen } from '../lib/screens.generated';
@@ -200,8 +200,9 @@ const levelId = `floor/${level.slug}`;
         const explain = box.querySelector<HTMLElement>('.tryit-explain');
         if (explain !== null) explain.hidden = false;
         const figures = [...document.querySelectorAll<HTMLElement>('.chamber-dots')];
+        const stepMs = revealStepMs();
         figures.forEach((figure, i) => {
-          window.setTimeout(() => revealDots(figure), i * 700);
+          window.setTimeout(() => revealDots(figure), i * stepMs);
         });
         const path = document.querySelector<HTMLElement>('.bill-path');
         if (path !== null && path.dataset.advanceTo !== undefined) {
@@ -211,7 +212,7 @@ const levelId = `floor/${level.slug}`;
             items.forEach((item, i) => {
               item.className = i < target ? 'bp-done' : i === target ? 'bp-here' : 'bp-ahead';
             });
-          }, figures.length * 700);
+          }, figures.length * stepMs);
         }
         tick();
       });

@@ -190,7 +190,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
 </style>
 
 <script>
-  import { revealDots } from '../../../../lib/chamber-dots';
+  import { revealDots, revealStepMs } from '../../../../lib/chamber-dots';
   import { browserStorage, nextUnread, readProgress, recordDone } from '../../../../lib/learn-progress';
   import { floorTrackOrder } from '../../../../lib/learn';
 
@@ -256,7 +256,8 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
         ...(panel?.querySelectorAll<HTMLElement>('.chamber-dots') ?? []),
         ...box.closest('.floor-beat')!.querySelectorAll<HTMLElement>('.chamber-dots'),
       ];
-      figures.forEach((figure, i) => window.setTimeout(() => revealDots(figure), i * 700));
+      const stepMs = revealStepMs();
+      figures.forEach((figure, i) => window.setTimeout(() => revealDots(figure), i * stepMs));
       const path = panel?.querySelector<HTMLElement>('.bill-path');
       if (path !== undefined && path !== null && path.dataset.advanceTo !== undefined) {
         const target = Number(path.dataset.advanceTo);
@@ -264,7 +265,7 @@ const scrollOrder = ['01', '02', '03', '04', '05', '06h', '07h', '06s', '07s', '
           path.querySelectorAll('li').forEach((item, i) => {
             item.className = i < target ? 'bp-done' : i === target ? 'bp-here' : 'bp-ahead';
           });
-        }, figures.length * 700);
+        }, figures.length * stepMs);
       }
       recordDone(`floor/${slug}`, storage);
       refreshIndex();

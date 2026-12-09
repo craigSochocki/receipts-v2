@@ -95,6 +95,14 @@ export function tallyText(tally: Tally, state: DotsState, outcome?: string): str
   return outcome === undefined ? base : `${outcome} ${base}`;
 }
 
+// The pause between staggered reveals after a guess. Under prefers-reduced-motion the reveals
+// still happen — the evidence is the point — but all at once: the skill's rule is that the reduced
+// version shows the same final state, just without the motion (Dec 9, 2026 skill pass).
+export function revealStepMs(): number {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 700;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
+}
+
 // Reveal a rendered ChamberDots figure in place (the guess was answered): fill each dot by its vote,
 // show the threshold line, and swap the tally to the outcome. The component renders every dot with
 // data-vote and data-party, and the threshold group with data-threshold-x, so this stays a thin

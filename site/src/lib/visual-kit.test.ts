@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { pathSteps, STANDARD_PATH } from './bill-path';
-import { dotClass, placeDots, sortedVotes, tallyOf, tallyText, thresholdCount, thresholdLabel, thresholdX, type MemberVote } from './chamber-dots';
+import { dotClass, placeDots, revealStepMs, sortedVotes, tallyOf, tallyText, thresholdCount, thresholdLabel, thresholdX, type MemberVote } from './chamber-dots';
 
 const votes: MemberVote[] = [
   { name: 'B', party: 'Republican', vote: 'nay' },
@@ -48,6 +48,14 @@ describe('ChamberDots logic', () => {
     expect(tallyText(tally, 'revealed', 'FAILED')).toBe('FAILED 2-1');
     expect(thresholdX('majority', tally, 5)).toBe(120);
     expect(thresholdX(null, tally, 5)).toBeNull();
+  });
+});
+
+describe('reveal pacing', () => {
+  test('staggers by the full step when no reduced-motion preference is readable', () => {
+    // No window in the test environment: the no-preference default applies. The browser path
+    // returns 0 under prefers-reduced-motion, so every reveal lands at once.
+    expect(revealStepMs()).toBe(700);
   });
 });
 
