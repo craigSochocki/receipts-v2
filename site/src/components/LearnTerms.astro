@@ -1,0 +1,14 @@
+---
+// Learn-only jargon marking (design plan section 6, chunk 2): marks each glossary term's first use
+// inside the page's main content and opens the bottom sheet on tap. Included only by Learn pages.
+---
+
+<script>
+  import { initLearnTerms } from '../lib/learn-terms';
+
+  const main = document.querySelector('main');
+  if (main !== null) {
+    main.setAttribute('data-learn-terms', '');
+    initLearnTerms();
+  }
+</script>

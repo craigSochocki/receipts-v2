@@ -179,6 +179,7 @@ export const moneyOutline: LearnLevel[] = [
 ];
 
 export interface GlossaryTerm {
+  id: string;
   term: string;
   plain: string;
 }
@@ -187,4 +188,4 @@ export interface GlossaryTerm {
 // belongs to a level or a chamber. The glossary page renders this list.
 export const floorGlossary: GlossaryTerm[] = glossaryEntries
   .filter((entry) => entry.level !== undefined || entry.chamber !== undefined)
-  .map((entry) => ({ term: entry.term, plain: entry.plain }));
+  .map((entry) => ({ id: entry.id, term: entry.term, plain: entry.plain }));

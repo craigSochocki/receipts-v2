@@ -1,6 +1,6 @@
 ---
 // The Learn glossary (READ_THE_FLOOR.md, build step 1): floor jargon explained once, fully, in one
-// findable place. Terms live in lib/learn.ts with the tracks.
+// findable place. Terms come from the one glossary data file, through lib/learn.ts.
 import AppLayout from '../../../../layouts/AppLayout.astro';
 import { floorGlossary } from '../../../../lib/learn';
 ---
@@ -16,7 +16,7 @@ import { floorGlossary } from '../../../../lib/learn';
 
   {
     floorGlossary.map((entry) => (
-      <section>
+      <section id={`term-${entry.id}`}>
         <h2>{entry.term}</h2>
         <p class="sm">{entry.plain}</p>
       </section>
