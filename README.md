@@ -201,11 +201,13 @@ share link pinned to the snapshot shown; /receipts/preview shows
 the election calls and the 119th roster; and /receipts/congress
 draws the House and Senate of the 119th and 120th Congresses seat
 by seat, shaded by party, Clean or Career Clean, with a list of
-every seat. /receipts/app is the new app,
-built on the same snapshot and kept hidden until every roadmap
-step is done and Craig cuts over: today its home page with the
-two front doors (the verdict waits for votes) and the funding
-story's first three steps at /receipts/app/story: every seat of
+every seat. /receipts/app/* is the new app,
+built on the same snapshot; its home page is now /, with the
+two front doors. Door 2 at /receipts/app/verdict shows the swipe
+bills, then a member picker and the match score (Support matches a
+yes, Oppose a no; skips and absences are left out) with one reason
+per rated bill. Door 1 is the funding
+story at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
 and shaded by party, then the money steps and the blocs. Step 9 steps
 through the ranked swipe bills (verdict.json) with each money

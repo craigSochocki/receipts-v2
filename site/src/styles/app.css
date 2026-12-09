@@ -130,3 +130,5 @@ a.lr { text-decoration: none; }
 .rate.support { border-color: var(--green, var(--ink)); }
 .rate.oppose { border-color: var(--red); color: var(--red); }
 .rate.skip { border-style: dashed; color: var(--mut); }
+.field { display: block; width: 100%; min-height: 44px; margin: 6px 0 10px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; box-sizing: border-box; }
+#member-choices .rate { display: block; width: 100%; text-align: start; margin: 6px 0; padding: 10px 12px; }
