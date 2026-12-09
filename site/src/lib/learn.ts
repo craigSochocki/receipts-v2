@@ -1,3 +1,5 @@
+import { glossaryEntries } from './term-matcher';
+
 // The Learn hub's content (READ_THE_FLOOR.md): three tracks, each an eight-level ladder with one new
 // idea per level. The Floor track is complete: full text for the shared levels, both chamber paths and
 // the shared last level. The other two tracks ship as labeled outlines until their own build steps
@@ -181,17 +183,8 @@ export interface GlossaryTerm {
   plain: string;
 }
 
-export const floorGlossary: GlossaryTerm[] = [
-  { term: 'Bill', plain: 'A written idea for a law, numbered in the chamber where it starts (H.R. in the House, S. in the Senate). Not a law until both chambers pass the same text and the President signs it, or a veto is overridden.' },
-  { term: 'Rule (for a bill)', plain: 'In the House, the instructions for one bill\u2019s debate — how long, and which amendments are allowed — written by the Rules Committee and voted on before debate starts.' },
-  { term: 'Previous question', plain: 'The House motion to end debate now. Passing it locks the bill as it stands; defeating it is the minority\u2019s chance to offer a change.' },
-  { term: 'Motion to table', plain: 'A motion to set something aside for good, with no debate. Whatever it targets — a bill, an amendment, an appeal — is dead if the motion passes.' },
-  { term: 'Motion to recommit', plain: 'A motion to send a bill back to its committee. In the House it is usually the minority\u2019s last move before passage, and usually kills the bill.' },
-  { term: 'Cloture', plain: 'The Senate vote to end debate. It takes 60 of 100 senators. Most big Senate bills live or die here, because passage itself needs only a majority of those voting.' },
-  { term: 'Unanimous consent', plain: 'The Senate\u2019s everyday shortcut: something is agreed with no vote, because no senator objects. One objection stops it.' },
-  { term: 'Quorum call', plain: 'A roll call to check that enough members are present. On the floor it is usually a pause while deals are worked out off the floor, not a real count.' },
-  { term: 'Suspension of the rules', plain: 'The House fast track: limited debate, no amendments, and two-thirds must vote yes. Used for bills leadership expects to be uncontroversial.' },
-  { term: 'Procedural vote', plain: 'A vote about how, when, or whether a bill is debated and decided — the rule, the previous question, cloture, tabling — rather than a vote on whether the bill itself should become law.' },
-  { term: 'Conference report', plain: 'The compromise text two chambers agree on after passing different versions of a bill. It gets one up-or-down vote in each chamber, with no amendments.' },
-  { term: 'Reconciliation', plain: 'A Senate budget process that skips the filibuster: debate is limited and 51 votes pass the bill. Only for bills that change taxes, spending, or the debt limit.' },
-];
+// The Floor track's glossary comes from the one glossary data file (term-matcher.ts): every entry that
+// belongs to a level or a chamber. The glossary page renders this list.
+export const floorGlossary: GlossaryTerm[] = glossaryEntries
+  .filter((entry) => entry.level !== undefined || entry.chamber !== undefined)
+  .map((entry) => ({ term: entry.term, plain: entry.plain }));
