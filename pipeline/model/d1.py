@@ -47,6 +47,7 @@ class D1Table:
 NOT_IN_D1 = {
     "votes": "too many rows for the free plan's daily writes",
     "roll_calls": "the ask box does not read votes yet",
+    "bills": "the ask box does not read bills yet",
 }
 
 # Every published table but single individual gifts, which the free plan can't hold (choice 2); employer_gifts
