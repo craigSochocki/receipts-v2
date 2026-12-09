@@ -1,6 +1,7 @@
 // The funding story (SPEC.md, Door 1): one picture of every seat that moves as the visitor scrolls.
 // Pure builders so the tests can read the layout and captions without a browser. One dot per seat (Craig, Dec 7).
 
+import { renderBlocButtons } from './bloc-sheet';
 import { seatPoints } from './congress';
 import { money, number } from './format';
 import { withTerms } from './glossary';
@@ -33,6 +34,7 @@ export interface Step {
   link?: { href: string; label: string }; // a line under the caption that goes on to another page
   carousel?: boolean; // a step that holds the swipe-through of bills, filled in by the page
   placeholder?: boolean; // a step whose data isn't published yet: labeled, and the picture dimmed
+  blocSheets?: boolean; // the step offers "Who took from" buttons that open a bloc in the sheet
 }
 
 export interface Label extends Point {
@@ -317,6 +319,7 @@ function blocSteps(dots: Dot[], voted: boolean): Step[] {
         `${seats(count('corporate'))} more took money from PACs a corporation sponsors, and ` +
         `${number(count('other'))} took neither. This counts the PACs' own gifts; ` +
         'gifts people send through AIPAC aren\'t counted here yet.',
+      blocSheets: true,
       layout: clustered,
       shade: partyShade,
       size: clusterSize,
@@ -401,8 +404,8 @@ function renderLink(step: Step): string {
 export function renderSteps(steps: Step[], total: number): string {
   return steps.map((step, i) =>
     `<section class="step" data-step="${i}"><div class="cap${step.placeholder ? ' placeholder' : ''}">` +
-      `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · placeholder' : ''}</div>` +
-      `${withTerms(escapeHtml(step.caption))}${renderLink(step)}${step.carousel ? '<div class="carousel" id="story-carousel"></div>' : ''}</div></section>`,
+      `<div class="stepno">Step ${i + 1} of ${total}${step.placeholder ? ' · coming soon' : ''}</div>` +
+      `${withTerms(escapeHtml(step.caption))}${step.blocSheets ? renderBlocButtons() : ''}${renderLink(step)}${step.carousel ? '<div class="carousel" id="story-carousel"></div>' : ''}</div></section>`,
   ).join('');
 }
 

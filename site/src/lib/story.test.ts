@@ -204,7 +204,8 @@ describe('bloc steps', () => {
     expect(steps[7].caption).toContain('1 seat took money from AIPAC\'s PAC (1 Democratic, 0 Republican)');
     expect(steps[7].figure).toEqual(["AIPAC's PAC $5,000", 'Corporate PACs $10,000']);
     expect(steps[7].labels?.map((label) => label.text)).toEqual(['AIPAC', 'Corporate PACs', 'Other money', 'Nothing filed']);
-    expect(renderSteps(steps, 11)).toContain('Step 7 of 11 · placeholder');
+    expect(renderSteps(steps, 11)).toContain('Step 7 of 11 · coming soon');
+    expect(renderSteps(steps, 11)).toContain('data-bloc="aipac"');
   });
 
   test('step 9 is a real step with a carousel once bills are published', () => {
