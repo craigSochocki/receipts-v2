@@ -36,6 +36,7 @@ MEMBER = {
     "summary_status": "matches",
     "figures": [{"key": "individual_itemized_cents", "label": "Individual gifts", "value": 280050}],
     "blocs": [],
+    "top_donors": [],
     "ledger_pages": [],
 }
 
