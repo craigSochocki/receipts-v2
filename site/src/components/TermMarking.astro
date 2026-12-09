@@ -1,0 +1,21 @@
+---
+// App-wide jargon marking (design plan section 6, chunk 8): the Learn marking from chunk 2, rolled
+// out to the app screens. Marks each glossary term's first use inside the page's main content and
+// opens the bottom sheet on tap. Pages on the plain layout (the votes preview) have no sheet yet,
+// so this also mounts one there. (Learn pages include LearnTerms, the same wiring.)
+---
+
+<script>
+  import { initLearnTerms } from '../lib/learn-terms';
+  import { initSheets, markup } from '../lib/sheet';
+
+  if (document.getElementById('sheet-root') === null) {
+    document.body.insertAdjacentHTML('beforeend', markup());
+    initSheets();
+  }
+  const main = document.querySelector('main');
+  if (main !== null) {
+    main.setAttribute('data-learn-terms', '');
+    initLearnTerms();
+  }
+</script>

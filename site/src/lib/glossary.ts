@@ -12,7 +12,7 @@ export interface Term {
 }
 
 // The terms the story and method screens link today, keyed as those screens have always keyed them.
-const LEGACY_IDS: Record<string, string> = {
+export const LEGACY_IDS: Record<string, string> = {
   pac: 'pac',
   udp: 'udp',
   dark: 'dark-money',

@@ -36,3 +36,11 @@ describe('the term sheet', () => {
     expect(sheetHtml(cloture as NonNullable<typeof cloture>)).not.toContain('Go deeper');
   });
 });
+
+describe('the rollout seeding', () => {
+  test('a marker seeded with pre-used terms does not mark them again', () => {
+    const marker = createMarker(['cloture']);
+    const segments = marker.mark('Cloture failed; the bill died.');
+    expect(segments.filter((s) => s.entry !== undefined).map((s) => s.entry?.id)).toEqual(['bill']);
+  });
+});

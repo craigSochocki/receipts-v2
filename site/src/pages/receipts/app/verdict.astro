@@ -2,6 +2,7 @@
 // Door 2, the verdict (SPEC.md, Door 2): the rating cards, then a member picker and the match score. Ratings and
 // the picked member stay in the visitor's browser. Zip lookup, the funders tally and the rest of the result come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
+import TermMarking from '../../../components/TermMarking.astro';
 ---
 
 <AppLayout
@@ -16,6 +17,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div id="result" aria-live="polite"></div>
   <p class="sm"><a class="lnk" href="/receipts/app/story">‹ Back to the story</a>
     <span id="start-over-box" hidden> · <button type="button" class="lnk" id="start-over">Start over</button></span></p>
+  <TermMarking />
 </AppLayout>
 
 <script>

@@ -3,6 +3,7 @@
 // chips that run in the browser on explore.json (SPEC.md, end of the story; live-layer plan choice 1), and
 // the ask box and the Members, Donors and Bills tabs under them.
 import AppLayout from '../../../layouts/AppLayout.astro';
+import TermMarking from '../../../components/TermMarking.astro';
 ---
 
 <AppLayout
@@ -30,6 +31,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div id="explore-members" role="tabpanel"></div>
   <div id="explore-donors" role="tabpanel" hidden></div>
   <div id="explore-bills" role="tabpanel" hidden></div>
+  <TermMarking />
 </AppLayout>
 
 <script>

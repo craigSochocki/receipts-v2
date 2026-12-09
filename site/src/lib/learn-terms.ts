@@ -4,6 +4,7 @@
 // a Go deeper link to the term's level (when it has one) and a Glossary link to the term's anchor.
 // Marking is Learn-only for now; the app-wide rollout is a later chunk in the plan.
 
+import { LEGACY_IDS } from './glossary';
 import { entryById, findFirstUses, glossaryEntries, type GlossaryEntry, type TextSegment } from './term-matcher';
 import { openSheet } from './sheet';
 
@@ -21,8 +22,8 @@ export function sheetHtml(entry: GlossaryEntry): string {
 
 // A marker remembers which terms a page has already used, so each term is marked once per page,
 // at its first use in reading order. Pure, so the rule is testable without a DOM.
-export function createMarker(): { mark: (text: string) => TextSegment[] } {
-  const used = new Set<string>();
+export function createMarker(preUsed: string[] = []): { mark: (text: string) => TextSegment[] } {
+  const used = new Set<string>(preUsed);
   return {
     mark(text: string): TextSegment[] {
       const remaining = glossaryEntries.filter((entry) => !used.has(entry.id));
@@ -61,9 +62,20 @@ function textNodes(root: HTMLElement): Text[] {
   return nodes;
 }
 
-// Marks each term's first use across the container, in reading order. Returns how many were marked.
-export function markLearnTerms(root: HTMLElement): number {
-  const marker = createMarker();
+// Terms the older withTerms pass already linked on this page count as used: the rollout must not
+// mark a term twice on one screen.
+export function legacyUsedIds(root: HTMLElement): string[] {
+  const ids = new Set<string>();
+  for (const el of root.querySelectorAll<HTMLElement>('[data-term]')) {
+    const id = LEGACY_IDS[el.dataset.term ?? ''];
+    if (id !== undefined) ids.add(id);
+  }
+  return [...ids];
+}
+
+// Marks each term's first use across the container, in reading order, with a shared marker so
+// re-runs after the page renders more content keep the once-per-screen rule.
+export function markLearnTerms(root: HTMLElement, marker: { mark: (text: string) => TextSegment[] } = createMarker(legacyUsedIds(root))): number {
   let marked = 0;
   for (const node of textNodes(root)) {
     const segments = marker.mark(node.textContent ?? '');
@@ -88,8 +100,25 @@ export function markLearnTerms(root: HTMLElement): number {
   return marked;
 }
 
+let clickWired = false;
+
 export function initLearnTerms(doc: Document = document): void {
-  for (const root of doc.querySelectorAll<HTMLElement>('[data-learn-terms]')) markLearnTerms(root);
+  for (const root of doc.querySelectorAll<HTMLElement>('[data-learn-terms]')) {
+    const marker = createMarker(legacyUsedIds(root));
+    markLearnTerms(root, marker);
+    // Screens that render their content after load (votes, evidence, explore) get re-marked as
+    // their content arrives; the shared marker keeps it to first use per screen.
+    let marking = false;
+    const observer = new MutationObserver(() => {
+      if (marking) return;
+      marking = true;
+      markLearnTerms(root, marker);
+      marking = false;
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+  if (clickWired) return;
+  clickWired = true;
   doc.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLElement>('[data-entry]');
     if (button === null) return;
