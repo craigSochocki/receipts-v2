@@ -80,3 +80,19 @@ export function renderGivers(givers: Givers, shown: number): string {
   return `<p class="xs mut">${number(givers.list.length)} givers, most kept first. Refunds are netted. Tap one for its gifts.</p>` +
     `<div class="ledger">${givers.list.slice(0, shown).map(giverRow).join('')}</div>${more}${memos}`;
 }
+
+export const BLOC_GIVERS_SHOWN = 10;
+
+// One bloc of one member, opened in the sheet: the givers whose gifts were matched to it, most kept first.
+export function blocGiversSheet(rows: LedgerRow[], bloc: string): { title: string; html: string } {
+  const list = groupGivers(rows.filter((row) => row.blocs.includes(bloc))).list;
+  const title = blocName(bloc);
+  if (list.length === 0) return { title, html: '<p class="sm mut">No gifts in these filings were matched to it.</p>' };
+  const lines = list.slice(0, BLOC_GIVERS_SHOWN).map((giver) => {
+    const n = giver.gifts.length;
+    return `<div class="lr paid"><div class="ln"><span>${escapeHtml(giver.name)}</span><span>${escapeHtml(money(giver.kept_cents))}</span></div>` +
+      `<div class="xs mut">${escapeHtml(giver.where)} · ${n} ${n === 1 ? 'gift' : 'gifts'}</div></div>`;
+  });
+  const more = list.length > BLOC_GIVERS_SHOWN ? `<p class="xs mut">Top ${BLOC_GIVERS_SHOWN} of ${list.length}. Every gift is in the evidence below.</p>` : '';
+  return { title, html: `<p class="sm">Who gave, most first.</p><div class="ledger">${lines.join('')}</div>${more}` };
+}

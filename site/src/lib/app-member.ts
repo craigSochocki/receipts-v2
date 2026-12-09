@@ -63,9 +63,10 @@ export function topDonors(donors: TopDonor[]): string {
 const TRACKED_BLOCS = ['aipac', 'corporate_pac'];
 
 function blocRow(bloc: BlocLine): string {
-  return `<div class="lr paid"><div class="ln"><span>${escapeHtml(blocName(bloc.bloc))} · ${bloc.contribution_count} ` +
-    `${bloc.contribution_count === 1 ? 'gift' : 'gifts'}</span><span>${escapeHtml(money(bloc.amount_cents))}</span></div>` +
-    `<div class="xs mut">Rule: ${escapeHtml(bloc.rule)}</div></div>`;
+  return `<button type="button" class="lr paid" data-bloc="${escapeHtml(bloc.bloc)}"><div class="ln">` +
+    `<span>${escapeHtml(blocName(bloc.bloc))} · ${bloc.contribution_count} ${bloc.contribution_count === 1 ? 'gift' : 'gifts'} ›</span>` +
+    `<span>${escapeHtml(money(bloc.amount_cents))}</span></div>` +
+    `<div class="xs mut">Rule: ${escapeHtml(bloc.rule)}. Tap to see who gave.</div></button>`;
 }
 
 function noBlocRow(name: string): string {
