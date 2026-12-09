@@ -15,3 +15,26 @@ models:
           - accepted_values:
               arguments:
                 values: [passage, concur, conference_report, veto_override, amendment]
+
+  - name: swipe_bills
+    description: >
+      The cards a visitor swipes, ranked: bills with a counted final vote in both chambers first, then the closest
+      margin, then the later vote date, then the card key. An amendment vote is its own card. A card qualifies when a
+      funder lobbied on its bill and its vote is in the sitting Congress or the one before. reason says it in plain words.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: card_key
+      - unique:
+          arguments:
+            column_name: rank
+    columns:
+      - name: rank
+        data_tests: [not_null]
+      - name: reason
+        data_tests: [not_null]
+      - name: chambers
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [both, house, senate]
