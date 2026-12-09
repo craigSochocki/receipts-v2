@@ -106,12 +106,13 @@ def fetch_quarter(year: int, period: str, folder: Path, api_key: str, limit: int
     folder.mkdir(parents=True, exist_ok=True)
     forget_sample(folder)
     newest = newest_posted(folder)
+    params: dict[str, int | str] = {"filing_year": year, "filing_period": period}
     if newest is None:
-        save_pages({"filing_year": year, "filing_period": period}, folder, "page", api_key, limit)
+        save_pages(params, folder, "page", api_key, limit)
     else:
         # From the day before the newest posting, so a filing posted later that same day is not missed.
         since = (date.fromisoformat(newest) - timedelta(days=1)).isoformat()
-        params = {"filing_year": year, "filing_period": period, "filing_dt_posted_after": since}
+        params["filing_dt_posted_after"] = since
         added = save_pages(params, folder, f"since-{since}", api_key, limit)
         logging.info(f"{folder.name}: {added:,} filings posted since {since}")
     if limit is not None:

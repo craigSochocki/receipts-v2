@@ -115,6 +115,12 @@ at a time. US spelling. Placeholder data is labeled. Flag anything not asked for
 visual. Never tune verdicts toward far-right authoritarian ends.
 
 ## Other open items
+- Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026, not yet built. Three steps, each its
+  own PR: stage the Senate amendment target field and build amendments; split bills into identity and
+  bill_details; publish votes whole and move the swipe filter into the screen models. Related call, also
+  Dec 9: bills and roll_calls load into D1 for the ask box; votes stays out. Per Craig's sequencing call the
+  loader change (D1 table entries, regenerated schema and views, ask views) is folded into the remodel: it
+  lands with step 2, against the split bills shape, not as a standalone build against today's tables.
 - Fetch step: Craig thinks it is a bottleneck on PR runs. It took 2m46s on 48189200527. Idea: skip Fetch on PRs that do
   not change fetching and rebuild from last night's raw files in R2. Not decided.
 - Scratch branches to delete (Craig's yes first): `claude/diagnose-summary-duplicates`, `claude/rerun-duplicate-fix`;

@@ -84,6 +84,11 @@ rules/models/votes) and votes (each member's position on the
 counted ones), and bills (each bill's titles, CRS summary,
 sponsor and latest action from GovInfo's Bill Status record,
 keyed like roll_calls.bill_key); none is loaded into D1.
+A redesign of this corner is approved and written up in
+BILLS_MODEL.md: bills split into identity and details, votes
+published whole, amendments as a table of their own. Not yet
+built. Craig's related call, Dec 9, 2026: bills and roll_calls
+will load into D1 for the ask box; votes will not.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
@@ -206,7 +211,7 @@ by seat, shaded by party, Clean or Career Clean, with a list of
 every seat. /receipts/app/* is the new app,
 built on the same snapshot; its home page is now /, with the
 two front doors (every app page has a Theme switch in its footer: match the phone, light or dark, kept in the browser; /receipts/app/method, "How we know", explains the match score, the stamp cut-offs, the money and the vote rules, with the glossary), with the total the seats raised (summed from explore.json, counting up unless reduced motion is asked for), a trust strip, and Door 2 saying how many bills a returning visitor has rated. Door 2 at /receipts/app/verdict shows the swipe
-bills (drag a card right to support, left to oppose, down to skip, with ink stamps; arrow keys and buttons work too), then a member picker and the match score as a receipt slip with a verdict stamp (EARNED IT over 85%, NOT FOR YOU under 50%, ON NOTICE between; Craig's cut-offs, Dec 9) and a Share my receipt button (a card with the verdict only, shared as text and a link to the home page) (Support matches a
+bills (a resolution disapproving a federal rule has no short title, so its card reads "Overturn the <agency>'s rule: <rule name>", built from the bill's own title; drag a card right to support, left to oppose, down to skip, with ink stamps; arrow keys and buttons work too), then a member picker and the match score as a receipt slip with a verdict stamp (EARNED IT over 85%, NOT FOR YOU under 50%, ON NOTICE between; Craig's cut-offs, Dec 9) and a Share my receipt button (a card with the verdict only, shared as text and a link to the home page) (Support matches a
 yes, Oppose a no; skips and absences are left out) with one reason
 per rated bill, each tapping through to an evidence page
 (/receipts/app/evidence: the roll calls with their source files,

@@ -1,6 +1,7 @@
 // Door 2's result (SPEC.md, Door 2, "Match score"): the visitor's ratings set against one member's votes on the same
 // bills. The percent rests only on the visitor's own ratings; money never moves it. Pure builders.
 
+import { cardTitle } from './bill-title';
 import type { Rating, Ratings } from './app-swipe';
 import { money } from './format';
 import { evidenceLink } from './app-evidence';
@@ -91,14 +92,10 @@ export function scoreOf(reasons: Reason[]): Score {
 const RATED: Record<Rating, string> = { support: 'You supported', oppose: 'You opposed', skip: 'You skipped' };
 const VOTED: Record<Position, string> = { yes: 'voted yes', no: 'voted no', present: 'voted present', not_voting: 'did not vote' };
 
-function title(card: SwipeCard): string {
-  return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
-}
-
 function reasonRow(reason: Reason, who: string, candidateId: string): string {
   const said = reason.match === null ? '' : reason.match ? ' · matches you' : ' · does not match you';
   const how = reason.position === null ? `${escapeHtml(who)} had no vote on it` : `${escapeHtml(who)} ${VOTED[reason.position]}`;
-  return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(title(reason.card))} ›</a></div>` +
+  return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(cardTitle(reason.card))} ›</a></div>` +
     `<div class="xs mut">${RATED[reason.rating]} · ${how}${said}</div></div>`;
 }
 
