@@ -73,6 +73,19 @@ const beats = ['layers', 'federal', 'bill', 'road', 'doors'];
     </div>
   </div>
 
+  {
+    /* Without JavaScript the pinned zone can never swap panels, so the fallback is the skill's
+       stacked-frames pattern: un-pin the zone and show every beat's visual once, in order, as
+       stills above the beats. The beats' text carries each claim either way. */
+  }
+  <noscript>
+    <style is:inline>
+      .stk { position: static; }
+      .stk .stepno { display: none; }
+      .visual-panel { display: block !important; margin: 14px 0; }
+    </style>
+  </noscript>
+
   <div id="start-beats">
     <section class="step start-beat" data-beat="layers">
       <div class="cap">
