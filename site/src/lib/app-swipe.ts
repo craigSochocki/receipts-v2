@@ -91,7 +91,7 @@ export function renderRound(cards: SwipeCard[], ratings: Ratings): string {
     ? '<p class="sm mut">That is every bill on the list for now.</p>'
     : '<button type="button" class="rate" id="swipe-more">Keep swiping</button>';
   return `<div class="kick">Your ratings</div>${rows}${more}` +
-    '<p class="sm mut">Next: pick your member to see how they voted on the bills you rated.</p>';
+    '<p class="sm mut">Pick your member below to see how they voted on the bills you rated.</p>';
 }
 
 export const EMPTY =

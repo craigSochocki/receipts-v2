@@ -1,6 +1,6 @@
 ---
-// Door 2, the verdict (SPEC.md, Door 2), first piece: the rating cards. Ratings stay in the visitor's browser.
-// Picking a member and the result screen come next.
+// Door 2, the verdict (SPEC.md, Door 2): the rating cards, then a member picker and the match score. Ratings and
+// the picked member stay in the visitor's browser. Zip lookup, the funders tally and the rest of the result come later.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -13,6 +13,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <h1>Does my politician deserve another term?</h1>
   <p>Rate a few real bills first. Then you'll see how your own member voted on them.</p>
   <div id="swipe" aria-live="polite"><p class="mut">Loading the bills…</p></div>
+  <div id="result" aria-live="polite"></div>
   <p class="sm"><a class="lnk" href="/receipts/app/story">‹ Back to the story</a></p>
 </AppLayout>
 
@@ -22,10 +23,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import {
     EMPTY, FIRST_ROUND, nextCard, ratedCount, readRatings, renderCard, renderRound, STORAGE_KEY, type Rating, type Ratings,
   } from '../../../lib/app-swipe';
+  import {
+    findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, type Pick,
+  } from '../../../lib/app-verdict';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { VerdictScreen } from '../../../lib/screens.generated';
+  import type { MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
+  import { storyDots } from '../../../lib/story';
 
   const box = document.getElementById('swipe') as HTMLElement;
+  const resultBox = document.getElementById('result') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
 
   // A browser that blocks storage still lets the visitor rate; the ratings last until the page closes.
@@ -45,6 +51,57 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     }
   }
 
+  function storedMember(): string | null {
+    try {
+      return localStorage.getItem(MEMBER_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function saveMember(id: string | null): void {
+    try {
+      if (id === null) localStorage.removeItem(MEMBER_KEY);
+      else localStorage.setItem(MEMBER_KEY, id);
+    } catch {
+      // not saved; the page still works
+    }
+  }
+
+  // The picker, or the result for the member the visitor picked before. Shown once a round of ratings is done.
+  async function showResult(cards: VerdictScreen['cards'], ratings: Ratings): Promise<void> {
+    const snapshot = await latestSnapshot();
+    const { screen } = await loadScreen<StoryScreen>('story.json', snapshot);
+    const picks = pickable(storyDots(screen));
+    const chosen = picks.find((pick) => pick.candidate_id === storedMember()) ?? null;
+
+    async function result(pick: Pick): Promise<void> {
+      resultBox.innerHTML = '<p class="mut">Loading their votes…</p>';
+      try {
+        const { screen: votes } = await loadScreen<MemberVotesScreen>(`member-votes/${pick.candidate_id}.json`, snapshot);
+        resultBox.innerHTML = renderResult(pick, reasonsFor(cards, ratings, votes, pick.chamber));
+        resultBox.querySelector('#member-change')?.addEventListener('click', () => { saveMember(null); picker(); });
+      } catch {
+        resultBox.innerHTML = '<p class="mut">This member\'s votes are not available right now.</p>';
+      }
+    }
+
+    function picker(): void {
+      resultBox.innerHTML = renderPicker();
+      const input = resultBox.querySelector('#member-search') as HTMLInputElement;
+      const choices = resultBox.querySelector('#member-choices') as HTMLElement;
+      input.addEventListener('input', () => { choices.innerHTML = renderChoices(findPicks(picks, input.value), input.value); });
+      choices.addEventListener('click', (event) => {
+        const id = (event.target as HTMLElement).closest<HTMLElement>('[data-member]')?.dataset.member;
+        const pick = picks.find((item) => item.candidate_id === id);
+        if (pick !== undefined) { saveMember(pick.candidate_id); void result(pick); }
+      });
+    }
+
+    if (chosen === null) picker();
+    else await result(chosen);
+  }
+
   function start(screen: VerdictScreen): void {
     const cards = [...screen.cards].sort((a, b) => a.rank - b.rank);
     if (cards.length === 0) {
@@ -60,8 +117,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       const card = nextCard(cards, ratings);
       if (card === null || rated >= roundEnds) {
         box.innerHTML = renderRound(cards, ratings);
+        if (rated > 0) void showResult(cards, ratings).catch(() => { resultBox.innerHTML = ''; });
         return;
       }
+      resultBox.innerHTML = '';
       box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length));
     }
 

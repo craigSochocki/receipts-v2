@@ -229,3 +229,39 @@ test('with no cards published the rating page says when to check back', async ({
   await page.goto('/receipts/app/verdict.html');
   await expect(page.getByText('fill in once the lobbying filings and votes are published')).toBeVisible();
 });
+
+test('after rating, the visitor picks a member and sees the match score', async ({ page }) => {
+  const cards = Array.from({ length: 2 }, (_, i) => ({
+    ...swipeCard(i + 1), rolls: [{ roll: `119-2-H-${i + 1}`, chamber: 'H', kind: 'passage', yea: 216, nay: 214 }],
+  }));
+  const pickStory = {
+    ...story,
+    congresses: [
+      { congress: 120, chamber: 'H', seats: [{ ...seat(1, 'Democrat'), candidate_id: 'H0XX00001', name: 'Alex Placeholder' }], figures: [] },
+      { congress: 120, chamber: 'S', seats: [], figures: [] },
+    ],
+  };
+  const votes = {
+    schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null,
+    votes: [{ roll: '119-2-H-1', position: 'yes' }, { roll: '119-2-H-2', position: 'yes' }],
+  };
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/verdict.json') {
+      return route.fulfill({ json: { schema: 'verdict/1', filed_thru: null, lobbying_retrieved_on: null, cards } });
+    }
+    if (path === '/data/2026-12-07/story.json') return route.fulfill({ json: pickStory });
+    if (path === '/data/2026-12-07/member-votes/H0XX00001.json') return route.fulfill({ json: votes });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await page.goto('/receipts/app/verdict.html');
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.getByRole('button', { name: 'Oppose' }).click();
+  await page.getByLabel(/Type your House member/).fill('alex');
+  await page.getByRole('button', { name: /Alex Placeholder/ }).click();
+  await expect(page.getByText('Matches you: 50%')).toBeVisible();
+  await expect(page.getByText('on 2 bills you rated')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Matches you: 50%')).toBeVisible();
+});
