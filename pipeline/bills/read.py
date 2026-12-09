@@ -76,10 +76,12 @@ def newest_summary(summaries: list[dict]) -> dict | None:
 
 
 def short_title(titles: list[dict]) -> str | None:
+    """The bill's own short title at its latest stage. Titles typed "for portions of this bill" name other bills whose
+    text was folded in (H.R. 8800's defense bill lists two); they are not the bill's name."""
     for stage in SHORT_TITLE_STAGES:
         for title in titles:
             kind = title.get("titleType") or ""
-            if kind.startswith("Short Title") and stage in kind:
+            if kind.startswith("Short Title") and stage in kind and "for portions of this bill" not in kind:
                 return title["title"]
     return None
 

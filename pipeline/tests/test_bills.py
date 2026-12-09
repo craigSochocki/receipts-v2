@@ -10,7 +10,7 @@ import pytest
 
 from bills import congressgov
 from bills.keys import BillKey, of_house_roll_call, of_senate_roll_call
-from bills.read import congressgov_url, read_bill
+from bills.read import congressgov_url, read_bill, short_title
 from fec.fetch_raw import fetch_bills
 from votes import house
 
@@ -232,3 +232,12 @@ def test_the_bills_voted_on_are_read_from_the_saved_roll_calls():
     voted = congressgov.bills_voted(FIXTURES)
     assert BillKey(119, "s", 9999) in voted[119]
     assert BillKey(119, "hr", 9999) in voted[119]
+
+
+def test_a_short_title_for_portions_of_a_bill_is_not_the_bills_name():
+    titles = [
+        {"titleType": "Short Title(s) as Passed House for portions of this bill", "title": "Folded In Act"},
+        {"titleType": "Short Title(s) as Passed House", "title": "The Whole Bill Act"},
+    ]
+    assert short_title(titles) == "The Whole Bill Act"
+    assert short_title(titles[:1]) is None
