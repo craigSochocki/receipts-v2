@@ -9,6 +9,10 @@ on:
         description: "Publish to a folder and attach it to the run instead of writing to R2"
         type: boolean
         default: false
+      lda_sample_pages:
+        description: "Fetch only this many pages of each quarter of lobbying filings (a quick preview; the next full run fetches the whole quarters)"
+        type: string
+        default: ""
       reuse_night:
         description: "Skip the fetch: build from last night's stored downloads (dry run only)"
         type: boolean
@@ -143,7 +147,7 @@ jobs:
           CONGRESS_GOV_API_KEY: ${{ secrets.CONGRESS_GOV_API_KEY }}
           LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
           # A PR's dry run fetches 4 pages of each quarter's filings; the full first load is about 6,500 requests.
-          LDA_SAMPLE_PAGES: ${{ github.event_name == 'pull_request' && '4' || '' }}
+          LDA_SAMPLE_PAGES: ${{ github.event_name == 'pull_request' && '4' || inputs.lda_sample_pages }}
           # congressgov_bills is left out of the fetch for now: at about 14 seconds a call, this
           # Congress's 537 voted bills took hours. Bill details come from GovInfo's bulk files
           # (govinfo_bills; Craig, Dec 8, 2026); Congress.gov calls come back later for more detail.
