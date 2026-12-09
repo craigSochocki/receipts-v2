@@ -209,15 +209,16 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .threshold-text { fill: var(--mut); font-size: 6.5px; }
 @media (prefers-reduced-motion: reduce) { .chamber-dots circle { transition: none; } }
 .bill-path { display: flex; gap: 0; list-style: none; margin: 10px 0; padding: 0; overflow-x: auto; }
-.bill-path li { flex: 1 1 0; min-width: 0; text-align: center; position: relative; padding: 0 2px; }
+.bill-path li { flex: 1 1 auto; min-width: min-content; text-align: center; position: relative; padding: 0 1px; }
 .bill-path li::before { content: ""; position: absolute; top: 5px; left: -50%; width: 100%; border-top: 1px solid var(--line); }
 .bill-path li:first-child::before { display: none; }
 .bp-dot { display: block; width: 9px; height: 9px; border-radius: 50%; margin: 0 auto 4px; background: var(--paper); border: 1px solid var(--strong); position: relative; z-index: 1; }
 .bp-done .bp-dot { background: var(--strong); }
 .bp-here .bp-dot { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 3px var(--line); }
-/* Labels wrap inside their step's share of the strip: at phone width the seven steps are wider
-   than the screen on one line, and the long step names ("Agreeing on one text") used to run off
-   the end of the strip and clip. */
+/* Labels wrap inside their step: at phone width the seven steps are wider than the screen on
+   one line, and the long step names ("Agreeing on one text") used to run off the end of the
+   strip and clip. Steps size by content and shrink only to their longest word, so multi-word
+   labels wrap instead of pushing the strip sideways — and single words never collide. */
 .bp-label { display: block; font-size: 11px; color: var(--mut); }
 .bp-here .bp-label { color: var(--ink); font-weight: 600; }
 .bp-skipped .bp-dot { background: none; border-style: dashed; }
