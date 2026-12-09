@@ -1,7 +1,7 @@
-// The Learn hub's content (READ_THE_FLOOR.md, build step 1): three tracks, each an eight-level ladder
-// with one new idea per level. The Floor track carries full text for the shared levels, the House path
-// and the shared last level; the Senate path and the other two tracks ship as labeled outlines until
-// their own build steps land. Content lives here, not in the pages, so every track renders the same way.
+// The Learn hub's content (READ_THE_FLOOR.md): three tracks, each an eight-level ladder with one new
+// idea per level. The Floor track is complete: full text for the shared levels, both chamber paths and
+// the shared last level. The other two tracks ship as labeled outlines until their own build steps
+// land. Content lives here, not in the pages, so every track renders the same way.
 
 export interface LearnLevel {
   n: number;
@@ -121,6 +121,29 @@ export const floorHouseLevels: LearnLevel[] = [
       sourceLabel: 'House Clerk roll call 144, May 22, 2025',
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll144.xml',
     },
+  },
+];
+
+export const floorSenateLevels: LearnLevel[] = [
+  {
+    n: 6,
+    name: 'College \u2014 the Senate',
+    idea: 'The three reading questions, Senate answers: nobody controls the floor for long, because ending debate takes 60 votes.',
+    body: 'Run the same three questions here and the answers invert. What stage are we in? Hard to say by watching, because the Senate\u2019s real schedule is set by unanimous-consent agreements \u2014 deals, struck off the floor, that fix what happens and when. Who controls what happens next? Potentially everyone: any single senator can object to a shortcut, and debate on most measures has no built-in end. Which brings the third question: is this vote the real decision? In the Senate the decisive vote is usually cloture, the motion to end debate, and it needs three-fifths of the Senate \u2014 60 of 100 \u2014 not a simple majority. Passage itself needs only a majority of those voting. So a bill can be more popular than not and still never reach a passage vote. When you watch the Senate, watch the cloture votes; the speeches around them are weather.',
+    tryIt: {
+      prompt: 'Real record, October 1, 2025: the Senate votes on cloture \u2014 ending debate \u2014 on the motion to take up H.R. 5371, the bill keeping the government funded. The count is 55 yes, 45 no. Did the motion pass?',
+      options: ['Yes \u2014 more senators voted for it than against', 'No \u2014 cloture needs 60, so the bill could not move forward'],
+      answer: 1,
+      explain: 'Cloture requires three-fifths of the Senate, 60 votes. A 55\u201345 majority was not enough, the motion was rejected, and the funding bill stayed stuck \u2014 one reason the shutdown that began that day lasted as long as it did.',
+      sourceLabel: 'Senate roll call 537, October 1, 2025',
+      sourceUrl: 'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00537.xml',
+    },
+  },
+  {
+    n: 7,
+    name: 'Graduate \u2014 the Senate',
+    idea: 'Amendments grow on a tree, quorum calls are pauses, and one objection can stop the room.',
+    body: 'Senate amendments follow a structure insiders call the amendment tree: a set of slots \u2014 an amendment, an amendment to that amendment, a substitute, and so on \u2014 and whoever fills the slots controls what can be offered. A leader who fills the tree has, in practice, banned everyone else\u2019s amendments without ever voting an amendment down. Watch for the other tells. A quorum call, nominally a check that enough senators are present, is usually a pause while a deal is negotiated off the floor; the clerk reads the roll very slowly, and nobody is expected to answer. A hold is a single senator\u2019s notice that they will object to unanimous consent \u2014 informal, sometimes anonymous, and enough to make a leader schedule around a bill rather than through the objection. And after cloture finally succeeds, the rules allow up to thirty more hours of consideration, which a determined minority can spend simply to make everything slower. The Senate runs on consent and exhaustion as much as on votes.',
   },
 ];
 

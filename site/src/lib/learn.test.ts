@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { electionsOutline, floorGlossary, floorHouseLevels, floorSharedFinalLevel, floorSharedLevels, moneyOutline, tracks } from './learn';
+import { electionsOutline, floorGlossary, floorHouseLevels, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, moneyOutline, tracks } from './learn';
 
 describe('learn tracks', () => {
   test('the tracks are in the decided order: floor, elections, money', () => {
@@ -12,14 +12,15 @@ describe('learn tracks', () => {
 });
 
 describe('the floor ladder', () => {
-  test('the shared levels run 1 to 5, the house path carries 6 and 7, and level 8 rejoins', () => {
+  test('the shared levels run 1 to 5, both chamber paths carry 6 and 7, and level 8 rejoins', () => {
     expect(floorSharedLevels.map((level) => level.n)).toEqual([1, 2, 3, 4, 5]);
     expect(floorHouseLevels.map((level) => level.n)).toEqual([6, 7]);
+    expect(floorSenateLevels.map((level) => level.n)).toEqual([6, 7]);
     expect(floorSharedFinalLevel.n).toBe(8);
   });
 
   test('every built level carries its idea and its text', () => {
-    for (const level of [...floorSharedLevels, ...floorHouseLevels, floorSharedFinalLevel]) {
+    for (const level of [...floorSharedLevels, ...floorHouseLevels, ...floorSenateLevels, floorSharedFinalLevel]) {
       expect(level.idea.length).toBeGreaterThan(0);
       expect(level.body).toBeTruthy();
     }
@@ -30,15 +31,17 @@ describe('the floor ladder', () => {
     expect(moneyOutline.map((level) => level.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  test('try-its sit only where a check tests the idea: levels 4, 6 and 7', () => {
-    const withTryIt = [...floorSharedLevels, ...floorHouseLevels, floorSharedFinalLevel]
+  test('try-its sit only where a check tests the idea: 4, house 6 and 7, senate 6', () => {
+    const sharedAndHouse = [...floorSharedLevels, ...floorHouseLevels, floorSharedFinalLevel]
       .filter((level) => level.tryIt !== undefined)
       .map((level) => level.n);
-    expect(withTryIt).toEqual([4, 6, 7]);
+    expect(sharedAndHouse).toEqual([4, 6, 7]);
+    const senate = floorSenateLevels.filter((level) => level.tryIt !== undefined).map((level) => level.n);
+    expect(senate).toEqual([6]);
   });
 
   test('every try-it points at a real source and its answer is one of its options', () => {
-    for (const level of [...floorSharedLevels, ...floorHouseLevels]) {
+    for (const level of [...floorSharedLevels, ...floorHouseLevels, ...floorSenateLevels]) {
       if (level.tryIt === undefined) continue;
       expect(level.tryIt.sourceUrl.length).toBeGreaterThan(0);
       expect(level.tryIt.answer).toBeGreaterThanOrEqual(0);
