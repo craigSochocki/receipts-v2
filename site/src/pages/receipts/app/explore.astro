@@ -18,6 +18,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   <div class="fig" id="explore-figure"></div>
   <p class="xs mut" id="explore-key"></p>
   <div id="explore-color"></div>
+  <div id="explore-blocs"></div>
   <div class="row-sp sm"><span id="explore-count" aria-live="polite">Loading…</span><button type="button" class="lnk" id="explore-clear" hidden>Clear</button></div>
   <div id="explore-chips"></div>
   <div id="explore-ask"></div>
@@ -33,6 +34,8 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
+  import { blocSheet, renderBlocButtons } from '../../../lib/bloc-sheet';
+  import { openSheet } from '../../../lib/sheet';
   import { mountAskBox } from '../../../lib/ask';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import {
@@ -100,6 +103,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       if ((event.target as HTMLElement).id !== 'members-more') return;
       shown += MEMBER_PAGE;
       draw();
+    });
+
+    const blocs = document.getElementById('explore-blocs') as HTMLElement;
+    blocs.innerHTML = renderBlocButtons();
+    blocs.addEventListener('click', (event) => {
+      const bloc = (event.target as HTMLElement).closest<HTMLElement>('[data-bloc]')?.dataset.bloc;
+      if (bloc !== undefined) {
+        const { title, html } = blocSheet(dots, bloc);
+        openSheet(title, html);
+      }
     });
 
     chips.addEventListener('click', (event) => {

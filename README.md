@@ -216,7 +216,7 @@ bills from the swipe list with their votes, funders and money
 groups; its Upcoming view says forecasts are not in the record
 yet, and "Who got their way?" waits for polls and each funder's
 position.
-Terms like PAC and money bloc in the story's captions open a plain-language definition in a bottom sheet.
+Terms like PAC and money bloc in the story's captions open a plain-language definition in a bottom sheet. On Explore, "Who took from" opens AIPAC or Corporate PACs in the sheet: the members who took from it, most first, each linking to their page.
 Door 1 is the funding
 story at /receipts/app/story: every seat of
 the 120th Congress, one dot each, lined up, seated in its chamber
