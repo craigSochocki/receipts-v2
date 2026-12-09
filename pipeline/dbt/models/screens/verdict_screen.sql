@@ -33,9 +33,11 @@ funders_per_bill as (
 
 purposes as (
     select
-        congress::varchar || '-' || session::varchar || '-' || chamber || '-' || roll_number::varchar as roll,
-        amendment_purpose
-    from {{ ref('roll_calls') }}
+        roll_calls.congress::varchar || '-' || roll_calls.session::varchar || '-' || roll_calls.chamber
+            || '-' || roll_calls.roll_number::varchar as roll,
+        amendments.purpose as amendment_purpose
+    from {{ ref('roll_calls') }} as roll_calls
+    left join {{ ref('amendments') }} as amendments using (amendment_key)
 ),
 
 card_rolls as (
@@ -78,10 +80,10 @@ cards as (
         swipe.card_key,
         swipe.card_kind,
         swipe.bill_key,
-        bills.title,
-        bills.short_title,
-        bills.summary_first_sentence,
-        bills.congressgov_url,
+        details.title,
+        details.short_title,
+        details.summary_first_sentence,
+        details.congressgov_url,
         swipe.chambers,
         swipe.margin_pct,
         swipe.last_vote_date,
@@ -101,7 +103,7 @@ cards as (
         funders_per_bill.funders,
         blocs_per_card.blocs
     from {{ ref('swipe_bills') }} as swipe
-    inner join {{ ref('bills') }} as bills using (bill_key)
+    inner join {{ ref('bill_details') }} as details using (bill_key)
     inner join funders_per_bill using (bill_key)
     inner join blocs_per_card using (card_key)
 )

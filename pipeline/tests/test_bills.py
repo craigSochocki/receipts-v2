@@ -92,6 +92,7 @@ def house_roll_call(legis_num: str | None) -> house.RollCall:
     return house.RollCall(
         congress=119, session=1, roll_number=1, vote_date=date(2025, 1, 3), question="On Passage",
         vote_type="YEA-AND-NAY", result="Passed", legis_num=legis_num, description=None,
+        amendment_number=None, amendment_author=None,
         yea_total=None, nay_total=None, present_total=None, not_voting_total=None, positions=(),
     )
 

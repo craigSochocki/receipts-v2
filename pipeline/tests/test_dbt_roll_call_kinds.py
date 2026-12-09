@@ -24,7 +24,7 @@ SENATE = """<?xml version="1.0" encoding="UTF-8"?>
 <modify_date>January 12, 2026, 09:00 AM</modify_date><question>{question}</question>
 <vote_title>{title}</vote_title><majority_requirement>1/2</majority_requirement><vote_result>Agreed to</vote_result>
 <document><document_name>{document}</document_name></document>
-<amendment><amendment_number></amendment_number><amendment_purpose></amendment_purpose></amendment>
+<amendment><amendment_number></amendment_number><amendment_to_document_number>{amends}</amendment_to_document_number><amendment_purpose></amendment_purpose></amendment>
 <count><yeas>0</yeas><nays>0</nays><present>0</present><absent>0</absent></count><members></members></roll_call_vote>
 """
 
@@ -141,8 +141,14 @@ def kinds(tmp_path_factory):
         )
     for roll, (_, question, title, document, _) in enumerate(SENATE_CASES, start=100):
         (raw / "2026" / "senate_votes" / "119_2" / f"vote_119_2_{roll:05d}.xml").write_text(
-            SENATE.format(roll=roll, question=question, title=title, document=document)
+            SENATE.format(roll=roll, question=question, title=title, document=document, amends="")
         )
+    (raw / "2026" / "senate_votes" / "119_2" / "vote_119_2_00200.xml").write_text(
+        SENATE.format(
+            roll=200, question="On the Amendment", title="Placeholder Amdt. No. 9997",
+            document="", amends="H.R. 9999",
+        )
+    )
     work = tmp_path / "work"
     result = build(raw, work)
     assert result.returncode == 0, result.stdout
@@ -172,3 +178,7 @@ def test_a_roll_call_on_a_bill_carries_the_bill_key(kinds):
 
 def test_an_amendment_vote_whose_bill_the_file_does_not_name_stays_in_without_a_key(kinds):
     assert kinds[("S", 113)] == ("amendment", None)
+
+
+def test_a_senate_amendment_vote_keys_to_the_bill_it_amends(kinds):
+    assert kinds[("S", 200)] == ("amendment", "119-hr-9999")
