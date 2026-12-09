@@ -39,3 +39,9 @@ From the design interview with Craig; full plan in
     marked PLACEHOLDER until Craig approves it.
 12. **Level name style: short topics, not questions.** The
     final Floor names are in the plan's section 9.
+13. **Visuals wherever possible, from one shared kit:**
+    chamber dots (reused from the money story) and a bill
+    path strip. See the plan's section 10a.
+14. **Dots and the guess: chamber dots stay grey until the
+    guess, then fill in with the vote.** The fill is the
+    reveal.

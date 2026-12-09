@@ -24,6 +24,8 @@ The record only holds people to account if visitors can read it. Learn teaches a
 | 10 | Next track | Close out Read the Floor first, then Money (it can open on FEC filings the pipeline already fetches), then Elections. |
 | 11 | Senate path | Mirror the House path: 06S reads the Senate floor (unanimous consent, holds, who controls the floor); 07S shows the filibuster, where a cloture vote is often the real decision (60 vs 51). |
 | 12 | Level name style | Short topics, not questions. Final Floor names in section 9. |
+| 13 | Visuals | Visuals wherever possible, from one shared kit: chamber dots (reused from the money story) and a bill path strip. See section 10a. |
+| 14 | Dots and the guess | Chamber dots stay grey until the guess, then fill in with the vote. The fill is the reveal. |
 
 ## 3. Information architecture
 
@@ -52,8 +54,8 @@ Each level has its own URL so the jargon sheet can deep-link to it. Keep the cur
 
 Every level follows the same five parts, top to bottom:
 
-1. **Header:** `07 Kill votes` and a one-line big idea.
-2. **The record:** a receipt-style block (mono figures, as elsewhere in the app) showing the hand-picked record, e.g. roll call, date, question, result. It links to the record's own page or source.
+1. **Header:** `07H Kill votes` and a one-line big idea.
+2. **The record:** a receipt-style block (mono figures, as elsewhere in the app) showing the hand-picked record, e.g. roll call, date, question, with the result hidden until the guess. The level's visual (section 10a) sits right under it. It links to the record's own page or source.
 3. **Guess:** one question about the record with 2 or 3 answers. On tap, lock the answer, mark the right one, and show the reveal. Wrong answers are not called out harshly; the reveal just says what happened.
 4. **Explain:** short plain-English body text. Terms are marked per the jargon rules (section 6). Levels 01 to 03 may have no single record that fits; they may open on a simple record-like example from the site's own data or a hand-picked one, still in the receipt block.
 5. **Now find one:** the newest record from the nightly data that matches this level's pattern (for 07H, the newest motion to recommit), with a link into Votes or the right screen. If none exists in current data, hide this block; never show a placeholder.
@@ -98,6 +100,34 @@ Level 08 keeps its note that the record shows actions, not motives.
 - Visual language holds: solid = vote, dashed = statement, dotted = forecast. The dotted underline for jargon is text styling, not a forecast mark; keep it thin and in the secondary text color so it doesn't read as a forecast outline.
 - Placeholder content must be labeled PLACEHOLDER.
 
+## 10a. Visual kit (Floor)
+
+Craig wants visuals wherever possible. Every level gets at least one visual, built from two shared components. No one-off drawings per level.
+
+**Chamber dots** (`ChamberDots`): reuse the money story's chamber dot layout and party/vote colors.
+- Props: chamber (`house` | `senate`), member votes (yea / nay / present / not voting, plus party), threshold line (`majority`, `two-thirds`, `sixty`, or none), state (`hidden` | `revealed`).
+- Before the guess: all seats are grey outlines; the receipt block shows the question but hides the result ("? - ?").
+- On the guess: dots fill in by vote (short transition, respect reduced motion), the threshold line appears, and the tally shows (e.g. `FAILED 212-216`).
+- Tap a dot: the member's name, party and vote; link to their page.
+
+**Bill path strip** (`BillPath`): one horizontal track of steps, e.g. `Introduced > Committee > Rules > House floor > Senate > Conference > President`. A marker shows where this record sits. Steps can be chamber-specific. Labels are glossary terms, so they're tappable (first use per screen).
+
+**Per-level use (Floor):**
+| Level | Visual |
+|---|---|
+| 01 Why rules exist | Bill path strip, simplified (make / enforce / interpret as three boxes) |
+| 02 Separate jobs | Same three-box split, with arrows for checks |
+| 03 Federal jobs and bills | Bill path strip, marker on Introduced (H.R. 1) |
+| 04 Two chambers | Two chamber dot charts side by side, House 435 and Senate 100; both must pass identical text |
+| 05 Committees and the floor | Bill path strip, committee step highlighted; veto override line on dots (two-thirds) |
+| 06H Reading the House floor | Four chamber dot charts for the four May 22, 2025 votes, each revealed in turn, with the bill path marker moving |
+| 07H Kill votes | Chamber dots for the failed recommit (212-216), majority line |
+| 06S Reading the Senate floor | Senate dots for H.R. 1 Senate passage (50-50, tie broken) |
+| 07S The filibuster | Senate dots with both lines, 51 and 60, on a cloture vote |
+| 08 Workarounds | Bill path strip with the shortcut drawn around a step (e.g. discharge petition skipping committee) |
+
+The guess-then-fill pattern applies wherever the level's record is a vote. Visuals follow the locked look and real dark mode. Placeholder data in visuals is labeled PLACEHOLDER.
+
 ## 11. Out of scope for now
 
 - Accounts and synced progress.
@@ -109,12 +139,13 @@ Level 08 keeps its note that the record shows actions, not motives.
 
 1. Glossary data file and term matcher, with tests.
 2. Bottom sheet component and first-use marking, wired into Learn pages only.
-3. Level routes, level page template (header, record, guess, explain, next), localStorage ticks.
-4. Track page level list with ticks and the 06 fork.
-5. Move Floor content into the template; rename levels; rework 04, 06H, 07H to record-first.
-6. Fresh-example matchers for levels that have them.
-7. Roll jargon marking out to story, verdict, explore, votes and evidence screens.
-8. Senate path 06S and 07S: draft copy as PLACEHOLDER; Craig approves before it goes live.
+3. Visual kit: `ChamberDots` (with hidden/revealed state) and `BillPath`, with tests.
+4. Level routes, level page template (header, record, guess, explain, next), localStorage ticks.
+5. Track page level list with ticks and the 06 fork.
+6. Move Floor content into the template; rename levels; rework 04, 06H, 07H to record-first; add each level's visual per section 10a.
+7. Fresh-example matchers for levels that have them.
+8. Roll jargon marking out to story, verdict, explore, votes and evidence screens.
+9. Senate path 06S and 07S: draft copy as PLACEHOLDER; Craig approves before it goes live.
 
 Site-only PRs run only site checks. No pipeline dry run unless a PR changes fetching. Craig merges.
 
