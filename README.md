@@ -75,6 +75,10 @@ and one per member's position. A roll call whose members don't
 add up to the totals its file prints blocks the publish. This is
 the votes step's first slice; votes.json feeds a hidden preview
 page, /receipts/votes, linked from the footer.
+The archive also holds roll_calls (every roll call since the 115th
+Congress, with the swipe rule's kind and bill key from
+rules/models/votes) and votes (each member's position on the
+counted ones); neither is loaded into D1.
 Before each FEC download the fetch asks FEC for the file's
 Last-Modified date and size. When both match what the newest
 night's manifest in R2 recorded, that night's stored copy is
