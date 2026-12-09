@@ -65,13 +65,13 @@ export const floorSharedLevels: LearnLevel[] = [
     n: 2,
     name: 'Kindergartner',
     idea: 'Like a classroom: one group writes the rules, one runs the day, one settles disputes. Nobody does all three.',
-    body: 'The three groups have names now. Congress writes the laws. The President and the agencies run them day to day. The courts settle fights about them. When you see a headline, ask which job is on screen: writing, running, or settling. A fight between the branches is not the system breaking. The split is meant to produce friction, and the friction is the point.',
+    body: 'The three groups have names now. Congress writes the laws. The President and the agencies run them day to day. The courts settle fights about them. When you see a headline, ask which job is on screen: writing, running, or settling. A fight between the branches is not the system breaking. The split is meant to produce friction, and the friction is the point. One thing to unlearn early: the President is not the boss of the other two \u2014 he runs the laws Congress writes, and Congress can override his veto, control the money, and investigate how those laws are run.',
   },
   {
     n: 3,
     name: 'Primary school',
     idea: 'The federal government does the jobs too big for one state. The Constitution is its written plan. A bill is a written idea for a law.',
-    body: 'Some jobs are too big for one state — an army, money, trade between states — so the Constitution hands them to the federal government and writes down who does what. Inside Congress, almost everything starts as a bill: a written proposal with a number, like H.R. 1 in the House or S. 1 in the Senate. A bill is not a law. It is an idea that has to survive a long path, in both chambers, word for word, and then get the President\u2019s signature. Most bills never make it. Knowing where a bill sits on that path is most of reading the floor.',
+    body: 'Some jobs are too big for one state — an army, money, trade between states — so the Constitution hands them to the federal government and writes down who does what. Inside Congress, almost everything starts as a bill: a written proposal with a number, like H.R. 1 in the House or S. 1 in the Senate. A bill is not a law. It is an idea that has to survive a long path, in both chambers \u2014 a chamber is one house of Congress, the House or the Senate \u2014 word for word, and then get the President\u2019s signature. Most bills never make it. Knowing where a bill sits on that path is most of reading the floor \u2014 the floor being the room where a whole chamber meets, debates, and votes.',
   },
   {
     n: 4,
@@ -82,7 +82,7 @@ export const floorSharedLevels: LearnLevel[] = [
       prompt: 'Real record: the House passed H.R. 1 on May 22, 2025 (215\u2013214). The Senate passed it on July 1 \u2014 but with changes (50\u201350). Can the bill go to the President now?',
       options: ['Yes \u2014 both chambers passed it', 'No \u2014 the House must pass the Senate\u2019s exact text first'],
       answer: 1,
-      explain: 'Both chambers must pass the same words. The House voted again on July 3 and agreed to the Senate\u2019s version, 218\u2013214. Only then could the bill be signed.',
+      explain: 'Both chambers must pass the same words. The House voted again on July 3 and agreed to the Senate\u2019s version (a motion to concur in the Senate amendment), 218\u2013214. Only then could the bill be signed.',
       sourceLabel: 'H.R. 1 roll calls, this site\u2019s published record',
       sourceUrl: '/receipts/votes',
     },
@@ -91,7 +91,7 @@ export const floorSharedLevels: LearnLevel[] = [
     n: 5,
     name: 'High school',
     idea: 'Committees do most of the work before the floor. The floor is the formal, public part.',
-    body: 'A bill\u2019s real life happens in committee: hearings, expert testimony, line-by-line editing, and a vote on whether it deserves the floor at all. Most bills die there, quietly, and are never heard of again. How a survivor gets from committee to a vote differs by chamber. In the House, the Rules Committee writes a rule for the bill \u2014 how long debate lasts, which amendments are allowed \u2014 and the full House votes on that rule before debate begins. In the Senate there is no rules gate: the majority leader brings a reported bill up, usually by unanimous consent, an agreement no senator objects to. What survives reaches the floor, which is the formal and public part: time-limited debate, a controlled set of amendments, procedural motions, and recorded votes that put every member on the record by name. If both chambers pass the same text, the President can sign it into law or veto it. A veto is not quite the end: two-thirds of both chambers can override it and make the bill law anyway. So the floor is not where most of the work happens — it is where the work becomes visible, and countable.',
+    body: 'A bill\u2019s real life happens in committee: hearings, expert testimony, line-by-line editing, and a vote on whether it deserves the floor at all. Most bills die there, quietly, and are never heard of again. How a survivor gets from committee to a vote differs by chamber. In the House, the Rules Committee writes a rule for the bill \u2014 how long debate lasts, which amendments are allowed \u2014 and the full House votes on that rule before debate begins. In the Senate there is no rules gate: the majority leader brings a reported bill up, usually by unanimous consent, an agreement no senator objects to. What survives reaches the floor, which is the formal and public part: time-limited debate, a controlled set of amendments, procedural motions, and recorded votes that put every member on the record by name. If both chambers pass the same text, the President can sign it into law or veto it. A veto is not quite the end: two-thirds of those present in each chamber can override it and make the bill law anyway. So the floor is not where most of the work happens — it is where the work becomes visible, and countable.',
   },
 ];
 
@@ -105,7 +105,7 @@ export const floorHouseLevels: LearnLevel[] = [
       prompt: 'Real record, May 22, 2025, the morning H.R. 1 reached the floor. Four votes, in order: the previous question on the rule, 213\u2013211; the rule itself, 217\u2013212; a motion to send the bill back to committee, failed; final passage, 215\u2013214. Which vote, if it had gone the other way, would have let the minority change the bill?',
       options: ['Final passage', 'The previous question', 'The rule itself'],
       answer: 1,
-      explain: 'Ordering the previous question ends debate and locks the rule as written. Defeating it is the minority\u2019s one real opening: the member who defeats it controls what happens next and can offer a different version. Passage going the other way would only have killed the bill as it stood.',
+      explain: 'Ordering the previous question ends debate on the rule and locks it as written. Defeating it is the minority\u2019s one real opening: the member who defeats it controls the floor next and can offer a different rule. In practice the majority has not lost a previous-question vote on a rule in decades \u2014 it is a party-discipline test, and the margin is the news. Passage going the other way would only have killed the bill as it stood.',
       sourceLabel: 'House Clerk roll call 141, May 22, 2025',
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll141.xml',
     },
@@ -114,7 +114,7 @@ export const floorHouseLevels: LearnLevel[] = [
     n: 7,
     name: 'Graduate \u2014 the House',
     idea: 'The kill votes have names: the previous question, tabling, and the motion to recommit.',
-    body: 'You met the previous question at Level 6: it ends debate, and its defeat is the minority\u2019s only lever. Two more motions do most of the quiet killing. A motion to table sets whatever it targets aside for good, with no debate and no appeal — aim it at an amendment and the amendment is gone; aim it at a bill and the bill is gone. A motion to recommit, offered just before passage, sends the bill back to its committee. It is usually the minority\u2019s last move, and when it passes the bill is usually finished, because the committee has no deadline to send it back. There is also a fast lane: suspension of the rules, for bills leadership expects nobody to fight — forty minutes of debate, no amendments, and two-thirds must vote yes. Put together, this is why the passage vote is so often the least interesting vote of the day. By the time a bill reaches passage, the rule has fixed the terms, the previous question has locked them, and tabling and recommittal have cleared the alternatives. When a House bill dies, look for its name on one of these votes, not on passage.',
+    body: 'You met the previous question at Level 6: it ends debate, and its defeat is the minority\u2019s only lever. Two more motions do most of the quiet killing. A motion to table sets whatever it targets aside for good, with no debate and no appeal — but in the House it is rare; tabling is the Senate majority leader\u2019s routine kill weapon, aimed at amendments and bills alike, and whatever it hits is gone. A motion to recommit, offered just before passage, sends the bill back to its committee. Under the House\u2019s current rules it is the minority\u2019s last move, and when it passes the bill is usually finished, because the committee has no deadline to send it back. That kill power is recent: until the 117th Congress changed the rules in 2021, a recommit carried instructions that rewrote part of the bill on the spot — it was the minority\u2019s last amendment, not a kill shot. There is also a fast lane: suspension of the rules, for bills leadership expects nobody to fight — forty minutes of debate, no amendments, and two-thirds must vote yes. Put together, this is why the passage vote is so often the least interesting vote of the day. By the time a bill reaches passage, the rule has fixed the terms, the previous question has locked them, and tabling and recommittal have cleared the alternatives. When a House bill dies, look for its name on one of these votes, not on passage.',
     tryIt: {
       prompt: 'Real record, same day: the motion to recommit H.R. 1 \u2014 the minority\u2019s move to send it back to committee \u2014 failed, 212\u2013216. If it had passed, what would most likely have happened to the bill?',
       options: ['It becomes law anyway, a day later', 'It goes back to committee, and usually dies there', 'It goes straight to the Senate'],
@@ -131,7 +131,7 @@ export const floorSenateLevels: LearnLevel[] = [
     n: 6,
     name: 'College \u2014 the Senate',
     idea: 'The three reading questions, Senate answers: nobody controls the floor for long, because ending debate takes 60 votes.',
-    body: 'Run the same three questions here and the answers invert. What stage are we in? Hard to say by watching, because the Senate\u2019s real schedule is set by unanimous-consent agreements \u2014 deals, struck off the floor, that fix what happens and when. Who controls what happens next? Potentially everyone: any single senator can object to a shortcut, and debate on most measures has no built-in end. Which brings the third question: is this vote the real decision? In the Senate the decisive vote is usually cloture, the motion to end debate, and it needs three-fifths of the Senate \u2014 60 of 100 \u2014 not a simple majority. Passage itself needs only a majority of those voting. So a bill can be more popular than not and still never reach a passage vote. When you watch the Senate, watch the cloture votes; the speeches around them are weather.',
+    body: 'Run the same three questions here and the answers invert. What stage are we in? Hard to say by watching, because the Senate\u2019s real schedule is set by unanimous-consent agreements \u2014 deals, struck off the floor, that fix what happens and when. Who controls what happens next? Potentially everyone: any single senator can object to a shortcut, and debate on most measures has no built-in end. Which brings the third question: is this vote the real decision? In the Senate the decisive vote is usually cloture, the motion to end debate, and it needs three-fifths of the Senate \u2014 60 of 100 \u2014 not a simple majority. Passage itself needs only a majority of those voting \u2014 and the Vice President is part of that math: a tie is not a majority, so a 50\u201350 vote fails unless the Vice President breaks it for the bill. So a bill can be more popular than not and still never reach a passage vote. When you watch the Senate, watch the cloture votes; the speeches around them are weather. One warning on this level\u2019s record: H.R. 1 traveled under reconciliation, a special budget process exempt from the 60-vote cloture test, which is how it could pass 50\u201350. That shortcut is the exception, not the rule \u2014 most bills face the wall above, and Level 08 exists because the shortcut does.',
     tryIt: {
       prompt: 'Real record, October 1, 2025: the Senate votes on cloture \u2014 ending debate \u2014 on the motion to take up H.R. 5371, the bill keeping the government funded. The count is 55 yes, 45 no. Did the motion pass?',
       options: ['Yes \u2014 more senators voted for it than against', 'No \u2014 cloture needs 60, so the bill could not move forward'],
@@ -145,7 +145,7 @@ export const floorSenateLevels: LearnLevel[] = [
     n: 7,
     name: 'Graduate \u2014 the Senate',
     idea: 'Amendments grow on a tree, quorum calls are pauses, and one objection can stop the room.',
-    body: 'Senate amendments follow a structure insiders call the amendment tree: a set of slots \u2014 an amendment, an amendment to that amendment, a substitute, and so on \u2014 and whoever fills the slots controls what can be offered. A leader who fills the tree has, in practice, banned everyone else\u2019s amendments without ever voting an amendment down. Watch for the other tells. A quorum call, nominally a check that enough senators are present, is usually a pause while a deal is negotiated off the floor; the clerk reads the roll very slowly, and nobody is expected to answer. A hold is a single senator\u2019s notice that they will object to unanimous consent \u2014 informal, sometimes anonymous, and enough to make a leader schedule around a bill rather than through the objection. And after cloture finally succeeds, the rules allow up to thirty more hours of consideration, which a determined minority can spend simply to make everything slower. The Senate runs on consent and exhaustion as much as on votes.',
+    body: 'The filibuster first, because this whole level hangs on it. A filibuster is a delay: senators talk, or threaten to talk, to keep a measure from reaching a vote. The movie version \u2014 one senator holding the floor for hours \u2014 is mostly gone; today the filibuster is silent, and it works through arithmetic: ending debate takes 60 votes for cloture, so 41 senators can stop a bill without saying a word. Senate amendments follow a structure insiders call the amendment tree: a set of slots \u2014 an amendment, an amendment to that amendment, a substitute, and so on \u2014 and whoever fills the slots controls what can be offered. A leader who fills the tree has, in practice, banned everyone else\u2019s amendments without ever voting an amendment down. Watch for the other tells. A quorum call, nominally a check that enough senators are present, is usually a pause while a deal is negotiated off the floor; the clerk reads the roll very slowly, and nobody is expected to answer. A hold is a single senator\u2019s notice that they will object to unanimous consent \u2014 informal, sometimes anonymous, and enough to make a leader schedule around a bill rather than through the objection. And after cloture finally succeeds, the rules allow up to thirty more hours of consideration, which a determined minority can spend simply to make everything slower. The Senate runs on consent and exhaustion as much as on votes.',
   },
 ];
 
@@ -153,7 +153,7 @@ export const floorSharedFinalLevel: LearnLevel = {
   n: 8,
   name: 'Expert',
   idea: 'Read a floor day the way a staffer does \u2014 and know what the record cannot show.',
-  body: 'The expert tools are workarounds to everything above. In the Senate, reconciliation lets a budget bill pass with 51 votes and limited debate, which is why so much major law now travels inside budget bills. In the House, a discharge petition — 218 signatures, public — can pry a bill out of a committee that refuses to move it, and the threat of one sometimes moves the bill by itself. Veto overrides are sequenced theater as often as substance: everyone counts to two-thirds before the vote is called. And in the Senate, the most powerful instrument leaves no trace at all: the unanimous-consent agreement, which sets the terms of debate by nobody objecting. Specialists still argue, honestly, about whether the filibuster is the Senate\u2019s design or its accident, and whether real power has moved from committees to party leaders. What no level of this track can give you is motive. The record shows what was done, by whom, in the open. That is exactly what this site holds people to — no more, and no less.',
+  body: 'The expert tools are workarounds to everything above. In the Senate, reconciliation lets a budget bill pass with a majority of those voting \u2014 the Vice President breaks a tie \u2014 and limited debate, which is why so much major law now travels inside budget bills. In the House, a discharge petition — 218 signatures, public — can pry a bill out of a committee that refuses to move it, and the threat of one sometimes moves the bill by itself. Veto overrides are sequenced theater as often as substance: everyone counts to two-thirds of those present before the vote is called. And in the Senate, the most powerful instrument leaves no trace at all: the unanimous-consent agreement, which sets the terms of debate by nobody objecting. Specialists still argue, honestly, about whether the filibuster is the Senate\u2019s design or its accident, and whether real power has moved from committees to party leaders. What no level of this track can give you is motive. The record shows what was done, by whom, in the open. That is exactly what this site holds people to — no more, and no less.',
 };
 
 export const electionsOutline: LearnLevel[] = [
@@ -251,7 +251,7 @@ export const floorLevelPages: LevelPage[] = [
       lines: [
         'H.R. 1, House passage, May 22, 2025: 215-214',
         'H.R. 1, Senate passage, July 1, 2025: 50-50, with changes',
-        'H.R. 1, House agrees to the Senate text, July 3, 2025: 218-214',
+        'H.R. 1, House agrees to the Senate text \u2014 a motion to concur in the Senate amendment \u2014 July 3, 2025: 218-214',
       ],
       sourceLabel: 'The votes screen',
       sourceUrl: '/receipts/votes',
@@ -268,8 +268,9 @@ export const floorLevelPages: LevelPage[] = [
         'The rule agreed to: 217-212',
         'Motion to recommit: failed, 212-216',
         'Passage: 215-214',
+        'Roll call 143 that day was a vote on an amendment; it is not part of this sequence.',
       ],
-      sourceLabel: 'House Clerk roll calls 141-145',
+      sourceLabel: 'House Clerk roll calls 141, 142, 144, 145',
       sourceUrl: 'https://clerk.house.gov/evs/2025/roll141.xml',
     },
   }),

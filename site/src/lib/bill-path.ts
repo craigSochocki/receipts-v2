@@ -2,7 +2,7 @@
 // on the step where this level's record sits. Steps can be chamber-specific; the standard path is the
 // default. Pure logic here; the component renders it.
 
-export const STANDARD_PATH = ['Introduced', 'Committee', 'Rules', 'House floor', 'Senate', 'Conference', 'President'];
+export const STANDARD_PATH = ['Introduced', 'Committee', 'Rules', 'House floor', 'Senate', 'Agreeing on one text', 'President'];
 
 export type StepState = 'done' | 'here' | 'ahead' | 'skipped';
 
