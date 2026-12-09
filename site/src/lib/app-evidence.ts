@@ -2,6 +2,7 @@
 // member voted on each counted roll call with its source, and who lobbied on the bill with a link to each filing.
 // A filing shows who lobbied, not which side they took. Pure builders.
 
+import { cardTitle } from './bill-title';
 import { RATING_LABELS, type Rating } from './app-swipe';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { CountedRollCall, MemberVotesScreen, RollCallsScreen, SwipeCard } from './screens.generated';
@@ -15,10 +16,6 @@ export function evidenceLink(card: SwipeCard, candidateId: string): string {
 
 function httpsLink(url: string, label: string): string {
   return url.startsWith('https://') ? `<a class="lnk" href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>` : escapeHtml(label);
-}
-
-function title(card: SwipeCard): string {
-  return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
 }
 
 function chamberName(chamber: string): string {
@@ -70,7 +67,7 @@ export function renderEvidence(input: Evidence): string {
   const what = card.card_kind === 'amendment' && card.amendment_purpose !== null
     ? escapeHtml(card.amendment_purpose)
     : card.summary_first_sentence === null ? '' : `${escapeHtml(card.summary_first_sentence)} <span class="xs mut">Summary by the Congressional Research Service.</span>`;
-  return `<div class="kick">The evidence · ${escapeHtml(input.memberName)}</div><h2>${escapeHtml(title(card))}</h2>` +
+  return `<div class="kick">The evidence · ${escapeHtml(input.memberName)}</div><h2>${escapeHtml(cardTitle(card))}</h2>` +
     `${what === '' ? '' : `<p>${what}</p>`}${chose}<p class="kick">The votes</p>${rows}${funders(card, input.retrievedOn)}` +
     `<p class="sm">${httpsLink(card.congressgov_url, 'Read the bill on Congress.gov ›')}</p>`;
 }

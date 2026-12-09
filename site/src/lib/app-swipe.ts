@@ -2,6 +2,7 @@
 // then "Keep swiping" walks further down the same list. Ratings live in the visitor's browser, keyed by card, so a
 // returning visitor keeps theirs and a new nightly list never makes a saved rating stale. Pure builders.
 
+import { cardTitle } from './bill-title';
 import { escapeHtml } from './member-receipt';
 import type { SwipeCard, SwipeFunder } from './screens.generated';
 
@@ -49,10 +50,6 @@ function funderNames(funders: SwipeFunder[]): string {
   return names.length > SHOWN_FUNDERS ? `${shown} and ${names.length - SHOWN_FUNDERS} more` : shown;
 }
 
-function title(card: SwipeCard): string {
-  return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
-}
-
 // What it does, in the Congressional Research Service's own words, credited; never blank (votes plan choice 10).
 function whatItDoes(card: SwipeCard): string {
   if (card.card_kind === 'amendment' && card.amendment_purpose !== null) return escapeHtml(card.amendment_purpose);
@@ -72,7 +69,7 @@ export function renderCard(card: SwipeCard, position: number, total: number): st
   ).join('');
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
     `<div class="kick">Bill ${position} of ${total}</div>` +
-    `<h2>${escapeHtml(title(card))}</h2><p>${whatItDoes(card)}</p>` +
+    `<h2>${escapeHtml(cardTitle(card))}</h2><p>${whatItDoes(card)}</p>` +
     `<p class="sm mut">${escapeHtml(card.reason)}. Funders who lobbied on it: ${funderNames(card.funders)}. ` +
     'A filing shows who lobbied, not which side they took.</p>' +
     `<p class="sm">${billLink(card)}</p><div class="rates">${buttons}</div>` +
@@ -86,7 +83,7 @@ export function renderRound(cards: SwipeCard[], ratings: Ratings): string {
   const rows = cards
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
-      (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(title(card))}</span>` +
+      (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card))}</span>` +
         `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div></div>`,
     )
     .join('');

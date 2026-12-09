@@ -1,15 +1,12 @@
 // Step 9 of the funding story: swipe through the ranked bills and watch each money group split into yes and no.
 // Pure builders; the page holds the position. Counts come from verdict.json's per-card `blocs`.
 
+import { cardTitle } from './bill-title';
 import { GROUP_LABELS, GROUPS, type Group } from './story';
 import { escapeHtml } from './member-receipt';
 import type { SwipeBloc, SwipeCard } from './screens.generated';
 
 export const CARDS_SHOWN = 8;
-
-function title(card: SwipeCard): string {
-  return card.card_kind === 'amendment' ? `Amendment to ${card.short_title ?? card.title}` : card.short_title ?? card.title;
-}
 
 function width(count: number, total: number): string {
   return total === 0 ? '0' : `${Math.round((count / total) * 100)}%`;
@@ -36,7 +33,7 @@ export function renderCarousel(cards: SwipeCard[], position: number): string {
   const index = Math.min(Math.max(position, 0), shown.length - 1);
   const card = shown[index];
   return `<div class="vcard"><div class="xs mut">Bill ${index + 1} of ${shown.length}</div>` +
-    `<div class="vt">${escapeHtml(title(card))}</div>${piles(card)}</div>` +
+    `<div class="vt">${escapeHtml(cardTitle(card))}</div>${piles(card)}</div>` +
     `<div class="vnav"><button type="button" id="story-prev"${index === 0 ? ' disabled' : ''}>‹ Back</button>` +
     `<button type="button" id="story-next"${index === shown.length - 1 ? ' disabled' : ''}>Next bill ›</button></div>`;
 }
