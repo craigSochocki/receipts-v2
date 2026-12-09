@@ -189,3 +189,76 @@ export interface GlossaryTerm {
 export const floorGlossary: GlossaryTerm[] = glossaryEntries
   .filter((entry) => entry.level !== undefined || entry.chamber !== undefined)
   .map((entry) => ({ id: entry.id, term: entry.term, plain: entry.plain }));
+
+// Level pages (the design plan's sections 3 and 5): each written Floor level gets its own route under
+// /receipts/app/learn/floor/<slug>. Titles are the plan's final names (section 9). The record block
+// carries the hand-picked record where one is already verified; levels whose content rework is still
+// ahead (chunk 6) carry no record and the template labels the block PLACEHOLDER. The Senate pages
+// (06s, 07s) join this list when their PLACEHOLDER copy is drafted (chunk 9).
+export interface LevelPage {
+  slug: string; // the route and the tick id's second half: 'floor/07h'
+  code: string; // the header label: '07H'
+  title: string; // the plan's final topic name
+  idea: string;
+  body: string;
+  record?: { lines: string[]; sourceLabel: string; sourceUrl: string };
+  guess?: TryIt;
+  next?: string; // slug of the next level page
+}
+
+const shared = (n: number): LearnLevel => floorSharedLevels.find((level) => level.n === n) as LearnLevel;
+const house = (n: number): LearnLevel => floorHouseLevels.find((level) => level.n === n) as LearnLevel;
+
+function page(slug: string, code: string, title: string, level: LearnLevel, extra: Partial<LevelPage> = {}): LevelPage {
+  return {
+    slug,
+    code,
+    title,
+    idea: level.idea,
+    body: level.body ?? '',
+    guess: level.tryIt,
+    ...extra,
+  };
+}
+
+export const floorLevelPages: LevelPage[] = [
+  page('01', '01', 'Why rules exist', shared(1), { next: '02' }),
+  page('02', '02', 'Separate jobs', shared(2), { next: '03' }),
+  page('03', '03', 'Federal jobs and bills', shared(3), { next: '04' }),
+  page('04', '04', 'Two chambers', shared(4), {
+    next: '05',
+    record: {
+      lines: [
+        'H.R. 1, House passage, May 22, 2025: 215-214',
+        'H.R. 1, Senate passage, July 1, 2025: 50-50, with changes',
+        'H.R. 1, House agrees to the Senate text, July 3, 2025: 218-214',
+      ],
+      sourceLabel: 'The votes screen',
+      sourceUrl: '/receipts/votes',
+    },
+  }),
+  page('05', '05', 'Committees and the floor', shared(5), { next: '06h' }),
+  page('06h', '06H', 'Reading the House floor', house(6), {
+    next: '07h',
+    record: {
+      lines: [
+        'H.R. 1, May 22, 2025, in order:',
+        'Previous question on the rule: 213-211',
+        'The rule agreed to: 217-212',
+        'Motion to recommit: failed, 212-216',
+        'Passage: 215-214',
+      ],
+      sourceLabel: 'House Clerk roll calls 141-145',
+      sourceUrl: 'https://clerk.house.gov/evs/2025/roll141.xml',
+    },
+  }),
+  page('07h', '07H', 'Kill votes', house(7), {
+    next: '08',
+    record: {
+      lines: ['H.R. 1, motion to recommit, May 22, 2025: failed, 212-216'],
+      sourceLabel: 'House Clerk roll call 144',
+      sourceUrl: 'https://clerk.house.gov/evs/2025/roll144.xml',
+    },
+  }),
+  page('08', '08', 'Workarounds', floorSharedFinalLevel),
+];

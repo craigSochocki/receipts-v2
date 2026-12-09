@@ -1,0 +1,13 @@
+---
+// One route per written Floor level (the design plan's section 3), rendered by the shared template.
+import LevelPage from '../../../../../components/LevelPage.astro';
+import { floorLevelPages, type LevelPage as LevelPageData } from '../../../../../lib/learn';
+
+export function getStaticPaths() {
+  return floorLevelPages.map((level) => ({ params: { slug: level.slug }, props: { level } }));
+}
+
+const { level } = Astro.props as { level: LevelPageData };
+---
+
+<LevelPage level={level} />

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { electionsOutline, floorGlossary, floorHouseLevels, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, moneyOutline, tracks } from './learn';
+import { electionsOutline, floorGlossary, floorHouseLevels, floorLevelPages, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, moneyOutline, tracks } from './learn';
 
 describe('learn tracks', () => {
   test('the tracks are in the decided order: floor, elections, money', () => {
@@ -54,5 +54,34 @@ describe('the floor ladder', () => {
     for (const term of ['Previous question', 'Motion to table', 'Cloture', 'Procedural vote']) {
       expect(terms).toContain(term);
     }
+  });
+});
+
+describe('the level pages', () => {
+  test('run 01 to 05, fork to 06h and 07h, and rejoin at 08, with the plan\u2019s final titles', () => {
+    expect(floorLevelPages.map((p) => p.slug)).toEqual(['01', '02', '03', '04', '05', '06h', '07h', '08']);
+    expect(floorLevelPages.map((p) => `${p.code} ${p.title}`)).toEqual([
+      '01 Why rules exist', '02 Separate jobs', '03 Federal jobs and bills', '04 Two chambers',
+      '05 Committees and the floor', '06H Reading the House floor', '07H Kill votes', '08 Workarounds',
+    ]);
+  });
+
+  test('the next chain walks the whole track and ends at 08', () => {
+    const bySlug = new Map(floorLevelPages.map((p) => [p.slug, p]));
+    const chain: string[] = [];
+    let at: string | undefined = '01';
+    while (at !== undefined) {
+      chain.push(at);
+      at = bySlug.get(at)?.next;
+    }
+    expect(chain).toEqual(['01', '02', '03', '04', '05', '06h', '07h', '08']);
+  });
+
+  test('levels with a verified record carry its source; the guess levels are 04, 06h and 07h', () => {
+    for (const p of floorLevelPages) {
+      if (p.record !== undefined) expect(p.record.sourceUrl.length).toBeGreaterThan(0);
+    }
+    expect(floorLevelPages.filter((p) => p.guess !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
+    expect(floorLevelPages.filter((p) => p.record !== undefined).map((p) => p.slug)).toEqual(['04', '06h', '07h']);
   });
 });
