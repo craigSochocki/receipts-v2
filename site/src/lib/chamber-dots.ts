@@ -122,5 +122,12 @@ export function revealDots(figure: HTMLElement): void {
   const group = figure.querySelector<SVGGElement>('[data-threshold-group]');
   if (group !== null) group.style.removeProperty('display');
   const caption = figure.querySelector<HTMLElement>('[data-tally]');
-  if (caption !== null) caption.textContent = tallyText(tallyOf(votes), 'revealed', caption.dataset.outcome);
+  const text = tallyText(tallyOf(votes), 'revealed', caption?.dataset.outcome);
+  if (caption !== null) caption.textContent = text;
+  // The figure's accessible name gains the outcome, matching what the tally now shows; the tally
+  // is a live region, so the change announces itself to screen readers.
+  const svg = figure.querySelector('svg');
+  if (svg !== null && svg.dataset.ariaBase !== undefined) {
+    svg.setAttribute('aria-label', `${svg.dataset.ariaBase}: ${text}`);
+  }
 }
