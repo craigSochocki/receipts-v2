@@ -1,0 +1,37 @@
+---
+// Track B, How Elections Work (READ_THE_FLOOR.md): ships as a labeled outline in the Learn skeleton;
+// the full text is this track's own build step.
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import { electionsOutline, tracks } from '../../../../lib/learn';
+
+const track = tracks[1];
+---
+
+<AppLayout
+  title="How Elections Work · Learn · The Receipts"
+  description="How someone gets on the ballot, gets picked, and gets seated: the ladder's outline, full text coming."
+  path="/receipts/app/learn/elections"
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
+  <h1>{track.title}</h1>
+  <p>{track.throughLine}</p>
+  <p class="sm">
+    <b>Outline.</b> The eight levels below are the plan for this track; the full text is written in this
+    track's own build step, not improvised here.
+  </p>
+
+  {
+    electionsOutline.map((level) => (
+      <section>
+        <h2>Level {level.n} · {level.name}</h2>
+        <p class="sm">{level.idea}</p>
+      </section>
+    ))
+  }
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

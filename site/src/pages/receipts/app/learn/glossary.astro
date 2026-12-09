@@ -1,0 +1,31 @@
+---
+// The Learn glossary (READ_THE_FLOOR.md, build step 1): floor jargon explained once, fully, in one
+// findable place. Terms live in lib/learn.ts with the tracks.
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import { floorGlossary } from '../../../../lib/learn';
+---
+
+<AppLayout
+  title="Glossary · Learn · The Receipts"
+  description="The words the floor uses, in plain English: rule, cloture, previous question, motion to table, and the rest."
+  path="/receipts/app/learn/glossary"
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn">← Learn</a></p>
+  <h1>Glossary</h1>
+  <p>Every term the floor uses, explained once, in plain English.</p>
+
+  {
+    floorGlossary.map((entry) => (
+      <section>
+        <h2>{entry.term}</h2>
+        <p class="sm">{entry.plain}</p>
+      </section>
+    ))
+  }
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../../lib/app';
+
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>
