@@ -39,12 +39,13 @@ function what(roll: CountedRollCall): string {
 }
 
 function voteRow(roll: CountedRollCall, position: string): string {
-  const tally = `${roll.yea}–${roll.nay}`;
+  // A file that prints no totals leaves them null; the row then shows no tally rather than "null–null".
+  const tally = roll.yea === null || roll.nay === null ? '' : `${roll.yea}–${roll.nay} · `;
   const result = roll.result === null ? '' : `${escapeHtml(roll.result)} · `;
   return `<div class="lr vote ${escapeHtml(position)}"><div class="ln"><span>${escapeHtml(what(roll) || roll.question)}</span>` +
     `<span>${escapeHtml(positionOf(position))}</span></div>` +
     `<div class="xs mut">${escapeHtml(KINDS[roll.swipe_kind] ?? roll.swipe_kind)} · ${escapeHtml(roll.question)}</div>` +
-    `<div class="xs mut">${escapeHtml(shortDate(roll.vote_date))} · ${result}${escapeHtml(tally)} · ${sourceLink(roll)}</div></div>`;
+    `<div class="xs mut">${escapeHtml(shortDate(roll.vote_date))} · ${result}${escapeHtml(tally)}${sourceLink(roll)}</div></div>`;
 }
 
 function summary(votes: MemberVotesScreen['votes']): string {

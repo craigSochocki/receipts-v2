@@ -292,10 +292,10 @@ export interface CountedRollCall {
   document: string | null;
   title: string | null;
   amendment_purpose: string | null;
-  yea: number;
-  nay: number;
-  present: number;
-  not_voting: number;
+  yea: number | null;
+  nay: number | null;
+  present: number | null;
+  not_voting: number | null;
   source_url: string;
 }
 

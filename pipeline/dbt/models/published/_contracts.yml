@@ -393,16 +393,12 @@ models:
         data_type: varchar
       - name: yea
         data_type: bigint
-        data_tests: [not_null]
       - name: nay
         data_type: bigint
-        data_tests: [not_null]
       - name: present
         data_type: bigint
-        data_tests: [not_null]
       - name: not_voting
         data_type: bigint
-        data_tests: [not_null]
       - name: source_url
         data_type: varchar
         data_tests: [not_null]

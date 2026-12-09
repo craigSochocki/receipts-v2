@@ -393,7 +393,7 @@ class CountedRollCall:
 
     roll is "<congress>-<session>-<chamber>-<roll number>", e.g. 119-2-H-23. swipe_kind is passage, concur,
     conference_report, veto_override or amendment. document and title are as the Clerk or the Senate print them.
-    The counts are the file's own totals. source_url is the Clerk's or the Senate's vote file.
+    The counts are the file's own totals, null where it prints none. source_url is the Clerk's or the Senate's vote file.
     """
 
     roll: str
@@ -409,10 +409,10 @@ class CountedRollCall:
     document: str | None
     title: str | None
     amendment_purpose: str | None
-    yea: int
-    nay: int
-    present: int
-    not_voting: int
+    yea: int | None
+    nay: int | None
+    present: int | None
+    not_voting: int | None
     source_url: str
 
 

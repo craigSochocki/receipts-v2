@@ -29,7 +29,7 @@ describe('renderAppVotes', () => {
     const html = renderAppVotes(votes, rolls);
     expect(html).toContain('H R 9999 · Placeholder &#60;Act&#62; of 2026');
     expect(html).toContain('Yes');
-    expect(html).toContain('Passed · 218–210');
+    expect(html).toContain('Passed · 218–210 · ');
     expect(html).toContain('<a href="https://clerk.house.gov/evs/2026/roll1.xml" rel="noopener">House roll call 1</a>');
     expect(html).toContain('01/07/2026');
   });
@@ -69,6 +69,14 @@ describe('renderAppVotes', () => {
     const html = renderAppVotes({ ...votes, votes: [], filed_thru: null }, rolls);
     expect(html).toContain('No counted votes in the record yet');
     expect(html).not.toContain('0 counted');
+  });
+
+  test('shows no tally, never "null", when the file prints no totals', () => {
+    const { votes, rolls } = screens(1);
+    rolls.roll_calls[0] = roll(1, { yea: null, nay: null, present: null, not_voting: null });
+    const html = renderAppVotes(votes, rolls);
+    expect(html).not.toContain('null');
+    expect(html).toContain('Passed · <a href');
   });
 
   test('never links a source that is not https', () => {

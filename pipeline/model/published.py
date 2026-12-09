@@ -251,7 +251,7 @@ class RollCall:
     (votes plan choice 2), else null. bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, null when the file
     names no bill. document and title are as the Clerk (legis-num, vote-desc) or the Senate (document name, vote
     title) print them; amendment_number and amendment_purpose are the Senate's. The counts are the file's own
-    totals, the Senate's absent counted as not_voting. source_url is the House or Senate file the row came from.
+    totals (null where it prints none, as in a Speaker election), the Senate's absent counted as not_voting. source_url is the House or Senate file the row came from.
     """
 
     chamber: str
@@ -267,10 +267,10 @@ class RollCall:
     title: str | None
     amendment_number: str | None
     amendment_purpose: str | None
-    yea: int
-    nay: int
-    present: int
-    not_voting: int
+    yea: int | None
+    nay: int | None
+    present: int | None
+    not_voting: int | None
     source_url: str
 
 
