@@ -1,0 +1,118 @@
+---
+// The level page template (the design plan's section 5): header, the record, one guess, the plain
+// explanation, then Next and Back. Answering the guess or reaching the bottom ticks the level in
+// localStorage (section 7). Levels whose record-first rework is still ahead (chunk 6) show a labeled
+// PLACEHOLDER record block instead of inventing a record.
+import AppLayout from '../layouts/AppLayout.astro';
+import LearnTerms from './LearnTerms.astro';
+import type { LevelPage } from '../lib/learn';
+
+interface Props {
+  level: LevelPage;
+}
+
+const { level } = Astro.props as Props;
+const levelId = `floor/${level.slug}`;
+---
+
+<AppLayout
+  title={`${level.code} ${level.title} · Read the Floor · Learn · The Receipts`}
+  description={level.idea}
+  path={`/receipts/app/learn/floor/${level.slug}`}
+>
+  <p class="sm"><a class="lnk" href="/receipts/app/learn/floor">← Read the Floor</a></p>
+  <h1>{level.code} {level.title}</h1>
+  <p><b>{level.idea}</b></p>
+
+  {
+    level.record ? (
+      <div class="record-block">
+        <p class="sm rec-head">THE RECORD</p>
+        {level.record.lines.map((line) => (
+          <p class="rec-line">{line}</p>
+        ))}
+        <p class="sm">
+          <a class="lnk" href={level.record.sourceUrl}>Source: {level.record.sourceLabel}</a>
+        </p>
+      </div>
+    ) : (
+      <div class="record-block">
+        <p class="sm rec-head">THE RECORD</p>
+        <p class="rec-line">PLACEHOLDER — this level's hand-picked record lands with its content rework.</p>
+      </div>
+    )
+  }
+
+  {
+    level.guess && (
+      <div class="tryit" data-answer={level.guess.answer}>
+        <p class="sm"><b>Your guess.</b> {level.guess.prompt}</p>
+        {level.guess.options.map((option, i) => (
+          <button type="button" class="tryit-opt" data-i={i}>{option}</button>
+        ))}
+        <p class="sm tryit-explain" hidden>
+          {level.guess.explain}{' '}
+          <a class="lnk" href={level.guess.sourceUrl}>Source: {level.guess.sourceLabel}</a>
+        </p>
+      </div>
+    )
+  }
+
+  <p>{level.body}</p>
+
+  <p class="sm level-nav">
+    <a class="lnk" href="/receipts/app/learn/floor">← Back to track</a>
+    {level.next !== undefined && (
+      <span> · <a class="lnk" href={`/receipts/app/learn/floor/${level.next}`}>Next: {level.next.toUpperCase()} →</a></span>
+    )}
+  </p>
+  <div id="level-end" data-level-id={levelId} />
+
+  <LearnTerms />
+</AppLayout>
+
+<style>
+  .record-block { border: 1px solid var(--strong); border-radius: 8px; padding: 10px 12px; margin: 12px 0; background: var(--paper); }
+  .rec-head { letter-spacing: 0.08em; color: var(--mut); margin: 0 0 6px; }
+  .rec-line { font-family: var(--mono, monospace); font-size: 14px; margin: 2px 0; }
+  .tryit { border: 1px dashed var(--strong); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .tryit-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--strong); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
+  .tryit-opt.right { border-color: var(--good, green); font-weight: 700; }
+  .tryit-opt.wrong { opacity: 0.55; }
+  .level-nav { margin-top: 18px; }
+</style>
+
+<script>
+  import { browserStorage, recordDone } from '../lib/learn-progress';
+
+  const end = document.getElementById('level-end');
+  const levelId = end?.dataset.levelId;
+  if (end !== null && levelId !== undefined) {
+    const tick = () => recordDone(levelId, browserStorage());
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          tick();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(end);
+    for (const box of document.querySelectorAll<HTMLElement>('.tryit')) {
+      box.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.tryit-opt');
+        if (button === null) return;
+        const answer = Number(box.dataset.answer);
+        for (const opt of box.querySelectorAll<HTMLButtonElement>('.tryit-opt')) {
+          opt.classList.toggle('right', Number(opt.dataset.i) === answer);
+          opt.classList.toggle('wrong', opt !== button && Number(opt.dataset.i) !== answer);
+          opt.disabled = true;
+        }
+        const explain = box.querySelector<HTMLElement>('.tryit-explain');
+        if (explain !== null) explain.hidden = false;
+        tick();
+      });
+    }
+  }
+</script>
