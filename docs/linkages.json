@@ -2,12 +2,12 @@
   {
     "designation": "Principal Campaign Committee",
     "description": "The candidate's own principal campaign committee.",
-    "linkages": 7190
+    "linkages": 7191
   },
   {
     "designation": "Joint Fundraiser",
     "description": "A joint fundraising committee, raising money for a candidate together with other committees.",
-    "linkages": 584
+    "linkages": 583
   },
   {
     "designation": "Authorized",
