@@ -7,12 +7,12 @@
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3740
+    "committees": 3744
   },
   {
     "type": "PAC Qualified",
     "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
-    "committees": 3305
+    "committees": 3304
   },
   {
     "type": "Super PAC",
@@ -22,12 +22,12 @@
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1511
+    "committees": 1514
   },
   {
     "type": "Senate",
     "description": "A candidate's principal campaign committee for the U.S. Senate.",
-    "committees": 1121
+    "committees": 1122
   },
   {
     "type": "Hybrid PAC Nonqualified",
@@ -42,7 +42,7 @@
   {
     "type": "Party Nonqualified",
     "description": "A political party committee that has not yet qualified.",
-    "committees": 395
+    "committees": 396
   },
   {
     "type": "Party Qualified",
@@ -52,7 +52,7 @@
   {
     "type": "Hybrid PAC Qualified",
     "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 177
+    "committees": 178
   },
   {
     "type": "Electioneering Communication",
