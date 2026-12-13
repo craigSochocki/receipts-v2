@@ -159,6 +159,14 @@ def test_memos_refunds_and_candidate_money_do_not_move_rows_thru(tmp_path):
     assert rows_thru == date(2026, 3, 21)
 
 
+def test_a_gift_dated_after_the_cycle_does_not_move_rows_thru(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    append_dated_individual_row(raw, "15", "01013312", memo=False, source_id="4000000000000000100")
+    assert build(raw, tmp_path).returncode == 0
+    [(rows_thru,)] = query(tmp_path, "select rows_thru from candidate_totals where candidate_id = 'H6XX01001'")
+    assert rows_thru == date(2026, 3, 21)
+
+
 def test_no_money_has_no_rows_thru(built):
     [(rows_thru,)] = query(built, "select rows_thru from candidate_totals where candidate_id = 'H6XX02002'")
     assert rows_thru is None

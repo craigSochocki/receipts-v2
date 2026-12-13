@@ -5,7 +5,7 @@ with itemized_rows as (
     select
         committee_id,
         cast(sum(amount_cents) as bigint) as itemized_from_rows_cents,
-        max(contribution_date) as itemized_rows_thru
+        max(case when contribution_date <= make_date({{ var('cycle') }}, 12, 31) then contribution_date end) as itemized_rows_thru
     from {{ ref('stg_fec__individual_contributions') }}
     where cycle = {{ var('cycle') }}
         and transaction_type in ('15', '15E') and not is_memo

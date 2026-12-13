@@ -1,5 +1,7 @@
 -- Totals stay null, not 0, for a candidate with nothing filed yet, so the site can show dashes.
 -- rows_thru is the latest gift date among the rows counted in the totals; FILED THRU shows it beside as_of.
+-- A gift dated after the cycle's last day is a filer error (one 2026 filing dates three gifts 01/01/3312),
+-- so the date maxes ignore those dates; the rows themselves still count in the sums.
 -- fec_summary_status compares FEC's raw gift rows with FEC's own summary, committee by committee, and never blocks:
 --   filings_disagree  the rows add up to more than the summary (e.g. a gift over the limit filed at full value)
 --   summary_missing   there are rows but FEC has no summary for the committee yet
@@ -26,7 +28,7 @@ committee as (
     select
         candidate_id,
         cast(sum(amount_cents) as bigint) as committee_contributions_cents,
-        max(contribution_date) as committee_rows_thru
+        max(case when contribution_date <= make_date({{ var('cycle') }}, 12, 31) then contribution_date end) as committee_rows_thru
     from {{ ref('contributions') }}
     where donor_kind = 'committee' and not is_memo
     group by candidate_id
