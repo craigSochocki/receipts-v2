@@ -1,5 +1,6 @@
 """Campaign site captures from the Internet Archive's capture index. Fixture data is placeholder."""
 
+import urllib.error
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -80,12 +81,26 @@ def test_every_site_in_the_hand_kept_list_reads():
 
 def test_each_sites_list_is_saved_under_its_candidate_year_and_host_and_packed(tmp_path, monkeypatch):
     monkeypatch.setattr("statements.wayback.fetch", lambda url: CAPTURES)
-    monkeypatch.setattr("statements.wayback.fetch_each", lambda items, save: [save(item) for item in items])
+    monkeypatch.setattr("statements.wayback.PAUSE", 0)
     archive = fetch_captures([SITE], tmp_path / "2026" / "campaign_captures" / "sites")
     assert archive is not None and unpacked_count(archive) == 1
     assert [(site, capture.page_url) for site, capture in read_saved(tmp_path)][:1] == [
         (SITE, "https://placeholder-campaign.example/"),
     ]
+
+
+def test_a_site_the_index_cannot_answer_is_left_out_and_the_rest_are_kept(tmp_path, monkeypatch):
+    down = CampaignSite("H0XX00001", 2024, "down.example")
+
+    def served(url):
+        if "down.example" in url:
+            raise urllib.error.HTTPError(url, 503, "Service Unavailable", None, None)
+        return CAPTURES
+
+    monkeypatch.setattr("statements.wayback.fetch", served)
+    monkeypatch.setattr("statements.wayback.PAUSE", 0)
+    archive = fetch_captures([down, SITE], tmp_path / "sites")
+    assert archive is not None and unpacked_count(archive) == 1
 
 
 def test_the_nightly_fetch_saves_under_the_cycle(tmp_path, monkeypatch):

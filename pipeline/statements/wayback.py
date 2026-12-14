@@ -12,18 +12,24 @@ from January 1 of the year before the election through election day, one row per
 
 import csv
 import json
+import logging
+import time
+import urllib.error
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
-from votes.files import fetch, fetch_each, pack
+from votes.files import fetch, pack
 
 KEY = "campaign_captures"
 SITES = Path(__file__).parents[2] / "rules" / "seeds" / "campaign_sites.csv"
 INDEX = "https://web.archive.org/cdx/search/cdx"
 FIELDS = ["timestamp", "original", "digest", "statuscode", "mimetype", "length"]
 LIMIT = 5000  # captures per site; a campaign site rarely has more page versions in one run
+# The index answers a quick run of requests with 503 Service Unavailable (seen Dec 14, 2026),
+# so sites are asked for slowly.
+PAUSE = 5  # seconds between sites
 
 
 @dataclass(frozen=True)
@@ -114,17 +120,21 @@ def read_captures(body: bytes) -> list[Capture]:
 
 
 def fetch_captures(sites: list[CampaignSite], folder: Path) -> Path | None:
-    """Each site's capture list, saved as served and packed into one zip. None when there are no sites."""
+    """Each site's capture list, saved as served and packed into one zip. None when none was saved.
+
+    A site the index still can't answer after its retries is left out of tonight's zip, with a
+    warning, so one site never stops the nightly run.
+    """
     folder.mkdir(parents=True, exist_ok=True)
-
-    def save(site: CampaignSite) -> Path:
-        path = folder / file_name(site)
-        body = fetch(index_url(site)) or b""
+    for site in sites:
+        try:
+            body = fetch(index_url(site)) or b""
+        except (urllib.error.URLError, TimeoutError) as error:
+            logging.warning(f"{file_name(site)}: capture index unavailable, left out tonight ({error})")
+            continue
         read_captures(body)
-        path.write_bytes(body)
-        return path
-
-    fetch_each(sites, save)
+        (folder / file_name(site)).write_bytes(body)
+        time.sleep(PAUSE)
     return pack(folder, "*.json") if any(folder.glob("*.json")) else None
 
 
