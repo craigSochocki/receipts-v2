@@ -42,3 +42,32 @@ const PARTY_NAMES: Record<string, string> = { D: 'Democrats', R: 'Republicans' }
 export function crossingLine(c: Crossing): string {
   return `${c.crossed} ${c.crossed === 1 ? PARTY_NAMES[c.party].slice(0, -1) : PARTY_NAMES[c.party]} voted against most of their party`;
 }
+
+export interface PartyLoyalty {
+  party: string;
+  withParty: number;
+  cast: number;
+}
+
+// Of each main party's yea and nay votes, how many went the way most of that party went, across every
+// published roll call. Ties within a party count no one as with it. Present and not voting are left out.
+export function partyLoyalty(votes: RollCallLine[]): PartyLoyalty[] {
+  const totals = new Map<string, PartyLoyalty>();
+  for (const vote of votes) {
+    for (const t of vote.by_party) {
+      if (t.party !== 'D' && t.party !== 'R') continue;
+      const line = totals.get(t.party) ?? { party: t.party, withParty: 0, cast: 0 };
+      line.cast += t.yea + t.nay;
+      if (t.yea !== t.nay) line.withParty += Math.max(t.yea, t.nay);
+      totals.set(t.party, line);
+    }
+  }
+  return ['D', 'R'].flatMap((p) => (totals.has(p) && totals.get(p)!.cast > 0 ? [totals.get(p)!] : []));
+}
+
+export const loyaltyPercent = (l: PartyLoyalty) => Math.floor((100 * l.withParty) / l.cast);
+
+export function loyaltyLine(lines: PartyLoyalty[], rollCount: number): string {
+  const parts = lines.map((l) => `${PARTY_NAMES[l.party]} ${loyaltyPercent(l)}%`);
+  return `In the ${rollCount} roll calls in the latest published record, the share of yea and nay votes that went with most of the member's own party: ${parts.join(', ')}.`;
+}
