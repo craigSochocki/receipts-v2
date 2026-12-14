@@ -6,6 +6,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 import Picture from '../components/learn/Picture';
 import LearnToy from '../components/learn/LearnToy';
 import { JUMPS, STEPS } from '../lib/learn-course/steps';
+import { REAL_MOMENTS } from '../lib/learn-course/real-moments';
 import '../styles/learn.css';
 
 // Toy steps that only show something (no move to make) skip the "Your move" tag.
@@ -29,7 +30,15 @@ const QUIET_TOY_STEPS = new Set([12, 17]);
           <h2>{step.h}</h2>
           {step.body && <Fragment set:html={step.body} />}
           {step.toy && <LearnToy client:idle toy={step.toy} step={step.n} />}
-          {step.placeholder && <p class="ph"><span class="ph-tag">PLACEHOLDER</span> {step.placeholder}</p>}
+          {REAL_MOMENTS[step.n] ? (
+            <div class="why">
+              <Fragment set:html={REAL_MOMENTS[step.n].lines.join('')} />
+              <p class="ph">Sources: {REAL_MOMENTS[step.n].sources.map((source, i) => <>{i > 0 && ' · '}<a href={source.url}>{source.label}</a></>)}</p>
+            </div>
+          ) : null}
+          {(REAL_MOMENTS[step.n] ? REAL_MOMENTS[step.n].still : step.placeholder) && (
+            <p class="ph"><span class="ph-tag">PLACEHOLDER</span> {REAL_MOMENTS[step.n] ? REAL_MOMENTS[step.n].still : step.placeholder}</p>
+          )}
         </section>
       ))}
     </div>

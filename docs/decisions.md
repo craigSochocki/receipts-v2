@@ -23,6 +23,31 @@ inefficiency audit, one small PR each.
    request only when it changes fetch code; it can still be run by
    hand (`workflow_dispatch`). The exact paths are in
    `.github/workflows/pipeline-nightly.yml`.
+## Learn real moments — 2026-12-14
+
+Craig, Dec 14, 2026: "Take all 12" of the picked real bills and
+moments (candidates doc "Learn: real bill and moment candidates").
+
+1. **One data file:** `site/src/lib/learn-course/real-moments.ts`
+   holds each hand-picked moment by step number, with the official
+   records it came from. The page renders it in the existing record
+   box (`.why`) where the step's PLACEHOLDER line was, so it reads
+   without JavaScript.
+2. **Sources:** every figure is read from an official record the
+   moment links: Clerk roll calls, the Senate's own records (the
+   Congressional Record, the Senate Press Gallery), or GPO bill
+   status. Congress.gov blocks automated reading, so bill histories
+   are checked against GPO bill status; the Congress.gov link is the
+   bill's standard page, for readers.
+3. **What stays a placeholder:** the parts drawn from the reader's
+   own rep (their vote, their committee seat) keep a narrower
+   PLACEHOLDER line until the record has them.
+4. **Fresh record stays too:** where a toy already shows the newest
+   matching roll call from the nightly data, the hand-picked moment
+   is added beside it (Learn decision 8: a teaching record plus a
+   fresh one).
+5. **Delivery:** one PR per toy, stacked by base branch; each waits
+   for Craig's OK on its preview before merging.
 
 ## Learn at /learn — 2026-12-14
 
