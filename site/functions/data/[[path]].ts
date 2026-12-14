@@ -8,8 +8,11 @@ interface BucketObject {
 }
 
 export interface Env {
-  RECEIPTS_DATA: { get(key: string): Promise<BucketObject | null> };
+  RECEIPTS_DATA?: { get(key: string): Promise<BucketObject | null> };
 }
+
+// Preview deploys have no R2 binding (it is set for production only), so they read the live site's data instead.
+export const LIVE_ORIGIN = 'https://receipts-v2.pages.dev';
 
 interface Context {
   request: Request;
@@ -21,10 +24,10 @@ interface Context {
 const LATEST_CACHE = 'public, max-age=300';
 const SNAPSHOT_CACHE = 'public, max-age=31536000, immutable';
 
-function textStore(env: Env): TextStore {
+function textStore(bucket: NonNullable<Env['RECEIPTS_DATA']>): TextStore {
   return {
     async get(key) {
-      const object = await env.RECEIPTS_DATA.get(key);
+      const object = await bucket.get(key);
       return object === null ? null : object.text();
     },
   };
@@ -40,10 +43,10 @@ function notFound(): Response {
   return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'public, max-age=60' } });
 }
 
-async function respond(url: URL, env: Env): Promise<Response> {
+async function respond(url: URL, bucket: NonNullable<Env['RECEIPTS_DATA']>): Promise<Response> {
   const rest = url.pathname.replace(/^\/data/, '');
   if (url.search !== '') return notFound();
-  const store = textStore(env);
+  const store = textStore(bucket);
   if (rest === '/latest') {
     const latest = await store.get('latest.json');
     return latest === null ? notFound() : json(latest, LATEST_CACHE);
@@ -67,6 +70,7 @@ export async function handle(
   env: Env,
   next: () => Promise<Response> = async () => notFound(),
   waitUntil: (promise: Promise<unknown>) => void = () => {},
+  fetcher: typeof fetch = fetch,
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -74,11 +78,16 @@ export async function handle(
   const url = new URL(request.url);
   // /data itself is the static data sources page.
   if (url.pathname === '/data' || url.pathname === '/data/') return next();
+  const bucket = env.RECEIPTS_DATA;
+  if (bucket === undefined) {
+    if (url.origin === LIVE_ORIGIN) return new Response('Data store not bound', { status: 503 });
+    return fetcher(`${LIVE_ORIGIN}${url.pathname}${url.search}`, { method: request.method });
+  }
   const cacheKey = new Request(url.toString(), { method: 'GET' });
   const cache = edgeCache();
   let response = cache ? await cache.match(cacheKey) : undefined;
   if (!response) {
-    response = await respond(url, env);
+    response = await respond(url, bucket);
     if (cache && response.ok && response.headers.has('Cache-Control')) {
       waitUntil(cache.put(cacheKey, response.clone()));
     }
