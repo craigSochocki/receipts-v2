@@ -223,3 +223,12 @@ test('level 4: cloture with the change, and the newest real cloture vote under i
   await expect(toy).toContainText('From the record: Senate, 2026-01-07. On the Cloture Motion (S 9999: Placeholder Act): Passed, 5 to 4.');
   await expect(page.locator('[data-n="1043"] .ph-tag')).toBeVisible();
 });
+
+test('chapter 2: run for the seat in a safe district', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="203"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  await toy.getByRole('button', { name: 'Safe for your party' }).click();
+  await toy.getByRole('button', { name: 'Play to the middle' }).click();
+  await expect(toy.getByText('You lose the primary, 3 to 6. You would have won the general.')).toBeVisible();
+});
