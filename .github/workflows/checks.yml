@@ -2,20 +2,31 @@ name: code.push.checks
 
 on:
   # A PR commit gets one run from pull_request; push covers master after a merge.
-  # A PR that only touches the site skips these; site.yml checks it.
+  # A change that only touches the site skips the checks job; site.yml checks it.
   push:
     branches: [master]
   pull_request:
-    paths:
-      - "**"
-      - "!site/**"
-      - "!**/*.md"
-      - "data/**/SOURCE.md"
-      - "data/results/**/match-report.md"
-      - "site/src/lib/screens.generated.ts"
 
 jobs:
+  # Every PR and push runs this, so the gate below always reports; the checks job skips when nothing it covers changed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      touched: ${{ steps.touches.outputs.touched }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: touches
+        run: echo "touched=$(.github/scripts/touches.sh python "$BASE" "$HEAD")" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+
   checks:
+    needs: changes
+    if: needs.changes.outputs.touched == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +50,11 @@ jobs:
             python3 -m "exporters.$exporter"
           done
           git diff --exit-code docs/ data/results/2026/general/match-report.md data/results/2026/primary/mi/match-report.md
+
+  # The required check on master. It passes when the checks job passed or had nothing to check.
+  python-gate:
+    if: always()
+    needs: [changes, checks]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[[ "${{ needs.changes.result }}" == success && "${{ needs.checks.result }}" =~ ^(success|skipped)$ ]]'
