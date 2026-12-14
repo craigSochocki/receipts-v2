@@ -1,5 +1,6 @@
 """Campaign site captures from the Internet Archive's capture index. Fixture data is placeholder."""
 
+import http.client
 import json
 import shutil
 import urllib.error
@@ -95,12 +96,19 @@ def test_each_sites_list_is_saved_under_its_candidate_year_and_host_and_packed(t
     ]
 
 
-def test_a_site_the_index_cannot_answer_is_left_out_and_the_rest_are_kept(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "failure",
+    [
+        urllib.error.HTTPError("https://web.archive.org/", 503, "Service Unavailable", None, None),
+        http.client.IncompleteRead(b"[[partial"),
+    ],
+)
+def test_a_site_the_index_cannot_answer_is_left_out_and_the_rest_are_kept(tmp_path, monkeypatch, failure):
     down = CampaignSite("H0XX00001", 2024, "down.example")
 
     def served(url):
         if "down.example" in url:
-            raise urllib.error.HTTPError(url, 503, "Service Unavailable", None, None)
+            raise failure
         return CAPTURES
 
     monkeypatch.setattr("statements.wayback.fetch", served)

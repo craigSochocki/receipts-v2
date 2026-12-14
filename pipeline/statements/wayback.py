@@ -15,6 +15,7 @@ from January 1 of the year before the election through election day, one row per
 """
 
 import csv
+import http.client
 import json
 import logging
 import time
@@ -174,7 +175,8 @@ def fetch_captures(
         asked += 1
         try:
             body = fetch(index_url(site)) or b""
-        except (urllib.error.URLError, TimeoutError) as error:
+        # The index can also break off a long answer partway (IncompleteRead, PR 207's dry run).
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException) as error:
             logging.warning(f"{file_name(site)}: capture index unavailable, left out tonight ({error})")
             continue
         read_captures(body)
