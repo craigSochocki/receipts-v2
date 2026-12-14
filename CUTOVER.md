@@ -9,7 +9,7 @@ its noindex and preview tag; `/receipts/app` redirects to `/` (`site/public/_red
 `/receipts/app/*` (decision 3's move to the root, the hidden previews, the prototype and the cleanup are not done), and the
 gate boxes below are not ticked. **Otherwise waiting.** Nothing below runs until every roadmap step is
 merged and Craig says yes to that exact step. Each step is its own
-small pull request, and Craig merges each one.
+small pull request, merged under the rules in `AGENTS.md`.
 
 ## Gate: before cutover
 
