@@ -288,3 +288,8 @@ test('every toy step is ported: no stub is left', async ({ page }) => {
   await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
   await expect(page.getByText('is being ported from the prototype')).toHaveCount(0);
 });
+
+test("the app nav's Learn link opens /learn", async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'The app' }).getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
+});
