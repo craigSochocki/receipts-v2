@@ -5,8 +5,9 @@ import { BILL_PICTURES } from './toys/bill-pictures';
 import { REP_PICTURES } from './toys/rep-pictures';
 import { SPEAKER_PICTURES } from './toys/speaker-pictures';
 import { WHIP_PICTURES } from './toys/whip-pictures';
+import { MEMBER_PICTURES } from './toys/member-pictures';
 
-export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES };
+export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES, ...MEMBER_PICTURES };
 
 // Play steps that hold back the rest of the course until they are won or answered.
-export const GATES = new Set<number>([105, 1, 3, 4, 9, 11, 15, 16, 19]);
+export const GATES = new Set<number>([105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22]);

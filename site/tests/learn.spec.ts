@@ -145,3 +145,22 @@ test('the record step keeps its placeholder when the votes cannot load', async (
   await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16]);
   await expect(page.locator('[data-n="17"] .ph-tag')).toBeVisible();
 });
+
+test('be the member: every vote costs something, and the check reveals from the roll calls', async ({ page }) => {
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/votes.json') return route.fulfill({ json: rolls([split]) });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19]);
+  const vote = page.locator('[data-n="20"]');
+  await vote.evaluate((el) => el.scrollIntoView());
+  await vote.getByRole('button', { name: 'Vote yes' }).click();
+  await expect(vote.getByText('You sided with your district.')).toBeVisible();
+  await expect(page.locator('.cap')).toHaveText('Hollow bar = a pull you went against');
+  const check = page.locator('[data-n="22"]');
+  await check.getByRole('button', { name: 'The party' }).click();
+  await expect(check).toContainText('In the 1 roll calls in the latest published record');
+  await expect(check).toContainText('Democrats 80%, Republicans 100%');
+});
