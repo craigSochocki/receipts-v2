@@ -34,6 +34,7 @@ on:
       - "pipeline/schedule/house.py"
       - "pipeline/statements/fec_websites.py"
       - "pipeline/statements/wayback.py"
+      - "pipeline/statements/live_pages.py"
       - "rules/seeds/campaign_sites.csv"
       - "pipeline/votes/congress.py"
       - "pipeline/votes/files.py"
@@ -172,7 +173,7 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_captures campaign_websites govinfo_bills lda_filings ces
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills lda_filings ces
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw
@@ -198,6 +199,8 @@ jobs:
       # Promises: the saved copies of each campaign site found, read in the log.
       - name: Show the campaign site captures
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select candidate_id, campaign_year, site, count(*) as page_versions, count(distinct page_url) as pages, min(captured_at) as first_saved, max(captured_at) as last_saved from stg_wayback__campaign_captures group by all order by all').show(max_rows=100)"
+      - name: Show the campaign pages saved from live sites
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(distinct candidate_id) as sites, count(*) as pages, round(count(*) / count(distinct candidate_id), 1) as pages_per_site, min(saved_at) as first_saved, max(saved_at) as last_saved from stg_live__campaign_pages').show()"
       - name: Show the campaign websites filed with the FEC
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(*) as committees_saved, count(website) as with_website, count(*) - count(website) as left_blank from stg_fec__campaign_websites').show()"
       - name: Show what the failed checks caught

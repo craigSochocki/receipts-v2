@@ -25,6 +25,7 @@ import urllib.request
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from votes.files import fetch, pack
 
@@ -34,6 +35,11 @@ KEY_VARIABLES = ("FEC_API_KEY", "CONGRESS_GOV_API_KEY")
 PER_NIGHT = 150
 PAUSE = 2  # seconds between requests
 USER_AGENT = "receipts-v2 pipeline (https://github.com/craigSochocki/receipts-v2)"
+# A page on one of these is a profile, not the campaign's own site; its whole host can't be asked for.
+SHARED_HOSTS = (
+    "facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "linkedin.com",
+    "tiktok.com", "actblue.com", "winred.com", "secure.actblue.com", "secure.winred.com",
+)
 CN_COLUMNS = 15
 CAND_ID, CAND_PCC = 0, 9
 
@@ -54,6 +60,17 @@ class CampaignWebsite:
     committee_id: str
     committee_name: str | None
     website: str | None  # as filed; None when the committee left it blank
+
+
+def host(website: str | None) -> str | None:
+    """The site's host without www, as hakeemjeffries.com; None when blank, not a host, or a shared host."""
+    if not website:
+        return None
+    address = website.strip().lower()
+    name = (urlsplit(address if "://" in address else f"//{address}").hostname or "").removeprefix("www.")
+    if "." not in name or any(name == shared or name.endswith(f".{shared}") for shared in SHARED_HOSTS):
+        return None
+    return name
 
 
 def api_key() -> str | None:

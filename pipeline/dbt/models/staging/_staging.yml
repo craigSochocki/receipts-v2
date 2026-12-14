@@ -232,6 +232,21 @@ models:
         data_tests: [not_null]
       - name: archive_url
         data_tests: [not_null]
+  - name: stg_live__campaign_pages
+    description: Our own saved copy of each campaign home or issues page, as the live site served it.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || asked_url"
+    columns:
+      - name: served_url
+        data_tests: [not_null]
+      - name: sha256
+        data_tests: [not_null]
+      - name: saved_at
+        data_tests: [not_null]
   - name: stg_fec__campaign_websites
     description: The web address each serving member's campaign committee gave the FEC; website is null when left blank.
     config:
