@@ -232,3 +232,11 @@ test('chapter 2: run for the seat in a safe district', async ({ page }) => {
   await toy.getByRole('button', { name: 'Play to the middle' }).click();
   await expect(toy.getByText('You lose the primary, 3 to 6. You would have won the general.')).toBeVisible();
 });
+
+test('chapter 3: only one path can hide where the money came from', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="303"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  for (const name of ['Gift to the campaign', 'Gift through a PAC', 'Outside group']) await toy.getByRole('button', { name }).click();
+  await expect(toy.getByText('Only the last one can hide where the money came from.')).toBeVisible();
+});
