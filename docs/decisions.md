@@ -239,6 +239,15 @@ From the design interview with Craig; full plan in
   so reading them is a later step. The shared `statements` table (step 5 plan, Task 9) is built from this
   once the promise finder needs it.
 
+## Promises: the finder's reading list — 2026-12-14
+
+- The promise finder reads first the statements that name a bill by number (H.R. or S., as a published
+  rule in `promise_candidates`), since a specific promise names a bill and a side (step 5 plan, Task 14).
+- A number preceded by a letter or a dot isn't read as a bill, so "U.S. 2026" isn't a Senate bill.
+- Whether each statement is a promise, which Congress's bill it means and which side it takes is read
+  twice, separately, and goes to the blind review queue as a `statement` item (Craig, Dec 14, 2026: "Do it
+  and merge all on green"). Statements that take a side on what a bill does without naming it come later.
+
 ## Promises: when a promise-to-bill match skips review — 2026-12-14
 
 - A match skips Craig's blind review only when the statement names the bill exactly (its number or exact
