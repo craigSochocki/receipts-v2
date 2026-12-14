@@ -164,3 +164,18 @@ test('be the member: every vote costs something, and the check reveals from the 
   await expect(check).toContainText('In the 1 roll calls in the latest published record');
   await expect(check).toContainText('Democrats 80%, Republicans 100%');
 });
+
+test('follow a dollar: four stops to a match, then the check opens the rest of the course', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22]);
+  const dollar = page.locator('[data-n="23"]');
+  await dollar.evaluate((el) => el.scrollIntoView());
+  await page.locator('#pic [aria-label="PAC"]').dispatchEvent('click');
+  await expect(dollar.getByText('A donor gives $500 to a PAC.')).toBeVisible();
+  await dollar.getByRole('button', { name: 'Next stop' }).click();
+  await dollar.getByRole('button', { name: 'Next stop' }).click();
+  await expect(dollar.getByText('A match, not proof of why.')).toBeVisible();
+  await expect(page.locator('[data-n="800"]')).toBeHidden();
+  await page.locator('[data-n="25"]').getByRole('button', { name: 'No' }).click();
+  await expect(page.locator('[data-n="800"]')).toBeAttached();
+  await expect(page.locator('[data-n="800"]')).not.toHaveAttribute('hidden', '');
+});
