@@ -2,17 +2,31 @@ name: site.push.build
 
 on:
   # A PR commit gets one run from pull_request; push covers master after a merge.
-  # Only PRs that can change what the site builds run it; checks.yml covers the pipeline.
+  # Only changes that can alter what the site builds run the site job; checks.yml covers the pipeline.
   push:
     branches: [master]
   pull_request:
-    paths:
-      - "site/**"
-      - "docs/**"
-      - ".github/workflows/site.yml"
 
 jobs:
+  # Every PR and push runs this, so the gate below always reports; the site job skips when nothing it covers changed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      touched: ${{ steps.touches.outputs.touched }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: touches
+        run: echo "touched=$(.github/scripts/touches.sh site "$BASE" "$HEAD")" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+
   site:
+    needs: changes
+    if: needs.changes.outputs.touched == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,3 +66,11 @@ jobs:
         run: |
           npx playwright install-deps chromium
           npm run smoke
+
+  # The required check on master. It passes when the site job passed or had nothing to check.
+  site-gate:
+    if: always()
+    needs: [changes, site]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[[ "${{ needs.changes.result }}" == success && "${{ needs.site.result }}" =~ ^(success|skipped)$ ]]'
