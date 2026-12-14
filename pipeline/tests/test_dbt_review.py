@@ -92,8 +92,8 @@ def published_item_ids(work: Path) -> set[str]:
     return {row[0] for row in query(work, "select item_id from reviewed_matches")}
 
 
-def test_an_empty_queue_publishes_an_empty_list(built):
-    assert queue(built) == {"schema": "review/1", "filed_thru": None, "items": []}
+def test_an_empty_queue_publishes_an_empty_list(tmp_path):
+    assert queue(build_with(tmp_path, [], [])) == {"schema": "review/1", "filed_thru": None, "items": []}
 
 
 def test_the_reviewer_never_sees_who_spoke(tmp_path):

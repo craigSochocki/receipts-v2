@@ -260,3 +260,15 @@ From the design interview with Craig; full plan in
 - A match that skipped review stays public and disputable: it is labeled "two AI reads agreed", has a
   dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
   2026: "Yes, labeled, dispute to queue").
+
+## Promises: first finder run — 2026-12-14
+
+- Two separate AI reads went through the 207 statement-bill pairs from the finder's reading list
+  (190 statements, 14 members). They agreed on every one: 2 promises, 200 claims about the member's own
+  record ("cosponsored H.R. 404"), 4 neither.
+- The 2 promises go to the blind review queue as rows in `rules/seeds/review_proposals.csv`. Neither page
+  is dated, so the Congress in each bill key is a guess the reasoning says to check; that keeps both out of
+  the skip-review rule above.
+- Record claims are not promises, so they are not proposed. Whether they belong in the queue as stated
+  positions to check against the real votes is open for Craig.
+- Known gap: the reading list keeps "H.R.25" and "H.R. 25" as two rows; the proposals dedupe by bill key.
