@@ -247,6 +247,20 @@ models:
         data_tests: [not_null]
       - name: saved_at
         data_tests: [not_null]
+  - name: stg_live__campaign_statements
+    description: >
+      Each statement on a campaign page saved from the live site, word for word: a paragraph, list item
+      or heading of six words or more, outside menus, headers, footers and forms; a text repeated on a
+      site's pages is kept once.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    columns:
+      - name: statement_id
+        data_tests: [unique, not_null]
+      - name: exact_text
+        data_tests: [not_null]
+      - name: page_sha256
+        data_tests: [not_null]
   - name: stg_fec__campaign_websites
     description: The web address each serving member's campaign committee gave the FEC; website is null when left blank.
     config:

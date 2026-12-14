@@ -227,6 +227,18 @@ From the design interview with Craig; full plan in
 - Sites are the serving members' (FEC first, hand-kept list for the rest). New members sworn in Jan 3
   aren't covered yet; that is a follow-up once the roster switches.
 
+## Promises: statements read from saved campaign pages — 2026-12-14
+
+- A statement is one paragraph, list item, heading, quote or table cell on a saved page, in the page's
+  own words with only spacing tidied, so a promise is always quoted exactly, never paraphrased.
+- Menus, headers, footers, forms, buttons and scripts are skipped, and so are blocks under six words (link
+  labels, buttons). Text repeated across a site's pages (a footer line, a sign-up pitch) is kept once.
+- Each statement keeps its page's address, the page's SHA-256 and when it was saved. Its ID is the SHA-256
+  of the candidate and the exact text, so the same words keep one ID from night to night.
+- Read from our live-site copies first; the Archive's captures are lists of saved copies, not page text,
+  so reading them is a later step. The shared `statements` table (step 5 plan, Task 9) is built from this
+  once the promise finder needs it.
+
 ## Promises: when a promise-to-bill match skips review — 2026-12-14
 
 - A match skips Craig's blind review only when the statement names the bill exactly (its number or exact
