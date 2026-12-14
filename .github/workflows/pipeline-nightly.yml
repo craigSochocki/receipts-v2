@@ -17,12 +17,26 @@ on:
         description: "Skip the fetch: build from last night's stored downloads (dry run only)"
         type: boolean
         default: false
-  # A PR that changes the pipeline gets a dry run on real FEC data before merge.
+  # A PR that changes the fetch code gets a dry run on real data before merge (Craig, Dec 8 and Dec 14, 2026).
+  # Other pipeline, rules or model changes are covered by code.push.checks; run this by hand when one needs real data.
   pull_request:
     paths:
-      - "pipeline/**"
-      - "rules/**"
-      - "pyproject.toml"
+      - "pipeline/fec/fetch_raw.py"
+      - "pipeline/fec/files.py"
+      - "pipeline/fec/refresh.py"
+      - "pipeline/fec/kept_rows.py"
+      - "pipeline/bills/congressgov.py"
+      - "pipeline/bills/govinfo.py"
+      - "pipeline/bills/keys.py"
+      - "pipeline/lobbying/lda.py"
+      - "pipeline/polls/ces.py"
+      - "pipeline/results/files.py"
+      - "pipeline/schedule/house.py"
+      - "pipeline/votes/congress.py"
+      - "pipeline/votes/files.py"
+      - "pipeline/votes/house.py"
+      - "pipeline/votes/senate.py"
+      - "pipeline/publish/reuse.py"
       - ".github/workflows/pipeline-nightly.yml"
 
 # A PR's dry run gets its own group, so it never holds up the nightly run.
