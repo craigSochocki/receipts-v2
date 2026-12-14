@@ -11,6 +11,7 @@ import ChoiceToy from './toys/ChoiceToy';
 import Level4Toy from './toys/Level4Toy';
 import BrokenRanks from './toys/BrokenRanks';
 import RunToy from './toys/RunToy';
+import PathsToy from './toys/PathsToy';
 
 interface Props {
   toy: string;
@@ -29,6 +30,7 @@ export default function LearnToy({ toy, step }: Props) {
   if (toy === 'level4') return <Level4Toy step={step} />;
   if (toy === 'broken-ranks') return <BrokenRanks />;
   if (toy === 'run') return <RunToy step={step} />;
+  if (toy === 'paths') return <PathsToy step={step} />;
   return (
     <p className="ph">
       <span className="ph-tag">PLACEHOLDER</span> The “{toy}” toy is being ported from the prototype; it lands in its own change.
