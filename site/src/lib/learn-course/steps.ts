@@ -1,5 +1,6 @@
 // The /learn course, step by step, ported from Craig's Learn prototype (claude.ai artifact
-// 913e2c4c, version 1797050067-2ff2). Text is the prototype's; nothing here is a real figure.
+// 913e2c4c, version 1797050067-2ff2). Text is the prototype's; nothing here is a real figure. The
+// hand-picked real moments, with their sources, live in real-moments.ts and replace a step's placeholder.
 // A step with `placeholder` stands in for a real-world moment the pipeline does not have yet and
 // shows a visible PLACEHOLDER label. A step with `toy` is played in a React island (see toys.ts).
 // Bodies are trusted constant markup: only <p>, <b> and the chamber colour spans.
