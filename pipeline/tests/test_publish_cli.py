@@ -6,11 +6,12 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+import duckdb
 import pytest
 
 from model.published import PUBLISHED
-from publish.__main__ import main
-from publish.canonical import digest
+from publish.__main__ import main, publish_archive
+from publish.canonical import digest, file_digest
 from publish.snapshot import find_shard
 from publish.store import LocalStore, ObjectDiffers
 
@@ -128,6 +129,42 @@ def test_archive_lists_every_published_table(capsys, tmp_path, built):
     assert LocalStore(tmp_path / "bucket").keys("archive/2026-12-07/") == {
         f"archive/2026-12-07/{table}.parquet" for table in PUBLISHED
     }
+
+
+def write_built_table(path: Path, rows: list[tuple]) -> None:
+    connection = duckdb.connect()
+    connection.execute("create table built (bill_key varchar, amount bigint)")
+    if rows:
+        connection.executemany("insert into built values (?, ?)", rows)
+    connection.execute(f"copy built to '{path}' (format parquet)")
+
+
+def stored_row_count(path: Path) -> int:
+    count = duckdb.connect().execute("select count(*) from read_parquet(?)", [str(path)]).fetchone()
+    assert count is not None
+    return count[0]
+
+
+def test_archive_stores_an_empty_table_without_its_placeholder_row(tmp_path):
+    """dbt-duckdb writes an empty table as one all-null row; the archive stores it empty.
+
+    A real single row, even one with a null in it, is stored as built.
+    """
+    out_dir = tmp_path / "published"
+    out_dir.mkdir()
+    for table in PUBLISHED:
+        rows = []
+        if table == "bill_details":
+            rows = [(None, None)]
+        if table == "bills":
+            rows = [("119-hr-1", 5)]
+        write_built_table(out_dir / f"{table}.parquet", rows)
+    archive = publish_archive(LocalStore(tmp_path / "bucket"), out_dir, "2026-12-07")
+    assert set(archive) == set(PUBLISHED)
+    stored = tmp_path / "bucket" / "archive" / "2026-12-07"
+    assert stored_row_count(stored / "bill_details.parquet") == 0
+    assert stored_row_count(stored / "bills.parquet") == 1
+    assert archive["bills"] == file_digest(out_dir / "bills.parquet")
 
 
 @pytest.mark.dbt
