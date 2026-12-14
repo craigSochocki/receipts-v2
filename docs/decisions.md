@@ -189,3 +189,14 @@ From the design interview with Craig; full plan in
 14. **Dots and the guess: chamber dots stay grey until the
     guess, then fill in with the vote.** The fill is the
     reveal.
+
+## Promises: campaign websites from FEC filings — 2026-12-14
+
+- Each serving member's principal campaign committee (from the current cycle's cn.txt) is looked up in
+  FEC's API, one request per committee, since only the one-committee record carries `website`.
+- The key is FEC_API_KEY, or else CONGRESS_GOV_API_KEY (both api.data.gov keys; Craig: "i already have
+  my API key in github").
+- At most 150 new committees a night, 2 seconds apart, keeping last night's files, so the roster fills
+  in over about four nights without nearing the 1,000-an-hour limit. A refused request stops the asking
+  for the night and never fails the run.
+- Not yet: asking again for a committee already saved (a website rarely changes); challengers' committees.
