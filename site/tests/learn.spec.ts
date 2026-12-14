@@ -263,3 +263,12 @@ test('chapter 5: the override needs the change', async ({ page }) => {
   await toy.getByRole('button', { name: 'Call the override' }).click();
   await expect(toy.getByText('Overridden.')).toBeVisible();
 });
+
+test('chapter 6: sorting who handles what', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="603"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  for (const [i, level] of ['Local', 'State', 'Federal', 'Local', 'Federal', 'Federal'].entries()) await toy.locator('.row').nth(i).getByRole('button', { name: level }).click();
+  await expect(toy.getByText('5 of 6 right.')).toBeVisible();
+  await expect(toy.getByText("It's state")).toBeVisible();
+});
