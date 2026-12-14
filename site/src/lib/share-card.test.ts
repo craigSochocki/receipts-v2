@@ -19,6 +19,13 @@ describe('shareCard', () => {
     expect(html.includes('Alex &#60;Placeholder&#62;')).toBe(true);
     expect(html.includes('You supported')).toBe(false);
   });
+  test('carries the why sentence with every chip closed', () => {
+    const html = shareCard({ ...who, mark: 'clean', aipac_cents: 0 }, 92, 4);
+    expect(html).toContain('<b>Earned it:</b>');
+    expect(html).toContain('took no corporate PAC or AIPAC money this term');
+    expect(html).not.toContain('aria-expanded="true"');
+    expect(html.match(/class="figs" id="share-why-[a-z]+" hidden/g)?.length).toBe(3);
+  });
   test('the sheet has a Share button', () => {
     expect(shareSheet(who, 50, 2).html.includes('id="share-go"')).toBe(true);
   });
