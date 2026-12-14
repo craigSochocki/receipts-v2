@@ -240,3 +240,15 @@ test('chapter 3: only one path can hide where the money came from', async ({ pag
   for (const name of ['Gift to the campaign', 'Gift through a PAC', 'Outside group']) await toy.getByRole('button', { name }).click();
   await expect(toy.getByText('Only the last one can hide where the money came from.')).toBeVisible();
 });
+
+test('chapter 4: a budget that pleases too few shuts the government', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="403"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  for (let i = 0; i < 4; i++) await toy.getByRole('button', { name: 'More for Defense' }).click();
+  await toy.getByRole('button', { name: 'Hit the deadline' }).click();
+  await expect(toy.getByText('Only 3 yes. The deadline passes')).toBeVisible();
+  await expect(page.locator('.cap')).toHaveText('5 blocks left, 3 of 9 yes');
+  await toy.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.cap')).toHaveText('9 blocks left, 0 of 9 yes');
+});
