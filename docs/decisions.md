@@ -11,6 +11,7 @@ verdict) showed nothing. When no bucket is bound, `/data` now reads
 the same path from https://receipts-v2.pages.dev. Read-only, as
 before. Production keeps reading its bucket, and never fetches
 itself.
+
 ## Verdict receipt: why the stamp — 2026-12-14
 
 Craig, Dec 14, 2026: "Build it" on the redesign sketch.
