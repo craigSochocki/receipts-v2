@@ -21,13 +21,12 @@ export function emptyState(first: number): CourseState {
   return { active: first, passed: [], jumpedTo: null, toys: {} };
 }
 
-// The last step a reader can see: everything up to and including the first play step not yet passed,
-// or further if a jump link opened more. Steps after it stay hidden until the play step is won.
+// The last step a reader can see: everything up to and including the first play step not yet passed.
+// A jump link skips the play steps before its target; from there the next unwon one holds back the rest.
 export function openUntil(order: number[], gates: Set<number>, state: CourseState): number {
-  const firstLocked = order.find((n) => gates.has(n) && !state.passed.includes(n));
-  const gateIndex = firstLocked === undefined ? order.length - 1 : order.indexOf(firstLocked);
-  const jumpIndex = state.jumpedTo === null ? -1 : order.indexOf(state.jumpedTo);
-  return order[Math.max(gateIndex, jumpIndex)];
+  const from = state.jumpedTo === null ? 0 : Math.max(0, order.indexOf(state.jumpedTo));
+  const firstLocked = order.slice(from).find((n) => gates.has(n) && !state.passed.includes(n));
+  return firstLocked ?? order[order.length - 1];
 }
 
 export function parseSaved(raw: string | null, first: number): CourseState {
