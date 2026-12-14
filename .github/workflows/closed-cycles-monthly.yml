@@ -14,7 +14,10 @@ on:
       - "pipeline/fec/fetch_raw.py"
       - "pipeline/fec/kept_rows.py"
       - "pipeline/publish/closed.py"
-      - "pipeline/votes/**"
+      - "pipeline/votes/congress.py"
+      - "pipeline/votes/files.py"
+      - "pipeline/votes/house.py"
+      - "pipeline/votes/senate.py"
       - "rules/seeds/named_committees.csv"
       - ".github/workflows/closed-cycles-monthly.yml"
 
