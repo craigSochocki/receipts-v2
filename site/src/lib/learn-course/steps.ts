@@ -50,7 +50,7 @@ const chapterOne: Step[] = [
   { n: 131, h: 'What a whip does', body: '<p>Each party has a whip. Their job is to count votes and keep their own party together.</p>' },
   { n: 132, h: 'Favors and pressure', body: '<p>To win a wavering member, a whip can offer a favor, like help for their district, or apply pressure, like a threat to their committee seat. Both cost something.</p><p>Now you are the whip.</p>' },
   { n: 16, h: 'Whip your bill', toy: 'whip' },
-  { n: 17, h: 'Now it turns real', body: '<p>Real close votes turn on a few members who break from their party.</p>', placeholder: "a close real vote where a few members broke ranks, from both parties' history." },
+  { n: 17, h: 'Now it turns real', body: '<p>Real close votes turn on a few members who break from their party.</p>', toy: 'broken-ranks' },
   { n: 18, h: 'Your rep on that vote', body: '<p>How did your rep vote, and did they stay with their party?</p>', placeholder: "your rep's vote on that roll call." },
   { n: 19, h: 'Check: predict, then reveal', toy: 'whip' },
   { n: 141, h: 'Three pulls on every vote', body: '<p>Every member feels three pulls on a vote: the voters in their district, their party, and the donors who fund their campaign.</p>' },

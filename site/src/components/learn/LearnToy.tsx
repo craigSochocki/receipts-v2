@@ -3,6 +3,8 @@
 import BillToy from './toys/BillToy';
 import RepToy from './toys/RepToy';
 import SpeakerToy from './toys/SpeakerToy';
+import WhipToy from './toys/WhipToy';
+import BrokenRanks from './toys/BrokenRanks';
 
 interface Props {
   toy: string;
@@ -13,6 +15,8 @@ export default function LearnToy({ toy, step }: Props) {
   if (toy === 'bill') return <BillToy step={step} />;
   if (toy === 'rep') return <RepToy />;
   if (toy === 'speaker') return <SpeakerToy step={step} />;
+  if (toy === 'whip') return <WhipToy step={step} />;
+  if (toy === 'broken-ranks') return <BrokenRanks />;
   return (
     <p className="ph">
       <span className="ph-tag">PLACEHOLDER</span> The “{toy}” toy is being ported from the prototype; it lands in its own change.
