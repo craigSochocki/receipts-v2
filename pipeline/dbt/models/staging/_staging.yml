@@ -232,3 +232,16 @@ models:
         data_tests: [not_null]
       - name: archive_url
         data_tests: [not_null]
+  - name: stg_fec__campaign_websites
+    description: The web address each serving member's campaign committee gave the FEC; website is null when left blank.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || committee_id"
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: committee_id
+        data_tests: [not_null]
