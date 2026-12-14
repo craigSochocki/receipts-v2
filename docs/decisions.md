@@ -23,6 +23,7 @@ inefficiency audit, one small PR each.
    request only when it changes fetch code; it can still be run by
    hand (`workflow_dispatch`). The exact paths are in
    `.github/workflows/pipeline-nightly.yml`.
+
 ## Learn real moments — 2026-12-14
 
 Craig, Dec 14, 2026: "Take all 12" of the picked real bills and
