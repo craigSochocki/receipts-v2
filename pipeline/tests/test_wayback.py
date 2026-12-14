@@ -54,6 +54,16 @@ def test_each_capture_keeps_its_time_page_and_archive_address():
     assert second.length is None
 
 
+def test_a_capture_listed_twice_is_one_row_keeping_the_first_listing():
+    body = (
+        b'[["timestamp","original","digest","statuscode","mimetype","length"],'
+        b'["20240312150405","https://x.example/","AAAA","200","text/html","10"],'
+        b'["20240312150405","https://x.example/","BBBB","200","text/html","12"]]'
+    )
+    [capture] = read_captures(body)
+    assert (capture.digest, capture.length) == ("AAAA", 10)
+
+
 def test_a_site_with_no_captures_reads_as_none():
     assert read_captures(b"[]") == [] and read_captures(b"") == []
 

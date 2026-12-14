@@ -98,6 +98,10 @@ def read_captures(body: bytes) -> list[Capture]:
     header, *captures = rows
     if header != FIELDS:
         raise ValueError(f"capture index fields changed: {header}")
+    # The index can list one capture (same time, same page) more than once; its archive address is one copy.
+    first_listed = {}
+    for timestamp, page_url, digest, _status, _mimetype, length in captures:
+        first_listed.setdefault((timestamp, page_url), (digest, length))
     return [
         Capture(
             captured_at=datetime.strptime(timestamp, "%Y%m%d%H%M%S"),
@@ -105,7 +109,7 @@ def read_captures(body: bytes) -> list[Capture]:
             digest=digest,
             length=int(length) if length.isdigit() else None,
         )
-        for timestamp, page_url, digest, _status, _mimetype, length in captures
+        for (timestamp, page_url), (digest, length) in first_listed.items()
     ]
 
 
