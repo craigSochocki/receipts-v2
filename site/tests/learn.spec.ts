@@ -62,3 +62,17 @@ test('push a bill: tapping a member in the picture tells how they vote and why',
   await expect(committee.locator('.why')).toContainText('Committee member 1: Yes.');
   await expect(page.locator('.cap')).toHaveText('1 of 3 asked, 1 yes so far. Need 2.');
 });
+
+test('be the speaker: three party bills keep the job and open the rest', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('receipts.learn-course.v1', JSON.stringify({ passed: [1, 3, 4, 9] })));
+  await openCourse(page);
+  await expect(page.locator('[data-n="12"]')).toBeHidden();
+  const week = page.locator('[data-n="11"]');
+  await week.evaluate((el) => el.scrollIntoView());
+  await expect(page.locator('.cap')).toHaveText('0 of 3 slots used. 9 upset.');
+  for (const bill of ['tax', 'farm', 'bord']) await page.locator(`#pic [data-p="${bill}"]`).dispatchEvent('click');
+  await expect(page.locator('.cap')).toHaveText('3 of 3 slots used. 2 upset.');
+  await week.getByRole('button', { name: 'Run the week' }).click();
+  await expect(week.getByText('You kept the job. Keep scrolling.')).toBeVisible();
+  await expect(page.locator('[data-n="12"]')).toContainText('Your bill sat in the pile.');
+});

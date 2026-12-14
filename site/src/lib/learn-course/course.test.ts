@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyState, openUntil, parseSaved } from './store';
 import { JUMPS, LEVELS, ORDER, STEPS, levelBase } from './steps';
 import { READING_PICTURES } from './pictures';
+import { TOY_PICTURES } from './toys';
 
 describe('the course steps', () => {
   it('numbers every step once', () => {
@@ -24,7 +25,7 @@ describe('the course steps', () => {
   });
 
   it('gives every reading step a picture', () => {
-    STEPS.filter((step) => !step.toy).forEach((step) => expect(READING_PICTURES[step.n], `step ${step.n}`).toBeDefined());
+    STEPS.filter((step) => !step.toy).forEach((step) => expect(READING_PICTURES[step.n] ?? TOY_PICTURES[step.n], `step ${step.n}`).toBeDefined());
   });
 
   it('labels each real-world stand-in', () => {

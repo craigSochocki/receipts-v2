@@ -260,7 +260,6 @@ export const READING_PICTURES: Record<number, PicFn> = {
   8: () => ({ svg: repPlaceholder(), caption: 'Seat on that committee?' }),
   121: () => ({ svg: `<circle cx="180" cy="45" r="18" fill="var(--ink)"/>` + [...Array(9)].map((_, i) => `<circle data-k="m${i}" cx="${60 + (i % 5) * 60}" cy="${i < 5 ? 110 : 160}" r="11" fill="var(--soft)"/>`).join(''), caption: 'The Speaker runs the House', cast: (i) => ({ ...MINI[i], r: 9, f: SOFT, o: 1, sw: 0 }) }),
   122: () => ({ svg: [...Array(12)].map((_, i) => (i === 0 ? BILL(20, 14, 45, 38, 2) : `<rect x="${20 + (i % 6) * 55}" y="${14 + Math.floor(i / 6) * 46}" width="45" height="38" rx="5" fill="var(--card)" stroke="var(--mid)"/>`)).join('') + [0, 1, 2].map((i) => `<rect x="${90 + i * 65}" y="110" width="50" height="34" rx="5" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`).join(''), caption: 'Many bills, few slots' }),
-  10: (ctx) => READING_PICTURES[122](ctx),
   13: () => ({ svg: [0, 1].map((i) => `<rect x="${70 + i * 120}" y="50" width="100" height="90" rx="8" fill="none" stroke="var(--mid)" stroke-width="2" stroke-dasharray="6 5"/><text x="${120 + i * 120}" y="100" text-anchor="middle" font-size="12" fill="var(--mid)">${i ? 'Rep. Speaker' : 'Dem. Speaker'}</text>`).join(''), caption: 'Enough support, no vote (PLACEHOLDER)' }),
   14: () => ({ svg: repPlaceholder(), caption: "In the Speaker's party?" }),
   131: ({ phase }) => ({

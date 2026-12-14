@@ -32,6 +32,11 @@ Craig, Dec 14, 2026: port the Learn prototype (claude.ai artifact
 5. **Delivery:** small stacked PRs, shell and routing first, then
    one toy per PR. Site-only PRs run the site checks only, no
    pipeline dry run. Craig merges.
+6. **Be the Speaker (steps 10 to 15):** the pile answers taps only
+   on step 11, where the instructions say to tap; the prototype
+   also took taps on steps 10 and 12. The pile, the party and its
+   wishes are teaching fiction. Steps 13 and 14 keep their
+   PLACEHOLDER labels until real bills are picked.
 
 ## Learn feature — 2026-12-09
 
