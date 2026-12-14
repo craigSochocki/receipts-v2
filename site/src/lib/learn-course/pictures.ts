@@ -204,9 +204,6 @@ const sliceOfNine = (phase: number) => {
     `</g><path data-fade='${phase === 1 ? 1 : 0}' d='M${Q(106, a1)} A106 106 0 0 1 ${Q(106, a0)} L${Q(82, a0)} A82 82 0 0 0 ${Q(82, a1)} Z' fill='none' stroke='var(--ink)' stroke-width='1.5' stroke-linejoin='round' opacity='${phase === 1 ? 1 : 0}'/>`;
 };
 
-const nineInRows = (fill: (i: number) => string, sw: (i: number) => number) =>
-  [...Array(9)].map((_, i) => `<circle data-k="m${i}" cx="${60 + (i % 5) * 60}" cy="${i < 5 ? 65 : 130}" r="13" fill="${fill(i)}" stroke="var(--ink)" stroke-width="${sw(i)}"/>`).join('');
-
 export const fourStops = (done: number, a: number): string => {
   const stops = ['Committee', 'Room', 'Other room', 'President'];
   return stops.map((t, i) => `<circle data-k="s${i}" cx="${45 + i * 90}" cy="90" r="22" fill="${i < done ? INK : i === done && a !== 2 ? MID : SOFT}"/><text x="${45 + i * 90}" y="140" text-anchor="middle" font-size="12" fill="var(--ink)">${t}</text>`).join('') +
@@ -250,26 +247,26 @@ export const READING_PICTURES: Record<number, PicFn> = {
     phases: [500, 1500],
   }),
   112: ({ phase }) => ({
-    svg: nineInRows((i) => (i < 3 ? MID : SOFT), (i) => (i < 3 ? 3 : 1)) + committeeFrame(phase ? 1 : 0),
+    svg: committeeFrame(phase ? 1 : 0),
     caption: 'A committee: a few members',
     cast: phase
       ? (i) => (i < 3 ? { ...COMMITTEE_SEATS[i], r: 13, f: MID, o: 1, sw: 3 } : { ...MINI[i], r: 9, f: SOFT, o: 0.15, sw: 1 })
       : (i) => ({ ...MINI[i], r: 13, f: i < 3 ? MID : SOFT, o: 1, sw: i < 3 ? 3 : 1 }),
     phases: [900],
   }),
-  113: () => ({ svg: nineInRows((i) => (i < 5 ? INK : SOFT), () => 1), caption: '5 of 9 is a majority', cast: (i) => ({ ...MINI[i], r: 13, f: i < 5 ? INK : SOFT, o: 1, sw: 1 }) }),
+  113: () => ({ svg: '', caption: '5 of 9 is a majority', cast: (i) => ({ ...MINI[i], r: 13, f: i < 5 ? INK : SOFT, o: 1, sw: 1 }) }),
   2: ({ toys }) => ({ svg: fourStops(0, 2), caption: billName(toys) ? `Your bill: ${billName(toys)}` : 'Four stops', cast: smallRow(MID) }),
   5: () => ({ svg: fourStops(2, 5), caption: 'The other room passes it', cast: smallRow(INK) }),
   6: () => ({ svg: fourStops(4, 6), caption: 'Signed into law', cast: smallRow(INK) }),
   7: () => ({ svg: box('Real bill (PLACEHOLDER)', true), caption: 'Died in committee' }),
   8: () => ({ svg: repPlaceholder(), caption: 'Seat on that committee?' }),
-  121: () => ({ svg: `<circle cx="180" cy="45" r="18" fill="var(--ink)"/>` + [...Array(9)].map((_, i) => `<circle data-k="m${i}" cx="${60 + (i % 5) * 60}" cy="${i < 5 ? 110 : 160}" r="11" fill="var(--soft)"/>`).join(''), caption: 'The Speaker runs the House', cast: (i) => ({ ...MINI[i], r: 9, f: SOFT, o: 1, sw: 0 }) }),
+  121: () => ({ svg: `<circle cx="180" cy="45" r="18" fill="var(--ink)"/>`, caption: 'The Speaker runs the House', cast: (i) => ({ ...MINI[i], r: 9, f: SOFT, o: 1, sw: 0 }) }),
   122: () => ({ svg: [...Array(12)].map((_, i) => (i === 0 ? BILL(20, 14, 45, 38, 2) : `<rect x="${20 + (i % 6) * 55}" y="${14 + Math.floor(i / 6) * 46}" width="45" height="38" rx="5" fill="var(--card)" stroke="var(--mid)"/>`)).join('') + [0, 1, 2].map((i) => `<rect x="${90 + i * 65}" y="110" width="50" height="34" rx="5" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`).join(''), caption: 'Many bills, few slots' }),
   10: (ctx) => READING_PICTURES[122](ctx),
   13: () => ({ svg: [0, 1].map((i) => `<rect x="${70 + i * 120}" y="50" width="100" height="90" rx="8" fill="none" stroke="var(--mid)" stroke-width="2" stroke-dasharray="6 5"/><text x="${120 + i * 120}" y="100" text-anchor="middle" font-size="12" fill="var(--mid)">${i ? 'Rep. Speaker' : 'Dem. Speaker'}</text>`).join(''), caption: 'Enough support, no vote (PLACEHOLDER)' }),
   14: () => ({ svg: repPlaceholder(), caption: "In the Speaker's party?" }),
   131: ({ phase }) => ({
-    svg: nineInRows((i) => (i < 4 ? INK : i < 7 ? MID : BG), () => 2) + whipLabels(phase ? 1 : 0),
+    svg: whipLabels(phase ? 1 : 0),
     caption: 'Sure, wavering, never',
     cast: (i) => ({ ...(phase ? WHIP_COLUMNS(i) : MINI[i]), r: 13, f: i < 4 ? INK : i < 7 ? MID : BG, o: 1, sw: 2 }),
     phases: [900],
