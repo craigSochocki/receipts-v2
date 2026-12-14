@@ -252,3 +252,14 @@ test('chapter 4: a budget that pleases too few shuts the government', async ({ p
   await toy.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('.cap')).toHaveText('9 blocks left, 0 of 9 yes');
 });
+
+test('chapter 5: the override needs the change', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="503"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  await toy.getByRole('button', { name: 'Call the override' }).click();
+  await expect(toy.getByText('Not enough: House 7, Senate 5.')).toBeVisible();
+  await toy.getByRole('button', { name: 'Make the change' }).click();
+  await toy.getByRole('button', { name: 'Call the override' }).click();
+  await expect(toy.getByText('Overridden.')).toBeVisible();
+});

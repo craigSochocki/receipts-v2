@@ -13,8 +13,9 @@ import { LEVEL4_PICTURES } from './toys/level4-pictures';
 import { RUN_PICTURES } from './toys/run-pictures';
 import { PATHS_PICTURES } from './toys/paths-pictures';
 import { BUDGET_PICTURES } from './toys/budget-pictures';
+import { VETO_PICTURES } from './toys/veto-pictures';
 
-export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES, ...MEMBER_PICTURES, ...DOLLAR_PICTURES, ...FLOOR_PICTURES, ...CHOICE_PICTURES, ...LEVEL4_PICTURES, ...RUN_PICTURES, ...PATHS_PICTURES, ...BUDGET_PICTURES };
+export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES, ...MEMBER_PICTURES, ...DOLLAR_PICTURES, ...FLOOR_PICTURES, ...CHOICE_PICTURES, ...LEVEL4_PICTURES, ...RUN_PICTURES, ...PATHS_PICTURES, ...BUDGET_PICTURES, ...VETO_PICTURES };
 
 // Play steps that hold back the rest of the course until they are won or answered.
 export const GATES = new Set<number>([105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
