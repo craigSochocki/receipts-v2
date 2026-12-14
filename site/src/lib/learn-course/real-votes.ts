@@ -71,3 +71,19 @@ export function loyaltyLine(lines: PartyLoyalty[], rollCount: number): string {
   const parts = lines.map((l) => `${PARTY_NAMES[l.party]} ${loyaltyPercent(l)}%`);
   return `In the ${rollCount} roll calls in the latest published record, the share of yea and nay votes that went with most of the member's own party: ${parts.join(', ')}.`;
 }
+
+// Floor motions as the Clerk and the Senate word them in a roll call's question.
+export const MOTIONS = {
+  cloture: /cloture/i,
+  suspension: /suspend the rules/i,
+  table: /\btable\b/i,
+  recommit: /recommit/i,
+} as const;
+
+export type Motion = keyof typeof MOTIONS;
+
+export function newestMotion(votes: RollCallLine[], motion: Motion): RollCallLine | null {
+  return votes
+    .filter((v) => MOTIONS[motion].test(v.question))
+    .reduce<RollCallLine | null>((best, v) => (!best || v.vote_date > best.vote_date || (v.vote_date === best.vote_date && v.roll_number > best.roll_number) ? v : best), null);
+}
