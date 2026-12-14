@@ -209,4 +209,20 @@ From the design interview with Craig; full plan in
 - The campaign is the member's last election: the year before their current term began, or the year it
   began for a special election.
 - A past campaign's captures rarely change, so last night's lists are kept and each night asks for at
-  most 60 new sites, 5 seconds apart (about 5 minutes); the roster fills in over about ten nights.
+  most 60 new sites, 5 seconds apart, and stops after 10 minutes. The Archive took about 86 seconds a
+  site in PR 207's dry run and turned 4 of 7 away, so it saves about 3 sites a night.
+
+## Promises: our own copies of live campaign sites — 2026-12-14
+
+- Craig: "Live sites now". The Archive is too slow to cover every member soon, and the 2026 winners'
+  sites still show the campaign they won, until they are rewritten for the new term (around Jan 3).
+- Each night saves, for every site not saved before, the home page and the issues pages it links to
+  (addresses naming issues, priorities, platform and the like), and the issues pages those link to: up
+  to 25 pages a site, as served, with the address asked for, the address served, SHA-256 and time saved.
+- Pages robots.txt asks crawlers to skip are skipped; a page that redirects off the site isn't saved.
+- Eight sites at once, one page a second within each site, and no new site after 20 minutes.
+- Known limit, named in the methodology: our copy is taken after election day and only we hold it, so it
+  isn't proof of what the site said before the election the way an Archive capture is. The Archive's
+  dated captures stay the record where they exist.
+- Sites are the serving members' (FEC first, hand-kept list for the rest). New members sworn in Jan 3
+  aren't covered yet; that is a follow-up once the roster switches.
