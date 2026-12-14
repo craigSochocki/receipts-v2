@@ -15,7 +15,11 @@ FIXTURES = Path(__file__).parent / "fixtures" / "raw"
 
 
 def run_dbt(
-    raw_dir: Path, work_dir: Path, *args: str, project: Path = DBT_PROJECT
+    raw_dir: Path,
+    work_dir: Path,
+    *args: str,
+    project: Path = DBT_PROJECT,
+    packages_dir: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
     env = {
         **os.environ,
@@ -24,20 +28,31 @@ def run_dbt(
         "RECEIPTS_OUT_DIR": str(work_dir / "published"),
         "DBT_TARGET_PATH": str(work_dir / "target"),
         "DBT_LOG_PATH": str(work_dir / "logs"),
-        "RECEIPTS_DBT_PACKAGES": str(work_dir / "dbt_packages"),
+        "RECEIPTS_DBT_PACKAGES": str(packages_dir or work_dir / "dbt_packages"),
     }
     (work_dir / "published").mkdir(parents=True, exist_ok=True)
     command = ["dbt", *args, "--project-dir", str(project), "--profiles-dir", str(project)]
     return subprocess.run(command, check=False, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
 
 
+# The shared project's packages, installed once per test worker and reused by every build after.
+_shared_packages: Path | None = None
+
+
 def build(
-    raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT
+    raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT, select: str = ""
 ) -> subprocess.CompletedProcess[str]:
-    deps = install_packages(raw_dir, work_dir, project)
-    if deps.returncode != 0:
-        return deps
-    return run_dbt(raw_dir, work_dir, "build", project=project)
+    """Builds the project; select narrows it to the models and checks a test reads (dbt's --select syntax)."""
+    global _shared_packages
+    packages_dir = _shared_packages if project == DBT_PROJECT else None
+    if packages_dir is None:
+        deps = install_packages(raw_dir, work_dir, project)
+        if deps.returncode != 0:
+            return deps
+        if project == DBT_PROJECT:
+            _shared_packages = work_dir / "dbt_packages"
+    selection = ("--select", select, "--indirect-selection", "cautious") if select else ()
+    return run_dbt(raw_dir, work_dir, "build", *selection, project=project, packages_dir=packages_dir)
 
 
 def install_packages(

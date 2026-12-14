@@ -81,7 +81,7 @@ def test_a_roll_call_whose_members_do_not_add_up_blocks_the_build(tmp_path):
     roll.write_text(
         roll.read_text().replace("<yea-total>1</yea-total>", "<yea-total>3</yea-total>")
     )
-    result = build(raw, tmp_path / "work")
+    result = build(raw, tmp_path / "work", select="+assert_house_positions_match_totals")
     assert result.returncode != 0
     assert "assert_house_positions_match_totals" in result.stdout
 
@@ -90,7 +90,7 @@ def test_a_senate_roll_call_whose_senators_do_not_add_up_blocks_the_build(tmp_pa
     raw = copy_fixtures(tmp_path)
     vote = raw / "2026" / "senate_votes" / "119_2" / "vote_119_2_00001.xml"
     vote.write_text(vote.read_text().replace("<nays>1</nays>", "<nays>2</nays>"))
-    result = build(raw, tmp_path / "work")
+    result = build(raw, tmp_path / "work", select="+assert_senate_positions_match_totals")
     assert result.returncode != 0
     assert "assert_senate_positions_match_totals" in result.stdout
 
@@ -105,7 +105,7 @@ def test_a_cycle_with_no_roll_calls_yet_publishes_an_empty_list(tmp_path):
     shutil.rmtree(raw / "2026" / "house_votes")
     shutil.rmtree(raw / "2026" / "senate_votes")
     work = tmp_path / "work"
-    assert build(raw, work).returncode == 0
+    assert build(raw, work, select="+votes_screen").returncode == 0
     assert votes(work) == {"schema": "votes/1", "filed_thru": None, "roll_calls": []}
 
 
@@ -135,7 +135,7 @@ def test_a_vote_whose_member_the_crosswalk_lacks_blocks_the_build_naming_the_rol
         )
     )
     work = tmp_path / "work"
-    result = build(raw, work)
+    result = build(raw, work, select="+assert_vote_members_on_crosswalk")
     assert result.returncode != 0
     assert "assert_vote_members_on_crosswalk" in result.stdout
 
@@ -154,7 +154,7 @@ def test_a_senator_giving_a_live_pair_counts_as_present(tmp_path):
         )
     )
     work = tmp_path / "work"
-    assert build(raw, work).returncode == 0
+    assert build(raw, work, select="+votes_screen").returncode == 0
     [line] = [line for line in votes(work)["roll_calls"] if line["source_url"] == SENATE_VOTE_3]
     assert sum(tally["present"] for tally in line["by_party"]) == 1
 
@@ -198,7 +198,7 @@ def test_a_member_elect_who_was_never_sworn_may_sit_on_a_roll_call_as_not_voting
             "<vote>Yea</vote></recorded-vote>\n</vote-data>",
         )
     )
-    result = build(raw, tmp_path / "work2")
+    result = build(raw, tmp_path / "work2", select="+assert_vote_members_on_crosswalk")
     assert result.returncode != 0
     assert "assert_vote_members_on_crosswalk" in result.stdout
 
