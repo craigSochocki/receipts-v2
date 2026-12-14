@@ -3,6 +3,28 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Promises: where campaign sites come from — 2026-12-14
+
+Craig, Dec 14, 2026: "Both", for how to find each candidate's
+campaign site, the page promises are read from.
+
+1. **FEC filings first, a hand-kept list fills the blanks.**
+   Campaigns list a web address when they register with the
+   FEC; that fetch needs an FEC API key and comes in a later PR.
+   The list is `rules/seeds/campaign_sites.csv`, with where
+   each address was found.
+2. **Saved copies come from the Internet Archive's capture
+   index** (`pipeline/statements/wayback.py`): HTML pages served
+   whole, one row per page version, in
+   `stg_wayback__campaign_captures`.
+3. **A campaign runs from January 1 of the year before the
+   election through election day.** The step 5 plan's reading
+   (from the candidate's FEC filing for that election) needs
+   the FEC API too, so this simpler window stands until then.
+4. **The list starts with the four party leaders in Congress**,
+   two from each party, as the most-looked-up members. Thune is
+   left out until his campaign site is confirmed.
+
 ## Previews read the live site's data — 2026-12-14
 
 Preview deploys had no data: the R2 bucket is bound to production

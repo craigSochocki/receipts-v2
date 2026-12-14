@@ -2,12 +2,14 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule govinfo_bills ces
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_captures govinfo_bills ces
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
 house_schedule fetches each week's House floor schedule file of the Congress now sitting, through
 next week, packed into one zip.
+campaign_captures fetches the Internet Archive's list of saved copies of each campaign site in
+rules/seeds/campaign_sites.csv during its campaign, packed into one zip (statements.wayback).
 congressgov_bills fetches Congress.gov's record of every bill a saved roll call of the sitting Congress
 was on (bills.congressgov), so it comes after both; it reads CONGRESS_GOV_API_KEY.
 lda_filings fetches lobbying filings from lda.gov, one zip per quarter (lobbying.lda).
@@ -55,6 +57,7 @@ from polls import ces
 from results.files import FILES as RESULT_FILES
 from results.files import LEGISLATORS, ROSTER_FILES
 from schedule import house as house_schedule
+from statements import wayback
 from votes import congress, house, senate
 from votes.files import unpack, unpacked_count
 
@@ -140,6 +143,8 @@ def fetch_key(
         return fetch_votes(key, cycle, raw_dir, date.today(), last_night)
     if key == house_schedule.KEY:
         return fetch_schedule(cycle, raw_dir, date.today(), last_night)
+    if key == wayback.KEY:
+        return fetch_campaign_captures(cycle, raw_dir)
     if key == congressgov.KEY:
         return fetch_bills(cycle, raw_dir, date.today(), last_night)
     if key == govinfo.KEY:
@@ -335,6 +340,14 @@ def fetch_schedule(cycle: int, raw_dir: Path, today: date, last_night: LastNight
     return [] if archive is None else [describe_packed(house_schedule.KEY, url, archive, raw_dir)]
 
 
+def fetch_campaign_captures(cycle: int, raw_dir: Path) -> list[RawFile]:
+    """The Internet Archive's capture list for each campaign site, in one zip."""
+    target = raw_dir / str(cycle) / wayback.KEY / "sites"
+    url = f"{wayback.INDEX} for each site in rules/seeds/campaign_sites.csv"
+    archive = wayback.fetch_captures(wayback.read_sites(), target)
+    return [] if archive is None else [describe_packed(wayback.KEY, url, archive, raw_dir)]
+
+
 def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None, refetched: int) -> None:
     """Last night's zip for these votes unpacked beside it, if the store still has it.
 
@@ -504,7 +517,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, wayback.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

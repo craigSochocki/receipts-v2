@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: campaign_sites
+    description: >
+      Hand-kept campaign sites, where promises are read from. FEC filings come first once they are
+      fetched; this list fills the blanks (Craig, Dec 14, 2026). found_at is where the address was found.
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: campaign_year
+        data_tests: [not_null]
+      - name: site
+        data_tests: [not_null]
+      - name: found_at
+        data_tests: [not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || campaign_year || '|' || site"
