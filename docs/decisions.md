@@ -23,7 +23,10 @@ Craig, Dec 14, 2026: "Build it" on the redesign sketch.
    claim is left out.
 5. **The old money line below the stamp is gone**; its figures now
    sit in the money chip. The bill rows below the dashed rule stay.
-6. **No anti-democracy box yet:** the result had none before and
+6. **The share card carries the same sentence with every chip
+   closed.** Its chips still open in the share sheet; what is shared
+   stays a line of text and a link.
+7. **No anti-democracy box yet:** the result had none before and
    there is no anti-democracy data to show; its SPEC rules are
    unchanged.
 

@@ -1,10 +1,12 @@
 // The share card (SPEC.md, Door 2; the prototype's "Share your receipt"): the verdict slip with the member, the stamp and
 // the percent, and none of the visitor's answers. What is shared is a line of text and a link to the home page, so the
-// recipient rates the bills for themselves. No image is made: a text share works in every browser. Pure.
+// recipient rates the bills for themselves. No image is made: a text share works in every browser. The why-the-stamp
+// sentence comes along with every chip closed (Craig's redesign, Dec 14, 2026). Pure.
 
 import { escapeHtml } from './member-receipt';
 import { partyDot } from './party-dot';
 import { renderStamp, verdictOf } from './verdict-stamp';
+import { renderWhy } from './verdict-why';
 
 export const SHARE_URL = 'https://receipts-v2.pages.dev/';
 
@@ -15,6 +17,8 @@ interface Who {
   party: string | null;
   seat: string;
   chamber: 'H' | 'S';
+  mark?: string | null;
+  aipac_cents?: number | null;
 }
 
 export function shareText(who: Who, percent: number): string {
@@ -26,7 +30,9 @@ export function shareCard(who: Who, percent: number, counted: number): string {
   return '<div class="slip"><div class="rcpt"><div class="rh">THE RECEIPTS</div>' +
     `<div class="ln xs mut"><span>VERDICT</span><span>${escapeHtml(where)}</span></div>` +
     `<div class="who">${partyDot(who.party)}${escapeHtml(who.name)}</div>` +
-    `${renderStamp(percent, counted)}<div class="barcode" aria-hidden="true"></div></div></div>`;
+    `${renderStamp(percent, counted)}` +
+    `${renderWhy({ verdict: verdictOf(percent), mark: who.mark ?? null, aipac_cents: who.aipac_cents ?? null }, 'share-why')}` +
+    `<div class="barcode" aria-hidden="true"></div></div></div>`;
 }
 
 export function shareSheet(who: Who, percent: number, counted: number): { title: string; html: string } {
