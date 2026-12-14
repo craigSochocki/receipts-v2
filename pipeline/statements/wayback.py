@@ -36,6 +36,9 @@ LIMIT = 5000  # captures per site; a campaign site rarely has more page versions
 # so sites are asked for slowly.
 PAUSE = 5  # seconds between sites
 PER_NIGHT = 60
+# The index can take minutes to list a busy site (PR 207's dry run, Dec 14, 2026), so a night stops
+# asking once this many seconds have gone; the rest wait for later nights.
+BUDGET = 600
 CHAMBERS = {"rep": "H", "sen": "S"}
 
 
@@ -152,17 +155,23 @@ def read_captures(body: bytes) -> list[Capture]:
     ]
 
 
-def fetch_captures(sites: list[CampaignSite], folder: Path, per_night: int = PER_NIGHT) -> Path | None:
-    """Each site's capture list not saved before, up to per_night, saved as served; the folder packed.
-    None when nothing is saved.
+def fetch_captures(
+    sites: list[CampaignSite], folder: Path, per_night: int = PER_NIGHT, budget: float = BUDGET
+) -> Path | None:
+    """Each site's capture list not saved before, up to per_night and within budget seconds, saved as
+    served; the folder packed. None when nothing is saved.
 
     A site the index still can't answer after its retries is left out of tonight's zip, with a
     warning, so one site never stops the nightly run.
     """
     folder.mkdir(parents=True, exist_ok=True)
     missing = [site for site in sites if not (folder / file_name(site)).exists()]
-    logging.info(f"{KEY}: {min(len(missing), per_night):,} sites asked for, {max(len(missing) - per_night, 0):,} left for later nights")
+    deadline = time.monotonic() + budget
+    asked = 0
     for site in missing[:per_night]:
+        if time.monotonic() > deadline:
+            break
+        asked += 1
         try:
             body = fetch(index_url(site)) or b""
         except (urllib.error.URLError, TimeoutError) as error:
@@ -171,6 +180,7 @@ def fetch_captures(sites: list[CampaignSite], folder: Path, per_night: int = PER
         read_captures(body)
         (folder / file_name(site)).write_bytes(body)
         time.sleep(PAUSE)
+    logging.info(f"{KEY}: {asked:,} sites asked for, {len(missing) - asked:,} left for later nights")
     return pack(folder, "*.json") if any(folder.glob("*.json")) else None
 
 

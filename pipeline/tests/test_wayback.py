@@ -165,3 +165,12 @@ def test_the_nightly_command_accepts_the_captures_key(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "campaign_captures"])
     main()
     assert asked == [["campaign_captures"]]
+
+
+def test_a_night_stops_asking_once_its_time_is_spent(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr("statements.wayback.fetch", lambda url: asked.append(url) or CAPTURES)
+    monkeypatch.setattr("statements.wayback.PAUSE", 0)
+    sites = [CampaignSite(f"H0XX0000{n}", 2024, f"site{n}.example") for n in range(1, 4)]
+    assert fetch_captures(sites, tmp_path / "sites", budget=-1) is None
+    assert asked == []
