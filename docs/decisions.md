@@ -55,8 +55,9 @@ moments (candidates doc "Learn: real bill and moment candidates").
    No. 4 to H.R. 3935, trimmed to the procedural turns. That stretch
    has no unanimous consent request or quorum call, so its pauses
    are reserving, yielding, the question, demanding a recorded vote
-   and postponing it. The step 162 check still asks about unanimous
-   consent until Craig decides whether to change it.
+   and postponing it. The step 162 check asks what reserving does to
+   the minutes left (Craig, Dec 14: "Ask about reserving"), so it
+   tests what the clip shows instead of unanimous consent.
 
 ## Learn at /learn — 2026-12-14
 

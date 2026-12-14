@@ -9,13 +9,13 @@ export default function FloorToy({ step }: { step: number }) {
   if (step === 162) {
     return (
       <Check
-        question="During debate, a member asks unanimous consent, and one member objects. What happens?"
+        question={'A bill manager has 6 of their 10 minutes left and says, "I reserve the balance of my time." What happens to those 6 minutes?'}
         options={CHECK_OPTIONS}
         answer={CHECK_ANSWER}
         guess={s.guess}
         onGuess={(guess) => set({ ...s, guess })}
-        right="One objection is enough to block unanimous consent."
-        wrong="One objection is enough to block unanimous consent."
+        right="Reserving keeps the minutes for later. Yielding back is what gives them up."
+        wrong="Reserving keeps the minutes for later. Yielding back is what gives them up."
       />
     );
   }

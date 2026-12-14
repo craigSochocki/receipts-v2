@@ -52,5 +52,5 @@ export const waiting = (s: FloorState) => PAUSES[s.at] !== undefined && s.answer
 export const readNext = (s: FloorState): FloorState => (finished(s) || waiting(s) ? s : { ...s, at: s.at + 1 });
 export const answer = (s: FloorState, choice: number): FloorState => ({ ...s, answers: { ...s.answers, [s.at]: choice } });
 
-export const CHECK_OPTIONS = ['It passes anyway', 'The request fails', 'A vote is held'];
+export const CHECK_OPTIONS = ['They are lost', 'They are saved for later in the debate', 'They go to the other side'];
 export const CHECK_ANSWER = 1;
