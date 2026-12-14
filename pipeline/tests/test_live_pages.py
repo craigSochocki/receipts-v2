@@ -17,6 +17,8 @@ HOME = b"""<html><body>
 <a href="/issues">Issues</a>
 <a href="https://www.placeholder-campaign.example/priorities#top">Priorities</a>
 <a href="/donate">Donate</a>
+<a href="/privacy-policy">Privacy policy</a>
+<a href="/our plan">Our plan</a>
 <a href="https://secure.actblue.com/issues">Off-site issues</a>
 <a href="mailto:issues@placeholder-campaign.example">Mail</a>
 </body></html>"""
@@ -53,7 +55,16 @@ def test_issue_links_keep_the_sites_own_issue_pages_in_order_once_each():
     assert issue_links(HOME, "https://placeholder-campaign.example/", SITE.site) == [
         "https://placeholder-campaign.example/issues",
         "https://www.placeholder-campaign.example/priorities",
+        "https://placeholder-campaign.example/our%20plan",
     ]
+
+
+def test_a_page_with_a_bad_address_is_left_out(monkeypatch):
+    def refuse(request, timeout):
+        raise live_pages.http.client.InvalidURL("URL can't contain control characters")
+
+    monkeypatch.setattr(live_pages.urllib.request, "urlopen", refuse)
+    assert live_pages.get("https://placeholder-campaign.example/a b") is None
 
 
 @pytest.mark.parametrize(

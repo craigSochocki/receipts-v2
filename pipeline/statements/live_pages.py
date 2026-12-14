@@ -16,6 +16,7 @@ address served after redirects, its SHA-256 and when it was saved.
 """
 
 import hashlib
+import http.client
 import json
 import logging
 import time
@@ -28,7 +29,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 from statements.fec_websites import USER_AGENT
 from statements.wayback import CampaignSite
@@ -40,6 +41,8 @@ ISSUE_WORDS = (
     "issue", "priorit", "platform", "agenda", "position", "plan", "policy", "policies",
     "where-i-stand", "stand", "values", "vision", "accomplishment", "record", "fighting-for",
 )
+# Every site has a privacy policy; it says nothing about where the candidate stands.
+SKIPPED_WORDS = ("privacy", "terms")
 PAGES_PER_SITE = 25
 MAX_BYTES = 5_000_000
 TIMEOUT = 30
@@ -73,9 +76,10 @@ def same_site(url: str, site: str) -> bool:
     return host == site or host.endswith(f".{site}")
 
 
-def without_fragment(url: str) -> str:
+def cleaned(url: str) -> str:
+    """The address without its fragment, with spaces and other unsafe characters in its path escaped."""
     parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", parts.query, ""))
+    return urlunsplit((parts.scheme, parts.netloc, quote(parts.path or "/", safe="/%:@!$&'()*+,;=-._~"), parts.query, ""))
 
 
 def issue_links(html: bytes, page_url: str, site: str) -> list[str]:
@@ -84,9 +88,10 @@ def issue_links(html: bytes, page_url: str, site: str) -> list[str]:
     parser.feed(html.decode("utf-8", errors="replace"))
     found = {}
     for href in parser.hrefs:
-        url = without_fragment(urljoin(page_url, href))
+        url = cleaned(urljoin(page_url, href.strip()))
         path = urlsplit(url).path.lower()
-        if urlsplit(url).scheme in ("http", "https") and same_site(url, site) and any(w in path for w in ISSUE_WORDS):
+        named = any(word in path for word in ISSUE_WORDS) and not any(word in path for word in SKIPPED_WORDS)
+        if urlsplit(url).scheme in ("http", "https") and same_site(url, site) and named:
             found.setdefault(url, None)
     return list(found)
 
@@ -99,7 +104,8 @@ def get(url: str) -> tuple[str, bytes] | None:
             if "html" not in response.headers.get("Content-Type", ""):
                 return None
             return response.geturl(), response.read(MAX_BYTES)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+    # A bad address on the page raises InvalidURL, an HTTPException; one page never stops the night.
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as error:
         logging.warning(f"{url}: not saved ({error})")
         return None
 
@@ -116,7 +122,7 @@ def get_text(url: str) -> str | None:
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return response.read(MAX_BYTES).decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
         return None
 
 
