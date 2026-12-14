@@ -100,13 +100,15 @@ built; whole votes is not.
 docs/decisions.md): one scroll with a pinned picture, seven
 chapters and seven levels, every step's words readable without
 JavaScript, "Jump to" links and progress saved on the device.
-The shell is built. Toys ported so far: Push a bill, Find your rep, Be the Speaker, Whip the votes, Be the member, Follow a dollar, Read the floor, the level 2-7 choices, Level 4 motions, Run for the seat, Follow the money, deeper, Pass a budget, The veto fight, Who handles it?.
-Wired to the record: the whip chapter's real moment, the
-closest published roll call where members broke ranks, and
-the member chapter's reveal, how often each party votes together,
-and the newest real roll call on each Level 4 floor motion.
-Each other toy is a React island landing in its own change;
-until it does, its step shows a PLACEHOLDER stub.
+Every toy is ported, each a React island: Push a bill, Find your
+rep, Be the Speaker, Whip the votes, Be the member, Follow a
+dollar, Read the floor, the level 2-7 choices, Level 4 motions,
+Run for the seat, Follow the money, deeper, Pass a budget, The
+veto fight, Who handles it?, Weigh a reform. Wired to the record
+(votes.json): the closest published roll call where members
+broke ranks; how often each party votes with its own majority;
+and the newest roll call on each Level 4 floor motion. Every
+other real-world part carries a PLACEHOLDER label.
 READ_THE_FLOOR.md specifies the Learn hub (Door 3, added to
 SPEC.md Dec 9, 2026): progressive ladders for the floor,
 elections, and the money, plus the roll-call decoder and the
