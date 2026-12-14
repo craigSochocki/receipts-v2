@@ -217,3 +217,18 @@ models:
     columns:
       - name: ces_year
         data_tests: [not_null, unique]
+  - name: stg_wayback__campaign_captures
+    description: Each saved copy of a campaign site page on the Internet Archive, one row per page version.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || campaign_year || '|' || archive_url"
+    columns:
+      - name: captured_at
+        data_tests: [not_null]
+      - name: page_url
+        data_tests: [not_null]
+      - name: archive_url
+        data_tests: [not_null]

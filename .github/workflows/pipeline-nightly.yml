@@ -32,6 +32,8 @@ on:
       - "pipeline/polls/ces.py"
       - "pipeline/results/files.py"
       - "pipeline/schedule/house.py"
+      - "pipeline/statements/wayback.py"
+      - "rules/seeds/campaign_sites.csv"
       - "pipeline/votes/congress.py"
       - "pipeline/votes/files.py"
       - "pipeline/votes/house.py"
@@ -168,7 +170,7 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule govinfo_bills lda_filings ces
+          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_captures govinfo_bills lda_filings ces
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw
@@ -191,6 +193,9 @@ jobs:
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
+      # Promises: the saved copies of each campaign site found, read in the log.
+      - name: Show the campaign site captures
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select candidate_id, campaign_year, site, count(*) as page_versions, count(distinct page_url) as pages, min(captured_at) as first_saved, max(captured_at) as last_saved from stg_wayback__campaign_captures group by all order by all').show(max_rows=100)"
       - name: Show what the failed checks caught
         if: ${{ failure() && steps.build.outcome == 'failure' }}
         run: python3 -m publish.failures pipeline/.build/receipts.duckdb pipeline/.raw/2026/cn/cn.txt
