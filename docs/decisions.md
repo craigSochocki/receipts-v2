@@ -26,8 +26,16 @@ moments (candidates doc "Learn: real bill and moment candidates").
    matching roll call from the nightly data, the hand-picked moment
    is added beside it (Learn decision 8: a teaching record plus a
    fresh one).
-5. **Delivery:** one PR per toy, stacked by base branch; each waits
-   for Craig's OK on its preview before merging.
+5. **Delivery:** one PR per toy, stacked by base branch. Craig,
+   Dec 14: "Merge on green" for the real-bill PRs.
+6. **Read the floor uses the real debate** (Craig, "Use real
+   debate"): the clip is verbatim from the Congressional Record,
+   July 20, 2023 (H3866-H3868), the debate on amendments en bloc
+   No. 4 to H.R. 3935, trimmed to the procedural turns. That stretch
+   has no unanimous consent request or quorum call, so its pauses
+   are reserving, yielding, the question, demanding a recorded vote
+   and postponing it. The step 162 check still asks about unanimous
+   consent until Craig decides whether to change it.
 
 ## Learn at /learn — 2026-12-14
 
