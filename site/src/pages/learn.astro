@@ -8,7 +8,8 @@ import LearnToy from '../components/learn/LearnToy';
 import { JUMPS, STEPS } from '../lib/learn-course/steps';
 import '../styles/learn.css';
 
-const QUIET_TOY_STEPS = new Set([12]);
+// Toy steps that only show something (no move to make) skip the "Your move" tag.
+const QUIET_TOY_STEPS = new Set([12, 17]);
 ---
 
 <AppLayout title="Learn: how Congress works — The Receipts" description="A scroll-through course on how Congress works, in seven chapters, with toys to play." path="/learn">

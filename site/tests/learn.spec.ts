@@ -108,3 +108,40 @@ test('be the Speaker: three slots, and losing the job means a retry', async ({ p
   await expect(week.getByText('You kept the job. Keep scrolling.')).toBeVisible();
   await expect(page.locator('[data-n="12"]')).toContainText('Your bill got a vote.');
 });
+
+// Made-up roll calls standing in for a published snapshot; not real votes.
+const rolls = (roll_calls: object[]) => ({ schema: 'votes/1', filed_thru: '2026-01-07', roll_calls });
+const split = {
+  congress: 119, session: 2, chamber: 'H', roll_number: 7, vote_date: '2026-01-07', question: 'On Passage',
+  result: 'Passed', legis_num: 'H R 9999', description: 'Placeholder Act', yea: 5, nay: 4, present: 0, not_voting: 0,
+  by_party: [{ party: 'D', yea: 1, nay: 4, present: 0, not_voting: 0 }, { party: 'R', yea: 4, nay: 0, present: 0, not_voting: 0 }],
+  source_url: 'https://clerk.house.gov/evs/2026/roll007.xml',
+};
+
+test('whip, then the record: the closest vote where someone broke ranks', async ({ page }) => {
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/votes.json') return route.fulfill({ json: rolls([split]) });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15]);
+  const whip = page.locator('[data-n="16"]');
+  await whip.evaluate((el) => el.scrollIntoView());
+  await page.locator('#pic [data-w="5"]').dispatchEvent('click');
+  await whip.getByRole('button', { name: 'Offer a favor (2 left)' }).click();
+  await page.locator('#pic [data-w="6"]').dispatchEvent('click');
+  await whip.getByRole('button', { name: 'Apply pressure' }).click();
+  await whip.getByRole('button', { name: 'Hold the vote' }).click();
+  await expect(whip.getByText('Passed with 6 of your 9. Keep scrolling.')).toBeVisible();
+  const real = page.locator('[data-n="17"]');
+  await expect(real).toContainText('On Passage (H R 9999: Placeholder Act): Passed, 5 to 4.');
+  await expect(real).toContainText('1 Democrat voted against most of their party');
+  await expect(real.getByRole('link', { name: 'The official vote record' })).toHaveAttribute('href', split.source_url);
+});
+
+test('the record step keeps its placeholder when the votes cannot load', async ({ page }) => {
+  await page.route('**/data/**', (route) => route.fulfill({ status: 404, body: '' }));
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16]);
+  await expect(page.locator('[data-n="17"] .ph-tag')).toBeVisible();
+});

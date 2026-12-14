@@ -19,7 +19,7 @@ until the spec is done; stop only for a blocker (a decision, a credential, a mer
   based on the one before. A toy PR adds its island in `site/src/components/learn/`, its pictures and its
   gates in `site/src/lib/learn-course/toys.ts`. Ported: Push a bill (`claude/nice-lovelace-7g14uj-bill`, steps 1, 3, 4, 9; its real-world step 7 stays
   PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; the zip lookup is PLACEHOLDER,
-  no zip-to-district data). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Next, in order: Whip, Member, Dollar, Read the floor, the level 2-7 choice toys, Level 4 motions, chapters 2-7.
+  no zip-to-district data). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Next, in order: Member, Dollar, Read the floor, the level 2-7 choice toys, Level 4 motions, chapters 2-7.
 - **Site builds failing on master** (run 48228472940): `tests/app-member.spec.ts` still asserted `noindex`, which the
   cutover (PR 114) removed from `AppLayout`. Fix is on `claude/fix-member-spec-noindex` (one line, no PR opened yet):
   open it and ask Craig to merge. PR 115's branch (`claude/verdict-result`) has the same failure until it merges master.
