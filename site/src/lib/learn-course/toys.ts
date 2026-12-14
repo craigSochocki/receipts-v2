@@ -8,8 +8,9 @@ import { WHIP_PICTURES } from './toys/whip-pictures';
 import { MEMBER_PICTURES } from './toys/member-pictures';
 import { DOLLAR_PICTURES } from './toys/dollar-pictures';
 import { FLOOR_PICTURES } from './toys/floor-pictures';
+import { CHOICE_PICTURES } from './toys/choice-pictures';
 
-export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES, ...MEMBER_PICTURES, ...DOLLAR_PICTURES, ...FLOOR_PICTURES };
+export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES, ...WHIP_PICTURES, ...MEMBER_PICTURES, ...DOLLAR_PICTURES, ...FLOOR_PICTURES, ...CHOICE_PICTURES };
 
 // Play steps that hold back the rest of the course until they are won or answered.
 export const GATES = new Set<number>([105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
