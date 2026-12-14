@@ -3,6 +3,30 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Verdict receipt: why the stamp — 2026-12-14
+
+Craig, Dec 14, 2026: "Build it" on the redesign sketch.
+
+1. **One sentence under the stamp and percent,** led by the
+   stamp's words (Earned it / On notice / Not for you; "No score
+   yet" when there is no match score). Built in
+   `site/src/lib/verdict-why.ts`.
+2. **Each claim is a bordered chip** with a small arrow: right
+   when closed, down when open. No + or − signs.
+3. **A tap unfolds the claim's figures in place,** right under the
+   chip, and the sentence carries on after it.
+4. **Claims without data are labeled PLACEHOLDER** and show dashes:
+   promises (not in the data yet) and voters vs funders (needs polls
+   and funder positions). The money claim reads the published Clean
+   mark and opens the AIPAC figure; the ladder rung is PLACEHOLDER
+   until SPEC question 8 is answered. With no Clean mark, the money
+   claim is left out.
+5. **The old money line below the stamp is gone**; its figures now
+   sit in the money chip. The bill rows below the dashed rule stay.
+6. **No anti-democracy box yet:** the result had none before and
+   there is no anti-democracy data to show; its SPEC rules are
+   unchanged.
+
 ## Audit fixes: merge rules, test speed, dry run — 2026-12-14
 
 Craig, Dec 14, 2026: fix items 3, 5 and 6 of the read-only
