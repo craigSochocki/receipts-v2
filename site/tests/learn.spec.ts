@@ -202,3 +202,24 @@ test('a level 2 choice says what it led to', async ({ page }) => {
   await expect(toy.getByText('The petition falls to 3')).toBeVisible();
   await expect(page.locator('.cap')).toHaveText('Your choice');
 });
+
+test('level 4: cloture with the change, and the newest real cloture vote under it', async ({ page }) => {
+  const cloture = { ...split, chamber: 'S', roll_number: 9, question: 'On the Cloture Motion', legis_num: 'S 9999', source_url: 'https://www.senate.gov/placeholder.htm' };
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/votes.json') return route.fulfill({ json: rolls([split, cloture]) });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await openCourse(page);
+  await page.getByRole('link', { name: 'Level 4' }).click();
+  const toy = page.locator('[data-n="1041"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  await toy.getByRole('button', { name: 'Call the cloture vote' }).click();
+  await expect(toy.getByText('5 to 4. A majority, but short of 6.')).toBeVisible();
+  await toy.getByRole('button', { name: 'Make the change' }).click();
+  await toy.getByRole('button', { name: 'Call the cloture vote' }).click();
+  await expect(toy.getByText('Cloture passes, 6 to 3.')).toBeVisible();
+  await expect(toy).toContainText('From the record: Senate, 2026-01-07. On the Cloture Motion (S 9999: Placeholder Act): Passed, 5 to 4.');
+  await expect(page.locator('[data-n="1043"] .ph-tag')).toBeVisible();
+});

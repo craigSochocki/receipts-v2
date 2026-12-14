@@ -1,8 +1,7 @@
 // Step 17, from the record: the closest vote in the latest published roll calls where members voted
 // against most of their party. If the file cannot load, the step keeps its PLACEHOLDER line.
 import { useEffect, useState } from 'react';
-import { loadScreen } from '../../../lib/data';
-import type { VotesScreen } from '../../../lib/screens.generated';
+import { loadVotes } from '../../../lib/learn-course/record';
 import { closestBrokenRanks, crossingLine, type BrokenRanks as Found } from '../../../lib/learn-course/real-votes';
 
 const CHAMBER: Record<string, string> = { H: 'House', S: 'Senate' };
@@ -10,8 +9,8 @@ const CHAMBER: Record<string, string> = { H: 'House', S: 'Senate' };
 export default function BrokenRanks() {
   const [found, setFound] = useState<Found | null | 'loading' | 'none'>('loading');
   useEffect(() => {
-    loadScreen<VotesScreen>('votes.json')
-      .then(({ screen }) => setFound(closestBrokenRanks(screen.roll_calls) ?? 'none'))
+    loadVotes()
+      .then((rolls) => setFound(closestBrokenRanks(rolls) ?? 'none'))
       .catch(() => setFound(null));
   }, []);
 

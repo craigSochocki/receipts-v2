@@ -1,8 +1,7 @@
 // Be the member: step 20 (cast your vote) and 22 (the check, revealed against the published roll calls).
 import { useEffect, useState } from 'react';
 import { pass } from '../../../lib/learn-course/store';
-import { loadScreen } from '../../../lib/data';
-import type { VotesScreen } from '../../../lib/screens.generated';
+import { loadVotes } from '../../../lib/learn-course/record';
 import { loyaltyLine, partyLoyalty } from '../../../lib/learn-course/real-votes';
 import { CHECK_ANSWER, CHECK_OPTIONS, START, type MemberState } from '../../../lib/learn-course/toys/member';
 import { useToy } from '../useToy';
@@ -11,10 +10,10 @@ import Check from './Check';
 function FromTheRecord() {
   const [line, setLine] = useState<string | null | 'loading'>('loading');
   useEffect(() => {
-    loadScreen<VotesScreen>('votes.json')
-      .then(({ screen }) => {
-        const lines = partyLoyalty(screen.roll_calls);
-        setLine(lines.length ? loyaltyLine(lines, screen.roll_calls.length) : null);
+    loadVotes()
+      .then((rolls) => {
+        const lines = partyLoyalty(rolls);
+        setLine(lines.length ? loyaltyLine(lines, rolls.length) : null);
       })
       .catch(() => setLine(null));
   }, []);

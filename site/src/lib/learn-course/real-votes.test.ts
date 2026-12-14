@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RollCallLine } from '../screens.generated';
-import { closestBrokenRanks, crossingLine, loyaltyLine, loyaltyPercent, partyLoyalty } from './real-votes';
+import { closestBrokenRanks, crossingLine, loyaltyLine, loyaltyPercent, newestMotion, partyLoyalty } from './real-votes';
 
 // Made-up roll calls for the rule, not real votes.
 const roll = (n: number, yea: number, nay: number, d: [number, number], r: [number, number], date = '2026-01-0' + n): RollCallLine => ({
@@ -43,5 +43,16 @@ describe('voting with the party', () => {
     expect(loyaltyLine([{ party: 'D', withParty: 9, cast: 10 }], 4)).toBe(
       "In the 4 roll calls in the latest published record, the share of yea and nay votes that went with most of the member's own party: Democrats 90%.",
     );
+  });
+});
+
+describe('floor motions in the record', () => {
+  it('finds the newest roll call on a motion', () => {
+    const a = { ...roll(1, 5, 4, [1, 4], [4, 0], '2026-01-02'), question: 'On Motion to Table' };
+    const b = { ...roll(2, 5, 4, [1, 4], [4, 0], '2026-01-05'), question: 'On Motion to Suspend the Rules and Pass' };
+    const c = { ...roll(3, 6, 3, [1, 4], [5, 0], '2026-01-04'), question: 'On the Motion to Table' };
+    expect(newestMotion([a, b, c], 'table')?.roll_number).toBe(3);
+    expect(newestMotion([a, b, c], 'suspension')?.roll_number).toBe(2);
+    expect(newestMotion([a, b, c], 'cloture')).toBeNull();
   });
 });
