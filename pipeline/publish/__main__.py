@@ -30,6 +30,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import duckdb
 
 from model.published import PUBLISHED
 from publish.canonical import checker_fingerprint, file_digest, read_screens
@@ -83,12 +86,38 @@ def publish_raw(store: ObjectStore, raw_dir: Path, snapshot_id: str | None) -> s
     return snapshot_id
 
 
+def archived_table(path: Path, work_dir: Path) -> Path:
+    """The file the archive stores for one built table.
+
+    dbt-duckdb writes an empty external model as a single all-null row, so the
+    file still carries its schema; the model's own view hides that row from
+    every query, so the build's checks never see it. The archive holds the true
+    table, so a file holding only that row is stored empty instead.
+    """
+    connection = duckdb.connect()
+    count = connection.execute("select count(*) from read_parquet(?)", [str(path)]).fetchone()
+    if count is None or count[0] != 1:
+        return path
+    row = connection.execute("select * from read_parquet(?)", [str(path)]).fetchone()
+    if row is None or any(value is not None for value in row):
+        return path
+    empty = work_dir / path.name
+    connection.execute(
+        "copy (select * from read_parquet(?) limit 0) to ? (format parquet)",
+        [str(path), str(empty)],
+    )
+    return empty
+
+
 def publish_archive(store: ObjectStore, out_dir: Path, snapshot_id: str) -> dict[str, str]:
     archive = {}
-    for table in PUBLISHED:
-        path = out_dir / f"{table}.parquet"
-        archive[table] = file_digest(path)
-        store.put_file_once(f"archive/{snapshot_id}/{table}.parquet", path, archive[table], PARQUET)
+    with TemporaryDirectory() as work:
+        for table in PUBLISHED:
+            path = archived_table(out_dir / f"{table}.parquet", Path(work))
+            archive[table] = file_digest(path)
+            store.put_file_once(
+                f"archive/{snapshot_id}/{table}.parquet", path, archive[table], PARQUET
+            )
     return archive
 
 
