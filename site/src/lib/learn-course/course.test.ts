@@ -72,7 +72,7 @@ describe('the real moments', () => {
     });
   });
 
-  it('replace the push-a-bill, Speaker and whip stand-ins', () => {
-    [7, 1021, 1041, 13, 1022, 1042, 17, 1023, 1043].forEach((n) => expect(REAL_MOMENTS[n], `step ${n}`).toBeDefined());
+  it('replace the push-a-bill, Speaker, whip and member stand-ins', () => {
+    [7, 1021, 1041, 13, 1022, 1042, 17, 1023, 1043, 21, 1044].forEach((n) => expect(REAL_MOMENTS[n], `step ${n}`).toBeDefined());
   });
 });

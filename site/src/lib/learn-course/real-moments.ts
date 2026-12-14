@@ -117,4 +117,24 @@ export const REAL_MOMENTS: Record<number, RealMoment> = {
     ],
     sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2024/roll188' }],
   },
+  // Be the member, level 1: members split in a pattern on a party vote.
+  21: {
+    lines: [
+      '<p><b>House, December 19, 2017.</b> The final version of H.R. 1, the Tax Cuts and Jobs Act, passed 227 to 203. Every Democrat who voted voted no, and 12 Republicans voted no.</p>',
+      '<p>11 of those 12 Republicans came from three states: New York (5), New Jersey (4) and California (2). The twelfth was from North Carolina.</p>',
+    ],
+    sources: [
+      { label: 'The vote', url: 'https://clerk.house.gov/evs/2017/roll692' },
+      { label: 'Members by state', url: 'https://clerk.house.gov/Votes/2017692' },
+    ],
+    still: 'how your rep voted on it.',
+  },
+  // Level 4, Be the member: motion to recommit.
+  1044: {
+    lines: [
+      '<p><b>House, February 27, 2019.</b> Before the final vote on H.R. 8, the Bipartisan Background Checks Act, a motion to recommit with instructions, which carried a change to the bill, passed 220 to 209.</p>',
+      '<p>194 Republicans and 26 Democrats voted yes; 208 Democrats and 1 Republican voted no.</p>',
+    ],
+    sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2019/roll098' }],
+  },
 };
