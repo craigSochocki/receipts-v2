@@ -96,6 +96,12 @@ BILLS_MODEL.md: bills split into identity and details, votes
 published whole, amendments as a table of their own. Steps 1
 (amendments) and 2 (the bills split, with the D1 load) are
 built; whole votes is not.
+/learn is the Learn prototype ported to the site (Dec 14, 2026;
+docs/decisions.md): one scroll with a pinned picture, seven
+chapters and seven levels, every step's words readable without
+JavaScript, "Jump to" links and progress saved on the device.
+The shell is built; each toy is a React island landing in its
+own change, and until it does its step shows a PLACEHOLDER stub.
 READ_THE_FLOOR.md specifies the Learn hub (Door 3, added to
 SPEC.md Dec 9, 2026): progressive ladders for the floor,
 elections, and the money, plus the roll-call decoder and the

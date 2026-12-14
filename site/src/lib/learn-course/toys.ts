@@ -1,0 +1,8 @@
+// Which toys are ported, and the pictures they draw. A toy lands in its own PR: it adds its island to
+// LearnToy.tsx, its scenes here, and its play steps to GATES so the scroll waits for it again.
+import type { PicFn } from './pictures';
+
+export const TOY_PICTURES: Record<number, PicFn> = {};
+
+// Play steps that hold back the rest of the course until they are won or answered.
+export const GATES = new Set<number>();

@@ -1,0 +1,44 @@
+---
+// Learn: the civics course as one scroll, ported from Craig's prototype (docs/decisions.md, "Learn at
+// /learn"). Steps are rendered here so they read without JavaScript; the pinned picture and every toy
+// are React islands that share one store (src/lib/learn-course/store.ts).
+import AppLayout from '../layouts/AppLayout.astro';
+import Picture from '../components/learn/Picture';
+import LearnToy from '../components/learn/LearnToy';
+import { JUMPS, STEPS } from '../lib/learn-course/steps';
+import '../styles/learn.css';
+
+const QUIET_TOY_STEPS = new Set([12]);
+---
+
+<AppLayout title="Learn: how Congress works — The Receipts" description="A scroll-through course on how Congress works, in seven chapters, with toys to play." path="/learn">
+  <div class="learn" id="learn">
+    <Picture client:load />
+    <p class="note">
+      Made-up bills and members teach the rules; a <span class="ph-tag">PLACEHOLDER</span> marks each real-world part not wired to the record yet. Your answers are saved on this device. <a href="#" data-reset>Start over</a><br />
+      Jump to: {JUMPS.map((jump, i) => <>{i > 0 && ' · '}<a href="#" data-jump={String(jump.to)}>{jump.label}</a></>)}
+    </p>
+    <noscript>
+      <p><b>This page needs JavaScript for its pictures and games.</b> The words of every step are below.</p>
+    </noscript>
+    <div class="steps">
+      {STEPS.map((step) => (
+        <section class="step" data-n={step.n}>
+          {step.toy && !QUIET_TOY_STEPS.has(step.n) && <span class="tag">Your move</span>}
+          <h2>{step.h}</h2>
+          {step.body && <Fragment set:html={step.body} />}
+          {step.toy && <LearnToy client:visible toy={step.toy} step={step.n} />}
+          {step.placeholder && <p class="ph"><span class="ph-tag">PLACEHOLDER</span> {step.placeholder}</p>}
+        </section>
+      ))}
+    </div>
+  </div>
+</AppLayout>
+
+<script>
+  import { initScrolly } from '../lib/learn-course/scrolly';
+  import { showFiledThru } from '../lib/app';
+
+  initScrolly(document.getElementById('learn') as HTMLElement);
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+</script>

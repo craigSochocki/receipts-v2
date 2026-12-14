@@ -1,0 +1,36 @@
+/* /learn: the prototype's greyscale sketch inside the app frame. Colour marks the House, the Senate and you. */
+.learn {
+  --mid: var(--mut);
+  --soft: var(--line);
+  --sen: light-dark(#0f8a6a, #3fc49c);
+  --hou: light-dark(#d0552b, #f08a5f);
+  --you: #c8372d;
+  overflow-anchor: none;
+}
+.learn .pin { position: sticky; top: 77px; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 0 6px; }
+.learn .stage { position: relative; }
+.learn .stage svg { display: block; width: 100%; height: auto; }
+.learn .ghost { position: absolute; left: 0; top: 0; pointer-events: none; }
+.learn #pic .dot { transition: fill 0.45s, opacity 0.45s; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .learn #pic .dot { transition: none; } }
+.learn .cap { text-align: center; font-size: 14px; color: var(--mid); min-height: 21px; }
+.learn .note { font-size: 13px; color: var(--mid); text-align: center; padding: 8px 0; }
+.learn .note a { color: inherit; }
+.learn .steps { padding-bottom: 40vh; }
+.learn .step { min-height: 70vh; padding-top: 36px; scroll-margin-top: 290px; }
+.learn .step h2 { font-size: 22px; line-height: 1.2; margin: 0 0 8px; }
+.learn .tag { display: inline-block; font-size: 13px; color: var(--mid); border: 1px solid var(--soft); border-radius: 99px; padding: 1px 10px; margin-bottom: 8px; }
+.learn .ph { font-size: 13px; color: var(--mid); font-style: italic; }
+.learn .ph-tag { font: 700 11px/1.6 var(--mono); letter-spacing: 0.12em; font-style: normal; color: var(--ink); border: 1px dashed var(--ink); border-radius: 4px; padding: 0 6px; margin-right: 4px; }
+.learn button { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+.learn button.main { background: var(--ink); color: var(--card); }
+.learn button:focus-visible { outline: 3px solid var(--mid); outline-offset: 2px; }
+.learn .picks { display: grid; gap: 10px; }
+.learn .picks button { text-align: left; }
+.learn button[aria-pressed='true'] { background: var(--ink); color: var(--card); }
+.learn .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.learn .why { background: var(--paper); border-radius: 10px; padding: 10px 14px; min-height: 48px; font-size: 15px; margin: 10px 0; }
+.learn .res { font-weight: 600; }
+.learn .sen { color: var(--sen); font-weight: 600; }
+.learn .hou { color: var(--hou); font-weight: 600; }
+.learn .you { color: var(--you); font-weight: 600; }
