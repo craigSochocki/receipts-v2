@@ -200,3 +200,13 @@ From the design interview with Craig; full plan in
   in over about four nights without nearing the 1,000-an-hour limit. A refused request stops the asking
   for the night and never fails the run.
 - Not yet: asking again for a committee already saved (a website rarely changes); challengers' committees.
+
+## Promises: every serving member's campaign site — 2026-12-14
+
+- Campaign captures now cover every serving member: the host of the website their committee filed with
+  the FEC, and the hand-kept list only where FEC has none (blank, or a social or donation page, which
+  can't be asked for by host).
+- The campaign is the member's last election: the year before their current term began, or the year it
+  began for a special election.
+- A past campaign's captures rarely change, so last night's lists are kept and each night asks for at
+  most 60 new sites, 5 seconds apart (about 5 minutes); the roster fills in over about ten nights.

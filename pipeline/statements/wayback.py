@@ -1,9 +1,13 @@
 """Saved copies of campaign sites on the Internet Archive: the captures it holds of each site.
 
 Promises are read from what candidates said on their own campaign sites, as saved at the time.
-Each site comes from rules/seeds/campaign_sites.csv for now, a hand-kept list. FEC filings, where a
-campaign lists its web address when it registers, come first once they are fetched, and the list
-fills the blanks (Craig, Dec 14, 2026: "Both").
+Each serving member's site comes from the web address their campaign committee gave the FEC
+(statements.fec_websites), and rules/seeds/campaign_sites.csv, a hand-kept list, fills the blanks
+(Craig, Dec 14, 2026: "Both"). The campaign is the member's last election: the year before their
+current term began, or the year it began for a term won in a special election.
+
+A past campaign's captures rarely change, so last night's lists are kept and each night asks for at
+most PER_NIGHT sites not saved before.
 
 The Internet Archive's capture index (its CDX server, https://web.archive.org/cdx/search/cdx) lists
 every saved copy of a site. Kept: HTML pages served whole (status 200), saved during the campaign,
@@ -20,6 +24,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
+from statements import fec_websites
 from votes.files import fetch, pack
 
 KEY = "campaign_captures"
@@ -30,6 +35,8 @@ LIMIT = 5000  # captures per site; a campaign site rarely has more page versions
 # The index answers a quick run of requests with 503 Service Unavailable (seen Dec 14, 2026),
 # so sites are asked for slowly.
 PAUSE = 5  # seconds between sites
+PER_NIGHT = 60
+CHAMBERS = {"rep": "H", "sen": "S"}
 
 
 @dataclass(frozen=True)
@@ -57,6 +64,32 @@ def read_sites(path: Path = SITES) -> list[CampaignSite]:
             CampaignSite(row["candidate_id"], int(row["campaign_year"]), row["site"])
             for row in csv.DictReader(file)
         ]
+
+
+def last_campaigns(roster: Path) -> dict[str, int]:
+    """Each serving member's FEC ID for the chamber they sit in, with the year of their last election."""
+    campaigns = {}
+    for member in json.loads(roster.read_text()):
+        term = member["terms"][-1]
+        start = date.fromisoformat(term["start"])
+        year = start.year - 1 if start.month == 1 else start.year
+        for fec_id in member["id"].get("fec") or []:
+            if fec_id.startswith(CHAMBERS[term["type"]]):
+                campaigns[fec_id] = year
+    return campaigns
+
+
+def campaign_sites(raw_dir: Path, roster: Path, hand_kept: list[CampaignSite]) -> list[CampaignSite]:
+    """Each serving member's last campaign site: the FEC's first, the hand-kept list for the rest."""
+    years = last_campaigns(roster)
+    sites = {
+        website.candidate_id: CampaignSite(website.candidate_id, years[website.candidate_id], name)
+        for website in fec_websites.read_saved(raw_dir)
+        if website.candidate_id in years and (name := fec_websites.host(website.website))
+    }
+    for site in hand_kept:
+        sites.setdefault(site.candidate_id, site)
+    return sorted(sites.values(), key=lambda site: (site.candidate_id, site.campaign_year))
 
 
 def election_day(year: int) -> date:
@@ -119,14 +152,17 @@ def read_captures(body: bytes) -> list[Capture]:
     ]
 
 
-def fetch_captures(sites: list[CampaignSite], folder: Path) -> Path | None:
-    """Each site's capture list, saved as served and packed into one zip. None when none was saved.
+def fetch_captures(sites: list[CampaignSite], folder: Path, per_night: int = PER_NIGHT) -> Path | None:
+    """Each site's capture list not saved before, up to per_night, saved as served; the folder packed.
+    None when nothing is saved.
 
     A site the index still can't answer after its retries is left out of tonight's zip, with a
     warning, so one site never stops the nightly run.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    for site in sites:
+    missing = [site for site in sites if not (folder / file_name(site)).exists()]
+    logging.info(f"{KEY}: {min(len(missing), per_night):,} sites asked for, {max(len(missing) - per_night, 0):,} left for later nights")
+    for site in missing[:per_night]:
         try:
             body = fetch(index_url(site)) or b""
         except (urllib.error.URLError, TimeoutError) as error:

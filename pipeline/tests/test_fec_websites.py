@@ -12,6 +12,7 @@ from statements.fec_websites import (
     CampaignWebsite,
     api_key,
     fetch_websites,
+    host,
     principal_committees,
     read_saved,
     serving_candidate_ids,
@@ -105,3 +106,19 @@ def test_the_nightly_command_accepts_the_websites_key(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "campaign_websites"])
     main()
     assert asked == [["campaign_websites"]]
+
+
+@pytest.mark.parametrize(
+    ("website", "name"),
+    [
+        ("https://www.HakeemJeffries.com/issues/", "hakeemjeffries.com"),
+        ("hakeemjeffries.com", "hakeemjeffries.com"),
+        ("http://join.placeholder.example", "join.placeholder.example"),
+        ("https://www.facebook.com/placeholder", None),
+        ("https://secure.actblue.com/donate/placeholder", None),
+        ("N/A", None),
+        (None, None),
+    ],
+)
+def test_a_website_becomes_its_host_and_a_profile_or_blank_becomes_none(website, name):
+    assert host(website) == name

@@ -1,5 +1,7 @@
 """Campaign site captures from the Internet Archive's capture index. Fixture data is placeholder."""
 
+import json
+import shutil
 import urllib.error
 from datetime import date, datetime
 from pathlib import Path
@@ -11,9 +13,12 @@ from fec.fetch_raw import fetch_campaign_captures, main
 from statements.wayback import (
     SITES,
     CampaignSite,
+    campaign_sites,
     campaign_window,
     election_day,
     fetch_captures,
+    file_name,
+    last_campaigns,
     index_url,
     read_captures,
     read_saved,
@@ -21,6 +26,7 @@ from statements.wayback import (
 )
 from votes.files import unpacked_count
 
+RAW = Path(__file__).parent / "fixtures" / "raw" / "2026"
 CAPTURES = (Path(__file__).parent / "fixtures" / "wayback" / "captures.json").read_bytes()
 SITE = CampaignSite("H0XX00000", 2024, "placeholder-campaign.example")
 
@@ -103,12 +109,54 @@ def test_a_site_the_index_cannot_answer_is_left_out_and_the_rest_are_kept(tmp_pa
     assert archive is not None and unpacked_count(archive) == 1
 
 
-def test_the_nightly_fetch_saves_under_the_cycle(tmp_path, monkeypatch):
+def test_the_nightly_fetch_reads_the_saved_roster_and_websites_and_saves_under_the_cycle(tmp_path, monkeypatch):
+    for key in ("legislators", "campaign_websites"):
+        shutil.copytree(RAW / key, tmp_path / "2026" / key)
     asked = []
     monkeypatch.setattr("statements.wayback.read_sites", lambda: [SITE])
     monkeypatch.setattr("statements.wayback.fetch_captures", lambda sites, folder: asked.append((sites, folder)))
     assert fetch_campaign_captures(2026, tmp_path) == []
-    assert asked == [([SITE], tmp_path / "2026" / "campaign_captures" / "sites")]
+    assert asked == [(
+        [SITE, CampaignSite("H6XX01001", 2024, "placeholder-campaign.example")],
+        tmp_path / "2026" / "campaign_captures" / "sites",
+    )]
+
+
+def test_a_members_last_campaign_is_the_year_before_their_term_or_the_special_election_year(tmp_path):
+    roster = tmp_path / "roster.json"
+    roster.write_text(json.dumps([
+        {"id": {"fec": ["H2XX02002", "S0XX00022"]}, "terms": [
+            {"type": "rep", "start": "2021-01-03"}, {"type": "sen", "start": "2025-01-03"},
+        ]},
+        {"id": {"fec": ["H6XX09009"]}, "terms": [{"type": "rep", "start": "2025-09-16"}]},
+        {"id": {}, "terms": [{"type": "sen", "start": "2025-01-03"}]},
+    ]))
+    assert last_campaigns(roster) == {"S0XX00022": 2024, "H6XX09009": 2025}
+
+
+def test_the_fec_website_comes_first_and_the_hand_list_fills_the_blanks():
+    hand_kept = [
+        CampaignSite("H6XX01001", 2024, "hand-kept.example"),
+        CampaignSite("S0XX00011", 2024, "hand-kept-senate.example"),
+    ]
+    sites = campaign_sites(RAW.parent, RAW / "legislators" / "legislators-current.json", hand_kept)
+    assert sites == [
+        CampaignSite("H6XX01001", 2024, "placeholder-campaign.example"),
+        CampaignSite("S0XX00011", 2024, "hand-kept-senate.example"),
+    ]
+
+
+def test_sites_saved_before_are_kept_and_only_new_ones_asked_for_up_to_the_nightly_limit(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr("statements.wayback.fetch", lambda url: asked.append(url) or CAPTURES)
+    monkeypatch.setattr("statements.wayback.PAUSE", 0)
+    folder = tmp_path / "sites"
+    folder.mkdir()
+    (folder / file_name(SITE)).write_bytes(CAPTURES)
+    others = [CampaignSite(f"H0XX0000{n}", 2024, f"site{n}.example") for n in range(1, 4)]
+    archive = fetch_captures([SITE, *others], folder, per_night=2)
+    assert [urlsplit(url).query.split("&")[0] for url in asked] == ["url=site1.example", "url=site2.example"]
+    assert archive is not None and unpacked_count(archive) == 3
 
 
 def test_the_nightly_command_accepts_the_captures_key(tmp_path, monkeypatch):
