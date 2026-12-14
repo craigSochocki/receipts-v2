@@ -113,10 +113,15 @@ export const BILL = (x: number, y: number, w: number, h: number, sw = 1.5) =>
   [0, 1, 2, 3, 4].map((j) => `<rect data-k="bl${j}" x="${(x + w * 0.15).toFixed(1)}" y="${(y + h * (0.18 + j * 0.155)).toFixed(1)}" width="${(w * (j % 2 ? 0.45 : 0.7)).toFixed(1)}" height="${Math.max(1.2, h * 0.023).toFixed(1)}" fill="var(--mid)"/>`).join('');
 export const BILL_CHIP = (x: number, y: number) => BILL(x, y, 24, 30, 1.2);
 
-export const room9 = (cx: number, cy: number, s: number, fill: (i: number) => string, label: string, sub?: string) =>
-  MINI.map((p, i) => `<circle cx="${(cx + (p.x - 180) * s).toFixed(1)}" cy="${(cy + (p.y - 178) * s).toFixed(1)}" r="${(26 * s).toFixed(1)}" fill="${fill(i)}" stroke="var(--ink)" stroke-width="1.5"/>`).join('') +
-  `<text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="12" fill="var(--ink)">${label}</text>` +
-  (sub ? `<text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="11" fill="var(--mid)">${sub}</text>` : '');
+// Seats in MINI sit 40 apart at the closest, so a radius of 16 leaves a gap between neighbors.
+const ROOM9_SEAT_R = 16;
+
+export const room9 = (cx: number, cy: number, s: number, fill: (i: number) => string, label: string, sub?: string) => {
+  const r = ROOM9_SEAT_R * s, labelY = cy + r + 14;
+  return MINI.map((p, i) => `<circle cx="${(cx + (p.x - 180) * s).toFixed(1)}" cy="${(cy + (p.y - 178) * s).toFixed(1)}" r="${r.toFixed(1)}" fill="${fill(i)}" stroke="var(--ink)" stroke-width="1.5"/>`).join('') +
+    `<text x="${cx}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--ink)">${label}</text>` +
+    (sub ? `<text x="${cx}" y="${(labelY + 15).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--mid)">${sub}</text>` : '');
+};
 
 export const yesFill = (n: number, col = INK) => (i: number) => (i < n ? col : BG);
 
