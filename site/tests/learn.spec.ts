@@ -31,8 +31,26 @@ async function openCourse(page: import('@playwright/test').Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 }
 
+async function findRep(page: import('@playwright/test').Page) {
+  await page.getByLabel('Zip code').fill('10001');
+  await page.getByRole('button', { name: 'Light up my rep' }).click();
+}
+
+test('find your rep: a zip opens the course and is labeled a placeholder', async ({ page }) => {
+  await openCourse(page);
+  await expect(page.locator('[data-n="106"]')).toBeHidden();
+  await page.getByLabel('Zip code').fill('123');
+  await page.getByRole('button', { name: 'Light up my rep' }).click();
+  await expect(page.getByText('Type a 5-digit zip code.')).toBeVisible();
+  await findRep(page);
+  await expect(page.getByText('Found your rep and your 2 senators from NY. Keep scrolling.')).toBeVisible();
+  await expect(page.locator('[data-n="106"]')).toBeVisible();
+  await expect(page.locator('[data-n="105"] .ph-tag')).toBeVisible();
+});
+
 test('push a bill: the committee needs the change, and the scroll waits for each stop', async ({ page }) => {
   await openCourse(page);
+  await findRep(page);
   await expect(page.locator('[data-n="2"]')).toBeHidden();
   await page.getByRole('button', { name: /Library cards for every kid/ }).click();
   await expect(page.locator('[data-n="2"]')).toBeVisible();
@@ -53,6 +71,7 @@ test('push a bill: the committee needs the change, and the scroll waits for each
 
 test('push a bill: tapping a member in the picture tells how they vote and why', async ({ page }) => {
   await openCourse(page);
+  await findRep(page);
   await page.getByRole('button', { name: /Fix potholes faster/ }).click();
   const committee = page.locator('[data-n="3"]');
   await committee.evaluate((el) => el.scrollIntoView());

@@ -34,3 +34,4 @@
 .learn .sen { color: var(--sen); font-weight: 600; }
 .learn .hou { color: var(--hou); font-weight: 600; }
 .learn .you { color: var(--you); font-weight: 600; }
+.learn .zip { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); width: 9em; }

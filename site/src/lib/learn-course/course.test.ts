@@ -45,8 +45,9 @@ describe('gating', () => {
     expect(openUntil(order, gates, { ...emptyState(1), passed: [2, 4] })).toBe(5);
   });
 
-  it('lets a jump open past a gate', () => {
+  it('lets a jump open past a gate, and keeps the next one after it', () => {
     expect(openUntil(order, gates, { ...emptyState(1), jumpedTo: 5 })).toBe(5);
+    expect(openUntil(order, gates, { ...emptyState(1), jumpedTo: 3 })).toBe(4);
   });
 });
 
