@@ -7,6 +7,7 @@ import WhipToy from './toys/WhipToy';
 import MemberToy from './toys/MemberToy';
 import DollarToy from './toys/DollarToy';
 import FloorToy from './toys/FloorToy';
+import ChoiceToy from './toys/ChoiceToy';
 import BrokenRanks from './toys/BrokenRanks';
 
 interface Props {
@@ -22,6 +23,7 @@ export default function LearnToy({ toy, step }: Props) {
   if (toy === 'member') return <MemberToy step={step} />;
   if (toy === 'dollar') return <DollarToy step={step} />;
   if (toy === 'floor') return <FloorToy step={step} />;
+  if (toy === 'choice') return <ChoiceToy step={step} />;
   if (toy === 'broken-ranks') return <BrokenRanks />;
   return (
     <p className="ph">

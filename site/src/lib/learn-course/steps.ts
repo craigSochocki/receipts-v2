@@ -123,15 +123,6 @@ export const LEVELS: Level[] = [
 // Level q (0 = level 2) lives at steps 1020 + 10q: the intro, five toys, then a check.
 export const levelBase = (q: number) => 1020 + q * 10;
 
-const LEVEL_CHECKS = [
-  'The House and Senate pass different versions of a bill. What happens next?',
-  'Under a closed rule, how many changes can members offer on the floor?',
-  'A bill has 55 votes in the Senate. Does it pass?',
-  'Where does the money trail usually end?',
-  'On a real party-line vote, how close was the margin?',
-  'A must-pass bill is due Friday. Who breaks ranks to pass it?',
-];
-
 // Level 4 replaces its first four toys with real floor motions (the prototype's "Level 4" pass).
 const LEVEL4_MOTIONS = ['Push a bill: cloture', 'Be the Speaker: suspension', 'Whip the votes: motion to table', 'Be the member: motion to recommit'];
 const LEVEL4_INTRO = 'Same five toys, now with real floor motions: the short procedural votes that often decide a bill before its final vote.';
@@ -152,7 +143,7 @@ const levelSteps: Step[] = LEVELS.flatMap((level, q) => {
         placeholder: `real moment: ${real}`,
       };
     }),
-    { n: base + 6, h: 'Check: predict, then reveal', toy: motions ? 'level4' : 'choice', body: `<p>${LEVEL_CHECKS[q]}</p>` },
+    { n: base + 6, h: 'Check: predict, then reveal', toy: motions ? 'level4' : 'choice' },
   ];
 });
 

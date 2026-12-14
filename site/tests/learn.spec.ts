@@ -192,3 +192,13 @@ test('read the floor: the placeholder clip stops at each motion for a guess', as
   await expect(clip.getByText(/^Right\. Reserving saves leftover minutes/)).toBeVisible();
   await expect(page.locator('.cap')).toHaveText('Manager is speaking');
 });
+
+test('a level 2 choice says what it led to', async ({ page }) => {
+  await openCourse(page);
+  await page.getByRole('link', { name: 'Level 4' }).click();
+  const toy = page.locator('[data-n="1022"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  await toy.getByRole('button', { name: 'Talk two signers out of it' }).click();
+  await expect(toy.getByText('The petition falls to 3')).toBeVisible();
+  await expect(page.locator('.cap')).toHaveText('Your choice');
+});
