@@ -3,6 +3,14 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Previews read the live site's data — 2026-12-14
+
+Preview deploys had no data: the R2 bucket is bound to production
+only, so `/data` failed there and screens that load records (the
+verdict) showed nothing. When no bucket is bound, `/data` now reads
+the same path from https://receipts-v2.pages.dev. Read-only, as
+before. Production keeps reading its bucket, and never fetches
+itself.
 ## Verdict receipt: why the stamp — 2026-12-14
 
 Craig, Dec 14, 2026: "Build it" on the redesign sketch.
