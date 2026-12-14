@@ -15,6 +15,7 @@ import PathsToy from './toys/PathsToy';
 import BudgetToy from './toys/BudgetToy';
 import VetoToy from './toys/VetoToy';
 import HomeToy from './toys/HomeToy';
+import ReformToy from './toys/ReformToy';
 
 interface Props {
   toy: string;
@@ -37,6 +38,7 @@ export default function LearnToy({ toy, step }: Props) {
   if (toy === 'budget') return <BudgetToy step={step} />;
   if (toy === 'veto') return <VetoToy step={step} />;
   if (toy === 'levels') return <HomeToy step={step} />;
+  if (toy === 'reform') return <ReformToy step={step} />;
   return (
     <p className="ph">
       <span className="ph-tag">PLACEHOLDER</span> The “{toy}” toy is being ported from the prototype; it lands in its own change.

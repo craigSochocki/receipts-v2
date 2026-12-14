@@ -272,3 +272,19 @@ test('chapter 6: sorting who handles what', async ({ page }) => {
   await expect(toy.getByText('5 of 6 right.')).toBeVisible();
   await expect(toy.getByText("It's state")).toBeVisible();
 });
+
+test('chapter 7: weighing a reform is labeled a placeholder', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  const toy = page.locator('[data-n="703"]');
+  await toy.evaluate((el) => el.scrollIntoView());
+  await toy.getByRole('button', { name: 'Term limits' }).click();
+  await expect(toy.getByText('Supporters say:')).toBeVisible();
+  await toy.getByRole('button', { name: 'Some' }).click();
+  await expect(toy.getByText('Noted. The reveal goes here')).toBeVisible();
+  await expect(toy.locator('.ph-tag')).toBeVisible();
+});
+
+test('every toy step is ported: no stub is left', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
+  await expect(page.getByText('is being ported from the prototype')).toHaveCount(0);
+});
