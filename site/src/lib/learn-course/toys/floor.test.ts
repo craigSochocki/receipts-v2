@@ -15,6 +15,6 @@ describe('read the floor', () => {
     let s = START;
     while (!finished(s)) s = waiting(s) ? answer(s, 0) : readNext(s);
     expect(s.at).toBe(LINES.length);
-    expect(Object.keys(s.answers)).toEqual(['4', '6', '8', '10']);
+    expect(Object.keys(s.answers)).toEqual(['4', '6', '10', '12', '13']);
   });
 });
