@@ -55,4 +55,38 @@ export const REAL_MOMENTS: Record<number, RealMoment> = {
       { label: 'Second vote (Senate Press Gallery)', url: 'https://www.dailypress.senate.gov/monday-may-19-2025/' },
     ],
   },
+  // Be the Speaker, level 1: bills with wide support that never got a House vote, one per party.
+  13: {
+    lines: [
+      '<p><b>Speaker Nancy Pelosi (D), 2022.</b> S. 623, the Sunshine Protection Act of 2021, would have made daylight saving time permanent. The Senate passed it by unanimous consent on March 15, 2022. The House received it the next day and never voted on it.</p>',
+      '<p><b>Speaker Mike Johnson (R), 2024.</b> The Senate passed the Kids Online Safety and Privacy Act 91 to 3 on July 30, 2024, and sent it to the House, which never voted on it.</p>',
+    ],
+    sources: [
+      { label: 'S. 623 bill status (GPO)', url: 'https://www.govinfo.gov/bulkdata/BILLSTATUS/117/s/BILLSTATUS-117s623.xml' },
+      { label: 'Senate vote, filed under S. 2073 (GPO)', url: 'https://www.govinfo.gov/bulkdata/BILLSTATUS/118/s/BILLSTATUS-118s2073.xml' },
+      { label: 'Speaker in 2022', url: 'https://history.house.gov/Congressional-Overview/Profiles/117th/' },
+      { label: 'Speaker in 2024', url: 'https://clerk.house.gov/evs/2023/roll527' },
+    ],
+  },
+  // Be the Speaker, level 2: a discharge petition.
+  1022: {
+    lines: [
+      '<p><b>House, December 2025.</b> H.R. 2550, the Protect America\'s Workforce Act, would cancel an executive order that took some federal workers out of union bargaining. Its sponsor, Rep. Jared Golden (D-ME), filed a petition to force a vote, and 218 members signed it, 5 of them Republicans.</p>',
+      '<p>The motion to bring it to the floor passed 222 to 200 on December 10, with 13 Republicans voting yes. The bill passed 231 to 195 the next day, with 20 Republicans voting yes.</p>',
+    ],
+    sources: [
+      { label: 'Petition signers (Congressional Record)', url: 'https://www.govinfo.gov/link/crec/171/h/5521' },
+      { label: 'Discharge vote', url: 'https://clerk.house.gov/evs/2025/roll321' },
+      { label: 'Passage vote', url: 'https://clerk.house.gov/evs/2025/roll332' },
+    ],
+    still: 'whether your rep signed the petition.',
+  },
+  // Level 4, Be the Speaker: suspension of the rules.
+  1042: {
+    lines: [
+      '<p><b>House, September 30, 2023.</b> H.R. 5860, a stopgap bill to keep the government funded, came up under suspension, which takes two-thirds and allows no changes. It passed 335 to 91.</p>',
+      '<p>209 Democrats and 126 Republicans voted yes; 90 Republicans and 1 Democrat voted no.</p>',
+    ],
+    sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2023/roll513' }],
+  },
 };
