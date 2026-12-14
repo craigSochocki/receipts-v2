@@ -36,6 +36,7 @@ on:
       - "pipeline/statements/wayback.py"
       - "pipeline/statements/live_pages.py"
       - "pipeline/statements/page_text.py"
+      - "rules/models/promises/**"
       - "rules/seeds/campaign_sites.csv"
       - "pipeline/votes/congress.py"
       - "pipeline/votes/files.py"
@@ -204,6 +205,9 @@ jobs:
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(distinct candidate_id) as sites, count(*) as pages, round(count(*) / count(distinct candidate_id), 1) as pages_per_site, min(saved_at) as first_saved, max(saved_at) as last_saved from stg_live__campaign_pages').show()"
       - name: Show the statements read from saved campaign pages
         run: python3 -c "import duckdb; c = duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True); c.sql('select count(distinct candidate_id) as sites, count(*) as statements, round(count(*) / count(distinct candidate_id), 1) as per_site, count(*) filter (where exact_text like \'%H.R.%\' or exact_text like \'%H. R.%\') as name_a_bill_number from stg_live__campaign_statements').show(); c.sql('select site, count(distinct page_url) as pages, count(*) as statements from stg_live__campaign_statements group by all order by pages, statements limit 15').show()"
+      # The promise finder's reading list, in full, so its reads can be checked against the log.
+      - name: Show the statements that name a bill number
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select statement_id[:12] as id, candidate_id, number_as_written as bill, page_url, exact_text from promise_candidates order by candidate_id, statement_id').show(max_rows=1000, max_width=100000)"
       - name: Show the campaign websites filed with the FEC
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(*) as committees_saved, count(website) as with_website, count(*) - count(website) as left_blank from stg_fec__campaign_websites').show()"
       - name: Show what the failed checks caught

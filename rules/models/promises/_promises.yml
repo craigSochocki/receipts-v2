@@ -18,3 +18,19 @@ seeds:
       - unique:
           arguments:
             column_name: "candidate_id || '|' || campaign_year || '|' || site"
+
+models:
+  - name: promise_candidates
+    description: >
+      Statements on saved campaign pages that name a bill by number (H.R. or S.), one row per statement
+      and number: what the promise finder reads first. Whether each is a promise, and which bill and side
+      it means, goes to the blind review queue.
+    columns:
+      - name: statement_id
+        data_tests: [not_null]
+      - name: bill_number
+        data_tests: [not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "statement_id || '|' || number_as_written"
