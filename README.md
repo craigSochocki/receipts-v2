@@ -100,7 +100,7 @@ built; whole votes is not.
 docs/decisions.md): one scroll with a pinned picture, seven
 chapters and seven levels, every step's words readable without
 JavaScript, "Jump to" links and progress saved on the device.
-The shell is built. Toys ported so far: Push a bill, Find your rep, Be the Speaker, Whip the votes, Be the member, Follow a dollar, Read the floor, the level 2-7 choices, Level 4 motions, Run for the seat, Follow the money, deeper.
+The shell is built. Toys ported so far: Push a bill, Find your rep, Be the Speaker, Whip the votes, Be the member, Follow a dollar, Read the floor, the level 2-7 choices, Level 4 motions, Run for the seat, Follow the money, deeper, Pass a budget.
 Wired to the record: the whip chapter's real moment, the
 closest published roll call where members broke ranks, and
 the member chapter's reveal, how often each party votes together,
