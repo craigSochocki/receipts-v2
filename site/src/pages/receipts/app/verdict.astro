@@ -1,6 +1,7 @@
 ---
 // Door 2, the verdict (SPEC.md, Door 2): the rating cards, then a member picker and the match score. Ratings and
-// the picked member stay in the visitor's browser. Zip lookup, the funders tally and the rest of the result come later.
+// the picked member stay in the visitor's browser. Zip lookup comes later; the funders tally and promises show as
+// PLACEHOLDER claims in the "why the stamp" sentence until their data lands.
 import AppLayout from '../../../layouts/AppLayout.astro';
 import TermMarking from '../../../components/TermMarking.astro';
 ---
@@ -35,10 +36,12 @@ import TermMarking from '../../../components/TermMarking.astro';
   import { SHARE_URL, shareSheet, shareText } from '../../../lib/share-card';
   import type { ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { storyDots } from '../../../lib/story';
+  import { wireClaims } from '../../../lib/verdict-why';
 
   const box = document.getElementById('swipe') as HTMLElement;
   const resultBox = document.getElementById('result') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+  wireClaims(document);
 
   // A browser that blocks storage still lets the visitor rate; the ratings last until the page closes.
   function stored(): string | null {

@@ -3,10 +3,10 @@
 
 import { cardTitle } from './bill-title';
 import type { Rating, Ratings } from './app-swipe';
-import { money } from './format';
 import { evidenceLink } from './app-evidence';
 import { escapeHtml } from './member-receipt';
-import { renderStamp } from './verdict-stamp';
+import { renderStamp, verdictOf } from './verdict-stamp';
+import { renderWhy } from './verdict-why';
 import { partyDot } from './party-dot';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
@@ -113,29 +113,16 @@ export function renderChoices(choices: Pick[], text: string): string {
   ).join('');
 }
 
-const MARKS: Record<string, string> = {
-  clean: 'Clean this term: no corporate PAC or AIPAC money kept',
-  not_clean: 'Not Clean this term: kept corporate PAC or AIPAC money',
-};
-
-// One line on the member's money, from the marks and AIPAC gifts already published; the tier rungs wait on SPEC question 8.
-export function moneyLine(pick: Pick): string {
-  const parts = [MARKS[pick.mark ?? '']];
-  if (pick.aipac_cents !== null && pick.aipac_cents > 0) parts.push(`AIPAC's PAC gave ${money(pick.aipac_cents)} this cycle`);
-  return parts.filter((part): part is string => part !== undefined).join(' · ');
-}
-
 export function renderResult(pick: Pick, reasons: Reason[]): string {
   const score = scoreOf(reasons);
   const where = `${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}`;
-  const moneyText = moneyLine(pick);
   return '<div class="slip"><div class="rcpt">' +
     '<div class="rh">THE RECEIPTS</div>' +
     `<div class="ln xs mut"><span>YOUR VERDICT</span><span>${where}</span></div>` +
     `<div class="who">${partyDot(pick.party)}${escapeHtml(pick.name)}</div>` +
     `<div class="xs mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${where}</div>` +
-    `${renderStamp(score.percent, score.counted)}<hr>` +
-    `${moneyText === '' ? '' : `<p class="sm">${escapeHtml(moneyText)}</p>`}` +
+    `${renderStamp(score.percent, score.counted)}` +
+    `${renderWhy({ verdict: verdictOf(score.percent), mark: pick.mark, aipac_cents: pick.aipac_cents }, 'why')}<hr>` +
     `${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id)).join('')}` +
     '<div class="barcode" aria-hidden="true"></div></div></div>' +
     (score.percent === null ? '' : '<p><button type="button" class="btn full" id="share-receipt">Share my receipt</button></p>') +

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findPicks, moneyLine, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
+import { findPicks, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -57,18 +57,14 @@ describe('the match', () => {
   });
 });
 
-describe('the header and money line', () => {
-  test('names the party and seat, the mark and the AIPAC gifts', () => {
-    expect(moneyLine(pick)).toBe("Not Clean this term: kept corporate PAC or AIPAC money · AIPAC's PAC gave $5,000 this cycle");
-    const html = renderResult(pick, []);
+describe('the header and why line', () => {
+  test('names the party and seat, and puts the why sentence under the stamp', () => {
+    const html = renderResult(pick, reasonsFor(cards, { a: 'support' }, votes, 'H'));
     expect(html).toContain('Democrat · House XX-01');
     expect(html).toContain('pd pd-D');
-    expect(html).toContain('AIPAC&#39;s PAC gave $5,000');
-  });
-
-  test('says nothing about money it does not have', () => {
-    expect(moneyLine({ ...pick, mark: null, aipac_cents: null })).toBe('');
-    expect(moneyLine({ ...pick, mark: 'clean', aipac_cents: 0 })).toBe('Clean this term: no corporate PAC or AIPAC money kept');
+    expect(html.indexOf('Matches you: 100%')).toBeLessThan(html.indexOf('class="why"'));
+    expect(html).toContain('<b>Earned it:</b>');
+    expect(html).toContain("AIPAC's PAC this cycle");
   });
 });
 
