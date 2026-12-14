@@ -18,7 +18,7 @@ with named as (
     from {{ ref('stg_live__campaign_statements') }}
 )
 
-select
+select distinct
     statement_id,
     candidate_id,
     site,
