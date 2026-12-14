@@ -9,8 +9,10 @@ Craig, Dec 14, 2026: port the Learn prototype (claude.ai artifact
 913e2c4c, version 1797050067-2ff2) into the site.
 
 1. **Where:** a real Astro page at `/learn`, in the app frame.
-   The older Learn hub at `/receipts/app/learn` stays until Craig
-   says otherwise; the app nav still points there.
+   The app nav's Learn link points here. The older hub page at
+   `/receipts/app/learn` is retired and redirects to `/learn`; its
+   level pages and glossary stay for now, because the glossary
+   term links across the app point to them.
 2. **How it is built:** the steps are rendered by Astro, so their
    words read without JavaScript. The pinned picture and each toy
    are React islands (`@astrojs/react`) sharing one store
