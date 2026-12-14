@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyState, openUntil, parseSaved } from './store';
 import { JUMPS, LEVELS, ORDER, STEPS, levelBase } from './steps';
 import { READING_PICTURES } from './pictures';
+import { REAL_MOMENTS } from './real-moments';
 
 describe('the course steps', () => {
   it('numbers every step once', () => {
@@ -59,5 +60,19 @@ describe('saved progress', () => {
 
   it('starts over on a broken save', () => {
     expect(parseSaved('{nope', 99)).toEqual(emptyState(99));
+  });
+});
+
+describe('the real moments', () => {
+  it('sit on steps that exist and cite an https source for each', () => {
+    Object.entries(REAL_MOMENTS).forEach(([n, moment]) => {
+      expect(ORDER, `step ${n}`).toContain(Number(n));
+      expect(moment.sources.length, `step ${n}`).toBeGreaterThan(0);
+      moment.sources.forEach((source) => expect(source.url).toMatch(/^https:\/\//));
+    });
+  });
+
+  it('replace the push-a-bill stand-ins', () => {
+    [7, 1021, 1041].forEach((n) => expect(REAL_MOMENTS[n], `step ${n}`).toBeDefined());
   });
 });
