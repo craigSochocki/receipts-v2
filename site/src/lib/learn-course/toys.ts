@@ -3,8 +3,9 @@
 import type { PicFn } from './pictures';
 import { BILL_PICTURES } from './toys/bill-pictures';
 import { REP_PICTURES } from './toys/rep-pictures';
+import { SPEAKER_PICTURES } from './toys/speaker-pictures';
 
-export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES };
+export const TOY_PICTURES: Record<number, PicFn> = { ...BILL_PICTURES, ...REP_PICTURES, ...SPEAKER_PICTURES };
 
 // Play steps that hold back the rest of the course until they are won or answered.
-export const GATES = new Set<number>([105, 1, 3, 4, 9]);
+export const GATES = new Set<number>([105, 1, 3, 4, 9, 11, 15]);

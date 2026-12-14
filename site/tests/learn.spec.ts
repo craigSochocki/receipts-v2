@@ -31,6 +31,17 @@ async function openCourse(page: import('@playwright/test').Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 }
 
+// Start the course as if the earlier play steps were already won.
+async function openCourseAt(page: import('@playwright/test').Page, passed: number[]) {
+  await page.addInitScript((saved) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('receipts.learn-course.v1', saved);
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, JSON.stringify({ passed, jumpedTo: null, toys: {} }));
+  await openCourse(page);
+}
+
 async function findRep(page: import('@playwright/test').Page) {
   await page.getByLabel('Zip code').fill('10001');
   await page.getByRole('button', { name: 'Light up my rep' }).click();
@@ -80,4 +91,20 @@ test('push a bill: tapping a member in the picture tells how they vote and why',
   await page.locator('#pic [data-m="c0"]').dispatchEvent('click');
   await expect(committee.locator('.why')).toContainText('Committee member 1: Yes.');
   await expect(page.locator('.cap')).toHaveText('1 of 3 asked, 1 yes so far. Need 2.');
+});
+
+test('be the Speaker: three slots, and losing the job means a retry', async ({ page }) => {
+  await openCourseAt(page, [105, 1, 3, 4, 9]);
+  const week = page.locator('[data-n="11"]');
+  await week.evaluate((el) => el.scrollIntoView());
+  await expect(page.locator('.cap')).toHaveText('0 of 3 slots used. 9 upset.');
+  for (const name of ['Your bill', 'Post office name', 'Border funding']) await page.locator(`#pic [aria-label="${name}"]`).dispatchEvent('click');
+  await week.getByRole('button', { name: 'Run the week' }).click();
+  await expect(week.getByText('6 upset. You lost the job.')).toBeVisible();
+  await expect(page.locator('[data-n="12"]')).toBeHidden();
+  await week.getByRole('button', { name: 'Retry the week' }).click();
+  for (const name of ['Your bill', 'Farm aid', 'Tax cut']) await page.locator(`#pic [aria-label="${name}"]`).dispatchEvent('click');
+  await week.getByRole('button', { name: 'Run the week' }).click();
+  await expect(week.getByText('You kept the job. Keep scrolling.')).toBeVisible();
+  await expect(page.locator('[data-n="12"]')).toContainText('Your bill got a vote.');
 });
