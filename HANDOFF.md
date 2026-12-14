@@ -18,7 +18,8 @@ until the spec is done; stop only for a blocker (a decision, a credential, a mer
   progress, every toy a PLACEHOLDER stub. Then one toy per PR, each on `claude/nice-lovelace-7g14uj-<toy>`
   based on the one before. A toy PR adds its island in `site/src/components/learn/`, its pictures and its
   gates in `site/src/lib/learn-course/toys.ts`. Ported: Push a bill (`claude/nice-lovelace-7g14uj-bill`, steps 1, 3, 4, 9; its real-world step 7 stays
-  PLACEHOLDER because the pipeline publishes no committee actions). Next, in order: Find your rep, Speaker, Whip,
+  PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; the zip lookup is PLACEHOLDER,
+  no zip-to-district data). Next, in order: Speaker, Whip,
   Member, Dollar, Read the floor, the level 2-7 choice toys, Level 4 motions, chapters 2-7.
 - **Site builds failing on master** (run 48228472940): `tests/app-member.spec.ts` still asserted `noindex`, which the
   cutover (PR 114) removed from `AppLayout`. Fix is on `claude/fix-member-spec-noindex` (one line, no PR opened yet):

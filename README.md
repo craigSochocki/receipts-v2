@@ -100,8 +100,7 @@ built; whole votes is not.
 docs/decisions.md): one scroll with a pinned picture, seven
 chapters and seven levels, every step's words readable without
 JavaScript, "Jump to" links and progress saved on the device.
-The shell is built, and so is the first toy, Push a bill (pick
-an idea, win the committee and the room of 9, then the check).
+The shell is built. Toys ported so far: Push a bill, Find your rep.
 Each other toy is a React island landing in its own change;
 until it does, its step shows a PLACEHOLDER stub.
 READ_THE_FLOOR.md specifies the Learn hub (Door 3, added to
