@@ -79,6 +79,7 @@ describe('resolve', () => {
     ]);
     expect(shardKeys('roll-calls.json')).toEqual(['roll-calls']);
     expect(shardKeys('verdict.json')).toEqual(['verdict']);
+    expect(shardKeys('review.json')).toEqual(['review']);
     expect(shardKeys('preview.json')).toEqual(['preview']);
     expect(shardKeys('votes.json')).toEqual(['votes']);
     expect(shardKeys('explore.json')).toEqual(['explore']);
