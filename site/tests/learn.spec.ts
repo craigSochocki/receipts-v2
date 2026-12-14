@@ -180,17 +180,17 @@ test('follow a dollar: four stops to a match, then the check opens the rest of t
   await expect(page.locator('[data-n="800"]')).not.toHaveAttribute('hidden', '');
 });
 
-test('read the floor: the placeholder clip stops at each motion for a guess', async ({ page }) => {
+test('read the floor: the real clip stops at each motion for a guess', async ({ page }) => {
   await openCourseAt(page, [105, 1, 3, 4, 9, 11, 15, 16, 19, 20, 22, 23, 25]);
   const clip = page.locator('[data-n="161"]');
   await clip.evaluate((el) => el.scrollIntoView());
-  await expect(clip.locator('.ph-tag').first()).toHaveText('PLACEHOLDER');
+  await expect(clip.getByRole('link', { name: 'The full debate' })).toHaveAttribute('href', /govinfo\.gov/);
   await clip.getByRole('button', { name: 'Start the clip' }).click();
   for (let i = 0; i < 3; i++) await clip.getByRole('button', { name: 'Next line' }).click();
-  await expect(clip.getByText('The manager just reserved their time. What happens next?')).toBeVisible();
+  await expect(clip.getByText('Mr. Graves just reserved the balance of his time. What happens next?')).toBeVisible();
   await clip.getByRole('button', { name: 'The other side gets its turn' }).click();
-  await expect(clip.getByText(/^Right\. Reserving saves leftover minutes/)).toBeVisible();
-  await expect(page.locator('.cap')).toHaveText('Manager is speaking');
+  await expect(clip.getByText(/^Right\. Reserving saves the minutes left/)).toBeVisible();
+  await expect(page.locator('.cap')).toHaveText('Mr. Graves (Missouri) is speaking');
 });
 
 test('a level 2 choice says what it led to', async ({ page }) => {
