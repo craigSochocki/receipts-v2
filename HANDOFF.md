@@ -9,7 +9,8 @@ Last updated: Dec 14, 2026, on branch `claude/nice-lovelace-7g14uj`.
 ## Priority (Craig)
 
 Implement all of SPEC.md as a stack of small PRs, app-visible work first, and after each PR go straight to the next
-until the spec is done; stop only for a blocker (a decision, a credential, a merge, a data gap). Craig merges everything.
+until the spec is done; stop only for a blocker (a decision, a credential, a merge, a data gap). PRs merge under
+the rules in `AGENTS.md`.
 
 ## Working now
 
@@ -117,7 +118,8 @@ Craig's phone check of the app is still owed.
 
 ## Craig's working rules
 Small PRs, stacked by base branch (no `gh stack`). Site-only PRs run site checks only. Real-data dry run only for PRs that
-change fetching or the pipeline; ask Craig to merge only when green. Craig merges. Do not sit watching CI. One workstream
+change fetching or the pipeline; Craig merges those once green. Other PRs merge under the rules in `AGENTS.md`
+(site-only and small visual fixes on green; new screens and toys after a preview and Craig's OK). Do not sit watching CI. One workstream
 at a time. US spelling. Placeholder data is labeled. Flag anything not asked for. One design question at a time with a
 visual. Never tune verdicts toward far-right authoritarian ends.
 

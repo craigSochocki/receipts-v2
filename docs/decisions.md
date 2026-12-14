@@ -3,6 +3,27 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Audit fixes: merge rules, test speed, dry run — 2026-12-14
+
+Craig, Dec 14, 2026: fix items 3, 5 and 6 of the read-only
+inefficiency audit, one small PR each.
+
+1. **Merge rules:** `AGENTS.md` now carries the channel's merge
+   rules (site-only PRs and small visual fixes merge on green; new
+   screens and toys wait for a preview and Craig's OK; pipeline and
+   fetching PRs get the dry run and Craig merges them).
+   `CUTOVER.md` and `HANDOFF.md` point to it.
+2. **Status in one file:** `HANDOFF.md` is the status file, and
+   only the last PR of a stack updates it. PRs no longer update
+   README status by rule; a doc changes when what it describes
+   changes.
+3. **Test speed:** dbt test worlds are built once per module
+   instead of once per test. Same tests, same assertions.
+4. **Dry run triggers:** the nightly workflow runs on a pull
+   request only when it changes fetch code; it can still be run by
+   hand (`workflow_dispatch`). The exact paths are in
+   `.github/workflows/pipeline-nightly.yml`.
+
 ## Learn real moments — 2026-12-14
 
 Craig, Dec 14, 2026: "Take all 12" of the picked real bills and
