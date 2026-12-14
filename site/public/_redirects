@@ -1,2 +1,6 @@
 # The home page is the app now; its old address lands there.
 /receipts/app / 301
+
+# The older Learn hub retired; its levels and glossary stay for term links.
+/receipts/app/learn /learn 301
+/receipts/app/learn/ /learn 301
