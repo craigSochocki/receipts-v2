@@ -89,4 +89,32 @@ export const REAL_MOMENTS: Record<number, RealMoment> = {
     ],
     sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2023/roll513' }],
   },
+  // Whip the votes, level 1: a close vote where a few broke ranks.
+  17: {
+    lines: [
+      '<p><b>House, May 4, 2017.</b> H.R. 1628, the American Health Care Act, passed 217 to 213. Every yes vote came from a Republican.</p>',
+      '<p>20 Republicans voted no along with all 193 Democrats.</p>',
+    ],
+    sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2017/roll256' }],
+  },
+  // Whip the votes, level 2: members switched while the vote was open.
+  1023: {
+    lines: [
+      '<p><b>House, July 3, 2025.</b> The rule for H.R. 1, the One Big Beautiful Bill Act, needed a majority before the bill itself could come up. The vote stayed open for hours overnight.</p>',
+      '<p>The Washington Examiner reported that four Republicans, Thomas Massie, Victoria Spartz, Andrew Clyde and Keith Self, moved to yes around 3:20 AM. The rule passed 219 to 213 at 3:23 AM, with Brian Fitzpatrick the only Republican no.</p>',
+    ],
+    sources: [
+      { label: 'The vote', url: 'https://clerk.house.gov/evs/2025/roll189' },
+      { label: 'Who switched (news report)', url: 'https://www.washingtonexaminer.com/?p=3461887' },
+    ],
+    still: 'whether your rep switched. Official roll calls record only the final vote.',
+  },
+  // Level 4, Whip the votes: motion to table.
+  1043: {
+    lines: [
+      '<p><b>House, May 8, 2024.</b> A member moved to remove Speaker Mike Johnson. The House voted 359 to 43 to table the motion, setting it aside without a vote on removing him.</p>',
+      '<p>196 Republicans and 163 Democrats voted to table. 11 Republicans and 32 Democrats voted no, and 7 Democrats voted present.</p>',
+    ],
+    sources: [{ label: 'The vote', url: 'https://clerk.house.gov/evs/2024/roll188' }],
+  },
 };
