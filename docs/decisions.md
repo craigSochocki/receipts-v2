@@ -226,3 +226,16 @@ From the design interview with Craig; full plan in
   dated captures stay the record where they exist.
 - Sites are the serving members' (FEC first, hand-kept list for the rest). New members sworn in Jan 3
   aren't covered yet; that is a follow-up once the roster switches.
+
+## Promises: when a promise-to-bill match skips review — 2026-12-14
+
+- A match skips Craig's blind review only when the statement names the bill exactly (its number or exact
+  short title) and two separate AI reads pick the same side. Everything else goes to the review queue
+  (Craig, Dec 14, 2026: "Number or title, two reads agree").
+- Why not the AI's own confidence score: self-reported confidence runs high (Xiong et al., ICLR 2024).
+- Known risk: two reads can share one misread, such as opposing a bill "as written" and backing the final
+  version.
+- Donor-to-bloc matching is published rules, not AI, so it is unchanged.
+- A match that skipped review stays public and disputable: it is labeled "two AI reads agreed", has a
+  dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
+  2026: "Yes, labeled, dispute to queue").
