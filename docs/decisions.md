@@ -3,6 +3,34 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Learn at /learn — 2026-12-14
+
+Craig, Dec 14, 2026: port the Learn prototype (claude.ai artifact
+913e2c4c, version 1797050067-2ff2) into the site.
+
+1. **Where:** a real Astro page at `/learn`, in the app frame.
+   The older Learn hub at `/receipts/app/learn` stays until Craig
+   says otherwise; the app nav still points there.
+2. **How it is built:** the steps are rendered by Astro, so their
+   words read without JavaScript. The pinned picture and each toy
+   are React islands (`@astrojs/react`) sharing one store
+   (`site/src/lib/learn-course/store.ts`). This is the first React
+   on the site.
+3. **Kept from the prototype:** the scrollytelling (an
+   IntersectionObserver picks the step at the 55% line; no scroll
+   listener), CSS-transform motion for the cast of 9 dots, the
+   noscript text, the seven chapters and seven levels, every toy
+   including Read the floor, the predict-then-reveal checks, the
+   "Jump to" links, and progress saved on the device.
+4. **Data:** bill text, actions and votes come from the pipeline
+   wherever it already publishes them. Everything else keeps the
+   prototype's wording and carries a visible PLACEHOLDER label.
+   No new real-looking numbers are invented; the toys' made-up
+   bills and rooms of 9 are teaching fiction and say so.
+5. **Delivery:** small stacked PRs, shell and routing first, then
+   one toy per PR. Site-only PRs run the site checks only, no
+   pipeline dry run. Craig merges.
+
 ## Learn feature — 2026-12-09
 
 From the design interview with Craig; full plan in
