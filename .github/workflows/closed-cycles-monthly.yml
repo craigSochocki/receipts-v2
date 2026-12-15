@@ -8,10 +8,10 @@ on:
     - cron: "0 9 1 * *"
   workflow_dispatch:
   # A PR that changes this fetch gets a dry run that stores to a folder instead of R2.
-  # fetch_raw.py is shared with the nightly source fetch; its changes are validated there.
   pull_request:
     paths:
       - "pipeline/fec/closed_cycles.py"
+      - "pipeline/fec/fetch_raw.py"
       - "pipeline/fec/kept_rows.py"
       - "pipeline/publish/closed.py"
       - "pipeline/votes/congress.py"
