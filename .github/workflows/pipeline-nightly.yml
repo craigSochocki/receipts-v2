@@ -96,7 +96,7 @@ jobs:
       # Only .py files: the .pyc files Python writes during the run carry checkout times and would change it.
       - name: Name today's older-cycles cache
         id: closed_key
-        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/closed_cycles.py', 'pipeline/fec/files.py', 'pipeline/fec/fetch_raw.py', 'pipeline/fec/kept_rows.py', 'pipeline/fec/refresh.py', 'pipeline/votes/**/*.py', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        run: echo "key=closed-cycles-${{ hashFiles('pipeline/fec/**/*.py', 'pipeline/votes/**/*.py', 'pipeline/publish/closed.py', 'rules/seeds/named_committees.csv') }}-$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Reuse today's older cycles
         id: closed_cache
         if: ${{ github.event_name == 'pull_request' }}
