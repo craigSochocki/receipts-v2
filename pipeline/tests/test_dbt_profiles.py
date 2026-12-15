@@ -1,0 +1,103 @@
+"""The profile screen files (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): each seated
+member's funders, biggest first, with the member's votes on the bills each funder lobbied on, beside the challenger.
+The world seats the fixture votes' House member in MI-01, has the fixture PAC's sponsor lobby on H.R. 9999, and
+files a challenger for MI-01 in 2028. Fixture amounts are whole dollars."""
+
+import json
+
+import pytest
+from dbt_runner import build, copy_fixtures, query
+from test_dbt_lobbying_funders import QUARTER, filing
+from test_dbt_member_votes import ROSTER
+
+pytestmark = pytest.mark.dbt
+
+READS = ("+profile_screens",)
+
+CHALLENGER = "H8XX01009|PLACEHOLDER, FRANKIE|REP|2028|MI|H|01|C|C|C90000009|||PLACEHOLDER CITY|MI|48220\n"
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    work = tmp_path_factory.mktemp("profiles")
+    raw = copy_fixtures(work)
+    (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(ROSTER))
+    page = {"count": 1, "next": None, "previous": None, "results": [filing(1, "PLACEHOLDER CORPORATION", "H.R. 9999")]}
+    (raw / QUARTER / "page-0002.json").write_text(json.dumps(page))
+    bills = raw / "2026" / "govinfo_bills" / "119"
+    (bills / "hr").mkdir()
+    house_bill = (bills / "s" / "BILLSTATUS-119s9999.xml").read_text().replace("<type>S</type>", "<type>HR</type>")
+    (bills / "hr" / "BILLSTATUS-119hr9999.xml").write_text(house_bill)
+    with (raw / "2026" / "cn" / "cn.txt").open("a") as candidates:
+        candidates.write(CHALLENGER)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("RECEIPTS_AS_OF", "2026-12-07")
+        result = build(raw, work, select=READS)
+    assert result.returncode == 0, result.stdout[-3000:]
+    return work
+
+
+def profile(world, candidate_id: str) -> dict:
+    [(body,)] = query(world, f"select body from profile_screens where path = 'profiles/{candidate_id}.json'")
+    return json.loads(body)
+
+
+def funder(file: dict, committee_id: str) -> dict:
+    [row] = [line for line in file["funders"] if line["committee_id"] == committee_id]
+    return row
+
+
+def test_funders_are_committees_biggest_first_with_each_filed_gift(world):
+    file = profile(world, "H6XX01001")
+    assert [line["committee_id"] for line in file["funders"]] == ["C00797670", "C90000101"]
+    pac = funder(file, "C90000101")
+    assert (pac["amount_cents"], pac["gift_count"]) == (100000, 1)
+    assert pac["gifts"] == [
+        {
+            "source_id": "4100000000000000002",
+            "contribution_date": "2026-03-21",
+            "amount_cents": 100000,
+            "image_number": "202604159000000102",
+        }
+    ]
+
+
+def test_a_funders_row_holds_the_members_votes_on_the_bill_it_lobbied_on_with_the_filing(world):
+    pac = funder(profile(world, "H6XX01001"), "C90000101")
+    assert pac["lobbied_bill_count"] == 1
+    [bill] = pac["bills"]
+    assert bill["bill_key"] == "119-hr-9999"
+    assert bill["filings"] == ["https://lda.gov/filings/public/filing/20000000-0000-0000-0000-000000000001/print/"]
+    [vote] = bill["votes"]
+    assert (vote["roll"], vote["position"]) == ("119-2-H-2", "no")
+    assert vote["source_url"] == "https://clerk.house.gov/evs/2026/roll002.xml"
+
+
+def test_amendment_votes_are_left_out_of_a_funders_bill(world):
+    [bill] = funder(profile(world, "H6XX01001"), "C90000101")["bills"]
+    assert "119-2-H-3" not in [vote["roll"] for vote in bill["votes"]]
+
+
+def test_a_funder_that_lobbied_on_nothing_has_no_bills(world):
+    other = funder(profile(world, "H6XX01001"), "C00797670")
+    assert (other["lobbied_bill_count"], other["bills"]) == (0, [])
+
+
+def test_the_challenger_is_who_filed_for_the_seats_next_election(world):
+    file = profile(world, "H6XX01001")
+    assert file["challenger"]["candidate_id"] == "H8XX01009"
+    assert file["other_challengers"] == 0
+    assert funder(file, "C90000101")["challenger_amount_cents"] is None
+
+
+def test_a_senator_shows_alone_when_no_one_filed_for_their_seats_next_election(world):
+    file = profile(world, "S0XX00022")  # class 2: 2026 has passed, so the next is 2032
+    assert (file["challenger"], file["other_challengers"]) == (None, 0)
+
+
+def test_a_senators_challenger_filed_for_the_year_their_class_is_next_up(world):
+    assert profile(world, "S0XX00011")["challenger"]["candidate_id"] == "S4MI00002"  # class 1: 2030
+
+
+def test_a_member_no_committee_gave_to_has_no_funders(world):
+    assert profile(world, "S0XX00022")["funders"] == []

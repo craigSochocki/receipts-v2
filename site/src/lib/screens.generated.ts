@@ -375,3 +375,59 @@ export interface VerdictScreen {
   lobbying_retrieved_on: string | null;
   cards: SwipeCard[];
 }
+
+export interface ProfileChallenger {
+  candidate_id: string;
+  display_name: string | null;
+  party: string | null;
+  raised_cents: number | null;
+}
+
+export interface ProfileGift {
+  source_id: string;
+  contribution_date: string | null;
+  amount_cents: number;
+  image_number: string | null;
+}
+
+export interface ProfileVote {
+  roll: string;
+  vote_date: string;
+  question: string | null;
+  position: string;
+  source_url: string | null;
+}
+
+export interface ProfileBill {
+  bill_key: string;
+  title: string;
+  congressgov_url: string | null;
+  filings: string[];
+  votes: ProfileVote[];
+}
+
+export interface ProfileFunder {
+  committee_id: string;
+  name: string;
+  amount_cents: number;
+  gift_count: number;
+  gifts: ProfileGift[];
+  challenger_amount_cents: number | null;
+  lobbied_bill_count: number;
+  bills: ProfileBill[];
+}
+
+export interface ProfileScreen {
+  schema: "profile/1";
+  candidate_id: string;
+  display_name: string | null;
+  party: string | null;
+  state: string;
+  district: string | null;
+  is_incumbent: boolean;
+  filed_thru: string | null;
+  lobbying_retrieved_on: string | null;
+  challenger: ProfileChallenger | null;
+  other_challengers: number;
+  funders: ProfileFunder[];
+}

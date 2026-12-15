@@ -18,6 +18,7 @@ SNAPSHOT_ID = re.compile(r"\d{4}-\d{2}-\d{2}(\.\d+)?")
 
 MEMBER = re.compile(r"members/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json")
 MEMBER_VOTES = re.compile(r"member-votes/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json")
+PROFILE = re.compile(r"profiles/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json")
 LEDGER = re.compile(r"ledger/([HS]\d([A-Z]{2})(\d{2})\w{3})/(C\d{8})-\d+-\d+\.json")
 SINGLE_FILES = {
     "story.json": "story",
@@ -58,6 +59,9 @@ def shard_keys(path: str) -> list[str]:
             f"member-votes-{state}-{district}",
             f"member-votes-{state}-{district}-{candidate}",
         ]
+    if match := PROFILE.fullmatch(path):
+        candidate, state, district = match.groups()
+        return [f"profiles-{state}", f"profiles-{state}-{district}", f"profiles-{state}-{district}-{candidate}"]
     if match := LEDGER.fullmatch(path):
         candidate, state, district, committee = match.groups()
         by_candidate = f"ledger-{state}-{district}-{candidate}"

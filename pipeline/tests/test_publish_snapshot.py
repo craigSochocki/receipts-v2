@@ -263,3 +263,7 @@ def test_a_members_votes_file_shards_like_the_members_file_and_the_roll_calls_fi
     ]
     assert shard_keys("roll-calls.json") == ["roll-calls"]
     assert shard_keys("verdict.json") == ["verdict"]
+
+
+def test_a_members_profile_shards_like_the_members_file():
+    assert shard_keys("profiles/H6TX07123.json") == ["profiles-TX", "profiles-TX-07", "profiles-TX-07-H6TX07123"]

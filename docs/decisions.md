@@ -535,3 +535,22 @@ From the design interview with Craig; full plan in
   data.nightly.review-calls, data.nightly.pipeline, data.daily.refresh-fec, data.weekly.refresh-pas2,
   data.monthly.closed-cycles, data.change.match-review, code.push.checks, site.push.build, pr.closed.cleanup,
   site.manual.ask-eval. Files keep their names, so links and schedules don't change.
+
+## Member profile, slice 1 — 2026-12-15
+
+- Craig approved the profile design ("Looks right", Dec 15): `docs/superpowers/specs/2026-12-15-member-profile-design.md`.
+  Plan: `docs/superpowers/plans/2026-12-15-member-profile-slice-1.md`.
+- Each seated member gets `profiles/<candidate_id>.json` (`profile_screens`). Funders are committees only, since only
+  an organization can lobby; people who gave stay on the member page. Memos left out, refunds netted, a funder netted
+  to zero or less is left out, as on the member page.
+- Under each funder: the member's votes on the bills its sponsor lobbied on (`bill_lobbying`). Only votes on the bill
+  itself count (passage, concur, conference report, veto override); amendment votes are left out, since the funder
+  lobbied on the bill. `lobbied_bill_count` counts every bill it lobbied on, voted on or not.
+- No "voted their way X of Y" tally yet: a lobbying filing says a client lobbied on a bill, never for or against, so
+  which way a funder wanted is not in data the pipeline holds. The tally needs a new source for funders' positions.
+- Promises and positions stay out of funder rows until promises publish (none does yet).
+- Challenger: a candidate filed for the member's seat in its next election (FEC candidate file, current cycle). The
+  next election is the first one whose day (the Tuesday after the first Monday in November) has not passed: every
+  even year for the House; for the Senate, class 1 in 2030, class 2 in 2032, class 3 in 2028, and every six years on.
+  With several, the one who raised the most is shown and the rest are counted. A special election for a Senate seat
+  is not caught by this rule (Claude's call, flagged).

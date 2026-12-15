@@ -6,6 +6,7 @@ const HASH = /^[0-9a-f]{64}$/;
 
 const MEMBER = /^members\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
 const MEMBER_VOTES = /^member-votes\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
+const PROFILE = /^profiles\/([HS]\d([A-Z]{2})(\d{2})\w{3})\.json$/;
 const LEDGER = /^ledger\/([HS]\d([A-Z]{2})(\d{2})\w{3})\/(C\d{8})-\d+-\d+\.json$/;
 const DONOR = /^donors\/C\d{5}(\d)(\d{2})\.json$/;
 
@@ -42,6 +43,11 @@ export function shardKeys(path: string): string[] | null {
       `member-votes-${state}-${district}`,
       `member-votes-${state}-${district}-${candidate}`,
     ];
+  }
+  match = PROFILE.exec(path);
+  if (match) {
+    const [, candidate, state, district] = match;
+    return [`profiles-${state}`, `profiles-${state}-${district}`, `profiles-${state}-${district}-${candidate}`];
   }
   match = LEDGER.exec(path);
   if (match) {

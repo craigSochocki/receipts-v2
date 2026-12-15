@@ -77,6 +77,7 @@ describe('resolve', () => {
       'member-votes-VT-00',
       'member-votes-VT-00-S4VT00033',
     ]);
+    expect(shardKeys('profiles/H6TX07123.json')).toEqual(['profiles-TX', 'profiles-TX-07', 'profiles-TX-07-H6TX07123']);
     expect(shardKeys('roll-calls.json')).toEqual(['roll-calls']);
     expect(shardKeys('verdict.json')).toEqual(['verdict']);
     expect(shardKeys('review.json')).toEqual(['review']);
