@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import urllib.request
 import zipfile
 from dataclasses import asdict
@@ -199,3 +200,14 @@ def test_a_dry_run_fetches_one_source_over_a_restored_night_and_keeps_the_rest(t
     files = json.loads((raw_dir / "manifest.json").read_text())["files"]
     assert [entry["key"] for entry in files] == ["cn", "committee_summary"]
     assert (raw_dir / "2026/cn/cn.txt").read_text() == CN_TEXT
+
+
+def test_a_file_stored_on_an_earlier_night_is_kept_another_7_days_by_each_night_that_uses_it(tmp_path, fec):
+    fetch_night(tmp_path, "night1", "2026-12-07", reuse=False)
+    copies = list((tmp_path / "bucket/raw").iterdir())
+    for copy in copies:
+        os.utime(copy, (0, 0))  # as if uploaded long ago
+
+    fetch_night(tmp_path, "night2", "2026-12-08", reuse=True)
+
+    assert all(copy.stat().st_mtime > 0 for copy in copies)

@@ -58,6 +58,10 @@ class ObjectStore(Protocol):
 
     def keys(self, prefix: str) -> set[str]: ...
 
+    def refresh(self, key: str) -> None:
+        """Rewrite an existing object as it is, so raw/'s 7-day lifecycle rule counts from now."""
+        ...
+
 
 class LocalStore:
     def __init__(self, root: Path) -> None:
@@ -105,6 +109,9 @@ class LocalStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, path)
         return True
+
+    def refresh(self, key: str) -> None:
+        self.path(key).touch()
 
     def keys(self, prefix: str) -> set[str]:
         root = self.root.resolve()
@@ -158,6 +165,18 @@ class R2Store:
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
         self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
+
+    def refresh(self, key: str) -> None:
+        # A copy onto itself is a new upload to R2, so the lifecycle rule's 7 days start again.
+        existing = self.client.head_object(Bucket=self.bucket, Key=key)
+        self.client.copy_object(
+            Bucket=self.bucket,
+            Key=key,
+            CopySource={"Bucket": self.bucket, "Key": key},
+            MetadataDirective="REPLACE",
+            Metadata=existing.get("Metadata", {}),
+            ContentType=existing.get("ContentType", "application/octet-stream"),
+        )
 
     def get(self, key: str) -> bytes | None:
         try:
