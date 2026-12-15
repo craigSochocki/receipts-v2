@@ -3,6 +3,18 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Dry runs fetch only the sources a change touches — 2026-12-15
+
+- A PR's dry run restores last night's downloads, then fetches over them only the sources whose code the
+  PR changes (`pipeline/fec/fetch_plan.py`). Code every source shares (the fetch dispatcher, the reuse code,
+  the workflow) fetches every source but the campaign site crawls.
+- The crawls (campaign websites at FEC, live campaign pages, Internet Archive captures) fetch only when their
+  own code changes. On Dec 15 they took about 19 of the nightly fetch's 23 minutes.
+- Master's build is reused only when the dry run fetched nothing over last night; otherwise it builds in full.
+- Scheduled runs still fetch every source. A dry run that can't restore last night fetches everything.
+- Dropped: asking GovInfo whether its bill files changed. They take about a minute a night.
+- Not done yet: moving the nightly crawls to a separate job. Proposed, not built.
+
 ## Dry runs reuse master's build and rebuild only what a change touches — 2026-12-15
 
 - Each real run on master keeps its dbt build (the database, the published tables and dbt's manifest) in the

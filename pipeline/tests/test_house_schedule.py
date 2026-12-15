@@ -96,7 +96,7 @@ def test_the_nightly_fetch_reads_the_sitting_congress_through_next_week(tmp_path
 
 def test_the_nightly_command_accepts_the_schedule_key(tmp_path, monkeypatch):
     asked = []
-    monkeypatch.setattr("fec.fetch_raw.fetch_raw", lambda keys, cycle, raw_dir, last_night=None: asked.append(keys))
+    monkeypatch.setattr("fec.fetch_raw.fetch_raw", lambda keys, cycle, raw_dir, last_night=None, keep_others=False: asked.append(keys))
     monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "house_schedule"])
     main()
     assert asked == [["house_schedule"]]

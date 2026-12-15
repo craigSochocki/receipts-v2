@@ -185,3 +185,17 @@ def test_a_restored_night_unpacks_each_zip_of_many_files_for_the_build(tmp_path)
     restore_night(LocalStore(tmp_path / "bucket"), restored)
 
     assert (restored / "2026/govinfo_bills/119/hr/BILLSTATUS-119hr1.xml").read_text() == "<billStatus/>"
+
+
+def test_a_dry_run_fetches_one_source_over_a_restored_night_and_keeps_the_rest(tmp_path, fec):
+    fetch_night(tmp_path, "night1", "2026-12-07", reuse=False)
+    raw_dir = tmp_path / "dry_run"
+    restore_night(LocalStore(tmp_path / "bucket"), raw_dir)
+    fec.gets.clear()
+
+    fetch_raw(["committee_summary"], 2026, raw_dir, keep_others=True)
+
+    assert fec.gets == [SUMMARY_URL]
+    files = json.loads((raw_dir / "manifest.json").read_text())["files"]
+    assert [entry["key"] for entry in files] == ["cn", "committee_summary"]
+    assert (raw_dir / "2026/cn/cn.txt").read_text() == CN_TEXT
