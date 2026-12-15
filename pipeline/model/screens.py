@@ -542,6 +542,85 @@ class VerdictScreen:
     cards: tuple[SwipeCard, ...]
 
 
+@dataclass(frozen=True)
+class ProfileGift:
+    """One filed gift from a funder: FEC's ID for the row and the filing image it sits on."""
+
+    source_id: str
+    contribution_date: date | None
+    amount_cents: int
+    image_number: str | None
+
+
+@dataclass(frozen=True)
+class ProfileVote:
+    """The member's position on one vote on a bill itself (passage, concur, conference report, veto override)."""
+
+    roll: str
+    vote_date: date
+    question: str | None
+    position: str  # yes, no, present or not_voting
+    source_url: str | None
+
+
+@dataclass(frozen=True)
+class ProfileBill:
+    """A bill the funder lobbied on and the member voted on. filings are the LD-2 filings on lda.gov that name it;
+    a filing says a client lobbied on a bill, never for or against."""
+
+    bill_key: str
+    title: str
+    congressgov_url: str | None
+    filings: tuple[str, ...]
+    votes: tuple[ProfileVote, ...]
+
+
+@dataclass(frozen=True)
+class ProfileFunder:
+    """A committee that gave to the member, refunds netted and memos left out. lobbied_bill_count counts every bill
+    its sponsor lobbied on; bills holds only those the member voted on. challenger_amount_cents is what it gave the
+    challenger, null where it gave nothing."""
+
+    committee_id: str
+    name: str
+    amount_cents: int
+    gift_count: int
+    gifts: tuple[ProfileGift, ...]
+    challenger_amount_cents: int | None
+    lobbied_bill_count: int
+    bills: tuple[ProfileBill, ...]
+
+
+@dataclass(frozen=True)
+class ProfileChallenger:
+    """The candidate who filed for the member's seat in its next election and raised the most this cycle."""
+
+    candidate_id: str
+    display_name: str | None
+    party: str | None
+    raised_cents: int | None
+
+
+@dataclass(frozen=True)
+class ProfileScreen:
+    """One member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them,
+    biggest first, with their votes on the bills each funder lobbied on, beside the challenger. challenger is null
+    until one files; other_challengers counts the rest who filed."""
+
+    schema: Literal["profile/1"]
+    candidate_id: str
+    display_name: str | None
+    party: str | None
+    state: str
+    district: str | None
+    is_incumbent: bool
+    filed_thru: date | None
+    lobbying_retrieved_on: date | None
+    challenger: ProfileChallenger | None
+    other_challengers: int
+    funders: tuple[ProfileFunder, ...]
+
+
 SCREENS: dict[str, type] = {
     "member_screens": MemberScreen,
     "ledger_pages": LedgerPage,
@@ -556,4 +635,5 @@ SCREENS: dict[str, type] = {
     "roll_calls_screen": RollCallsScreen,
     "member_votes_screens": MemberVotesScreen,
     "verdict_screen": VerdictScreen,
+    "profile_screens": ProfileScreen,
 }

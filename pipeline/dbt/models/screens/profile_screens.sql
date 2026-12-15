@@ -1,0 +1,190 @@
+-- One file per member in the seats table: profiles/<candidate_id>.json, shaped like model.screens.ProfileScreen
+-- (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1). Who funds the member, biggest first, and
+-- under each funder the member's votes on the bills that funder lobbied on, beside what the same funder gave the
+-- member's challenger. A lobbying filing never says for or against, so no row says which way a funder wanted.
+with as_of as (
+    select {{ as_of() }} as today
+),
+
+members as (
+    select distinct on (candidate_id) candidate_id, bioguide_id, chamber, state, district, senate_class
+    from {{ ref('seats') }}
+    where candidate_id is not null
+    order by candidate_id, congress desc
+),
+
+-- The general election falls on the Tuesday after the first Monday of November: Nov 2 to Nov 8.
+election_years as (
+    select year, make_date(year, 11, 2) + cast((9 - isodow(make_date(year, 11, 2))) % 7 as integer) as election_day
+    from as_of, range(year(as_of.today), year(as_of.today) + 7) as years(year)
+),
+
+-- A House seat is on the ballot every even year; a Senate class every six years (class 1 in 2024, 2 in 2026, 3 in
+-- 2028). The member's next election is the first one whose day has not passed.
+next_elections as (
+    select members.candidate_id, min(election_years.year) as year
+    from members, election_years, as_of
+    where election_years.election_day >= as_of.today
+        and case members.chamber
+            when 'H' then election_years.year % 2 = 0
+            else (election_years.year - 2 * members.senate_class) % 6 = 0
+        end
+    group by members.candidate_id
+),
+
+-- A challenger has filed for the member's seat in that next election. With several, the one who raised the most.
+challengers as (
+    select
+        members.candidate_id,
+        candidates.candidate_id as challenger_id,
+        coalesce(names.display_name, candidates.name) as display_name,
+        candidates.party,
+        totals.individual_itemized_cents + totals.committee_contributions_cents as raised_cents,
+        row_number() over (
+            partition by members.candidate_id
+            order by totals.individual_itemized_cents + totals.committee_contributions_cents desc nulls last,
+                candidates.candidate_id
+        ) as place,
+        count(*) over (partition by members.candidate_id) as filed
+    from members
+    inner join next_elections using (candidate_id)
+    inner join {{ ref('stg_fec__candidates') }} as candidates
+        on candidates.office = members.chamber
+        and candidates.office_state = members.state
+        and (members.chamber = 'S' or candidates.district = members.district)
+        and candidates.election_year = next_elections.year
+        and candidates.candidate_id <> members.candidate_id
+    left join {{ ref('int_candidate_display_names') }} as names on names.candidate_id = candidates.candidate_id
+    left join {{ ref('candidate_totals') }} as totals on totals.candidate_id = candidates.candidate_id
+    where {{ current_cycle('candidates') }}
+),
+
+-- What each committee gave each candidate: memos left out, refunds netted, as on the member page.
+committee_gifts as (
+    select
+        candidate_id,
+        donor_committee_id as committee_id,
+        any_value(coalesce(contributor_name, 'Name not filed') order by contribution_date desc nulls last) as name,
+        sum(amount_cents) as amount_cents,
+        count(*) as gift_count,
+        list({
+            'source_id': source_id, 'contribution_date': contribution_date,
+            'amount_cents': amount_cents, 'image_number': image_number
+        } order by contribution_date desc nulls last, source_id) as gifts
+    from {{ ref('contributions') }}
+    where donor_committee_id is not null and not is_memo
+    group by candidate_id, donor_committee_id
+),
+
+filing_urls as (
+    select distinct filing_uuid, filing_document_url from {{ ref('stg_lda__activities') }}
+),
+
+lobbied_with_filings as (
+    select
+        lobbied.committee_id,
+        lobbied.bill_key,
+        list(distinct filing_urls.filing_document_url order by filing_urls.filing_document_url) as filings
+    from (
+        select committee_id, bill_key, unnest(filing_uuids) as filing_uuid from {{ ref('bill_lobbying') }}
+    ) as lobbied
+    inner join filing_urls using (filing_uuid)
+    group by lobbied.committee_id, lobbied.bill_key
+),
+
+-- Votes on the bill itself; amendment votes are left out, since a funder lobbied on the bill, not the amendment.
+member_bill_votes as (
+    select
+        members.candidate_id,
+        roll_calls.bill_key,
+        list({
+            'roll': votes.congress || '-' || votes.session || '-' || votes.chamber || '-' || votes.roll_number,
+            'vote_date': roll_calls.vote_date,
+            'question': roll_calls.question,
+            'position': votes.position,
+            'source_url': roll_calls.source_url
+        } order by roll_calls.vote_date desc, votes.session desc, votes.roll_number desc) as votes
+    from members
+    inner join {{ ref('votes') }} as votes on votes.bioguide_id = members.bioguide_id
+    inner join {{ ref('roll_calls') }} as roll_calls
+        on roll_calls.chamber = votes.chamber and roll_calls.congress = votes.congress
+        and roll_calls.session = votes.session and roll_calls.roll_number = votes.roll_number
+    where roll_calls.swipe_kind in ('passage', 'concur', 'conference_report', 'veto_override')
+        and roll_calls.bill_key is not null
+    group by members.candidate_id, roll_calls.bill_key
+),
+
+funder_bills as (
+    select
+        gifts.candidate_id,
+        gifts.committee_id,
+        count(distinct lobbied_with_filings.bill_key) as lobbied_bill_count,
+        coalesce(list({
+            'bill_key': lobbied_with_filings.bill_key,
+            'title': coalesce(details.short_title, details.title, lobbied_with_filings.bill_key),
+            'congressgov_url': details.congressgov_url,
+            'filings': lobbied_with_filings.filings,
+            'votes': member_bill_votes.votes
+        } order by member_bill_votes.votes[1].vote_date desc, lobbied_with_filings.bill_key)
+            filter (where member_bill_votes.votes is not null), []) as bills
+    from committee_gifts as gifts
+    inner join lobbied_with_filings using (committee_id)
+    left join member_bill_votes
+        on member_bill_votes.candidate_id = gifts.candidate_id
+        and member_bill_votes.bill_key = lobbied_with_filings.bill_key
+    left join {{ ref('bill_details') }} as details on details.bill_key = lobbied_with_filings.bill_key
+    group by gifts.candidate_id, gifts.committee_id
+),
+
+funders as (
+    select
+        members.candidate_id,
+        list({
+            'committee_id': gifts.committee_id,
+            'name': gifts.name,
+            'amount_cents': gifts.amount_cents,
+            'gift_count': gifts.gift_count,
+            'gifts': gifts.gifts,
+            'challenger_amount_cents': challenger_gifts.amount_cents,
+            'lobbied_bill_count': coalesce(funder_bills.lobbied_bill_count, 0),
+            'bills': coalesce(funder_bills.bills, [])
+        } order by gifts.amount_cents desc, gifts.name, gifts.committee_id) as funders
+    from members
+    inner join committee_gifts as gifts using (candidate_id)
+    left join challengers on challengers.candidate_id = members.candidate_id and challengers.place = 1
+    left join committee_gifts as challenger_gifts
+        on challenger_gifts.candidate_id = challengers.challenger_id
+        and challenger_gifts.committee_id = gifts.committee_id
+        and challenger_gifts.amount_cents > 0
+    left join funder_bills
+        on funder_bills.candidate_id = gifts.candidate_id and funder_bills.committee_id = gifts.committee_id
+    where gifts.amount_cents > 0
+    group by members.candidate_id
+)
+
+select
+    'profiles/' || members.candidate_id || '.json' as path,
+    to_json({
+        'schema': 'profile/1',
+        'candidate_id': members.candidate_id,
+        'display_name': candidates.display_name,
+        'party': candidates.party,
+        'state': members.state,
+        'district': members.district,
+        'is_incumbent': coalesce(candidates.is_incumbent, false),
+        'filed_thru': totals.rows_thru,
+        'lobbying_retrieved_on': (select max(retrieved_on) from {{ ref('stg_lda__activities') }}),
+        'challenger': case when challengers.challenger_id is not null then {
+            'candidate_id': challengers.challenger_id,
+            'display_name': challengers.display_name,
+            'party': challengers.party,
+            'raised_cents': challengers.raised_cents
+        } end,
+        'other_challengers': coalesce(challengers.filed - 1, 0),
+        'funders': coalesce(funders.funders, [])
+    }) as body
+from members
+left join {{ ref('candidates') }} as candidates using (candidate_id)
+left join {{ ref('candidate_totals') }} as totals using (candidate_id)
+left join challengers on challengers.candidate_id = members.candidate_id and challengers.place = 1
+left join funders on funders.candidate_id = members.candidate_id
