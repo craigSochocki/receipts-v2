@@ -160,7 +160,7 @@ funders as (
         on funder_bills.candidate_id = gifts.candidate_id and funder_bills.committee_id = gifts.committee_id
     where gifts.amount_cents > 0
     group by members.candidate_id
-)
+),
 
 -- The written summary, only the sentences whose every claim still holds tonight (profile_summary_claims).
 summaries as (
