@@ -566,3 +566,22 @@ From the design interview with Craig; full plan in
 - Funder rows say "Voted on N of the M bills it lobbied on" (Craig, Dec 15). "Voted their way X of Y" waits for each
   funder's side on a bill, taken from the funders' own letters (votes plan, PR 31, choice 8 and challengers plan,
   PR 33, choice 1); lobbying filings never say a side.
+
+## Member profile lands on the member alone — 2026-12-15
+
+- Craig: the profile should be "more about the candidate overall", with the challenger comparison behind a toggle, not
+  the landing view. He picked "Overview, then sections". Spec updated (Landing view).
+- Toggle: two tabs, "Profile" (default) and "Compare with challenger". Compare shows the slice 1 side-by-side view.
+  Before a challenger files the tabs are hidden and one line says none has filed yet, since a compare tab with no one
+  to compare leads nowhere (Claude's call).
+- Overview numbers shown, each only when its file loads: Raised (itemized gifts from people plus committee gifts, as
+  Explore counts a seat's money, from `members/<id>.json`) and Key votes cast (positions other than "did not vote" on
+  the counted roll calls in `member-votes/<id>.json`).
+- Left out until real data exists, with no empty placeholder: portrait, badge strip, promises kept, committees,
+  endorsements, and the promises and positions section (none publish yet). Breaks with party is left out too: per-party
+  tallies are published only for the 25 newest roll calls per chamber (`votes.json`), not for the counted roll calls,
+  so the count would need a pipeline change. Term years are left out of the header: the pipeline holds only whether a
+  member is the incumbent.
+- Votes section: the member's counted roll calls (passage, amendments, conference reports, veto overrides) in this
+  Congress and the last, newest first, ten then "Show all". Amendments are named by their purpose. Each links its
+  roll call file. This PR is site-only, so no pipeline dry run.

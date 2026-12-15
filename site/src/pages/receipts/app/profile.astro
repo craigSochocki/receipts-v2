@@ -1,6 +1,6 @@
 ---
-// A member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them and
-// how they voted on the bills each funder lobbied on, beside the challenger who filed for the seat.
+// A member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md): an overview, who funds them and how
+// they voted, with a toggle to compare them, funder by funder, with the challenger who filed for the seat.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -14,10 +14,10 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
-  import { FUNDERS_SHOWN, renderProfile } from '../../../lib/app-profile';
+  import { FUNDERS_SHOWN, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN } from '../../../lib/app-profile';
   import { latestSnapshot, loadScreen, pinnedSnapshot } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
-  import type { ProfileScreen } from '../../../lib/screens.generated';
+  import type { MemberScreen, MemberVotesScreen, ProfileScreen, RollCallsScreen } from '../../../lib/screens.generated';
 
   const target = document.getElementById('profile') as HTMLElement;
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
@@ -26,9 +26,27 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     target.innerHTML = `<p class="mut">${escapeHtml(message)}</p>`;
   }
 
-  function draw(screen: ProfileScreen, shown: number): void {
-    target.innerHTML = renderProfile(screen, shown);
-    target.querySelector('#funders-all')?.addEventListener('click', () => draw(screen, screen.funders.length));
+  // An extra file that fails to load leaves its part of the overview out; only the profile file is required.
+  async function optional<T>(path: string, snapshot: string): Promise<T | null> {
+    return loadScreen<T>(path, snapshot).then(({ screen }) => screen, () => null);
+  }
+
+  function start(screen: ProfileScreen, extras: ProfileExtras): void {
+    const state = { view: 'profile' as ProfileView, funders: FUNDERS_SHOWN, votes: VOTES_SHOWN };
+    const draw = (): void => {
+      target.innerHTML = renderProfile(screen, { ...state, extras });
+    };
+    target.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest('button');
+      if (button === null) return;
+      if (button.id === 'funders-all') state.funders = screen.funders.length;
+      else if (button.id === 'votes-all') state.votes = Infinity;
+      else if (button.dataset.view === 'profile' || button.dataset.view === 'compare') state.view = button.dataset.view;
+      else return;
+      draw();
+      if (button.dataset.view !== undefined) target.querySelector<HTMLElement>(`[data-view="${state.view}"]`)?.focus();
+    });
+    draw();
   }
 
   async function show(): Promise<void> {
@@ -36,9 +54,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const id = url.searchParams.get('id') ?? '';
     if (!/^[HS]\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House or Senate candidate ID in the link.');
     const snapshot = pinnedSnapshot(url) ?? (await latestSnapshot());
-    const { screen } = await loadScreen<ProfileScreen>(`profiles/${id}.json`, snapshot);
+    const [{ screen }, member, votes, rolls] = await Promise.all([
+      loadScreen<ProfileScreen>(`profiles/${id}.json`, snapshot),
+      optional<MemberScreen>(`members/${id}.json`, snapshot),
+      optional<MemberVotesScreen>(`member-votes/${id}.json`, snapshot),
+      optional<RollCallsScreen>('roll-calls.json', snapshot),
+    ]);
     document.title = `${screen.display_name ?? 'Member'} · Profile · The Receipts (preview)`;
-    draw(screen, FUNDERS_SHOWN);
+    start(screen, { member, votes, rolls });
   }
 
   show().catch(() => fail('This profile did not load. It may not be published yet.'));

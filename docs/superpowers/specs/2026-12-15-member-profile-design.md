@@ -28,7 +28,8 @@ drawn from the record. It is not the verdict.
 
 ## Decided (Craig, Dec 15)
 
-- Layout: side by side with the challenger, record against record. Before a challenger files, the profile shows alone.
+- Layout: ~~side by side with the challenger~~ (changed Dec 15, see "Landing view" below). The comparison with the
+  challenger, record against record, sits behind a toggle.
 - Top: a short AI-written portrait, a citation on every claim. Rebuilt nightly. A claim is published only where two AI
   reads agree, labeled as AI-written.
 - Under the portrait: a strip of badges for endorsements and committee seats.
@@ -76,3 +77,16 @@ drawn from the record. It is not the verdict.
 - Endorsements that count: groups, unions and elected officials. Newspapers are left out.
 - A voter reaches the profile anywhere a member's name shows: the verdict, Explore, the story, the ledger and search.
   Every member name is a link.
+
+## Landing view (changed Dec 15)
+
+Craig: "explore should be less about the challenger comparison and more about the candidate overall. We should be able
+to toggle to see a comparison, but that shouldn't be the main landing view." He picked "Overview, then sections".
+
+- Header: name, party, seat, incumbent.
+- A two-option toggle near the top: "Profile" (default) and "Compare with challenger". Compare shows the side-by-side
+  view from slice 1. Shown only once a challenger has filed; before that, one line says none has filed yet.
+- Overview: portrait and badge strip (only once their data exists), then key numbers: raised, votes cast, promises
+  kept, breaks with party. A number shows only when real data backs it; nothing shows as an empty placeholder.
+- Sections, one each: funders (the slice 1 rows, member only), votes, promises and positions (shown apart),
+  committees, endorsements. A section shows only where its data exists.

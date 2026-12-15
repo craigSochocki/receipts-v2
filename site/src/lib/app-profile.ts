@@ -1,15 +1,37 @@
-// The member profile, slice 1 (docs/superpowers/specs/2026-12-15-member-profile-design.md): who funds a member,
-// biggest first, and under each funder the member's votes on the bills it lobbied on, beside the challenger's money
-// from the same funder. Behavior with evidence only: no line says why a member voted. Pure builders, so tests read
-// the markup.
+// The member profile (docs/superpowers/specs/2026-12-15-member-profile-design.md). It lands on the member alone: an
+// overview of key numbers, then one section each for funders and votes. A toggle opens the slice 1 comparison, funder
+// by funder beside the challenger. Behavior with evidence only: no line says why a member voted. A number or section
+// shows only when real data backs it. Pure builders, so tests read the markup.
 
 import { filingLink } from './filing-link';
 import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
-import type { ProfileBill, ProfileFunder, ProfileGift, ProfileScreen, ProfileVote } from './screens.generated';
+import type {
+  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileFunder, ProfileGift, ProfileScreen, ProfileVote,
+  RollCallsScreen,
+} from './screens.generated';
 
 export const FUNDERS_SHOWN = 10;
+export const VOTES_SHOWN = 10;
+
+export type ProfileView = 'profile' | 'compare';
+
+// The files beside profiles/<id>.json the overview reads. Each is null when it did not load.
+export interface ProfileExtras {
+  member: MemberScreen | null;
+  votes: MemberVotesScreen | null;
+  rolls: RollCallsScreen | null;
+}
+
+export interface ProfileOptions {
+  view: ProfileView;
+  funders: number;
+  votes: number;
+  extras: ProfileExtras;
+}
+
+const NO_EXTRAS: ProfileExtras = { member: null, votes: null, rolls: null };
 
 const DASH = '—';
 const PARTIES: Record<string, string> = { DEM: 'Democrat', REP: 'Republican', IND: 'Independent' };
@@ -48,11 +70,47 @@ function challengerHead(screen: ProfileScreen): string {
     `<p class="xs mut">${escapeHtml(party(challenger.party))} · challenger · raised ${escapeHtml(challenger.raised_cents === null ? DASH : money(challenger.raised_cents))}${escapeHtml(others)}</p></div>`;
 }
 
-function header(screen: ProfileScreen): string {
+function header(screen: ProfileScreen, view: ProfileView): string {
   if (screen.challenger === null) {
     return memberHead(screen) + '<p class="sm mut">No challenger has filed for this seat\'s next election yet.</p>';
   }
-  return `<div class="pf-row pf-head">${memberHead(screen)}${challengerHead(screen)}</div>`;
+  return view === 'compare'
+    ? `<div class="pf-row pf-head">${memberHead(screen)}${challengerHead(screen)}</div>`
+    : memberHead(screen);
+}
+
+// Two tabs, shown only once a challenger has filed: a compare tab with no one to compare leads nowhere.
+function toggle(screen: ProfileScreen, view: ProfileView): string {
+  if (screen.challenger === null) return '';
+  const tab = (value: ProfileView, label: string): string =>
+    `<button type="button" role="tab" data-view="${value}" aria-selected="${view === value}">${label}</button>`;
+  return `<div class="tabs" role="tablist" aria-label="Profile view">${tab('profile', 'Profile')}${tab('compare', 'Compare with challenger')}</div>`;
+}
+
+// Itemized gifts from people plus committee gifts, as Explore counts a seat's money. Null when neither is filed.
+export function raisedCents(member: MemberScreen | null): number | null {
+  if (member === null) return null;
+  const parts = member.figures.filter((figure) =>
+    (figure.key === 'individual_itemized_cents' || figure.key === 'committee_contributions_cents') && figure.value !== null);
+  return parts.length === 0 ? null : parts.reduce((sum, figure) => sum + (figure.value ?? 0), 0);
+}
+
+function tile(value: string, label: string): string {
+  return `<div class="pf-num"><b>${escapeHtml(value)}</b><span class="xs mut">${escapeHtml(label)}</span></div>`;
+}
+
+// Key numbers with real data behind them. Promises kept and breaks with party wait for their data (docs/decisions.md).
+function overview(extras: ProfileExtras): string {
+  const tiles: string[] = [];
+  const raised = raisedCents(extras.member);
+  if (raised !== null) tiles.push(tile(money(raised), 'Raised from people and committees'));
+  const votes = extras.votes?.votes ?? [];
+  if (votes.length > 0) {
+    const cast = votes.filter((vote) => vote.position !== 'not_voting').length;
+    tiles.push(tile(`${cast} of ${votes.length}`, 'Key votes cast'));
+  }
+  if (tiles.length === 0) return '';
+  return `<p class="kick">Overview</p><div class="pf-nums">${tiles.join('')}</div>`;
 }
 
 function giftLine(gift: ProfileGift): string {
@@ -104,26 +162,68 @@ function funderRow(funder: ProfileFunder, place: number, withChallenger: boolean
   return `<section class="pf-fund"><p class="kick">Funder ${place}: ${escapeHtml(funder.name)}</p>${cells}</section>`;
 }
 
-function funderRows(screen: ProfileScreen, shown: number): string {
+function funderRows(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
   if (screen.funders.length === 0) {
     return '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member yet.</p>';
   }
-  const rows = screen.funders.slice(0, shown).map((funder, i) => funderRow(funder, i + 1, screen.challenger !== null));
+  const rows = screen.funders.slice(0, shown).map((funder, i) => funderRow(funder, i + 1, withChallenger));
   const more = screen.funders.length > shown
     ? `<button type="button" class="rate" id="funders-all">Show all ${screen.funders.length} funders</button>`
     : '';
   return rows.join('') + more;
 }
 
-export function renderProfile(screen: ProfileScreen, shown: number = FUNDERS_SHOWN): string {
+function rollLabel(roll: CountedRollCall): string {
+  if (roll.swipe_kind === 'amendment') return `Amendment: ${roll.amendment_purpose ?? roll.title ?? roll.question}`;
+  return roll.title ?? roll.document ?? roll.question;
+}
+
+function countedVoteLine(position: string, roll: CountedRollCall): string {
+  const chamber = roll.chamber === 'H' ? 'House' : 'Senate';
+  const document = roll.document === null ? '' : `${roll.document} · `;
+  return `<div class="pf-cast ${escapeHtml(position)}"><div class="sm">${escapeHtml(rollLabel(roll))}</div>` +
+    `<div class="xs"><strong>${escapeHtml(POSITIONS[position] ?? position)}</strong> · ${escapeHtml(shortDate(roll.vote_date))}</div>` +
+    `<div class="fid">${escapeHtml(document)}${escapeHtml(roll.question)} · ${link(roll.source_url, `${chamber} roll call ${roll.roll_number}`)}</div></div>`;
+}
+
+// The member's positions on the counted roll calls (passage, amendments, conference reports, veto overrides), newest
+// first. Left out when either file is missing or the member has no counted vote.
+function voteSection(extras: ProfileExtras, shown: number): string {
+  if (extras.votes === null || extras.rolls === null) return '';
+  const rolls = new Map(extras.rolls.roll_calls.map((roll) => [roll.roll, roll]));
+  const lines = extras.votes.votes.flatMap((vote) => {
+    const roll = rolls.get(vote.roll);
+    return roll === undefined ? [] : [countedVoteLine(vote.position, roll)];
+  });
+  if (lines.length === 0) return '';
+  const more = lines.length > shown
+    ? `<button type="button" class="rate" id="votes-all">Show all ${lines.length} votes</button>`
+    : '';
+  return '<p class="kick">How they voted, newest first</p>' +
+    '<p class="xs mut">Votes to pass bills, change them by amendment, accept conference reports or override vetoes, ' +
+    'in this Congress and the last.</p>' + lines.slice(0, shown).join('') + more;
+}
+
+function funderSection(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
+  return '<p class="kick">Who funds them, biggest first</p>' +
+    '<p class="xs mut">Committees that gave, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
+    'A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
+    funderRows(screen, shown, withChallenger);
+}
+
+export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOptions> = {}): string {
+  const view = screen.challenger === null ? 'profile' : options.view ?? 'profile';
+  const extras = options.extras ?? NO_EXTRAS;
+  const funders = options.funders ?? FUNDERS_SHOWN;
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
+  const body = view === 'compare'
+    ? [funderSection(screen, funders, true)]
+    : [overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
   return [
     '<p class="kick">Profile</p>',
-    header(screen),
-    '<p class="kick">Who funds them, biggest first</p>',
-    '<p class="xs mut">Committees that gave, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
-      'A lobbying filing says a funder lobbied on a bill, not which side it took.</p>',
-    funderRows(screen, shown),
+    header(screen, view),
+    toggle(screen, view),
+    ...body,
     `<p class="sm"><a class="lnk" href="/receipts/app/member?id=${escapeHtml(screen.candidate_id)}">Every gift, people included ›</a></p>`,
     `<p class="xs mut">Filed thru ${escapeHtml(shortDate(screen.filed_thru))} · Lobbying filings from lda.gov${escapeHtml(retrieved)}</p>`,
   ].join('');

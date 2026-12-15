@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { renderProfile } from './app-profile';
-import type { ProfileFunder, ProfileScreen } from './screens.generated';
+import { type ProfileExtras, raisedCents, renderProfile } from './app-profile';
+import type { CountedRollCall, MemberScreen, ProfileFunder, ProfileScreen } from './screens.generated';
 
 // PLACEHOLDER data shaped like profiles/<id>.json.
 function funder(n: number, extra: Partial<ProfileFunder> = {}): ProfileFunder {
@@ -31,15 +31,26 @@ function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
 const CHALLENGER = { candidate_id: 'H8XX01009', display_name: 'Frankie Placeholder', party: 'REP', raised_cents: 1200000 };
 
 describe('renderProfile', () => {
-  test('shows the member alone until a challenger files', () => {
+  test('shows the member alone, with no toggle, until a challenger files', () => {
     const html = renderProfile(screen());
     expect(html).toContain('Alex Placeholder');
     expect(html).toContain("No challenger has filed for this seat's next election yet.");
     expect(html).not.toContain('pf-row');
+    expect(html).not.toContain('role="tablist"');
+    expect(renderProfile(screen(), { view: 'compare' })).not.toContain('role="tablist"');
   });
 
-  test('puts the challenger beside the member, with a dash where the funder gave them nothing', () => {
-    const html = renderProfile(screen({ challenger: CHALLENGER, other_challengers: 2 }));
+  test('lands on the member alone once a challenger files, with a toggle to compare', () => {
+    const html = renderProfile(screen({ challenger: CHALLENGER }));
+    expect(html).not.toContain('Frankie Placeholder');
+    expect(html).not.toContain('pf-row');
+    expect(html).toContain('data-view="profile" aria-selected="true">Profile</button>');
+    expect(html).toContain('data-view="compare" aria-selected="false">Compare with challenger</button>');
+  });
+
+  test('the compare view puts the challenger beside the member, with a dash where the funder gave them nothing', () => {
+    const html = renderProfile(screen({ challenger: CHALLENGER, other_challengers: 2 }), { view: 'compare' });
+    expect(html).toContain('data-view="compare" aria-selected="true"');
     expect(html).toContain('Frankie Placeholder');
     expect(html).toContain('raised $12,000 · 2 others have filed');
     expect(html).toContain('<div class="pf-money">—</div><p class="xs mut">No votes yet.</p>');
@@ -69,7 +80,7 @@ describe('renderProfile', () => {
     expect(html).toContain('Funder 10:');
     expect(html).not.toContain('Funder 11:');
     expect(html).toContain('Show all 12 funders');
-    expect(renderProfile(screen({ funders }), 12)).toContain('Funder 12:');
+    expect(renderProfile(screen({ funders }), { funders: 12 })).toContain('Funder 12:');
   });
 
   test('a member no committee gave to shows no receipts yet, not $0', () => {
@@ -79,10 +90,95 @@ describe('renderProfile', () => {
   });
 
   test('never links a non-https source and escapes names', () => {
-    const html = renderProfile(screen({ funders: [funder(3, { name: '<b>PAC</b>' })], challenger: { ...CHALLENGER, display_name: null } }));
+    const html = renderProfile(screen({ funders: [funder(3, { name: '<b>PAC</b>' })], challenger: { ...CHALLENGER, display_name: null } }), { view: 'compare' });
     expect(html).toContain('&#60;b&#62;PAC&#60;/b&#62;');
     const unsafe = { ...LOBBIED.bills[0], congressgov_url: 'javascript:alert(1)' };
     expect(renderProfile(screen({ funders: [{ ...LOBBIED, bills: [unsafe] }] }))).not.toContain('javascript:');
     expect(html).toContain('Name not filed');
+  });
+});
+
+// PLACEHOLDER files shaped like members/<id>.json, member-votes/<id>.json and roll-calls.json.
+function member(individual: number | null, committee: number | null): MemberScreen {
+  return {
+    schema: 'member/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
+    district: '01', is_incumbent: true, filed_thru: '2026-09-30', summary_as_of: null, summary_status: 'filed',
+    figures: [
+      { key: 'individual_itemized_cents', label: 'Individual gifts', value: individual },
+      { key: 'committee_contributions_cents', label: 'Committee gifts', value: committee },
+      { key: 'bloc:PLACEHOLDER', label: 'Gifts matched to PLACEHOLDER', value: 999 },
+    ],
+    blocs: [], top_donors: [], ledger_pages: [],
+  };
+}
+
+function roll(n: number, extra: Partial<CountedRollCall> = {}): CountedRollCall {
+  return {
+    roll: `119-2-H-${n}`, congress: 119, session: 2, chamber: 'H', roll_number: n, vote_date: '2026-03-05',
+    question: 'On Passage', result: 'Passed', swipe_kind: 'passage', bill_key: '119-hr-9999', document: 'H R 9999',
+    title: `Placeholder Act ${n}`, amendment_purpose: null, yea: 220, nay: 210, present: 0, not_voting: 5,
+    source_url: `https://clerk.house.gov/evs/2026/roll${n}.xml`, ...extra,
+  };
+}
+
+function extras(positions: string[], rolls: CountedRollCall[] = positions.map((_, i) => roll(i + 1))): ProfileExtras {
+  return {
+    member: member(1000000, 250000),
+    votes: {
+      schema: 'member-votes/1', candidate_id: 'H6XX01001', bioguide_id: 'P000000', filed_thru: '2026-03-05',
+      votes: positions.map((position, i) => ({ roll: `119-2-H-${i + 1}`, position })),
+    },
+    rolls: { schema: 'roll-calls/1', filed_thru: '2026-03-05', roll_calls: rolls },
+  };
+}
+
+describe('the overview and sections', () => {
+  test('raised adds itemized gifts from people and committee gifts, and is null when neither is filed', () => {
+    expect(raisedCents(member(1000000, 250000))).toBe(1250000);
+    expect(raisedCents(member(null, 250000))).toBe(250000);
+    expect(raisedCents(member(null, null))).toBeNull();
+    expect(raisedCents(null)).toBeNull();
+  });
+
+  test('shows only the key numbers with data behind them', () => {
+    const html = renderProfile(screen(), { extras: extras(['yes', 'no', 'not_voting']) });
+    expect(html).toContain('<b>$12,500</b><span class="xs mut">Raised from people and committees</span>');
+    expect(html).toContain('<b>2 of 3</b><span class="xs mut">Key votes cast</span>');
+    expect(html).not.toContain('Promises kept');
+    expect(html).not.toContain('Breaks with party');
+  });
+
+  test('leaves the overview and votes out when their files did not load', () => {
+    const html = renderProfile(screen());
+    expect(html).not.toContain('Overview');
+    expect(html).not.toContain('How they voted');
+    expect(html).toContain('Who funds them, biggest first');
+  });
+
+  test('lists votes newest first with their sources, ten then a button for the rest', () => {
+    const positions = Array.from({ length: 12 }, () => 'yes');
+    const html = renderProfile(screen(), { extras: extras(positions) });
+    expect(html).toContain('How they voted, newest first');
+    expect(html).toContain('Placeholder Act 1</div>');
+    expect(html).toContain('<strong>Voted yes</strong>');
+    expect(html).toContain('<a href="https://clerk.house.gov/evs/2026/roll1.xml" rel="noopener">House roll call 1</a>');
+    expect(html).not.toContain('Placeholder Act 11');
+    expect(html).toContain('Show all 12 votes');
+    expect(renderProfile(screen(), { extras: extras(positions), votes: 12 })).toContain('Placeholder Act 12');
+  });
+
+  test('names an amendment by its purpose and skips a vote whose roll call is missing', () => {
+    const html = renderProfile(screen(), {
+      extras: extras(['no', 'yes'], [roll(1, { swipe_kind: 'amendment', amendment_purpose: 'To cut placeholder funding' })]),
+    });
+    expect(html).toContain('Amendment: To cut placeholder funding');
+    expect(html).not.toContain('roll2.xml');
+  });
+
+  test('the compare view keeps to the side-by-side funder rows', () => {
+    const html = renderProfile(screen({ challenger: CHALLENGER }), { view: 'compare', extras: extras(['yes']) });
+    expect(html).toContain('Frankie Placeholder');
+    expect(html).not.toContain('Overview');
+    expect(html).not.toContain('How they voted');
   });
 });
