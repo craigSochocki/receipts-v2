@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,224 of 1,808 ballot rows: 750 exact, 427 scored, 47 by override.
-Staged for review: 3. Unmatched: 581.
+Matched 1,232 of 1,808 ballot rows: 759 exact, 426 scored, 47 by override.
+Staged for review: 3. Unmatched: 573.
 
 ## Scored matches
 
@@ -18,10 +18,8 @@ matches are the easiest to audit.
 - 0.727 · Russ Fulcher → Russell Fulcher (H8ID01124, Idaho 1st District)
 - 0.727 · Tony Kozycki → Anthony Lawrence Kozycki (H6GA07221, Georgia 7th District)
 - 0.800 · Drew Cranmer → Andrew Ira Cranmer (H6KS04280, Kansas 4th District)
-- 0.833 · Micheál O'Leary → Micheal O'Leary (H6TN05462, Tennessee 5th District)
 - 0.833 · Vince George → Vincent Raymond George (H6WV01160, West Virginia 1st District)
 - 0.857 · Jeff Belle → Jeffery Belle (H6CA52163, California 52nd District)
-- 0.889 · André Carson → Andre Carson (H8IN07184, Indiana 7th District)
 - 0.889 · Pete Lynch → Peter Shaw Keller Lynch (H6KY06242, Kentucky 6th District)
 - 0.889 · Pete Stauber → Peter Allen Stauber (H8MN08043, Minnesota 8th District)
 - 1.000 · Aaron Bean → Aaron P. Bean (H2FL04211, Florida 4th District)
@@ -273,6 +271,7 @@ matches are the easiest to audit.
 - 1.000 · Mark R. Warner → Mark Robert Warner (S6VA00093, Virginia Senate)
 - 1.000 · Mark Teixeira → Mark Charles Teixeira (H6TX21301, Texas 21st District)
 - 1.000 · Mark “Marky Jr” Elworth → Mark Elworth (H4CO03340, Colorado 5th District)
+- 1.000 · Marlón Durán → Marlon Gerardo Mx. Duran (H6TX28108, Texas 28th District)
 - 1.000 · Martha Fierro → Martha Elena Fierro (H6TX29122, Texas 29th District)
 - 1.000 · Martin Zamora → Martin R Zamora (H6NM03083, New Mexico 3rd District)
 - 1.000 · Mary Allen → Mary Theresa Allen (H6IN08293, Indiana 8th District)
@@ -508,10 +507,6 @@ candidacy the matcher can see.
 - Alabama 5th District: 1 · Write-In
 - Alabama 7th District: 1 · Write-In
 - Alabama Senate: 1 · Write-In
-- California 16th District: 1 · Peter Sundin Soulé
-- California 29th District: 1 · Angélica María Dueñas
-- California 41st District: 1 · Linda Sánchez
-- California 44th District: 1 · Nanette Barragán
 - Colorado 1st District: 1 · Chad Humphrey
 - Colorado 6th District: 1 · Meredith Ryan
 - Colorado 8th District: 1 · Dave Wood
@@ -524,7 +519,6 @@ candidacy the matcher can see.
 - Florida 21st District: 1 · Write-in
 - Florida 24th District: 1 · Write-in
 - Florida 25th District: 1 · Write-in
-- Florida 28th District: 1 · Carlos Giménez
 - Florida 5th District: 1 · Write-in
 - Florida Senate: 1 · Neil J. Gillespie
 - Illinois 17th District: 1 · Brad Ahrens
@@ -583,7 +577,6 @@ candidacy the matcher can see.
 - New Jersey 5th District: 1 · Write-in
 - New Jersey 6th District: 1 · Write-in
 - New Jersey 9th District: 1 · Write-in
-- New Mexico Senate: 1 · Ben Ray Luján
 - New York 10th District: 1 · Write-in
 - New York 11th District: 1 · Write-in
 - New York 12th District: 1 · Write-in
@@ -637,8 +630,6 @@ candidacy the matcher can see.
 - Tennessee 6th District: 1 · Angus Purdy
 - Tennessee 9th District: 1 · Michelle Davis Head
 - Texas 27th District: 1 · Write-in
-- Texas 28th District: 1 · Marlón Durán
-- Texas 37th District: 1 · Lauren B. Peña
 - Texas Senate: 1 · Write-in
 - Virginia 10th District: 1 · Write-In
 - Virginia 11th District: 1 · Write-In
