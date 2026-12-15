@@ -75,12 +75,13 @@
     ]
   },
   "ask_outside_spending": {
-    "about": "One row per independent expenditure for or against a House or Senate candidate, every cycle loaded.\n\nThis cycle comes from FEC's itemized file as last amended; older cycles from pas2's 24E and 24A rows.\nstance is support or oppose. election is the election the spender filed it under: primary, general,\nspecial, runoff, convention or other. spender_is_party marks a party committee (FEC types X and Y).\nsource_id is the itemized row's filing and transaction ID, or pas2's SUB_ID. Paper filings from\nbefore electronic filing carry no FEC file number; image_number still links their page.",
+    "about": "One row per independent expenditure for or against a House or Senate candidate, every cycle loaded.\n\nThis cycle comes from FEC's itemized file as last amended; older cycles from pas2's 24E and 24A rows.\nstance is support or oppose. election is the election the spender filed it under: primary, general,\nspecial, runoff, convention or other. spender_is_party marks a party committee (FEC types X and Y).\ncandidate_matched_by is filed when the spender filed the candidate ID, or name and race when the row named no ID\nand exactly one candidate in the race the spender filed (office, state, House district) has its last name.\nsource_id is the itemized row's filing and transaction ID, or pas2's SUB_ID. Paper filings from\nbefore electronic filing carry no FEC file number; image_number still links their page.",
     "columns": [
       "cycle",
       "spender_committee_id",
       "spender_is_party",
       "candidate_id",
+      "candidate_matched_by",
       "stance",
       "election",
       "amount_cents",

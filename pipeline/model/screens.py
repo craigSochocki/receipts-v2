@@ -376,8 +376,8 @@ class ReviewItem:
 
 @dataclass(frozen=True)
 class ReviewScreen:
-    """The blind review queue (challengers and polls plan, Task 1). Craig records each call as a row in
-    rules/seeds/review_decisions.csv by pull request; an approved row publishes with its reason."""
+    """The blind review queue (challengers and polls plan, Task 1). Craig makes each call on the locked review
+    page; the nightly copies it into rules/seeds/review_decisions.csv, and an approved row publishes with its reason."""
 
     schema: Literal["review/1"]
     filed_thru: date | None  # the newest proposal's date

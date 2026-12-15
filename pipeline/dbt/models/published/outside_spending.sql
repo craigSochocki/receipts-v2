@@ -1,11 +1,14 @@
 -- Independent expenditures for or against a House or Senate candidate, every cycle loaded. This cycle comes from
 -- FEC's itemized file, as last amended; older cycles from pas2's 24E (support) and 24A (oppose) rows.
--- Rows that name no candidate or no stance are left out and listed in outside_spending_unplaced.
+-- A row the spender filed with no candidate ID is placed by name and race when exactly one candidate fits
+-- (candidate_matched_by says which). Rows still without a candidate, or with no stance, are left out and listed in
+-- outside_spending_unplaced.
 with itemized as (
     select
         cycle,
         spender_committee_id,
         candidate_id,
+        candidate_matched_by,
         stance,
         election,
         amount_cents,
@@ -23,6 +26,7 @@ older_cycles as (
         cycle,
         committee_id as spender_committee_id,
         candidate_id,
+        'filed' as candidate_matched_by,
         case transaction_type when '24E' then 'support' when '24A' then 'oppose' end as stance,
         {{ election_kind('election_code') }} as election,
         amount_cents,
@@ -48,6 +52,7 @@ select
     coalesce(spenders.committee_type in (select committee_type from {{ ref('party_committee_types') }}), false)
         as spender_is_party,
     expenditures.candidate_id,
+    expenditures.candidate_matched_by,
     expenditures.stance,
     expenditures.election,
     expenditures.amount_cents,

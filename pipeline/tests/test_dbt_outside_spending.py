@@ -28,11 +28,28 @@ def test_a_transaction_id_reused_in_another_filing_is_its_own_expenditure(built)
     ]
 
 
-def test_a_row_with_no_candidate_id_is_kept_out_and_counted(built):
+def test_a_row_with_no_candidate_id_that_fits_no_single_candidate_is_kept_out_and_counted(built):
     assert query(built, "select count(*) from outside_spending where candidate_id is null") == [(0,)]
-    assert query(built, "select file_number, amount_cents from outside_spending_unplaced") == [
-        ("3000004", 30000)
+    # 3000004's first name fits nobody in MI-04; 3000008 gives no first name and two MI-01 candidates share its last.
+    assert query(built, "select file_number, amount_cents, reason from outside_spending_unplaced order by 1") == [
+        ("3000004", 30000, "no candidate ID, and no single candidate fits its name and race"),
+        ("3000008", 10000, "no candidate ID, and no single candidate fits its name and race"),
     ]
+
+
+def test_a_row_with_no_candidate_id_is_placed_when_one_candidate_fits_its_name_and_race(built):
+    rows = query(
+        built,
+        "select file_number, candidate_id, candidate_matched_by from outside_spending"
+        " where spender_committee_id = 'C90000401' order by file_number",
+    )
+    assert rows == [("3000006", "H6XX03003", "name and race"), ("3000007", "H6XX01001", "name and race")]
+
+
+def test_a_row_the_spender_filed_with_a_candidate_id_says_so(built):
+    assert query(
+        built, "select distinct candidate_matched_by from outside_spending where spender_committee_id <> 'C90000401'"
+    ) == [("filed",)]
 
 
 def test_a_party_committee_is_marked_as_one(built):
@@ -73,6 +90,7 @@ def test_each_spender_is_checked_against_its_pas2_rows(built):
         ("C90000101", 0, 99900, "differs"),
         ("C90000201", 175000, 175000, "matches"),
         ("C90000301", 40000, 0, "differs"),
+        ("C90000401", 35000, 0, "differs"),
     ]
 
 

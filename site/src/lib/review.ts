@@ -1,11 +1,12 @@
-// HTML for the hidden blind review queue, and the decision row each call copies.
-// Pure string builders so the tests can read the markup without a browser.
+// HTML for the locked blind review queue: one waiting item at a time, Approve or Reject, and the
+// SAVED stamp with its undo. Pure string builders so the tests can read the markup without a browser.
 
 import { number } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { ReviewItem, ReviewScreen } from './screens.generated';
 
 const DASH = '—';
+export const UNDO_SECONDS = 10;
 
 const KINDS: Record<string, string> = {
   funder_letter: 'Funder letter',
@@ -25,20 +26,21 @@ const MATCH_TYPES: Record<string, string> = {
 
 export type Decision = 'approved' | 'rejected';
 
-// One row for rules/seeds/review_decisions.csv, in its column order. Quotes every field, so a
-// comma or quote in the reason stays inside it.
-export function decisionRow(item: ReviewItem, decision: Decision, reason: string, decidedOn: string): string {
-  const fields = [
-    item.item_id,
-    item.item_kind,
-    item.bill_key ?? '',
-    item.proposed_side ?? '',
-    item.match_type,
-    decision,
-    reason.trim(),
-    decidedOn,
-  ];
-  return fields.map((field) => `"${field.replace(/"/g, '""')}"`).join(',');
+// A call saved in D1: enough to match it to the proposal it was made on.
+export interface Call {
+  item_id: string;
+  proposed_bill_key: string;
+  proposed_side: string;
+  match_type: string;
+}
+
+// A saved call counts only for the proposal it was made on, as in rules/models/review: a changed
+// proposal waits again.
+export function waiting(screen: ReviewScreen, calls: Call[]): ReviewItem[] {
+  const decided = new Set(calls.map((call) => [call.item_id, call.proposed_bill_key, call.proposed_side, call.match_type].join('\n')));
+  return screen.items.filter(
+    (item) => !decided.has([item.item_id, item.bill_key ?? '', item.proposed_side ?? '', item.match_type].join('\n')),
+  );
 }
 
 function source(item: ReviewItem): string {
@@ -53,43 +55,57 @@ function bill(item: ReviewItem): string {
   const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
   const key = item.bill_key ? ` (${escapeHtml(item.bill_key)})` : '';
   const summary = item.bill_summary ? `<br />${escapeHtml(item.bill_summary)}` : '';
-  return `<p>${title}${key}${summary}</p>`;
+  return `<p class="review-bill">${title}${key}${summary}</p>`;
 }
 
 function proposal(item: ReviewItem): string {
   const side = item.proposed_side ? escapeHtml(item.proposed_side.toUpperCase()) : DASH;
   const matchType = MATCH_TYPES[item.match_type] ?? escapeHtml(item.match_type);
-  return `<p class="receipt-about">Proposed: ${side} · ${matchType}</p>`;
+  return `<p class="review-proposal">Proposed: <b>${side}</b> · ${matchType}</p>`;
 }
 
-function reviewItem(item: ReviewItem): string {
+export function renderCard(item: ReviewItem, left: number, filedThru: string | null): string {
   const kind = KINDS[item.item_kind] ?? escapeHtml(item.item_kind);
-  const id = escapeHtml(item.item_id);
-  return `<li data-item="${id}">` +
-    `<p class="receipt-about">${kind} · proposed ${shortDate(item.proposed_on)}</p>` +
-    `<blockquote>${escapeHtml(item.exact_text)}</blockquote>` +
-    `<p class="receipt-about">${source(item)}</p>` +
-    bill(item) +
-    proposal(item) +
-    `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>` +
-    `<label>Your reason <input type="text" name="reason" /></label>` +
-    `<p><button type="button" data-decision="approved">Copy approve row</button> ` +
-    `<button type="button" data-decision="rejected">Copy reject row</button></p>` +
-    `</li>`;
+  return [
+    `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
+    '<div class="receipt-rule"></div>',
+    `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
+    `<p class="receipt-about">${kind} · proposed ${shortDate(item.proposed_on)}</p>`,
+    `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`,
+    `<p class="receipt-about">${source(item)}</p>`,
+    bill(item),
+    proposal(item),
+    `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,
+    '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
+    '<div class="review-actions">',
+    '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
+    '<button type="button" class="review-reject" data-decision="rejected">Reject</button>',
+    '</div>',
+    '<p class="review-status" role="status"></p>',
+    '</article>',
+    '<div class="receipt-rule"></div>',
+    `<p class="receipt-row"><span>Names and parties hidden</span><span>Proposed thru ${shortDate(filedThru)}</span></p>`,
+  ].join('\n');
 }
 
-export function renderReview(screen: ReviewScreen): string {
-  return [
-    '<h1>Review queue</h1>',
-    '<p class="receipt-about">A hidden page. Each item is an AI\'s proposed match of a letter, poll or statement ' +
-      'to a bill. Names, party tags and party words of anyone speaking are hidden until you decide. ' +
-      'Nothing here publishes until you approve it.</p>',
-    '<p class="receipt-about">To decide: write a reason, tap a copy button, and add the row to ' +
-      'rules/seeds/review_decisions.csv in a pull request. Approved rows publish with your reason.</p>',
-    `<h2>Waiting (${number(screen.items.length)})</h2>`,
-    screen.items.length
-      ? `<ol class="review-list">${screen.items.map(reviewItem).join('')}</ol>`
-      : '<p>Nothing is waiting for a call.</p>',
-    `<p class="receipt-about">PROPOSED THRU ${shortDate(screen.filed_thru)}</p>`,
-  ].join('\n');
+export function renderSaved(decision: Decision, secondsLeft: number): string {
+  const word = decision === 'approved' ? 'Approved' : 'Rejected';
+  return (
+    `<div class="review-saved"><span class="stamp review-stamp ${decision}">Saved</span>` +
+    `<p>${word}. It reaches the repo with the next nightly run.</p></div>` +
+    '<div class="review-actions">' +
+    `<button type="button" data-undo>Undo (${secondsLeft})</button>` +
+    '<button type="button" data-next>Next</button>' +
+    '</div>'
+  );
+}
+
+export function renderDone(screen: ReviewScreen): string {
+  return (
+    '<p class="receipt-row"><span>Review queue</span><span>0 waiting</span></p>' +
+    '<div class="receipt-rule"></div>' +
+    '<p class="review-empty"><span class="stamp grey">All caught up</span></p>' +
+    '<p class="receipt-about">Nothing is waiting for a call. New proposals arrive with the nightly run.</p>' +
+    `<p class="receipt-row"><span></span><span>Proposed thru ${shortDate(screen.filed_thru)}</span></p>`
+  );
 }

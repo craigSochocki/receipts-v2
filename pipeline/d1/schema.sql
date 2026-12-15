@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS outside_spending (
   spender_committee_id TEXT NOT NULL,
   spender_is_party INTEGER NOT NULL,
   candidate_id TEXT NOT NULL,
+  candidate_matched_by TEXT NOT NULL,
   stance TEXT NOT NULL,
   election TEXT,
   amount_cents INTEGER NOT NULL,
@@ -165,7 +166,7 @@ CREATE TABLE IF NOT EXISTS outside_spending (
 
 DROP VIEW IF EXISTS ask_outside_spending;
 CREATE VIEW ask_outside_spending AS
-SELECT t.cycle, t.spender_committee_id, t.spender_is_party, t.candidate_id, t.stance, t.election, t.amount_cents, t.expenditure_date, t.file_number, t.transaction_id, t.image_number, t.source_id, t.source_file
+SELECT t.cycle, t.spender_committee_id, t.spender_is_party, t.candidate_id, t.candidate_matched_by, t.stance, t.election, t.amount_cents, t.expenditure_date, t.file_number, t.transaction_id, t.image_number, t.source_id, t.source_file
 FROM outside_spending AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
