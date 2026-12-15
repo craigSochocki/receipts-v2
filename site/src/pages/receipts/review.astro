@@ -1,17 +1,18 @@
 ---
 // @dev Review | Review queue | Proposed matches of letters, polls and statements waiting for a call.
-// The blind review queue (challengers and polls plan, Task 1), read from the latest snapshot at /data.
-// Linked from the home page footer for Craig's preview; noindex until he says it can be found.
+// The blind review queue, one item at a time. Behind Cloudflare Access; each call saves to D1 through
+// /api/review/calls and the nightly copies it into rules/seeds/review_decisions.csv.
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/review.css';
 ---
 
 <Layout
   title="Review queue · The Receipts"
-  description="A hidden page: proposed matches of letters, polls and statements to bills, waiting for a call."
+  description="A locked page: proposed matches of letters, polls and statements to bills, waiting for a call."
   url="https://receipts-v2.pages.dev/receipts/review"
   noindex
 >
-  <main class="receipt member-receipt">
+  <main class="receipt member-receipt review">
     <div id="review" aria-live="polite"><p class="receipt-about">Loading…</p></div>
   </main>
 </Layout>
@@ -19,36 +20,114 @@ import Layout from '../../layouts/Layout.astro';
 <script>
   import { loadScreen } from '../../lib/data';
   import { escapeHtml } from '../../lib/member-receipt';
-  import { decisionRow, renderReview, type Decision } from '../../lib/review';
-  import type { ReviewScreen } from '../../lib/screens.generated';
+  import { renderCard, renderDone, renderSaved, UNDO_SECONDS, waiting, type Call, type Decision } from '../../lib/review';
+  import type { ReviewItem, ReviewScreen } from '../../lib/screens.generated';
 
   const target = document.getElementById('review') as HTMLElement;
+  const API = '/api/review/calls';
 
-  function today(): string {
-    return new Date().toISOString().slice(0, 10);
+  async function api(path = '', init?: RequestInit): Promise<Record<string, unknown>> {
+    const response = await fetch(API + path, { credentials: 'same-origin', ...init });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(String(body.error ?? `The server answered ${response.status}.`));
+    return body;
   }
 
-  loadScreen<ReviewScreen>('review.json')
-    .then(({ screen }) => {
-      target.innerHTML = renderReview(screen);
-      const items = new Map(screen.items.map((item) => [item.item_id, item]));
-      target.addEventListener('click', async (event) => {
-        const button = (event.target as HTMLElement).closest('button[data-decision]') as HTMLButtonElement | null;
-        const entry = button?.closest('li[data-item]') as HTMLElement | null;
-        const item = entry ? items.get(entry.dataset.item ?? '') : undefined;
-        if (!button || !entry || !item) return;
-        const reason = (entry.querySelector('input[name="reason"]') as HTMLInputElement).value;
-        if (!reason.trim()) {
-          button.textContent = 'Write a reason first';
-          return;
-        }
-        await navigator.clipboard.writeText(decisionRow(item, button.dataset.decision as Decision, reason, today()));
-        button.textContent = 'Copied';
-      });
-    })
-    .catch(() => {
-      target.innerHTML = `<p class="receipt-about">${escapeHtml(
-        'The review queue is not published yet. It appears after the next nightly run.',
-      )}</p>`;
+  const message = (text: string) => `<p class="receipt-about">${escapeHtml(text)}</p>`;
+
+  async function start() {
+    let screen: ReviewScreen;
+    try {
+      ({ screen } = await loadScreen<ReviewScreen>('review.json'));
+    } catch {
+      target.innerHTML = message('The review queue is not published yet. It appears after the next nightly run.');
+      return;
+    }
+    // Without the saved calls (Access or D1 not set up, as on a preview) the queue still shows; a press says why it can't save.
+    let calls: Call[] = [];
+    let notice = '';
+    try {
+      calls = (await api()).calls as Call[];
+    } catch (error) {
+      notice = `Saving is off here. ${(error as Error).message}`;
+    }
+    let queue: ReviewItem[] = waiting(screen, calls);
+
+    // After a save the card holds the SAVED stamp; savedId is the call Undo would take back.
+    let savedId: number | null = null;
+    let timer: number | undefined;
+
+    const status = (text: string) => {
+      const line = target.querySelector('.review-status');
+      if (line) line.textContent = text;
+    };
+    const buttons = (disabled: boolean) =>
+      target.querySelectorAll<HTMLButtonElement>('.review-card button').forEach((button) => (button.disabled = disabled));
+
+    function show() {
+      window.clearInterval(timer);
+      savedId = null;
+      target.innerHTML = queue.length ? renderCard(queue[0], queue.length, screen.filed_thru) : renderDone(screen);
+    }
+
+    function next() {
+      queue = queue.slice(1);
+      show();
+      window.scrollTo({ top: 0 });
+    }
+
+    async function decide(decision: Decision) {
+      const reason = target.querySelector<HTMLTextAreaElement>('textarea[name="reason"]')?.value ?? '';
+      buttons(true);
+      status('Saving…');
+      try {
+        const { saved } = await api('', { method: 'POST', body: JSON.stringify({ item: queue[0], decision, reason }) });
+        savedId = (saved as { id: number }).id;
+      } catch (error) {
+        status(`Not saved. ${(error as Error).message}`);
+        buttons(false);
+        return;
+      }
+      status('');
+      target.querySelector('.review-reason')?.remove();
+      let secondsLeft = UNDO_SECONDS;
+      const actions = target.querySelector('.review-actions') as HTMLElement;
+      actions.outerHTML = renderSaved(decision, secondsLeft);
+      timer = window.setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) return next();
+        const undo = target.querySelector('[data-undo]');
+        if (undo) undo.textContent = `Undo (${secondsLeft})`;
+      }, 1000);
+    }
+
+    async function undo() {
+      if (savedId === null) return;
+      window.clearInterval(timer);
+      buttons(true);
+      try {
+        await api(`?id=${savedId}`, { method: 'DELETE' });
+      } catch (error) {
+        status(`Not undone. ${(error as Error).message}`);
+        target.querySelector('[data-undo]')?.remove();
+        target.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
+        return;
+      }
+      show();
+      status('Undone. The item is waiting again.');
+    }
+
+    target.addEventListener('click', (event) => {
+      const pressed = (event.target as HTMLElement).closest('button');
+      if (!pressed || !queue.length) return;
+      if (pressed.dataset.decision) void decide(pressed.dataset.decision as Decision);
+      else if (pressed.hasAttribute('data-undo')) void undo();
+      else if (pressed.hasAttribute('data-next')) next();
     });
+
+    show();
+    if (notice) status(notice);
+  }
+
+  void start();
 </script>

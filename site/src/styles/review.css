@@ -1,0 +1,91 @@
+/* The locked review queue: one item per screen, thumb-sized buttons, the SAVED stamp. */
+.review blockquote {
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid #999;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+.review-bill,
+.review-proposal {
+  font-size: 0.85rem;
+}
+.review-reason {
+  display: block;
+  font-size: 0.8rem;
+  margin: 0.75rem 0;
+}
+.review-reason textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+  font: 16px/1.4 system-ui, sans-serif; /* 16px keeps iOS from zooming in on focus */
+}
+.review-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.review-actions button {
+  flex: 1;
+  min-height: 3rem;
+  font: 700 1rem/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+.review-actions .review-approve {
+  color: #1f7a3a;
+}
+.review-actions .review-reject {
+  color: #c0322b;
+}
+.review-actions button:disabled {
+  opacity: 0.5;
+}
+.review-status {
+  font-size: 0.8rem;
+  min-height: 1.2em;
+}
+.review-saved,
+.review-empty {
+  text-align: center;
+  margin: 1rem 0 0;
+}
+.review-saved p {
+  font-size: 0.8rem;
+}
+.review .stamp {
+  display: inline-block;
+  font: 900 1.4rem/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border: 3px solid currentColor;
+  border-radius: 3px;
+  transform: rotate(-6deg);
+}
+.review .stamp.approved {
+  color: #1f7a3a;
+}
+.review .stamp.rejected {
+  color: #c0322b;
+}
+.review .stamp.grey {
+  color: #888;
+  font-size: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  .review-actions .review-approve,
+  .review .stamp.approved {
+    color: #5cc47a;
+  }
+  .review-actions .review-reject,
+  .review .stamp.rejected {
+    color: #ff6b62;
+  }
+}

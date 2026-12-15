@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { decisionRow, renderReview } from './review';
+import { renderCard, renderDone, renderSaved, waiting } from './review';
 import type { ReviewItem, ReviewScreen } from './screens.generated';
 
 // Placeholder proposals: an invented group and bill, not real records.
@@ -21,33 +21,49 @@ const letter: ReviewItem = {
 
 const statement: ReviewItem = { ...letter, item_id: 'statement:placeholder-1', item_kind: 'statement', source_url: null };
 
-describe('renderReview', () => {
-  test('shows each waiting item with its text escaped, its bill and the proposed side', () => {
-    const html = renderReview({ schema: 'review/1', filed_thru: '2026-12-02', items: [letter] });
-    expect(html).toContain('Waiting (1)');
+const screen = (items: ReviewItem[]): ReviewScreen => ({ schema: 'review/1', filed_thru: '2026-12-02', items });
+
+describe('renderCard', () => {
+  test('shows one item with its text escaped, its bill, the proposed side and the count waiting', () => {
+    const html = renderCard(letter, 275, '2026-12-02');
+    expect(html).toContain('275 waiting');
     expect(html).toContain('We urge you to oppose H.R. 9999 &#60;now&#62;.');
     expect(html).toContain('<b>Placeholder Act of 2026</b> (119-hr-9999)');
-    expect(html).toContain('Proposed: AGAINST · Named the bill');
+    expect(html).toContain('Proposed: <b>AGAINST</b> · Named the bill');
     expect(html).toContain('href="https://placeholdertrade.example/letters/hr9999"');
+    expect(html).toContain('Your reason (optional)');
+    expect(html).toContain('data-decision="approved">Approve</button>');
+    expect(html).toContain('data-decision="rejected">Reject</button>');
   });
 
   test('says why a hidden link is hidden', () => {
-    const html = renderReview({ schema: 'review/1', filed_thru: null, items: [statement] });
+    const html = renderCard(statement, 1, null);
     expect(html).toContain('link hidden until the call');
     expect(html).not.toContain('href=');
   });
 
-  test('says so when nothing is waiting', () => {
-    const screen: ReviewScreen = { schema: 'review/1', filed_thru: null, items: [] };
-    expect(renderReview(screen)).toContain('Nothing is waiting for a call.');
+  test('labels a promise only one AI read', () => {
+    expect(renderCard({ ...statement, match_type: 'no_bill_one_read' }, 1, null)).toContain('One AI read only');
   });
 });
 
-describe('decisionRow', () => {
-  test('matches the decisions seed column order and quotes the reason', () => {
-    expect(decisionRow(letter, 'approved', ' Names the bill, asks for "No". ', '2026-12-08')).toBe(
-      '"funder_letter:placeholder-2","funder_letter","119-hr-9999","against","named_the_bill",' +
-        '"approved","Names the bill, asks for ""No"".","2026-12-08"',
-    );
+describe('waiting', () => {
+  test('drops an item already called on the same proposal, and keeps one whose proposal changed', () => {
+    const called = { item_id: letter.item_id, proposed_bill_key: '119-hr-9999', proposed_side: 'against', match_type: 'named_the_bill' };
+    expect(waiting(screen([letter, statement]), [called])).toEqual([statement]);
+    expect(waiting(screen([letter]), [{ ...called, proposed_side: 'for' }])).toEqual([letter]);
+  });
+});
+
+describe('renderSaved and renderDone', () => {
+  test('stamps SAVED with the call and the seconds left to undo', () => {
+    const html = renderSaved('rejected', 10);
+    expect(html).toContain('stamp review-stamp rejected">Saved</span>');
+    expect(html).toContain('Rejected.');
+    expect(html).toContain('Undo (10)');
+  });
+
+  test('says so when nothing is waiting', () => {
+    expect(renderDone(screen([]))).toContain('Nothing is waiting for a call.');
   });
 });
