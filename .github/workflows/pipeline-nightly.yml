@@ -153,7 +153,7 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m publish restore-night --store "$store"
+          echo "snapshot=$(python3 -m publish restore-night --store "$store")" >> "$GITHUB_OUTPUT"
       - name: Say the fetch was skipped
         if: ${{ steps.night.outcome == 'success' }}
         run: |
@@ -190,12 +190,45 @@ jobs:
         run: |
           snapshot=$(python3 -m publish raw --store "$PUBLISH_STORE")
           echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
+      # A dry run built from last night's downloads starts from master's build of that same night, so it
+      # rebuilds and checks only the models the change touches and what reads them (Craig, Dec 15, 2026).
+      # The key names the night, so a build of other downloads is never mixed in; without a match the
+      # dry run builds everything, as before.
+      - name: Reuse master's build of last night
+        id: master_build
+        if: ${{ steps.night.outcome == 'success' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            pipeline/.build/receipts.duckdb
+            pipeline/.build/published
+            pipeline/.build/state
+          key: master-build-${{ steps.night.outputs.snapshot }}
       - name: Build and check
         id: build
         run: |
           mkdir -p pipeline/.build/published
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
-          dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+          if [ "${{ steps.master_build.outputs.cache-hit }}" = true ]; then
+            echo "::notice::Built only what this change touches; the rest is master's build of ${{ steps.night.outputs.snapshot }}."
+            dbt build --store-failures --select state:modified+ --state pipeline/.build/state \
+              --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+          else
+            dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt
+          fi
+      # Master's real runs keep their build, named by the night's downloads, for the dry runs above.
+      - name: Note master's build for dry runs
+        if: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !inputs.dry_run }}
+        run: mkdir -p pipeline/.build/state && cp pipeline/dbt/target/manifest.json pipeline/.build/state/
+      - name: Keep master's build for dry runs
+        if: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !inputs.dry_run }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            pipeline/.build/receipts.duckdb
+            pipeline/.build/published
+            pipeline/.build/state
+          key: master-build-${{ steps.raw.outputs.snapshot }}
       - name: Preview the published tables
         run: python3 -m publish.preview pipeline/.build/receipts.duckdb
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.

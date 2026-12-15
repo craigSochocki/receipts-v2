@@ -3,6 +3,20 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Dry runs reuse master's build and rebuild only what a change touches — 2026-12-15
+
+- Each real run on master keeps its dbt build (the database, the published tables and dbt's manifest) in the
+  Actions cache, named by that night's downloads (Craig, Dec 15, 2026: "Do all four").
+- A dry run built from last night's downloads restores master's build of that same night and runs
+  `dbt build --select state:modified+`: the changed models, seeds and macros' models, everything that reads
+  them, and their tests. The rest is master's, already checked that night.
+- The cache key is the night's snapshot, so master's build is only ever paired with the downloads it was
+  built from. No match (a dry run that fetched, or no master build of that night yet) builds everything.
+- A fixture test (Dec 15) rebuilt 18 of 373 nodes in 5 seconds after a one-line change to member_marks,
+  against 19 seconds for the whole fixture build.
+- Gain today is for dry runs that reuse last night's downloads. A PR's automatic dry run still fires only
+  when it changes fetching, and those fetch and build everything.
+
 ## Quick dry runs read the bills, and stale runs stop — 2026-12-15
 
 - A dry run that reuses last night's downloads now unpacks each zip of many files (GovInfo's bills, votes,
