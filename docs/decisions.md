@@ -414,7 +414,9 @@ From the design interview with Craig; full plan in
 ## Build warnings: quiet the noise, name what's unmatched — 2026-12-15
 
 - Craig asked to clear the build noise and name the 4 unmatched winners. The nightly now prints
-  `race_results_unmatched_winners` in its log, because the warn test only gives a count.
+  `race_results_unmatched_winners` in its log, because the warn test only gives a count. The first run named them:
+  Linda Sánchez, Nanette Barragán, Carlos Giménez and Ben Ray Luján. Every one has an accent FEC's file drops, so the
+  winner matcher now compares names without accents.
 - The rules package's seeds each list only their own column types (same types as before), and dbt looks up a package's
   refs in the package first (`require_ref_searches_node_package_before_root`). Both warned on every run and changed
   nothing.

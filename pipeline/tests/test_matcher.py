@@ -24,6 +24,14 @@ def test_an_exact_match_on_the_filed_name():
     assert [(m.candidate.name, m.route) for m in matching.matches] == [("TESTER, JOHN", "exact")]
 
 
+def test_an_accented_ballot_name_matches_its_unaccented_filing():
+    matching = match_results(
+        [result("Nanette Barragán"), result("Ben Ray Luján")],
+        [candidate("BARRAGAN, NANETTE"), candidate("LUJAN, BEN RAY", number=2)],
+    )
+    assert sorted(m.candidate.name for m in matching.matches) == ["BARRAGAN, NANETTE", "LUJAN, BEN RAY"]
+
+
 def test_an_override_wins_over_everything():
     overrides = {("SEN-TX", "Tom Cotton"): "S6TX00001"}
     matching = match_results(
