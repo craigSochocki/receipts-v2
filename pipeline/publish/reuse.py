@@ -13,6 +13,7 @@ from pathlib import Path
 from publish.canonical import file_digest
 from publish.snapshot import SNAPSHOT_ID
 from publish.store import ObjectStore, open_store, raw_key
+from votes.files import unpack
 
 MANIFESTS = "manifests/"
 
@@ -56,8 +57,19 @@ def restore_night(store: ObjectStore, raw_dir: Path) -> str:
     for entry in night.manifest["files"]:
         if not night.restore(entry, raw_dir):
             raise SystemExit(f"{entry['key']}: night {night.snapshot_id} can't be restored in full")
+        if is_packed(entry):
+            unpack(raw_dir / entry["path"])
     (raw_dir / "manifest.json").write_text(json.dumps(night.manifest, indent=2) + "\n")
     return night.snapshot_id
+
+
+def is_packed(entry: dict) -> bool:
+    """A zip of many files (GovInfo's bills, votes, saved pages) that the build reads unpacked beside it.
+
+    The fetch unpacks these as it saves them; a restored night has to do the same, or the build
+    finds no files and its tables come out empty (bill_details had 0 rows in run 49453031100).
+    """
+    return not entry.get("zip_path") and entry["path"].endswith(".zip")
 
 
 def checked(path: Path, sha256: str) -> bool:

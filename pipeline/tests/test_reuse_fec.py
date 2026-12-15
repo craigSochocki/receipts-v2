@@ -2,14 +2,16 @@ import io
 import json
 import urllib.request
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
-from fec.fetch_raw import IncompleteDownload, fetch_raw
+from fec.fetch_raw import IncompleteDownload, describe_packed, fetch_raw
 from publish.__main__ import publish_raw
 from publish.reuse import last_night, newest, restore_night
 from publish.store import LocalStore
+from votes.files import pack
 
 CN_URL = "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip"
 SUMMARY_URL = "https://www.fec.gov/files/bulk-downloads/2026/committee_summary_2026.csv"
@@ -167,3 +169,19 @@ def test_a_whole_night_is_restored_with_no_request_to_fec(tmp_path, fec):
 def test_restoring_a_night_fails_when_the_bucket_has_none(tmp_path):
     with pytest.raises(SystemExit, match="no earlier night"):
         restore_night(LocalStore(tmp_path / "bucket"), tmp_path / "raw")
+
+
+def test_a_restored_night_unpacks_each_zip_of_many_files_for_the_build(tmp_path):
+    raw_dir = tmp_path / "night1"
+    bills = raw_dir / "2026/govinfo_bills/119/hr"
+    bills.mkdir(parents=True)
+    (bills / "BILLSTATUS-119hr1.xml").write_text("<billStatus/>")
+    archive = pack(bills)
+    packed = describe_packed("govinfo_bills", "https://www.govinfo.gov/hr.zip", archive, raw_dir)
+    (raw_dir / "manifest.json").write_text(json.dumps({"files": [asdict(packed)]}))
+    publish_raw(LocalStore(tmp_path / "bucket"), raw_dir, "2026-12-14")
+
+    restored = tmp_path / "restored"
+    restore_night(LocalStore(tmp_path / "bucket"), restored)
+
+    assert (restored / "2026/govinfo_bills/119/hr/BILLSTATUS-119hr1.xml").read_text() == "<billStatus/>"

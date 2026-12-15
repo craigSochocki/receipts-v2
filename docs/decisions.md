@@ -300,3 +300,14 @@ From the design interview with Craig; full plan in
   `/learn#step-N`, which opens the course up to that step.
 - "Last nightly run" pass or fail is left out for now: the static build has no run status to read. It needs
   the nightly pipeline to publish one first.
+
+## Quick dry runs read the bills, and stale runs stop — 2026-12-15
+
+- A dry run that reuses last night's downloads now unpacks each zip of many files (GovInfo's bills, votes,
+  saved campaign pages) the way the fetch does. Before, the build found no bill files, so bill_details had
+  0 rows and run 49453031100 passed without testing the D1 fix it was meant to check.
+- A newer commit on a PR cancels the older commit's checks and site build. Master's runs each finish.
+- A dry run started by hand gets its own group per branch, like a PR's, so it no longer holds up or
+  replaces the nightly run (on Dec 14 a waiting dry run cancelled the scheduled run).
+- When a PR merges or closes, pr.closed.cleanup cancels anything still running on its branch
+  (Craig, Dec 15, 2026: "Do we automatically clean up those other checks").
