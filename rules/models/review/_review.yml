@@ -2,12 +2,31 @@ version: 2
 
 models:
   - name: reviewed_matches
-    description: The approved matches from the blind review queue, each with its reason. Nothing else from the queue publishes.
+    description: >-
+      The matches that publish: Craig's approvals from the blind review queue, and the confident matches
+      that skipped review after their night's spot check passed. Nothing else from the queue publishes.
     columns:
       - name: item_id
         data_tests: [not_null, unique]
+      - name: basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reviewed', 'two AI reads agreed']
       - name: reason
-        data_tests: [not_null]
+        description: Craig's reason, optional; empty for a match that skipped review.
+  - name: review_routing
+    description: Every proposal with where it goes (queued, held, skipped_review, or the call made on it).
+    columns:
+      - name: item_id
+        data_tests: [not_null, unique]
+      - name: route
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['queued', 'held', 'skipped_review', 'approved', 'rejected']
   - name: review_queue_items
     description: Proposals waiting for a call, with who spoke hidden.
     columns:

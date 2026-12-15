@@ -384,6 +384,25 @@ From the design interview with Craig; full plan in
   dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
   2026: "Yes, labeled, dispute to queue").
 
+## Promises: spot checks in place of reviewing every confident match — 2026-12-15
+
+- Only low-confidence proposals always wait in the blind review queue. A promise that names no bill, which
+  two separate AI reads both called a promise (`no_bill_named`), is a confident item; a random share of each
+  night's confident items waits as a spot check and the rest are held (Craig, Dec 15, 2026: "Low only + spot
+  check"). Everything else, including one-read promises and bill-named matches whose Congress is a guess,
+  still waits.
+- The first night's 211 get a bigger sample, 1 in 5, about 40 (Craig, Dec 15, 2026: "Check a sample
+  first"); later nights get 1 in 10, at least one a night. The pick is by the item ID's hash, so it doesn't
+  change from night to night. Calls already made count as checks.
+- Once every spot check of a night is decided and none of that night's confident items was rejected, the
+  held ones skip review and publish labeled "two AI reads agreed" (`reviewed_matches.basis`). One rejection
+  sends all of that night's held items to the queue. The rule is `rules/models/review/review_routing.sql`.
+- Why: Craig approved all 17 he reviewed first, which is promising but too few to trust 211 alone. Known
+  risk: a misread both reads share can pass a spot check and publish; the label and the planned dispute
+  link (Dec 14 entry) are the backstop. No screen shows promises yet, so nothing publishes until one does.
+- An approval needs no reason (the review page's reason is optional), so `reviewed_matches.reason` is no
+  longer required; the first 17 approvals had none and would have failed the nightly's tests.
+
 ## Promises: statements with no bill number — 2026-12-15
 
 - The finder's second reading list is the statements that commit the speaker to something ahead ("will",
