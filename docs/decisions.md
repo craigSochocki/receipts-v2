@@ -3,6 +3,16 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## No sample runs and no recorded downloads for now — 2026-12-15
+
+- Dropped two of the four CI ideas from Dec 15 (Craig, Dec 15, 2026: "Drop both").
+- A small fixed sample for dry runs: a full dry run takes about 10 minutes now, mostly fetching, and FEC's
+  bulk files come whole, so a sample would save about 3 to 5 minutes. It would make the data diff report
+  show most rows as removed, and it would miss problems that only full data has, like the one long row
+  that broke the D1 load.
+- Recorded downloads for tests: the tests already run offline on small saved files for every source
+  (`pipeline/tests/fixtures/raw`). Those are hand-made, so they can drift from FEC's real format.
+
 ## Stored downloads stay while a night uses them — 2026-12-15
 
 - Each night's downloads are stored once by checksum under `raw/`, which R2 deletes 7 days after upload.
