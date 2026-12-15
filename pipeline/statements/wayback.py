@@ -12,6 +12,7 @@ most PER_NIGHT sites not saved before.
 The Internet Archive's capture index (its CDX server, https://web.archive.org/cdx/search/cdx) lists
 every saved copy of a site. Kept: HTML pages served whole (status 200), saved during the campaign,
 from January 1 of the year before the election through election day, one row per page version.
+Only home and issues pages are asked for, two sites at a time (Craig, Dec 15, 2026: "F, B and G").
 """
 
 import csv
@@ -20,12 +21,14 @@ import json
 import logging
 import time
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
 from statements import fec_websites
+from statements.issue_words import ISSUE_WORDS, SKIPPED_WORDS
 from votes.files import fetch, pack
 
 KEY = "campaign_captures"
@@ -40,6 +43,13 @@ PER_NIGHT = 60
 # The index can take minutes to list a busy site (PR 207's dry run, Dec 14, 2026), so a night stops
 # asking once this many seconds have gone; the rest wait for later nights.
 BUDGET = 600
+# Two sites at once: twice the sites a night, without the quick run of requests that drew 503s
+# (Craig, Dec 15, 2026: "F, B and G").
+WORKERS = 2
+# Only the pages promises are read from: the home page and pages whose address names an issue, the same
+# words statements.live_pages follows. A shorter list is a shorter wait for each site's answer.
+HOME_OR_ISSUE = rf"(?i)^https?://[^/]+/?(\?.*)?$|.*({'|'.join(ISSUE_WORDS)}).*"
+SKIPPED = rf"(?i).*({'|'.join(SKIPPED_WORDS)}).*"
 CHAMBERS = {"rep": "H", "sen": "S"}
 
 
@@ -118,6 +128,8 @@ def index_url(site: CampaignSite) -> str:
         ("fl", ",".join(FIELDS)),
         ("filter", "statuscode:200"),
         ("filter", "mimetype:text/html"),
+        ("filter", f"original:{HOME_OR_ISSUE}"),
+        ("filter", f"!original:{SKIPPED}"),
         ("collapse", "digest"),
         ("limit", str(LIMIT)),
     ]
@@ -168,20 +180,23 @@ def fetch_captures(
     folder.mkdir(parents=True, exist_ok=True)
     missing = [site for site in sites if not (folder / file_name(site)).exists()]
     deadline = time.monotonic() + budget
-    asked = 0
-    for site in missing[:per_night]:
+
+    def save_in_time(site: CampaignSite) -> bool:
         if time.monotonic() > deadline:
-            break
-        asked += 1
+            return False
         try:
             body = fetch(index_url(site)) or b""
         # The index can also break off a long answer partway (IncompleteRead, PR 207's dry run).
         except (urllib.error.URLError, TimeoutError, http.client.HTTPException) as error:
             logging.warning(f"{file_name(site)}: capture index unavailable, left out tonight ({error})")
-            continue
+            return True
         read_captures(body)
         (folder / file_name(site)).write_bytes(body)
         time.sleep(PAUSE)
+        return True
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        asked = sum(pool.map(save_in_time, missing[:per_night]))
     logging.info(f"{KEY}: {asked:,} sites asked for, {len(missing) - asked:,} left for later nights")
     return pack(folder, "*.json") if any(folder.glob("*.json")) else None
 

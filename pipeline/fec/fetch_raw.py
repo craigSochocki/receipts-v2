@@ -46,6 +46,7 @@ import json
 import logging
 import os
 import shutil
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
@@ -141,9 +142,16 @@ def fetch_raw(
     """
     raw_dir.mkdir(parents=True, exist_ok=True)
     kept = others_in_manifest(raw_dir, keys) if keep_others else []
-    raw_files = [
-        raw_file for key in keys for raw_file in fetch_key(key, cycle, raw_dir, last_night)
-    ]
+    raw_files: list[RawFile] = []
+    for key in keys:
+        started = time.monotonic()
+        outcome = "failed"
+        try:
+            fetched = fetch_key(key, cycle, raw_dir, last_night)
+            raw_files.extend(fetched)
+            outcome = f"completed; manifest_files={len(fetched)}"
+        finally:
+            logging.info("%s: %s in %.1f seconds", key, outcome, time.monotonic() - started)
     write_manifest(raw_dir, cycle, raw_files, kept)
     if last_night is not None:
         log_reuse(raw_files)
@@ -382,7 +390,8 @@ def fetch_campaign_pages(cycle: int, raw_dir: Path, last_night: LastNight | None
     restore_packed(live_pages.KEY, url, raw_dir, last_night)
     roster = raw_dir / str(cycle) / LEGISLATORS.key / LEGISLATORS.file_name
     sites = wayback.campaign_sites(raw_dir, roster, wayback.read_sites())
-    archive = live_pages.save_sites(sites, raw_dir / str(cycle) / live_pages.KEY / "sites")
+    folder = raw_dir / str(cycle) / live_pages.KEY / "sites"
+    archive = live_pages.save_sites(sites, folder, live_pages.member_names(roster))
     return [] if archive is None else [describe_packed(live_pages.KEY, url, archive, raw_dir)]
 
 

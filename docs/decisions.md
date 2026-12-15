@@ -383,3 +383,20 @@ From the design interview with Craig; full plan in
   `/learn#step-N`, which opens the course up to that step.
 - "Last nightly run" pass or fail is left out for now: the static build has no run status to read. It needs
   the nightly pipeline to publish one first.
+
+## Campaign sites that don't load — 2026-12-15
+
+- Every page the live crawler skips now logs why (PR 219). On Dec 15's dry run, 75 of 392 sites failed:
+  31 redirected to another site, 15 refused us (403), 13 had dead addresses, and the rest were 404s,
+  timeouts and certificate problems.
+- Craig, Dec 15, 2026: "F, B and G".
+  - F: a home page that redirects to another site is followed only when the new address holds the
+    member's last name, or is their first name or nickname alone or followed by "for" (teamronny.com,
+    eliforarizona.com). Donation hosts and .gov sites never count, and lapsed domains now selling
+    something else are left alone. The risk: a name match could let in a site someone else runs.
+  - B: a bare address that doesn't answer is tried with www; when neither answers, the Internet
+    Archive's copies nearest the member's last election day are saved. Their served address is the
+    copy's Archive address, so a statement read from one links to the dated copy.
+  - G: the Archive's capture index is asked only for home and issues pages, two sites at a time.
+- Not picked: browser-like headers for the 403 sites (we keep identifying as a crawler), a longer
+  timeout, and older encryption.

@@ -10,7 +10,16 @@ from types import SimpleNamespace
 import pytest
 
 from statements import live_pages
-from statements.live_pages import issue_links, read_saved, same_site, save_site, save_sites
+from statements.live_pages import (
+    MemberName,
+    issue_links,
+    member_names,
+    names_member,
+    read_saved,
+    same_site,
+    save_site,
+    save_sites,
+)
 from statements.wayback import CampaignSite
 
 RAW = Path(__file__).parent / "fixtures" / "raw"
@@ -138,7 +147,8 @@ def test_only_sites_not_saved_before_are_asked_for_and_all_are_packed(site_pages
     save_site(SITE, folder)
     site_pages.clear()
     archive = save_sites([SITE, other], folder)
-    assert site_pages == ["https://placeholder-senate.example/"]
+    assert all("placeholder-senate.example" in url for url in site_pages)
+    assert not any("placeholder-campaign.example" in url for url in site_pages)
     with zipfile.ZipFile(archive) as packed:
         assert f"{SITE.candidate_id}_{SITE.site}.json" in packed.namelist()
 
@@ -152,3 +162,98 @@ def test_saved_pages_read_back_with_their_candidate_and_site():
     [(candidate_id, site, page)] = read_saved(RAW)
     assert (candidate_id, site) == ("H6XX01001", "placeholder-campaign.example")
     assert page.served_url == "https://www.placeholder-campaign.example/"
+
+
+KEATING = MemberName("william", "keating", "bill")
+
+
+@pytest.mark.parametrize(
+    ("host", "names"),
+    [
+        ("keatingforcongress.com", True),
+        ("www.keatingforcongress.com", True),
+        ("billforcongress.com", True),
+        ("teambill.com", True),
+        ("gobill.com", True),
+        ("keating.house.gov", False),
+        ("secure.winred.com", False),
+        ("togeluno.asia", False),
+        ("billboardsforsale.com", False),
+        ("williamforcongress.com", True),
+    ],
+)
+def test_a_moved_site_is_the_members_when_its_address_names_them(host, names):
+    assert names_member(host, KEATING) is names
+
+
+def test_no_known_name_follows_no_move():
+    assert names_member("keatingforcongress.com", None) is False
+
+
+def test_names_are_read_from_the_roster_as_address_letters(tmp_path):
+    roster = tmp_path / "legislators-current.json"
+    roster.write_text(json.dumps([
+        {"id": {"fec": ["H4FL20023", "H0FL20999"]}, "name": {"first": "Debbie", "last": "Wasserman Schultz"}},
+        {"id": {"fec": ["H2IL04999"]}, "name": {"first": "Jesús", "last": "García", "nickname": "Chuy"}},
+        {"id": {}, "name": {"first": "No", "last": "Filings"}},
+    ]))
+    names = member_names(roster)
+    assert names["H0FL20999"] == MemberName("debbie", "wassermanschultz")
+    assert names["H2IL04999"] == MemberName("jesus", "garcia", "chuy")
+    assert names_member("debbiewassermanschultz.com", names["H4FL20023"])
+
+
+def _serve(monkeypatch, pages):
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        answer = pages.get(url)
+        return answer if answer is None or isinstance(answer, tuple) else (url, answer)
+
+    monkeypatch.setattr(live_pages, "get", get)
+    monkeypatch.setattr(live_pages, "robots", lambda site: _allow_all())
+    monkeypatch.setattr(live_pages, "PAUSE", 0)
+    return asked
+
+
+def test_a_home_page_moved_to_an_address_naming_the_member_is_saved_with_its_issues(monkeypatch, tmp_path):
+    moved = b'<html><a href="/issues">Issues</a></html>'
+    _serve(monkeypatch, {
+        "https://placeholder-campaign.example/": ("https://keatingforcongress.example/", moved),
+        "https://keatingforcongress.example/issues": b"<html>Issues</html>",
+    })
+    pages = save_site(SITE, tmp_path, KEATING)
+    assert [page.served_url for page in pages] == [
+        "https://keatingforcongress.example/",
+        "https://keatingforcongress.example/issues",
+    ]
+
+
+def test_a_home_page_moved_to_an_address_not_naming_the_member_is_not_followed(monkeypatch, tmp_path, caplog):
+    asked = _serve(monkeypatch, {"https://placeholder-campaign.example/": ("https://slots4d.example/", b"<html></html>")})
+    assert save_site(SITE, tmp_path, KEATING) == []
+    assert "sent on to another site, https://slots4d.example/" in caplog.text
+    assert "https://web.archive.org/web/20261103id_/https://placeholder-campaign.example/" in asked
+
+
+def test_a_bare_address_that_doesnt_answer_is_tried_with_www(monkeypatch, tmp_path):
+    asked = _serve(monkeypatch, {"https://www.placeholder-campaign.example/": b"<html>Home</html>"})
+    pages = save_site(SITE, tmp_path)
+    assert asked == ["https://placeholder-campaign.example/", "https://www.placeholder-campaign.example/"]
+    assert [page.served_url for page in pages] == ["https://www.placeholder-campaign.example/"]
+
+
+def test_a_site_that_doesnt_answer_is_saved_from_the_archive_copy_nearest_election_day(monkeypatch, tmp_path):
+    copy = "https://web.archive.org/web/20261101093000id_/https://placeholder-campaign.example/"
+    issues_copy = "https://web.archive.org/web/20261030120000id_/https://placeholder-campaign.example/issues"
+    _serve(monkeypatch, {
+        "https://web.archive.org/web/20261103id_/https://placeholder-campaign.example/": (copy, HOME),
+        "https://web.archive.org/web/20261103id_/https://placeholder-campaign.example/issues": (issues_copy, ISSUES),
+    })
+    pages = save_site(SITE, tmp_path)
+    assert [page.served_url for page in pages[:2]] == [
+        "https://web.archive.org/web/20261101093000/https://placeholder-campaign.example/",
+        "https://web.archive.org/web/20261030120000/https://placeholder-campaign.example/issues",
+    ]
+    assert pages[0].asked_url == "https://placeholder-campaign.example/"
