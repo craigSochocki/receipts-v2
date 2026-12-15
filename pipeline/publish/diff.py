@@ -56,7 +56,7 @@ def diff_tables(store: ObjectStore, snapshot_id: str, out_dir: Path) -> list[Tab
 
 def compare(connection: duckdb.DuckDBPyConnection, table: str, before: Path, after: Path) -> TableDiff:
     def rows(query: str) -> int:
-        return connection.execute(query, [str(before), str(after)]).fetchone()[0]
+        return single_number(connection.execute(query, [str(before), str(after)]))
 
     return TableDiff(
         table,
@@ -68,7 +68,14 @@ def compare(connection: duckdb.DuckDBPyConnection, table: str, before: Path, aft
 
 
 def count(connection: duckdb.DuckDBPyConnection, path: Path) -> int:
-    return connection.execute("select count(*) from read_parquet(?)", [str(path)]).fetchone()[0]
+    return single_number(connection.execute("select count(*) from read_parquet(?)", [str(path)]))
+
+
+def single_number(result: duckdb.DuckDBPyConnection) -> int:
+    row = result.fetchone()
+    if row is None:
+        raise ValueError("count query returned no row")
+    return int(row[0])
 
 
 def report(snapshot_id: str, diffs: list[TableDiff], fetched: str) -> str:
