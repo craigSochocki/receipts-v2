@@ -101,7 +101,9 @@ def get(url: str) -> tuple[str, bytes] | None:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            if "html" not in response.headers.get("Content-Type", ""):
+            content_type = response.headers.get("Content-Type", "")
+            if "html" not in content_type:
+                logging.warning(f"{url}: not saved (not an HTML page: {content_type or 'no content type'})")
                 return None
             return response.geturl(), response.read(MAX_BYTES)
     # A bad address on the page raises InvalidURL, an HTTPException; one page never stops the night.
@@ -139,15 +141,19 @@ def save_site(site: CampaignSite, folder: Path) -> list[SavedPage]:
     saved: list[tuple[SavedPage, bytes]] = []
     while queue and len(saved) < PAGES_PER_SITE:
         url = queue.pop(0)
-        if url in seen or not allowed.can_fetch(USER_AGENT, url):
+        if url in seen:
             continue
         seen.add(url)
+        if not allowed.can_fetch(USER_AGENT, url):
+            logging.warning(f"{url}: not saved (robots.txt asks crawlers to skip it)")
+            continue
         answer = get(url)
         time.sleep(PAUSE)
         if answer is None:
             continue
         served_url, body = answer
         if not same_site(served_url, site.site):
+            logging.warning(f"{url}: not saved (sent on to another site, {served_url})")
             continue
         page = SavedPage(
             asked_url=url,
