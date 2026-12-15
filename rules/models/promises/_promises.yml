@@ -34,3 +34,14 @@ models:
       - unique:
           arguments:
             column_name: "statement_id || '|' || number_as_written"
+  - name: promise_candidates_no_bill
+    description: >
+      Statements on saved campaign pages that commit the speaker to something ahead ("will", "won't",
+      "I'll", "pledge", "vow", "committed to") and name no bill by number: the finder's second reading list.
+      Whether each is a promise, and which side it takes on what, is read later; every one found goes to the
+      blind review queue as pending (Craig, Dec 15, 2026: "No bill number").
+    columns:
+      - name: statement_id
+        data_tests: [not_null, unique]
+      - name: commitment_as_written
+        data_tests: [not_null]

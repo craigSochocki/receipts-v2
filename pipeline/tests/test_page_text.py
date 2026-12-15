@@ -36,5 +36,6 @@ def test_saved_pages_read_as_statements_in_page_order_and_a_short_heading_is_lef
     assert [(s.block_number, s.exact_text) for s in statements] == [
         (1, "I will vote for the Placeholder Act, H.R. 0000, on the first day."),
         (2, "Lower placeholder costs for every family in the district."),
+        (3, "I will always protect placeholder benefits for every senior."),
     ]
     assert {s.page_url for s in statements} == {"https://www.placeholder-campaign.example/"}
