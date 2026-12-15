@@ -3,7 +3,9 @@
 import hashlib
 import json
 import zipfile
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -124,16 +126,8 @@ def test_a_home_page_that_redirects_off_the_site_is_not_saved_and_says_where(mon
 
 
 def test_a_page_that_isnt_html_is_left_out_and_says_what_it_is(monkeypatch, caplog):
-    class Pdf:
-        headers = {"Content-Type": "application/pdf"}
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            return False
-
-    monkeypatch.setattr(live_pages.urllib.request, "urlopen", lambda request, timeout: Pdf())
+    pdf = SimpleNamespace(headers={"Content-Type": "application/pdf"})
+    monkeypatch.setattr(live_pages.urllib.request, "urlopen", lambda request, timeout: nullcontext(pdf))
     assert live_pages.get("https://placeholder-campaign.example/") is None
     assert "not saved (not an HTML page: application/pdf)" in caplog.text
 
