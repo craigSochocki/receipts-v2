@@ -3,7 +3,9 @@
 import hashlib
 import json
 import zipfile
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -95,7 +97,7 @@ def test_a_site_saves_its_home_and_issues_pages_two_links_deep(site_pages, tmp_p
     assert json.loads((tmp_path / f"{SITE.candidate_id}_{SITE.site}.json").read_text())[0]["file"] == home.file
 
 
-def test_pages_robots_txt_asks_to_skip_are_skipped(site_pages, tmp_path, monkeypatch):
+def test_pages_robots_txt_asks_to_skip_are_skipped_and_say_why(site_pages, tmp_path, monkeypatch, caplog):
     parser = live_pages.urllib.robotparser.RobotFileParser()
     parser.parse(["User-agent: *", "Disallow: /issues"])
     monkeypatch.setattr(live_pages, "robots", lambda site: parser)
@@ -104,6 +106,7 @@ def test_pages_robots_txt_asks_to_skip_are_skipped(site_pages, tmp_path, monkeyp
         "https://placeholder-campaign.example/",
         "https://www.placeholder-campaign.example/priorities",
     ]
+    assert "https://placeholder-campaign.example/issues: not saved (robots.txt asks crawlers to skip it)" in caplog.text
 
 
 def test_a_site_whose_home_page_cant_be_read_writes_nothing(monkeypatch, tmp_path):
@@ -114,11 +117,19 @@ def test_a_site_whose_home_page_cant_be_read_writes_nothing(monkeypatch, tmp_pat
     assert list(tmp_path.iterdir()) == []
 
 
-def test_a_home_page_that_redirects_off_the_site_is_not_saved(monkeypatch, tmp_path):
+def test_a_home_page_that_redirects_off_the_site_is_not_saved_and_says_where(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(live_pages, "get", lambda url: ("https://secure.winred.com/give", b"<html></html>"))
     monkeypatch.setattr(live_pages, "robots", lambda site: _allow_all())
     monkeypatch.setattr(live_pages, "PAUSE", 0)
     assert save_site(SITE, tmp_path) == []
+    assert "not saved (sent on to another site, https://secure.winred.com/give)" in caplog.text
+
+
+def test_a_page_that_isnt_html_is_left_out_and_says_what_it_is(monkeypatch, caplog):
+    pdf = SimpleNamespace(headers={"Content-Type": "application/pdf"})
+    monkeypatch.setattr(live_pages.urllib.request, "urlopen", lambda request, timeout: nullcontext(pdf))
+    assert live_pages.get("https://placeholder-campaign.example/") is None
+    assert "not saved (not an HTML page: application/pdf)" in caplog.text
 
 
 def test_only_sites_not_saved_before_are_asked_for_and_all_are_packed(site_pages, tmp_path):
