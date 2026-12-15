@@ -459,3 +459,19 @@ From the design interview with Craig; full plan in
 - The risk: two candidates in one race with the same last name and initial stay unplaced, and a misspelled name
   stays unplaced; a spender who filed the wrong district could be placed on the wrong candidate's race only if that
   race has a candidate with the same last name and initial.
+
+## Build warnings: quiet the noise, name what's unmatched — 2026-12-15
+
+- Craig asked to clear the build noise and name the 4 unmatched winners. The nightly now prints
+  `race_results_unmatched_winners` in its log, because the warn test only gives a count. The first run named them:
+  Linda Sánchez, Nanette Barragán, Carlos Giménez and Ben Ray Luján. Every one has an accent FEC's file drops, so the
+  winner matcher now compares names without accents.
+- The rules package's seeds each list only their own column types (same types as before), and dbt looks up a package's
+  refs in the package first (`require_ref_searches_node_package_before_root`). Both warned on every run and changed
+  nothing.
+- GitHub actions move to their Node 24 versions (checkout v5, setup-python v6, setup-node v5, cache v5,
+  upload-artifact v5) before GitHub drops Node 20.
+- The two data warnings (outside spending no member can count, unmatched winners) stay as warnings: they're real and
+  never block a night.
+- Fixed with them: a dry run that reuses master's build (PR 218) failed with "no comparison manifest", because dbt
+  reads a relative `--state` path from the project folder, not the repo root. The path is now absolute.

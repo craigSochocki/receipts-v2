@@ -11,6 +11,7 @@ derived data: nothing here writes anywhere.
 """
 
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from difflib import SequenceMatcher
@@ -103,13 +104,18 @@ class Matching:
     unmatched: list[Result]  # no candidate in the pool shares the surname
 
 
+def unaccented(name: str) -> str:
+    """Barragán on the ballot is BARRAGAN in FEC's file: drop accents before comparing."""
+    return "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+
+
 def exact_tokens(name: str) -> frozenset[str]:
-    """The token rule the exact join has always used."""
-    return frozenset(name.lower().replace(".", "").replace(",", "").split())
+    """The token rule the exact join has always used, on unaccented names."""
+    return frozenset(unaccented(name).lower().replace(".", "").replace(",", "").split())
 
 
 def scored_tokens(name: str) -> list[str]:
-    return re.findall(r"[A-Z0-9]+", name.upper().replace("'", ""))
+    return re.findall(r"[A-Z0-9]+", unaccented(name).upper().replace("'", ""))
 
 
 def split_name(tokens: list[str]) -> tuple[list[str], str]:

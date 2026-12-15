@@ -24,27 +24,55 @@ models:
 
 seeds:
   receipts_rules:
-    +column_types:
-      key: varchar
-      bioguide_id: varchar
-      committee_id: varchar
-      client_name: varchar
-      name: varchar
-      field: varchar
-      code: varchar
-      bloc_a: varchar
-      bloc_b: varchar
-      reason: varchar
-      approved_by: varchar
-      approved_on: varchar
-      state: varchar
-      seats: integer
-      senate_class: integer
-      party: varchar
-      committee_type: varchar
-      meaning: varchar
-      majority_party: varchar
-      minority_party: varchar
+    # Each seed lists only its own columns, so dbt warns if one is renamed.
+    bloc_overlaps_allowed:
+      +column_types:
+        bloc_a: varchar
+        bloc_b: varchar
+        reason: varchar
+        approved_by: varchar
+        approved_on: varchar
+    corporate_pac_codes:
+      +column_types:
+        field: varchar
+        code: varchar
+    house_majority:
+      +column_types:
+        majority_party: varchar
+        minority_party: varchar
+    house_seats:
+      +column_types:
+        state: varchar
+        seats: integer
+    lobbying_client_overrides:
+      +column_types:
+        client_name: varchar
+        committee_id: varchar
+        reason: varchar
+        approved_by: varchar
+        approved_on: varchar
+    members_never_sworn:
+      +column_types:
+        bioguide_id: varchar
+        name: varchar
+        reason: varchar
+    named_committees:
+      +column_types:
+        key: varchar
+        committee_id: varchar
+        name: varchar
+    party_committee_types:
+      +column_types:
+        committee_type: varchar
+        meaning: varchar
+    party_names:
+      +column_types:
+        code: varchar
+        party: varchar
+    senate_classes:
+      +column_types:
+        state: varchar
+        senate_class: integer
     review_proposals:
       +column_types:
         item_id: varchar

@@ -83,8 +83,8 @@ jobs:
             fi
           done
           exit $missing
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -100,7 +100,7 @@ jobs:
       - name: Reuse today's older cycles
         id: closed_cache
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             pipeline/.raw/*/
@@ -124,7 +124,7 @@ jobs:
           python3 -m publish restore-closed --store "$store" 2026
       - name: Keep today's older cycles for later runs
         if: ${{ steps.closed_cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             pipeline/.raw/*/
@@ -238,7 +238,7 @@ jobs:
       - name: Reuse master's build of last night
         id: master_build
         if: ${{ steps.night.outcome == 'success' && steps.plan.outputs.keys == '' }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             pipeline/.build/receipts.duckdb
@@ -252,7 +252,7 @@ jobs:
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           if [ "${{ steps.master_build.outputs.cache-hit }}" = true ]; then
             echo "::notice::Built only what this change touches; the rest is master's build of ${{ steps.night.outputs.snapshot }}."
-            dbt build --store-failures --select state:modified+ --state pipeline/.build/state \
+            dbt build --store-failures --select state:modified+ --state "$PWD/pipeline/.build/state" \
               --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           else
             dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt
@@ -263,7 +263,7 @@ jobs:
         run: mkdir -p pipeline/.build/state && cp pipeline/dbt/target/manifest.json pipeline/.build/state/
       - name: Keep master's build for dry runs
         if: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !inputs.dry_run }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             pipeline/.build/receipts.duckdb
@@ -272,6 +272,9 @@ jobs:
           key: master-build-${{ steps.raw.outputs.snapshot }}
       - name: Preview the published tables
         run: python3 -m publish.preview pipeline/.build/receipts.duckdb
+      # The warn test only counts winners whose money isn't matched yet; this names them so they can be matched.
+      - name: Show winners whose money isn't matched yet
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from race_results_unmatched_winners order by race_id').show(max_rows=100, max_width=100000)"
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
@@ -378,7 +381,7 @@ jobs:
         run: tar -czf pipeline/.build/bucket.tar.gz -C pipeline/.build bucket
       - name: Attach the dry-run bucket
         if: ${{ (failure() && github.event_name == 'pull_request') || (always() && inputs.dry_run) }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: bucket-${{ github.run_id }}
           path: pipeline/.build/bucket.tar.gz
