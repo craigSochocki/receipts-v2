@@ -497,14 +497,18 @@ From the design interview with Craig; full plan in
 
 ## Faster code checks, numbered workflows — 2026-12-15
 
-- Craig picked all three test speedups: split into parallel jobs, narrow each test's build, small cleanups. This
-  chunk does the split and the cleanups; narrowing builds comes next.
+- Craig picked all three test speedups: split into parallel jobs, narrow each test's build, small cleanups.
 - Pytest runs as three parallel jobs, `tests (1 of 3)` to `tests (3 of 3)`, and `python-gate` waits on all three.
   `pipeline/tests/sharding.py` gives whole files to one job (a module's shared dbt build runs once), heaviest first,
   by the seconds in `pipeline/tests/shard_weights.json` (one full local run, Dec 15). A new file counts as one second
   until the weights are refreshed. Written in the repo instead of pytest-split, which this session couldn't install.
 - Each test worker installs the dbt packages once and links them into later builds, instead of running `dbt deps`
   (about 2 s, under a lock) before every build.
+- Tests that build their own changed copy of the data (review, totals, votes, seats, blocs and six more) build only
+  the tables they read and what feeds them (`build(..., select=READS)`, dbt's `--select +model` with cautious test
+  selection), plus every check the file expects to fail, named in READS, so a test that proves a check blocks the
+  build still runs that check. The full fixture build and the nightly still run every check. The screens test keeps
+  a full build because it checks every screen. A full local run went from about 9.3 to 5.4 minutes.
 - One duplicate dropped: the house and screens tests both built the same blank-FEC-fields data; the screens test now
   also checks what the house test did (the build passes and the blanks stay null).
 - Craig asked to put the workflows in order and picked "Number by run order". GitHub lists them by name, so each name
