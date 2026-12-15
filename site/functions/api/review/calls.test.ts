@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { checkAccess } from './access';
+import { checkAccess, teamHost } from './access';
 import { calendarDay, listCalls, saveCall, SCHEMA, undoCall, type CallsDB, type Statement } from './calls';
 
 // D1's binding shape over an in-memory SQLite file.
@@ -122,9 +122,23 @@ describe('checkAccess', () => {
     expect(await checkAccess(request(token), env, now, keys)).toEqual({ ok: true, email: 'reviewer@placeholder.example' });
   });
 
+  test('reads the team domain however it was typed, and the token from the Access cookie', async () => {
+    expect(teamHost('https://Placeholder.cloudflareaccess.com/')).toBe('placeholder.cloudflareaccess.com');
+    expect(teamHost('placeholder')).toBe('placeholder.cloudflareaccess.com');
+    const { token, keys } = await signedToken(claims);
+    const withCookie = new Request('https://receipts-v2.pages.dev/api/review/calls', {
+      headers: { Cookie: `other=1; CF_Authorization=${token}` },
+    });
+    const typedAsUrl = { ...env, ACCESS_TEAM_DOMAIN: 'https://placeholder.cloudflareaccess.com/' };
+    expect(await checkAccess(withCookie, typedAsUrl, now, keys)).toMatchObject({ ok: true });
+  });
+
   test('refuses a token for another application, an expired one, or a forged one', async () => {
     const other = await signedToken({ ...claims, aud: ['other-aud'] });
-    expect(await checkAccess(request(other.token), env, now, other.keys)).toMatchObject({ ok: false });
+    expect(await checkAccess(request(other.token), env, now, other.keys)).toMatchObject({
+      ok: false,
+      reason: "Access check failed: the token's audience doesn't match ACCESS_AUD.",
+    });
     const expired = await signedToken({ ...claims, exp: now.getTime() / 1000 - 1 });
     expect(await checkAccess(request(expired.token), env, now, expired.keys)).toMatchObject({ ok: false });
     const real = await signedToken(claims);

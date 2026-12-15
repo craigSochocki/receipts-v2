@@ -1,4 +1,4 @@
--- Every proposal waiting for a call, as the reviewer sees it: who spoke is hidden (macro redact),
+-- Every proposal waiting for a call (route 'queued' in review_routing), as the reviewer sees it: who spoke is hidden (macro redact),
 -- and so is the source link whenever a person had to be hidden, since a campaign site's address
 -- names its candidate.
 select
@@ -15,5 +15,5 @@ select
     match_type,
     {{ redact('reasoning', 'redact') }} as reasoning,
     cast(proposed_on as date) as proposed_on
-from {{ ref('review_current_decisions') }}
-where decision is null
+from {{ ref('review_routing') }}
+where route = 'queued'

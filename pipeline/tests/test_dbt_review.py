@@ -10,11 +10,29 @@ from dbt_runner import FIXTURES, build, copy_project, copy_rules, query
 pytestmark = pytest.mark.dbt
 
 PROPOSAL_COLUMNS = [
-    "item_id", "item_kind", "source_name", "said_on", "exact_text", "source_url", "bill_key",
-    "bill_title", "bill_summary", "proposed_side", "match_type", "reasoning", "redact", "proposed_on",
+    "item_id",
+    "item_kind",
+    "source_name",
+    "said_on",
+    "exact_text",
+    "source_url",
+    "bill_key",
+    "bill_title",
+    "bill_summary",
+    "proposed_side",
+    "match_type",
+    "reasoning",
+    "redact",
+    "proposed_on",
 ]
 DECISION_COLUMNS = [
-    "item_id", "item_kind", "proposed_bill_key", "proposed_side", "match_type", "decision", "reason",
+    "item_id",
+    "item_kind",
+    "proposed_bill_key",
+    "proposed_side",
+    "match_type",
+    "decision",
+    "reason",
     "decided_on",
 ]
 
@@ -93,13 +111,20 @@ def published_item_ids(work: Path) -> set[str]:
 
 
 def test_an_empty_queue_publishes_an_empty_list(tmp_path):
-    assert queue(build_with(tmp_path, [], [])) == {"schema": "review/1", "filed_thru": None, "items": []}
+    assert queue(build_with(tmp_path, [], [])) == {
+        "schema": "review/1",
+        "filed_thru": None,
+        "items": [],
+    }
 
 
 def test_the_reviewer_never_sees_who_spoke(tmp_path):
     work = build_with(tmp_path, [STATEMENT], [])
     [item] = queue(work)["items"]
-    assert item["exact_text"] == "[the speaker] said: I will vote for the Placeholder Act. [party] agree."
+    assert (
+        item["exact_text"]
+        == "[the speaker] said: I will vote for the Placeholder Act. [party] agree."
+    )
     assert item["reasoning"] == "[the speaker] names the bill and says she will vote for it."
     assert item["source_url"] is None
 
@@ -113,7 +138,9 @@ def test_a_funder_keeps_its_name_and_link(tmp_path):
 
 
 def test_an_approved_call_publishes_with_its_reason_and_leaves_the_queue(tmp_path):
-    work = build_with(tmp_path, [LETTER], [decision(LETTER, "approved", "Names the bill; asks for a No.")])
+    work = build_with(
+        tmp_path, [LETTER], [decision(LETTER, "approved", "Names the bill; asks for a No.")]
+    )
     assert query(work, "select item_id, side, reason from reviewed_matches") == [
         (LETTER["item_id"], "against", "Names the bill; asks for a No.")
     ]
@@ -123,7 +150,10 @@ def test_an_approved_call_publishes_with_its_reason_and_leaves_the_queue(tmp_pat
 def test_an_undecided_proposal_never_publishes(tmp_path):
     work = build_with(tmp_path, [LETTER, STATEMENT], [])
     assert published_item_ids(work) == set()
-    assert {item["item_id"] for item in queue(work)["items"]} == {LETTER["item_id"], STATEMENT["item_id"]}
+    assert {item["item_id"] for item in queue(work)["items"]} == {
+        LETTER["item_id"],
+        STATEMENT["item_id"],
+    }
 
 
 def test_a_rejected_call_stays_out_of_both(tmp_path):
@@ -143,11 +173,103 @@ def test_a_one_read_promise_waits_behind_everything_else(tmp_path):
     one_read = {
         **STATEMENT,
         "item_id": "statement:placeholder-0:no-bill-one-read",
-        "bill_key": "", "bill_title": "", "bill_summary": "", "proposed_side": "",
+        "bill_key": "",
+        "bill_title": "",
+        "bill_summary": "",
+        "proposed_side": "",
         "match_type": "no_bill_one_read",
         "proposed_on": "2026-11-01",
     }
     work = build_with(tmp_path, [one_read, LETTER, STATEMENT], [])
     assert [item["item_id"] for item in queue(work)["items"]] == [
-        STATEMENT["item_id"], LETTER["item_id"], one_read["item_id"],
+        STATEMENT["item_id"],
+        LETTER["item_id"],
+        one_read["item_id"],
     ]
+
+
+def test_an_approval_with_no_reason_publishes(tmp_path):
+    work = build_with(tmp_path, [LETTER], [decision(LETTER, "approved", "")])
+    assert query(work, "select item_id, basis, reason from reviewed_matches") == [
+        (LETTER["item_id"], "reviewed", None)
+    ]
+
+
+# Spot checks (Craig, Dec 15, 2026: "Check a sample first" and "Low only + spot check"). Placeholder
+# promises that name no bill, which two reads agreed on: confident items.
+def confident(n: int, night: str = "2026-12-20") -> list[dict]:
+    return [
+        {
+            **STATEMENT,
+            "item_id": f"statement:placeholder-{night}-{i}:no-bill",
+            "bill_key": "",
+            "bill_title": "",
+            "bill_summary": "",
+            "proposed_side": "",
+            "match_type": "no_bill_named",
+            "proposed_on": night,
+        }
+        for i in range(n)
+    ]
+
+
+def routes(work: Path) -> dict[str, str]:
+    return dict(query(work, "select item_id, route from review_routing"))
+
+
+def test_only_a_spot_check_of_confident_items_waits_in_the_queue(tmp_path):
+    items = confident(40)
+    work = build_with(tmp_path, items, [])
+    queued = {item["item_id"] for item in queue(work)["items"]}
+    held = {item_id for item_id, route in routes(work).items() if route == "held"}
+    assert 1 <= len(queued) < 10
+    assert queued | held == {item["item_id"] for item in items}
+    assert published_item_ids(work) == set()
+
+
+def test_the_first_night_checks_one_in_five(tmp_path):
+    work = build_with(tmp_path, confident(200, night="2026-12-14"), [])
+    assert 25 <= len(queue(work)["items"]) <= 55
+
+
+def test_a_night_with_one_confident_item_still_checks_it(tmp_path):
+    work = build_with(tmp_path, confident(1), [])
+    assert len(queue(work)["items"]) == 1
+
+
+def test_low_confidence_items_always_wait(tmp_path):
+    one_read = {
+        **confident(1)[0],
+        "item_id": "statement:placeholder-one-read",
+        "match_type": "no_bill_one_read",
+    }
+    work = build_with(tmp_path, [one_read, STATEMENT], [])
+    assert {item["item_id"] for item in queue(work)["items"]} == {
+        one_read["item_id"],
+        STATEMENT["item_id"],
+    }
+
+
+def test_when_every_spot_check_is_approved_the_rest_skip_review(tmp_path):
+    items = confident(40)
+    checks = [item for item in queue(build_with(tmp_path / "first", items, []))["items"]]
+    by_id = {item["item_id"]: item for item in items}
+    work = build_with(
+        tmp_path / "second", items, [decision(by_id[c["item_id"]], "approved", "") for c in checks]
+    )
+    assert queue(work)["items"] == []
+    assert published_item_ids(work) == set(by_id)
+    skipped = query(
+        work, "select count(*) from reviewed_matches where basis = 'two AI reads agreed'"
+    )
+    assert skipped == [(40 - len(checks),)]
+
+
+def test_one_rejection_sends_the_rest_to_the_queue(tmp_path):
+    items = confident(40)
+    checks = [item for item in queue(build_with(tmp_path / "first", items, []))["items"]]
+    by_id = {item["item_id"]: item for item in items}
+    calls = [decision(by_id[checks[0]["item_id"]], "rejected", "")]
+    work = build_with(tmp_path / "second", items, calls)
+    assert len(queue(work)["items"]) == 39
+    assert published_item_ids(work) == set()
