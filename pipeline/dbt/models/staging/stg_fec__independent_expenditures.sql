@@ -3,6 +3,11 @@
 select
     upper(nullif(spe_id, '')) as spender_committee_id,
     upper(nullif(cand_id, '')) as candidate_id,
+    -- The race and name the spender filed, used to place a row that names no candidate ID.
+    nullif(trim(cand_name), '') as target_name,
+    upper(nullif(trim(can_office), '')) as target_office,
+    upper(nullif(trim(can_office_state), '')) as target_state,
+    nullif(trim(can_office_dis), '') as target_district,
     {{ election_kind('ele_type') }} as election,
     case sup_opp when 'S' then 'support' when 'O' then 'oppose' end as stance,
     {{ to_cents('exp_amo') }} as amount_cents,
