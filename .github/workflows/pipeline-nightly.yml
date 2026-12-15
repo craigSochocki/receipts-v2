@@ -252,7 +252,7 @@ jobs:
           dbt deps --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           if [ "${{ steps.master_build.outputs.cache-hit }}" = true ]; then
             echo "::notice::Built only what this change touches; the rest is master's build of ${{ steps.night.outputs.snapshot }}."
-            dbt build --store-failures --select state:modified+ --state pipeline/.build/state \
+            dbt build --store-failures --select state:modified+ --state "$PWD/pipeline/.build/state" \
               --project-dir pipeline/dbt --profiles-dir pipeline/dbt
           else
             dbt build --store-failures --project-dir pipeline/dbt --profiles-dir pipeline/dbt

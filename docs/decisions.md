@@ -473,3 +473,5 @@ From the design interview with Craig; full plan in
   upload-artifact v5) before GitHub drops Node 20.
 - The two data warnings (outside spending no member can count, unmatched winners) stay as warnings: they're real and
   never block a night.
+- Fixed with them: a dry run that reuses master's build (PR 218) failed with "no comparison manifest", because dbt
+  reads a relative `--state` path from the project folder, not the repo root. The path is now absolute.
