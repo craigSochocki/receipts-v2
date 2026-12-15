@@ -16,6 +16,8 @@ vars:
 
 flags:
   send_anonymous_usage_stats: false
+  # The rules package refs the root project's models; look in the package first, then the root.
+  require_ref_searches_node_package_before_root: true
 
 models:
   receipts:

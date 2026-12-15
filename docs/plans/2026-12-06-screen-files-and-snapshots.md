@@ -585,6 +585,7 @@ test("a bad snapshot param is ignored", () => {
 
 - [ ] **Step 1: Failing tests**
 
+{% raw %}
 ```tsx
 test("no money shows the empty stamp and dashes", () => {
   render(<MemberReceipt screen={noMoneyMember} />);
@@ -609,6 +610,7 @@ test("no filing link until the pattern is confirmed", () => {
   expect(screen.queryByRole("link", { name: /filing/i })).toBeNull();
 });
 ```
+{% endraw %}
 
 The Playwright test serves fixture JSON for `/data/*` and checks the page loads, the ledger expands, and the page carries `noindex`.
 

@@ -410,3 +410,15 @@ From the design interview with Craig; full plan in
   - G: the Archive's capture index is asked only for home and issues pages, two sites at a time.
 - Not picked: browser-like headers for the 403 sites (we keep identifying as a crawler), a longer
   timeout, and older encryption.
+
+## Build warnings: quiet the noise, name what's unmatched — 2026-12-15
+
+- Craig asked to clear the build noise and name the 4 unmatched winners. The nightly now prints
+  `race_results_unmatched_winners` in its log, because the warn test only gives a count.
+- The rules package's seeds each list only their own column types (same types as before), and dbt looks up a package's
+  refs in the package first (`require_ref_searches_node_package_before_root`). Both warned on every run and changed
+  nothing.
+- GitHub actions move to their Node 24 versions (checkout v5, setup-python v6, setup-node v5, cache v5,
+  upload-artifact v5) before GitHub drops Node 20.
+- The two data warnings (outside spending no member can count, unmatched winners) stay as warnings: they're real and
+  never block a night.
