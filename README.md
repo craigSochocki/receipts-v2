@@ -63,7 +63,7 @@ and their tests) lives under pipeline/. Commands still run
 from the repo root once it is installed with
 pip install -e '.[dev,pipeline]'.
 
-Beside the exporters, a nightly pipeline ("data.nightly.pipeline"
+Beside the exporters, a nightly pipeline ("03 Nightly: build and publish data"
 in Actions) builds House and Senate money for the 2026 cycle.
 python3 -m fec.fetch_raw fetches the raw FEC files with a
 checksum manifest, keeping each zip as FEC served it, and Call
@@ -164,7 +164,7 @@ restored from raw/ instead, its checksums checked, and the log
 lists the files skipped. A file FEC gives no date or size for,
 or whose copy has expired or fails its checksum, is downloaded.
 FEC's older cycles feed the career marks: a monthly workflow
-("data.monthly.closed-cycles") fetches the committee files
+("06 Monthly: closed cycles") fetches the committee files
 (candidate and committee masters, linkages and pas2) for every
 cycle back to 1980 (linkages to 2000) with python3 -m
 fec.closed_cycles. It also fetches the individual-gift files for
@@ -340,7 +340,7 @@ reruns the query on today's snapshot and names each figure that
 moved. Each night the build writes ask-samples.json, eight sample
 questions already answered, shown as chips that cost no AI and
 offered again when the box is busy. The model is picked by a public
-test set (site/ask-eval/questions.json): the "site.manual.ask-eval"
+test set (site/ask-eval/questions.json): the "11 Manual: ask box eval"
 workflow, run by hand, scores each model's queries against
 reference queries on the same snapshot, cheapest model first.
 

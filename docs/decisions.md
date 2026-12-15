@@ -494,3 +494,24 @@ From the design interview with Craig; full plan in
   never block a night.
 - Fixed with them: a dry run that reuses master's build (PR 218) failed with "no comparison manifest", because dbt
   reads a relative `--state` path from the project folder, not the repo root. The path is now absolute.
+
+## Faster code checks, numbered workflows — 2026-12-15
+
+- Craig picked all three test speedups: split into parallel jobs, narrow each test's build, small cleanups. This
+  chunk does the split and the cleanups; narrowing builds comes next.
+- Pytest runs as three parallel jobs, `tests (1 of 3)` to `tests (3 of 3)`, and `python-gate` waits on all three.
+  `pipeline/tests/sharding.py` gives whole files to one job (a module's shared dbt build runs once), heaviest first,
+  by the seconds in `pipeline/tests/shard_weights.json` (one full local run, Dec 15). A new file counts as one second
+  until the weights are refreshed. Written in the repo instead of pytest-split, which this session couldn't install.
+- Each test worker installs the dbt packages once and links them into later builds, instead of running `dbt deps`
+  (about 2 s, under a lock) before every build.
+- One duplicate dropped: the house and screens tests both built the same blank-FEC-fields data; the screens test now
+  also checks what the house test did (the build passes and the blanks stay null).
+- Craig asked to put the workflows in order and picked "Number by run order". GitHub lists them by name, so each name
+  starts with its place: 01 Nightly: crawl campaign sites, 02 Nightly: copy review calls (06:30 UTC, before the
+  pipeline), 03 Nightly: build and publish data, 04 Daily: refresh FEC files, 05 Weekly: refresh PAC gifts,
+  06 Monthly: closed cycles, 07 On results change: match review, 08 PR and merge: code checks, 09 PR and merge: site
+  build, 10 PR closed: cleanup, 11 Manual: ask box eval. Old names, for searching past runs: data.nightly.crawls,
+  data.nightly.review-calls, data.nightly.pipeline, data.daily.refresh-fec, data.weekly.refresh-pas2,
+  data.monthly.closed-cycles, data.change.match-review, code.push.checks, site.push.build, pr.closed.cleanup,
+  site.manual.ask-eval. Files keep their names, so links and schedules don't change.

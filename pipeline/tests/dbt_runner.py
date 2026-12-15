@@ -4,6 +4,7 @@ import fcntl
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import duckdb
@@ -40,10 +41,32 @@ def build(
     return run_dbt(raw_dir, work_dir, "build", project=project)
 
 
+_main_packages: Path | None = None
+
+
 def install_packages(
     raw_dir: Path, work_dir: Path, project: Path
 ) -> subprocess.CompletedProcess[str]:
-    """dbt deps rewrites the project's package-lock.yml, so parallel tests take turns."""
+    """dbt deps rewrites the project's package-lock.yml, so parallel tests take turns.
+
+    The main project's packages never change within a run, so each worker installs
+    them once into a folder of its own and every later build links to it.
+    """
+    global _main_packages
+    if project != DBT_PROJECT:
+        return _run_deps(raw_dir, work_dir, project)
+    if _main_packages is None:
+        install_dir = Path(tempfile.mkdtemp(prefix="dbt-packages-"))
+        result = _run_deps(raw_dir, install_dir, project)
+        if result.returncode != 0:
+            return result
+        _main_packages = install_dir / "dbt_packages"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    (work_dir / "dbt_packages").symlink_to(_main_packages)
+    return subprocess.CompletedProcess(args=["dbt", "deps"], returncode=0, stdout="", stderr="")
+
+
+def _run_deps(raw_dir: Path, work_dir: Path, project: Path) -> subprocess.CompletedProcess[str]:
     with open(project / "package-lock.yml", "rb") as lock_file:
         fcntl.flock(lock_file, fcntl.LOCK_EX)
         return run_dbt(raw_dir, work_dir, "deps", project=project)
