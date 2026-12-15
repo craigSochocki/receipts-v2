@@ -45,10 +45,13 @@ on:
       - "pipeline/publish/reuse.py"
       - ".github/workflows/pipeline-nightly.yml"
 
-# A PR's dry run gets its own group, so it never holds up the nightly run.
+# A dry run, from a PR or by hand, gets its own group per branch, so it never holds up the nightly run
+# and a newer one replaces it. Real runs share one group and wait their turn.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pipeline-pr-{0}', github.ref) || 'pipeline' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: >-
+    ${{ github.event_name == 'pull_request' && format('pipeline-pr-{0}', github.ref)
+    || inputs.dry_run && format('pipeline-dry-{0}', github.ref) || 'pipeline' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
 
 jobs:
   build:

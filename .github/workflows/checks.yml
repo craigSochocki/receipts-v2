@@ -7,6 +7,11 @@ on:
     branches: [master]
   pull_request:
 
+# A newer commit on a PR cancels the older commit's run; master's runs each finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Every PR and push runs this, so the gate below always reports; the checks job skips when nothing it covers changed.
   changes:

@@ -1,0 +1,28 @@
+name: pr.closed.cleanup
+
+# When a PR merges or closes, stop any run still going on its branch, so nothing keeps checking
+# code that is no longer headed anywhere (Craig, Dec 14, 2026).
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel the branch's unfinished runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.run_id }}
+        run: |
+          for status in queued in_progress waiting pending; do
+            gh api "repos/$REPO/actions/runs?branch=$BRANCH&status=$status&per_page=100" --jq '.workflow_runs[].id'
+          done | sort -u | grep -vx "$SELF" | while read -r run; do
+            echo "Cancelling run $run"
+            gh api -X POST "repos/$REPO/actions/runs/$run/cancel" || true
+          done
