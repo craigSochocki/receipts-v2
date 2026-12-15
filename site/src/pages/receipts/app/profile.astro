@@ -1,0 +1,45 @@
+---
+// A member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them and
+// how they voted on the bills each funder lobbied on, beside the challenger who filed for the seat.
+import AppLayout from '../../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Profile · The Receipts (preview)"
+  description="Who funds a member of Congress, and how they voted on the bills those funders lobbied on."
+  path="/receipts/app/profile"
+>
+  <div id="profile" aria-live="polite"><p class="mut">Loading…</p></div>
+</AppLayout>
+
+<script>
+  import { showFiledThru } from '../../../lib/app';
+  import { FUNDERS_SHOWN, renderProfile } from '../../../lib/app-profile';
+  import { latestSnapshot, loadScreen, pinnedSnapshot } from '../../../lib/data';
+  import { escapeHtml } from '../../../lib/member-receipt';
+  import type { ProfileScreen } from '../../../lib/screens.generated';
+
+  const target = document.getElementById('profile') as HTMLElement;
+  showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+
+  function fail(message: string): void {
+    target.innerHTML = `<p class="mut">${escapeHtml(message)}</p>`;
+  }
+
+  function draw(screen: ProfileScreen, shown: number): void {
+    target.innerHTML = renderProfile(screen, shown);
+    target.querySelector('#funders-all')?.addEventListener('click', () => draw(screen, screen.funders.length));
+  }
+
+  async function show(): Promise<void> {
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get('id') ?? '';
+    if (!/^[HS]\d[A-Z]{2}\d{2}\w{3}$/.test(id)) return fail('No House or Senate candidate ID in the link.');
+    const snapshot = pinnedSnapshot(url) ?? (await latestSnapshot());
+    const { screen } = await loadScreen<ProfileScreen>(`profiles/${id}.json`, snapshot);
+    document.title = `${screen.display_name ?? 'Member'} · Profile · The Receipts (preview)`;
+    draw(screen, FUNDERS_SHOWN);
+  }
+
+  show().catch(() => fail('This profile did not load. It may not be published yet.'));
+</script>
