@@ -3,6 +3,15 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Dry runs report how the data changed — 2026-12-15
+
+- Every dry run compares its published tables with the latest published snapshot, row by row
+  (`pipeline/publish/diff.py`): rows before and after, and rows added and removed, for each changed table.
+  Unchanged tables are counted, not listed (Craig, Dec 15, 2026: "Do all four").
+- A PR's dry run posts the report as one comment, which its later runs update. A dry run by hand shows it in
+  the run's summary. Read only: the report never writes to the bucket, and it never fails the run.
+- When the dry run fetched fresh downloads, the report says so, since new filings change rows too.
+
 ## Dry runs fetch only the sources a change touches — 2026-12-15
 
 - A PR's dry run restores last night's downloads, then fetches over them only the sources whose code the
