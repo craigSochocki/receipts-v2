@@ -1,5 +1,6 @@
 -- review.json, shaped like model.screens.ReviewScreen: the blind review queue's waiting proposals,
--- oldest proposal first, with who spoke hidden by the rules package's redact macro.
+-- oldest proposal first, with who spoke hidden by the rules package's redact macro. Items only one
+-- AI read called a promise come after everything else.
 with items as (
     select list({
         'item_id': item_id,
@@ -15,7 +16,7 @@ with items as (
         'match_type': match_type,
         'reasoning': reasoning,
         'proposed_on': proposed_on
-    } order by proposed_on, item_id) as items,
+    } order by match_type = 'no_bill_one_read', proposed_on, item_id) as items,
         max(proposed_on) as filed_thru
     from {{ ref('review_queue_items') }}
 )

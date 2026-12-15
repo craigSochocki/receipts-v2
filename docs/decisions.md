@@ -293,6 +293,10 @@ From the design interview with Craig; full plan in
   999 was a pledge about the speaker's own campaign money.
 - The site's address goes in each item's redact list, so the source link stays hidden even when the
   statement never names the speaker.
+- The 62 that only one read called a promise (37 members) go to the queue too, as pending (Craig, Dec 15,
+  2026: "Review the 62"). They carry match type `no_bill_one_read`, which the review page labels "One AI
+  read only", and they sit after every other item. The reasoning gives the promise as that read worded it
+  and what the other read called it instead (too general to check, or not a promise).
 
 ## Promises: first finder run — 2026-12-14
 

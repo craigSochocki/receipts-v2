@@ -137,3 +137,17 @@ def test_a_changed_proposal_goes_back_to_the_queue(tmp_path):
     work = build_with(tmp_path, [changed], [decision(LETTER, "approved", "Asks for a No.")])
     assert published_item_ids(work) == set()
     assert [item["item_id"] for item in queue(work)["items"]] == [LETTER["item_id"]]
+
+
+def test_a_one_read_promise_waits_behind_everything_else(tmp_path):
+    one_read = {
+        **STATEMENT,
+        "item_id": "statement:placeholder-0:no-bill-one-read",
+        "bill_key": "", "bill_title": "", "bill_summary": "", "proposed_side": "",
+        "match_type": "no_bill_one_read",
+        "proposed_on": "2026-11-01",
+    }
+    work = build_with(tmp_path, [one_read, LETTER, STATEMENT], [])
+    assert [item["item_id"] for item in queue(work)["items"]] == [
+        STATEMENT["item_id"], LETTER["item_id"], one_read["item_id"],
+    ]
