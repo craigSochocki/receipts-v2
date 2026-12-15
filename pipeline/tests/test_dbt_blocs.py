@@ -9,6 +9,10 @@ from fec.committee_reader import read_committees
 pytestmark = pytest.mark.dbt
 
 
+# The tables these tests read and the checks they expect to fail; their builds make only these and what feeds them.
+READS = ("+donor_blocs", "+candidate_bloc_money", "+assert_no_unruled_bloc_overlap")
+
+
 def test_each_bloc_match_carries_its_rule(built):
     rows = set(query(built, "select donor_committee_id, bloc, rule from donor_blocs"))
     assert rows == {
@@ -44,7 +48,7 @@ def test_every_bloc_rule_feeds_donor_blocs(built):
 def test_unruled_overlap_blocks_the_build(tmp_path):
     rules = copy_rules(tmp_path)
     add_named_committee(rules, "aipac", "C90000101")
-    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules), select=READS)
     assert result.returncode != 0
     assert "FAIL 1 assert_no_unruled_bloc_overlap" in result.stdout
 
@@ -53,7 +57,7 @@ def test_a_listed_overlap_passes(tmp_path):
     rules = copy_rules(tmp_path)
     add_named_committee(rules, "aipac", "C90000101")
     allow_overlap(rules, "aipac", "corporate_pac", reason="fixture")
-    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules), select=READS)
     assert result.returncode == 0, result.stdout
 
 

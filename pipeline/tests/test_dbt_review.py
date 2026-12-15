@@ -92,11 +92,15 @@ def decision(item: dict, call: str, reason: str, **changes: str) -> dict:
     return {**row, **changes}
 
 
+# The tables these tests read; each build makes only these and what feeds them.
+READS = ("+review_screen", "+reviewed_matches", "+review_routing")
+
+
 def build_with(tmp_path: Path, proposals: list[dict], decisions: list[dict]) -> Path:
     rules = copy_rules(tmp_path)
     write_csv(rules / "seeds" / "review_proposals.csv", PROPOSAL_COLUMNS, proposals)
     write_csv(rules / "seeds" / "review_decisions.csv", DECISION_COLUMNS, decisions)
-    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules), select=READS)
     assert result.returncode == 0, result.stdout
     return tmp_path
 

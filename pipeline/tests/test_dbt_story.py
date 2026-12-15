@@ -18,6 +18,10 @@ CALL_THE_MAP = "Election results: Call the Map, CC BY 4.0"
 CIVIC_API = "Some results: civicAPI (civicapi.org), compiled from state and county election offices"
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+story_screen",)
+
+
 def build_story(work, edit=None) -> dict:
     raw = copy_fixtures(work)
     if edit:
@@ -25,7 +29,7 @@ def build_story(work, edit=None) -> dict:
         races.write_text(edit(races.read_text()))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", AS_OF)
-        result = build(raw, work)
+        result = build(raw, work, select=READS)
     assert result.returncode == 0, result.stdout[-3000:]
     for path, body in query(work, "select path, body from story_screen"):
         check_screen(SCREENS["story_screen"], path, body)

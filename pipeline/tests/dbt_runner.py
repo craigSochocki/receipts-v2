@@ -33,12 +33,15 @@ def run_dbt(
 
 
 def build(
-    raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT
+    raw_dir: Path, work_dir: Path, project: Path = DBT_PROJECT, select: tuple[str, ...] = ()
 ) -> subprocess.CompletedProcess[str]:
+    """select builds only those models and what they read (e.g. "+review_screen"), with their tests.
+    Cautious selection skips a test that also reads a model outside the selection."""
     deps = install_packages(raw_dir, work_dir, project)
     if deps.returncode != 0:
         return deps
-    return run_dbt(raw_dir, work_dir, "build", project=project)
+    narrow = ["--select", *select, "--indirect-selection", "cautious"] if select else []
+    return run_dbt(raw_dir, work_dir, "build", *narrow, project=project)
 
 
 _main_packages: Path | None = None

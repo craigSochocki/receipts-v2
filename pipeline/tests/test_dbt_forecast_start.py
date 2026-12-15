@@ -28,12 +28,16 @@ SUSPENSION = "Items that may be considered under suspension of the rules"
 RULE = "Items that may be considered pursuant to a rule"
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+forecast_start_check",)
+
+
 def check(tmp_path, category: str, removed: str = "") -> list[tuple]:
     raw = copy_fixtures(tmp_path)
     (raw / "2026" / "house_schedule" / "119" / "20260105.xml").write_text(
         WEEK.format(category=category, removed=removed)
     )
-    result = build(raw, tmp_path / "work")
+    result = build(raw, tmp_path / "work", select=READS)
     assert result.returncode == 0, result.stdout
     return query(
         tmp_path / "work",

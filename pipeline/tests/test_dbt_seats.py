@@ -15,6 +15,10 @@ pytestmark = pytest.mark.dbt
 AS_OF = "2026-12-07"
 
 
+# The tables these tests read and the checks they expect to fail; their builds make only these and what feeds them.
+READS = ("+seats", "+clean_marks", "+assert_seat_counts")
+
+
 def member(bioguide: str, name: str, fec: list[str], *terms: dict) -> dict:
     return {"id": {"bioguide": bioguide, "fec": fec}, "name": {"official_full": name}, "terms": list(terms)}
 
@@ -63,7 +67,7 @@ def seats_world(tmp_path_factory):
         races.write("\n".join(LA_05) + "\n")
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", AS_OF)
-        result = build(raw, work)
+        result = build(raw, work, select=READS)
     assert result.returncode == 0, result.stdout[-3000:]
     return work
 
@@ -137,7 +141,7 @@ def test_a_member_serving_in_a_seat_the_grid_lacks_blocks_the_publish(tmp_path):
     (legislators / "legislators-historical.json").write_text(json.dumps(HISTORICAL))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", AS_OF)
-        result = build(raw, tmp_path)
+        result = build(raw, tmp_path, select=READS)
     assert result.returncode != 0
     assert "assert_seat_counts" in result.stdout
 
@@ -162,7 +166,7 @@ def sworn_in_world(tmp_path_factory):
     (legislators / "legislators-historical.json").write_text(json.dumps(SWORN_IN_HISTORICAL))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", "2027-01-04")
-        result = build(raw, work)
+        result = build(raw, work, select=READS)
     assert result.returncode == 0, result.stdout[-3000:]
     return work
 

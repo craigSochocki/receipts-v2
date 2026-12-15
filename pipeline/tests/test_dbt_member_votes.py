@@ -10,6 +10,10 @@ from dbt_runner import build, copy_fixtures, query
 pytestmark = pytest.mark.dbt
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+roll_calls_screen", "+member_votes_screens")
+
+
 def member(bioguide: str, fec: str, term: dict, lis: str | None = None) -> dict:
     ids = {"bioguide": bioguide, "fec": [fec], **({"lis": lis} if lis else {})}
     return {"id": ids, "name": {"official_full": f"Member {bioguide}"}, "terms": [term]}
@@ -34,7 +38,7 @@ def world(tmp_path_factory):
     (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(ROSTER))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", "2026-12-07")
-        result = build(raw, work)
+        result = build(raw, work, select=READS)
     assert result.returncode == 0, result.stdout[-3000:]
     return work
 
@@ -95,6 +99,6 @@ def test_a_member_with_no_counted_vote_in_the_window_gets_an_empty_list(tmp_path
     (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(roster))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", "2026-12-07")
-        assert build(raw, tmp_path / "work").returncode == 0
+        assert build(raw, tmp_path / "work", select=READS).returncode == 0
     file = screen(tmp_path / "work", "member-votes/H6XX01010.json")
     assert file["votes"] == [] and file["filed_thru"] is None
