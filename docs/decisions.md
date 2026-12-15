@@ -384,6 +384,16 @@ From the design interview with Craig; full plan in
   dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
   2026: "Yes, labeled, dispute to queue").
 
+## Promises: a stated position on a bill counts as a promise — 2026-12-15
+
+- A statement that backs a specific bill or policy counts as a promise even without "will" ("supports the
+  John Lewis Voting Rights Act", "leading the fight for the Raise the Wage Act"), since a vote can check it
+  the same way (Craig, Dec 15, 2026: "Count positions too"). It counts toward the kept-promises tally.
+- Still not promises: past work ("secured funding", "voted to") and broad goals no vote can test ("always
+  back law enforcement", "lower costs").
+- The finder's reads were told only commitments ahead count, so some positions were read as "not a
+  promise"; the reading instructions should say positions count before the next finder run.
+
 ## Promises: spot checks in place of reviewing every confident match — 2026-12-15
 
 - Only low-confidence proposals always wait in the blind review queue. A promise that names no bill, which
