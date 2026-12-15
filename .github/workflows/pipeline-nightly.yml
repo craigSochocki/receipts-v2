@@ -293,6 +293,26 @@ jobs:
         run: python3 -c "import duckdb; c = duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True); c.sql('select count(*) as statements, count(distinct candidate_id) as members from promise_candidates_no_bill').show(); c.sql('select statement_id[:12] as id, candidate_id, commitment_as_written as words, page_url, exact_text from promise_candidates_no_bill order by candidate_id, statement_id').show(max_rows=5000, max_width=100000)"
       - name: Show the campaign websites filed with the FEC
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(*) as committees_saved, count(website) as with_website, count(*) - count(website) as left_blank from stg_fec__campaign_websites').show()"
+      - name: Show the member summaries that hold tonight
+        run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(distinct candidate_id) as members, count(distinct candidate_id || sentence_no) as sentences, count(distinct candidate_id || sentence_no) filter (where not sentence_holds) as hidden_until_rewritten from profile_summary_claims').show()"
+      # One JSON line per member: the facts its summary may state, read when the summaries are written.
+      - name: List each member's summary facts
+        run: |
+          python3 - <<'PY'
+          import duckdb
+          rows = duckdb.connect("pipeline/.build/receipts.duckdb", read_only=True).sql("""
+              select to_json({
+                  candidate_id: facts.candidate_id, name: candidates.display_name, party: candidates.party,
+                  facts: list({fact_id: facts.fact_id, shown: facts.shown, detail: facts.detail} order by facts.fact_id)
+              })
+              from profile_facts as facts
+              left join candidates using (candidate_id)
+              group by facts.candidate_id, candidates.display_name, candidates.party
+              order by facts.candidate_id
+          """).fetchall()
+          for (line,) in rows:
+              print("FACTS " + line)
+          PY
       # A dry run compares its published tables with the latest published snapshot, row by row. A PR's
       # dry run posts the result as one comment, which its later runs update (Craig, Dec 15, 2026).
       - name: Compare with the published data

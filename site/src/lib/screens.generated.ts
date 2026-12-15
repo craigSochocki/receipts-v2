@@ -417,6 +417,24 @@ export interface ProfileFunder {
   bills: ProfileBill[];
 }
 
+export interface ProfileClaim {
+  fact_id: string;
+  text: string;
+  detail: string;
+  link: string | null;
+}
+
+export interface ProfileSentence {
+  text: string;
+  claims: ProfileClaim[];
+}
+
+export interface ProfileSummary {
+  written_on: string;
+  basis: "two AI reads agreed";
+  sentences: ProfileSentence[];
+}
+
 export interface ProfileScreen {
   schema: "profile/1";
   candidate_id: string;
@@ -430,4 +448,5 @@ export interface ProfileScreen {
   challenger: ProfileChallenger | null;
   other_challengers: number;
   funders: ProfileFunder[];
+  summary: ProfileSummary | null;
 }

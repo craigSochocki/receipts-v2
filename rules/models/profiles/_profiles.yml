@@ -1,0 +1,61 @@
+version: 2
+
+seeds:
+  - name: profile_summaries
+    description: >
+      Each member's written summary, one row per sentence, in order (Craig, Dec 15, 2026: "I write it, nightly
+      checks it"). Two separate AI reads write and check each sentence against profile_facts; only sentences both
+      agree on are kept. A claim is written [chip text](fact_id), and its chip text holds the fact's shown value.
+      Behavior with evidence only: no sentence guesses why a member did anything.
+    config:
+      column_types:
+        candidate_id: varchar
+        sentence_no: integer
+        text: varchar
+        written_on: date
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: sentence_no
+        data_tests: [not_null]
+      - name: text
+        data_tests: [not_null]
+      - name: written_on
+        data_tests: [not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || sentence_no"
+
+models:
+  - name: profile_facts
+    description: >
+      The facts a member's summary may state, one row per member and fact: shown is the fact as a sentence states
+      it, detail what its chip opens to, link where the records behind it live.
+    columns:
+      - name: fact_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [raised, committee_share, funder_count, lobbying_funders, top_funder, top_funder_amount,
+                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept]
+      - name: shown
+        data_tests: [not_null]
+      - name: detail
+        data_tests: [not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || fact_id"
+  - name: profile_summary_claims
+    description: >
+      Each claim in each written summary sentence, checked against tonight's facts. A sentence publishes only
+      while every claim in it holds.
+    columns:
+      - name: fact_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [raised, committee_share, funder_count, lobbying_funders, top_funder, top_funder_amount,
+                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept]
