@@ -20,6 +20,7 @@ const MATCH_TYPES: Record<string, string> = {
   named_the_bill: 'Named the bill',
   on_what_it_does: 'Took a side on what the bill does',
   no_bill_named: 'A promise that names no bill yet',
+  no_bill_one_read: 'One AI read only: a promise that names no bill',
 };
 
 export type Decision = 'approved' | 'rejected';
