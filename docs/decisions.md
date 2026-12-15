@@ -397,8 +397,14 @@ From the design interview with Craig; full plan in
   has a thin kept-promises line.
 - Still neither: past work ("secured funding", "voted to") and broad goals no vote can test ("always back
   law enforcement", "lower costs").
-- To do before the next finder run: the reading instructions say positions count and ask each read for
-  the label; the 275 items already proposed need the label too.
+- Done (Dec 15, 2026): the reading instructions are in `rules/reads/statements.md`, and each proposal
+  carries `statement_kind` (`promise` or `position`), which `reviewed_matches` keeps. An item is a promise
+  only when both reads call it one; a split makes it a position, since counting a stance as a broken
+  promise is the worse mistake. The label isn't part of a call, so relabeling an item doesn't send it back
+  to the queue, and the review page doesn't show it.
+- The 275 items already proposed were read twice for the label: 220 promises and 55 positions. The reads
+  agreed on 267 (220 promise, 47 position); the 8 splits are positions. Both named-bill items (the FairTax
+  and background-checks bills) are positions: the pages back the bills without pledging a vote.
 
 ## Promises: spot checks in place of reviewing every confident match — 2026-12-15
 

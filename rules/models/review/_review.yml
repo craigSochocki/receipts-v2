@@ -14,6 +14,10 @@ models:
           - accepted_values:
               arguments:
                 values: ['reviewed', 'two AI reads agreed']
+      - name: statement_kind
+        description: >-
+          promise or position for a statement (rules/reads/statements.md); only promises count toward
+          "kept X of Y". Empty for every other kind of item.
       - name: reason
         description: Craig's reason, optional; empty for a match that skipped review.
   - name: review_routing
@@ -49,6 +53,18 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['named_the_bill', 'on_what_it_does', 'no_bill_named', 'no_bill_one_read']
+      - name: statement_kind
+        description: >-
+          For a statement, what the two AI reads labeled it (rules/reads/statements.md): promise only when
+          both reads said promise, else position. Empty for every other kind of item. Not part of a call:
+          relabeling an item doesn't send it back to the queue.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['promise', 'position']
+          - not_null:
+              config:
+                where: "item_kind = 'statement'"
   - name: review_decisions
     description: Craig's calls in the blind review queue, one row per call, copied in nightly from the locked review page.
     columns:

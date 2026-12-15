@@ -21,6 +21,7 @@ PROPOSAL_COLUMNS = [
     "bill_summary",
     "proposed_side",
     "match_type",
+    "statement_kind",
     "reasoning",
     "redact",
     "proposed_on",
@@ -49,6 +50,7 @@ STATEMENT = {
     "bill_summary": "Placeholder summary.",
     "proposed_side": "for",
     "match_type": "named_the_bill",
+    "statement_kind": "promise",
     "reasoning": "Jane Placeholder names the bill and says she will vote for it.",
     "redact": "Jane Placeholder|Placeholder, Jane",
     "proposed_on": "2026-12-01",
@@ -65,6 +67,7 @@ LETTER = {
     "bill_summary": "Placeholder summary.",
     "proposed_side": "against",
     "match_type": "named_the_bill",
+    "statement_kind": "",
     "reasoning": "The letter names H.R. 9999 and asks members to oppose it.",
     "redact": "",
     "proposed_on": "2026-12-02",
@@ -190,6 +193,37 @@ def test_a_one_read_promise_waits_behind_everything_else(tmp_path):
         LETTER["item_id"],
         one_read["item_id"],
     ]
+
+
+def test_promises_and_stated_positions_publish_apart(tmp_path):
+    position = {**STATEMENT, "item_id": "statement:placeholder-3", "statement_kind": "position"}
+    calls = [decision(item, "approved", "") for item in (STATEMENT, position, LETTER)]
+    work = build_with(tmp_path, [STATEMENT, position, LETTER], calls)
+    assert sorted(query(work, "select item_id, statement_kind from reviewed_matches")) == [
+        (LETTER["item_id"], None),
+        (STATEMENT["item_id"], "promise"),
+        (position["item_id"], "position"),
+    ]
+
+
+def test_the_reviewer_never_sees_the_label(tmp_path):
+    [item] = queue(build_with(tmp_path, [STATEMENT], []))["items"]
+    assert "statement_kind" not in item
+
+
+def test_relabeling_a_statement_keeps_its_call(tmp_path):
+    relabeled = {**STATEMENT, "statement_kind": "position"}
+    work = build_with(tmp_path, [relabeled], [decision(STATEMENT, "approved", "")])
+    assert published_item_ids(work) == {STATEMENT["item_id"]}
+
+
+def test_a_statement_without_a_label_fails_the_build(tmp_path):
+    unlabeled = {**STATEMENT, "statement_kind": ""}
+    rules = copy_rules(tmp_path)
+    write_csv(rules / "seeds" / "review_proposals.csv", PROPOSAL_COLUMNS, [unlabeled])
+    write_csv(rules / "seeds" / "review_decisions.csv", DECISION_COLUMNS, [])
+    result = build(FIXTURES, tmp_path, project=copy_project(tmp_path, rules))
+    assert result.returncode != 0
 
 
 def test_an_approval_with_no_reason_publishes(tmp_path):
