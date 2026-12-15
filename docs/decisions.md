@@ -384,15 +384,21 @@ From the design interview with Craig; full plan in
   dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
   2026: "Yes, labeled, dispute to queue").
 
-## Promises: a stated position on a bill counts as a promise — 2026-12-15
+## Promises: promises and stated positions, kept apart — 2026-12-15
 
-- A statement that backs a specific bill or policy counts as a promise even without "will" ("supports the
-  John Lewis Voting Rights Act", "leading the fight for the Raise the Wage Act"), since a vote can check it
-  the same way (Craig, Dec 15, 2026: "Count positions too"). It counts toward the kept-promises tally.
-- Still not promises: past work ("secured funding", "voted to") and broad goals no vote can test ("always
-  back law enforcement", "lower costs").
-- The finder's reads were told only commitments ahead count, so some positions were read as "not a
-  promise"; the reading instructions should say positions count before the next finder run.
+- A statement that backs a specific bill or policy without saying "will" ("supports the John Lewis Voting
+  Rights Act") is a stated position. It is approved in the review queue like a promise, since a vote can
+  check it the same way (Craig, Dec 15, 2026: "Count positions too").
+- Promises and stated positions show apart: only promises count toward "kept X of Y"; stated positions get
+  their own dashed list, as challengers' do (Dec 6 design). Each AI read labels an item promise or
+  position, and Craig still only approves or rejects, so the review page doesn't change (Craig, Dec 15,
+  2026: "Separate, AI tags each"). Why: promise trackers such as PolitiFact's count only explicit pledges,
+  and Vote Smart keeps stated positions as their own record. Known cost: a member who rarely says "will"
+  has a thin kept-promises line.
+- Still neither: past work ("secured funding", "voted to") and broad goals no vote can test ("always back
+  law enforcement", "lower costs").
+- To do before the next finder run: the reading instructions say positions count and ask each read for
+  the label; the 275 items already proposed need the label too.
 
 ## Promises: spot checks in place of reviewing every confident match — 2026-12-15
 
