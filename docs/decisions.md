@@ -3,6 +3,41 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Review queue: calls saved from a locked page — 2026-12-15
+
+Craig approved the design on Dec 14, 2026; built Dec 15 ("prioritize improving that review queue ui").
+
+1. **One item at a time, blind:** `/receipts/review` shows one waiting proposal with names and parties
+   hidden, the count waiting, an optional reason, and Approve and Reject buttons sized for a phone.
+   Built in `site/src/lib/review.ts` and `site/src/pages/receipts/review.astro`.
+2. **A press saves to D1 at once** (`review_calls` table, `site/functions/api/review/calls.ts`) and the
+   card shows a SAVED stamp with a 10-second Undo; then the next item comes up (or press Next). The
+   server allows an undo up to 30 seconds after the save, and only before the call is copied. A second
+   call on the same item replaces the first. The page skips items already called on the same proposal.
+3. **The record stays in the repo:** `data.nightly.review-calls` (06:30 UTC, half an hour before the
+   nightly) copies calls saved more than a minute ago into `rules/seeds/review_decisions.csv`, commits
+   to master, then marks them copied in D1 (`pipeline/exporters/review_calls.py`). A new call replaces
+   the seed row for the same proposal. If GitHub starts it late, the calls go into the next night's build.
+4. **The reason is optional:** the seed's `reason` column may be empty; `reviewed_matches` publishes an
+   empty reason as null.
+5. **Locked twice:** Cloudflare Access guards `/receipts/review*`, `/dev*` and `/api/review*`, and the
+   function itself checks the Access token (team domain, audience tag, signature, expiry). With
+   `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` unset it saves nothing (fails closed). Preview deploys can show
+   the queue but can't save.
+
+Craig's one-time setup in the Cloudflare dashboard:
+
+1. Zero Trust: if asked, pick a team name (your team domain is `<team>.cloudflareaccess.com`) and the
+   Free plan.
+2. Access, Applications, Add an application, Self-hosted. Name it "Receipts admin". Add three
+   destinations on `receipts-v2.pages.dev`, with paths `receipts/review*`, `dev*` and `api/review*`.
+3. Add a policy: action Allow, include Emails, your own address. The default login (a one-time code
+   by email) is enough.
+4. Save, then copy the application's Application Audience (AUD) tag.
+5. Workers and Pages, receipts-v2, Settings, Variables and Secrets, Production: add `ACCESS_TEAM_DOMAIN`
+   (`<team>.cloudflareaccess.com`) and `ACCESS_AUD` (the tag). Then redeploy the latest production
+   deployment so the function sees them.
+
 ## No sample runs and no recorded downloads for now — 2026-12-15
 
 - Dropped two of the four CI ideas from Dec 15 (Craig, Dec 15, 2026: "Drop both").

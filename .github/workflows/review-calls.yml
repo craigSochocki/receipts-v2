@@ -1,0 +1,66 @@
+name: data.nightly.review-calls
+
+# Copies the calls Craig saved on the locked review page (D1's review_calls table) into
+# rules/seeds/review_decisions.csv, so the record of every call stays in the repo. Runs half an hour
+# before data.nightly.pipeline (07:00 UTC), so that night's build moves the decided items out of the queue.
+# A pull request that changes this copy gets a dry run on the real D1 table: it lists the calls and writes nothing.
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "pipeline/exporters/review_calls.py"
+      - ".github/workflows/review-calls.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('review-calls-pr-{0}', github.ref) || 'review-calls' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: pipeline
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'master' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pipeline
+        run: pip install -e '.[pipeline]'
+      - name: List the saved calls (dry run)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 -m exporters.review_calls copy --d1 cloudflare --dry-run
+      - name: Copy the saved calls into the seed
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 -m exporters.review_calls copy --d1 cloudflare
+      - name: Commit and push the seed if it changed
+        id: push
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rules/seeds/review_decisions.csv
+          if git diff --cached --quiet; then
+            echo "No new calls."
+            exit 0
+          fi
+          git commit -m "rules: copy the review page's saved calls into review_decisions.csv"
+          for attempt in 1 2 3; do
+            git pull --rebase origin master && git push origin HEAD:master && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
+      # Only after the push: a failed push leaves the calls uncopied, and the next run copies them again.
+      - name: Mark the copied calls in D1
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 -m exporters.review_calls mark --d1 cloudflare

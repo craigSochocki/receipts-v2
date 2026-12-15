@@ -31,7 +31,7 @@ seeds:
               arguments:
                 values: ['named_the_bill', 'on_what_it_does', 'no_bill_named', 'no_bill_one_read']
   - name: review_decisions
-    description: Craig's calls in the blind review queue, one row per call, by pull request.
+    description: Craig's calls in the blind review queue, one row per call, copied in nightly from the locked review page.
     columns:
       - name: item_id
         data_tests: [not_null]
@@ -42,4 +42,4 @@ seeds:
               arguments:
                 values: ['approved', 'rejected']
       - name: reason
-        data_tests: [not_null]
+        description: Optional; a call saved from the review page may have none.

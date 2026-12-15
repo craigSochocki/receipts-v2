@@ -10,7 +10,7 @@ select
     bill_key,
     proposed_side as side,
     match_type,
-    decision_reason as reason,
+    nullif(trim(decision_reason), '') as reason,
     decided_on
 from {{ ref('review_current_decisions') }}
 where decision = 'approved'
