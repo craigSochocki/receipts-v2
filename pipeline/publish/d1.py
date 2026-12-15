@@ -40,18 +40,20 @@ if TYPE_CHECKING:  # the store needs boto3, which the loader's own tests don't
 # fraction of it, and the day's runs share the one budget.
 DAILY_WRITE_BUDGET = 2_000_000
 KEPT_DAYS = 30  # closed rows stay this long, so a share can be rerun on the snapshot it was made on
-STATEMENT_CHARS = 90_000  # D1 refuses statements over 100 KB
+D1_STATEMENT_BYTES = 100_000  # D1 refuses a statement longer than this, counted in UTF-8 bytes
+STATEMENT_BYTES = 90_000  # what a multi-row insert fills to, leaving room for the head
 HASHES_PER_UPDATE = 1_000
 HASH_PAGE = 20_000
 
 Row = tuple[str, ...]  # one row as SQL literals, in the table's column order
+Statement = tuple[str, tuple[object, ...], int]  # SQL, its bound values, the rows it writes
 
 
 class D1(Protocol):
     def query(self, sql: str, params: Sequence[object] = ()) -> list[dict]: ...
 
-    def execute(self, sql: str) -> int:
-        """Run one or more statements without parameters; return the rows written."""
+    def execute(self, sql: str, params: Sequence[object] = ()) -> int:
+        """Run one or more statements, or one statement with bound values; return the rows written."""
         ...
 
 
@@ -91,23 +93,27 @@ class CloudflareD1:
         [result] = self._post(sql, params)
         return result["results"]
 
-    def execute(self, sql: str) -> int:
-        return sum(result["meta"].get("rows_written", 0) for result in self._post(sql, ()))
+    def execute(self, sql: str, params: Sequence[object] = ()) -> int:
+        return sum(result["meta"].get("rows_written", 0) for result in self._post(sql, params))
 
 
 class SqliteD1:
-    """The same SQL on a local SQLite file, for tests and dry runs."""
+    """The same SQL on a local SQLite file, for tests and dry runs, with D1's statement length limit."""
 
     def __init__(self, path: str) -> None:
         self.connection = sqlite3.connect(path, isolation_level=None)
         self.connection.row_factory = sqlite3.Row
+        self.connection.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, D1_STATEMENT_BYTES)
 
     def query(self, sql: str, params: Sequence[object] = ()) -> list[dict]:
         return [dict(row) for row in self.connection.execute(sql, tuple(params))]
 
-    def execute(self, sql: str) -> int:
+    def execute(self, sql: str, params: Sequence[object] = ()) -> int:
         before = self.connection.total_changes
-        self.connection.executescript(sql)
+        if params:
+            self.connection.execute(sql, tuple(params))
+        else:
+            self.connection.executescript(sql)
         return self.connection.total_changes - before
 
 
@@ -245,38 +251,62 @@ def hashes_valid_at(d1: D1, name: str, load: int) -> set[str]:
         after = page[-1]["rowid"]
 
 
-def insert_statements(name: str, table: D1Table, load: int, rows: dict[str, Row]) -> Iterable[tuple[str, int]]:
-    """Multi-row inserts kept under D1's statement size, each with its row count."""
+def unquoted(text_literal: str) -> str:
+    return text_literal[1:-1].replace("''", "'")
+
+
+def bound(head: str, row: list[str]) -> Statement:
+    """One row whose literals are too long for a statement, its text sent as bound values instead.
+
+    A bound value doesn't count toward the statement's length, and it is stored exactly as its literal is.
+    """
+    texts = tuple(unquoted(value) for value in row if value.startswith("'"))
+    placeholders = ", ".join("?" if value.startswith("'") else value for value in row)
+    return f"{head}({placeholders});", texts, 1
+
+
+def insert_statements(name: str, table: D1Table, load: int, rows: dict[str, Row]) -> Iterable[Statement]:
+    """Multi-row inserts kept under D1's statement length in bytes, each with its row count.
+
+    A row too long to fit a statement by itself, like a long CRS bill summary, goes alone with bound values.
+    """
     names = ", ".join([c.name for c in columns(table.row)] + ["row_hash", "valid_from"])
     head = f"insert into {name} ({names}) values "
     values: list[str] = []
-    size = len(head)
+    size = len(head.encode())
     for row_hash, row in rows.items():
-        value = "(" + ", ".join([*row, literal(row_hash), str(load)]) + ")"
-        if values and size + len(value) + 2 > STATEMENT_CHARS:
-            yield head + ", ".join(values) + ";", len(values)
-            values, size = [], len(head)
+        literals = [*row, literal(row_hash), str(load)]
+        value = "(" + ", ".join(literals) + ")"
+        value_size = len(value.encode()) + 2
+        if len(head.encode()) + value_size > STATEMENT_BYTES:
+            logging.info(f"{name}: a row of {value_size:,} bytes goes alone, its text as bound values")
+            yield bound(head, literals)
+            continue
+        if values and size + value_size > STATEMENT_BYTES:
+            yield head + ", ".join(values) + ";", (), len(values)
+            values, size = [], len(head.encode())
         values.append(value)
-        size += len(value) + 2
+        size += value_size
     if values:
-        yield head + ", ".join(values) + ";", len(values)
+        yield head + ", ".join(values) + ";", (), len(values)
 
 
-def close_statements(name: str, load: int, row_hashes: list[str]) -> Iterable[tuple[str, int]]:
+def close_statements(name: str, load: int, row_hashes: list[str]) -> Iterable[Statement]:
     for start in range(0, len(row_hashes), HASHES_PER_UPDATE):
         chunk = row_hashes[start : start + HASHES_PER_UPDATE]
         listed = ", ".join(literal(row_hash) for row_hash in chunk)
         yield (
             f"update {name} set valid_to = {load} where valid_to is null and row_hash in ({listed});",
+            (),
             len(chunk),
         )
 
 
-def run_within(d1: D1, budget: Budget, statements: Iterable[tuple[str, int]]) -> None:
-    for sql, rows in statements:
+def run_within(d1: D1, budget: Budget, statements: Iterable[Statement]) -> None:
+    for sql, params, rows in statements:
         if not budget.allows(rows):
             raise OutOfBudget
-        budget.spend(d1.execute(sql))
+        budget.spend(d1.execute(sql, params))
 
 
 RowsFor = Callable[[str, D1Table, str], list[Row]]
@@ -304,7 +334,7 @@ def load_table(
         run_within(
             d1,
             budget,
-            [(f"update loaded set current_load = {load}, pending_load = null where table_name = {literal(name)};", 1)],
+            [(f"update loaded set current_load = {load}, pending_load = null where table_name = {literal(name)};", (), 1)],
         )
     except OutOfBudget:
         logging.info(f"{name}: stopped at the day's write allowance; snapshot {snapshot_id} resumes next run")

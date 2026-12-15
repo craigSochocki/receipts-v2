@@ -3,6 +3,22 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## D1 load: statements measured in bytes, long rows sent alone — 2026-12-15
+
+The nightly D1 load failed from the 2026-12-13 snapshot on with SQLITE_TOOBIG
+"statement too long", on the bill_details inserts (run 49410665985). D1 refuses a
+statement over 100,000 bytes, and the loader measured its multi-row inserts in
+characters, which a long CRS bill summary or curly quotes push past the limit.
+
+- Multi-row inserts fill to 90,000 UTF-8 bytes, not characters.
+- A row too long to fit a statement by itself goes alone, with its text as bound
+  values, which don't count toward the statement's length. It is stored exactly as
+  before, so the row's hash and the diff are unchanged.
+- The local SQLite stand-in (tests and dry runs) now has D1's 100,000-byte limit,
+  so a dry run catches a statement D1 would refuse.
+
+Specified in `pipeline/publish/d1.py` (`insert_statements`, `SqliteD1`).
+
 ## Promises: where campaign sites come from — 2026-12-14
 
 Craig, Dec 14, 2026: "Both", for how to find each candidate's
