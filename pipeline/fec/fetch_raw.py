@@ -382,7 +382,8 @@ def fetch_campaign_pages(cycle: int, raw_dir: Path, last_night: LastNight | None
     restore_packed(live_pages.KEY, url, raw_dir, last_night)
     roster = raw_dir / str(cycle) / LEGISLATORS.key / LEGISLATORS.file_name
     sites = wayback.campaign_sites(raw_dir, roster, wayback.read_sites())
-    archive = live_pages.save_sites(sites, raw_dir / str(cycle) / live_pages.KEY / "sites")
+    folder = raw_dir / str(cycle) / live_pages.KEY / "sites"
+    archive = live_pages.save_sites(sites, folder, live_pages.member_names(roster))
     return [] if archive is None else [describe_packed(live_pages.KEY, url, archive, raw_dir)]
 
 

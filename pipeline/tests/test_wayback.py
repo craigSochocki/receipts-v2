@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import re
 import shutil
 import urllib.error
 from datetime import date, datetime
@@ -51,6 +52,23 @@ def test_the_index_asks_for_html_pages_saved_during_the_campaign_one_row_per_ver
     assert ("from", "20230101") in query and ("to", "20241105") in query
     assert ("filter", "statuscode:200") in query and ("filter", "mimetype:text/html") in query
     assert ("collapse", "digest") in query
+
+
+@pytest.mark.parametrize(
+    ("page", "asked"),
+    [
+        ("https://www.placeholder-campaign.example/", True),
+        ("http://placeholder-campaign.example:80", True),
+        ("https://placeholder-campaign.example/Issues/health-care", True),
+        ("https://placeholder-campaign.example/about", False),
+        ("https://placeholder-campaign.example/privacy-policy", False),
+    ],
+)
+def test_the_index_asks_only_for_home_and_issues_pages(page, asked):
+    filters = [value for key, value in parse_qsl(urlsplit(index_url(SITE)).query) if key == "filter"]
+    wanted = next(value.removeprefix("original:") for value in filters if value.startswith("original:"))
+    skipped = next(value.removeprefix("!original:") for value in filters if value.startswith("!original:"))
+    assert (re.fullmatch(wanted, page) is not None and re.fullmatch(skipped, page) is None) is asked
 
 
 def test_each_capture_keeps_its_time_page_and_archive_address():
