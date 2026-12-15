@@ -270,6 +270,13 @@ From the design interview with Craig; full plan in
   on what. Every promise found this way goes to the blind review queue as pending, with no bill key; none
   skips review, since the skip rule needs a bill named exactly.
 - A statement already on the bill-number list stays off this one, so nothing is read twice.
+- First run (Dec 15, 2026): 999 statements from 163 members made the list. Two separate reads agreed on 211
+  promises from 87 members, and those go to the queue as `statement` items with match type `no_bill_named`,
+  no bill key and no side; each read's wording of what was promised is in the reasoning. 62 more were called
+  a promise by one read only and are held back; whether they join the queue is open for Craig. None of the
+  999 was a pledge about the speaker's own campaign money.
+- The site's address goes in each item's redact list, so the source link stays hidden even when the
+  statement never names the speaker.
 
 ## Promises: first finder run — 2026-12-14
 

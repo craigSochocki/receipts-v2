@@ -19,6 +19,7 @@ const KINDS: Record<string, string> = {
 const MATCH_TYPES: Record<string, string> = {
   named_the_bill: 'Named the bill',
   on_what_it_does: 'Took a side on what the bill does',
+  no_bill_named: 'A promise that names no bill yet',
 };
 
 export type Decision = 'approved' | 'rejected';
