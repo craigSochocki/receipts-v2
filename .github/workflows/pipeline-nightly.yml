@@ -44,6 +44,7 @@ on:
       - "pipeline/votes/house.py"
       - "pipeline/votes/senate.py"
       - "pipeline/publish/reuse.py"
+      - "pipeline/publish/diff.py"
       - ".github/workflows/pipeline-nightly.yml"
 
 # A dry run, from a PR or by hand, gets its own group per branch, so it never holds up the nightly run
@@ -57,6 +58,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # pull-requests: write lets a PR's dry run post its data diff as a comment.
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       RECEIPTS_RAW_DIR: pipeline/.raw
       # A scheduled run has no inputs, so it always publishes to R2. A PR run is always a dry run.
@@ -264,6 +269,32 @@ jobs:
         run: python3 -c "import duckdb; c = duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True); c.sql('select count(*) as statements, count(distinct candidate_id) as members from promise_candidates_no_bill').show(); c.sql('select statement_id[:12] as id, candidate_id, commitment_as_written as words, page_url, exact_text from promise_candidates_no_bill order by candidate_id, statement_id').show(max_rows=5000, max_width=100000)"
       - name: Show the campaign websites filed with the FEC
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(*) as committees_saved, count(website) as with_website, count(*) - count(website) as left_blank from stg_fec__campaign_websites').show()"
+      # A dry run compares its published tables with the latest published snapshot, row by row. A PR's
+      # dry run posts the result as one comment, which its later runs update (Craig, Dec 15, 2026).
+      - name: Compare with the published data
+        if: ${{ github.event_name == 'pull_request' || inputs.dry_run }}
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          fetched="${{ steps.plan.outputs.keys }}"
+          if [ "${{ steps.night.outcome }}" != success ]; then fetched="every source"; fi
+          python3 -m publish.diff --store r2 --fetched "$fetched" > pipeline/.build/diff.md
+          cat pipeline/.build/diff.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR" ]; then
+            comments="repos/${{ github.repository }}/issues/$PR/comments"
+            id=$(gh api --paginate "$comments" --jq '.[] | select(.body | startswith("<!-- data-diff -->")) | .id' | head -1)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@pipeline/.build/diff.md > /dev/null
+            else
+              gh api "$comments" -F body=@pipeline/.build/diff.md > /dev/null
+            fi
+          fi
       - name: Show what the failed checks caught
         if: ${{ failure() && steps.build.outcome == 'failure' }}
         run: python3 -m publish.failures pipeline/.build/receipts.duckdb pipeline/.raw/2026/cn/cn.txt
