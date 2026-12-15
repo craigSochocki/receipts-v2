@@ -40,8 +40,9 @@ jobs:
           python3 -m exporters.money
           python3 -m exporters.spotlights
           python3 -m exporters.roster
+          python3 -m exporters.results
       - name: Commit the exports if they changed
         run: |
-          git add docs/
+          git add docs/ data/results/
           git diff --cached --quiet || git commit -m "site: refresh the exported data"
           git push
