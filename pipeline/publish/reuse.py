@@ -76,7 +76,11 @@ def is_packed(entry: dict) -> bool:
 
 
 def store_downloads(store: ObjectStore, raw_dir: Path, entries: list[dict]) -> None:
-    """Store each download once by checksum, as raw/<sha256>, after checking it against its entry."""
+    """Store each download by checksum, as raw/<sha256>, after checking it against its entry.
+
+    A copy already stored is refreshed, so the files a night's manifest points at stay restorable for
+    7 days after that night, not after the night they were first downloaded.
+    """
     for entry in entries:
         if entry.get("zip_path"):
             path, sha256 = raw_dir / entry["zip_path"], entry["zip_sha256"]
@@ -84,8 +88,13 @@ def store_downloads(store: ObjectStore, raw_dir: Path, entries: list[dict]) -> N
             path, sha256 = raw_dir / entry["path"], entry["sha256"]
         if file_digest(path) != sha256:
             raise SystemExit(f"{path} does not match its checksum in the manifest")
-        written = store.put_file_once(raw_key(entry), path, sha256, "application/octet-stream")
-        logging.info(f"{entry['key']}: {'stored' if written else 'already stored'}")
+        if store.put_file_once(raw_key(entry), path, sha256, "application/octet-stream"):
+            logging.info(f"{entry['key']}: stored")
+        else:
+            # An unchanged file is stored once, so without this its copy would expire 7 days after
+            # its first night while every later manifest still pointed at it (run 49470488538).
+            store.refresh(raw_key(entry))
+            logging.info(f"{entry['key']}: already stored, kept another 7 days")
 
 
 def checked(path: Path, sha256: str) -> bool:

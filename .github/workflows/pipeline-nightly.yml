@@ -165,7 +165,9 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          echo "snapshot=$(python3 -m publish restore-night --store "$store")" >> "$GITHUB_OUTPUT"
+          # Assigned first: inside echo a failed restore wouldn't fail the step (run 49470488538).
+          snapshot=$(python3 -m publish restore-night --store "$store")
+          echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       # If no crawls can be put back, the fetch below crawls the sites itself, as before the split.
       - name: Restore the newest site crawls
         id: crawls

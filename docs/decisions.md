@@ -3,6 +3,16 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Stored downloads stay while a night uses them — 2026-12-15
+
+- Each night's downloads are stored once by checksum under `raw/`, which R2 deletes 7 days after upload.
+  A file that didn't change for a week (the current members list) expired while every later night's
+  manifest still pointed at it, so PR 219's dry run (run 49470488538) couldn't put last night back.
+- Now each night rewrites the copies it reuses in place, so the 7 days count from the last night that used
+  them. Files no night uses any more still expire after 7 days, as decided Dec 6.
+- A dry run whose restore fails now stops treating last night as restored and fetches every source. Before,
+  the failure was hidden and the run went on without the missing files.
+
 ## Dry runs report how the data changed — 2026-12-15
 
 - Every dry run compares its published tables with the latest published snapshot, row by row
