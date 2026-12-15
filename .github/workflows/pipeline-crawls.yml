@@ -1,8 +1,8 @@
-name: data.nightly.crawls
+name: "01 Nightly: crawl campaign sites"
 
 # The campaign site crawls, apart from the nightly so its build doesn't wait on them (Craig, Dec 15, 2026:
 # "I want the nightly split"). They took about 19 of the nightly fetch's 23 minutes. This runs an hour
-# before data.nightly.pipeline, picks up its pages from its last run, and stores what it saved under
+# before 03 Nightly: build and publish data, picks up its pages from its last run, and stores what it saved under
 # crawls/manifests/ in R2; the nightly puts the newest back instead of crawling (publish.crawls).
 on:
   schedule:

@@ -1,8 +1,8 @@
-name: data.nightly.review-calls
+name: "02 Nightly: copy review calls"
 
 # Copies the calls Craig saved on the locked review page (D1's review_calls table) into
 # rules/seeds/review_decisions.csv, so the record of every call stays in the repo. Runs half an hour
-# before data.nightly.pipeline (07:00 UTC), so that night's build moves the decided items out of the queue.
+# before 03 Nightly: build and publish data (07:00 UTC), so that night's build moves the decided items out of the queue.
 # A pull request that changes this copy gets a dry run on the real D1 table: it lists the calls and writes nothing.
 on:
   schedule:

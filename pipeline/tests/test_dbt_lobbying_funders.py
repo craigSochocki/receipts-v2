@@ -11,6 +11,10 @@ pytestmark = pytest.mark.dbt
 QUARTER = "2026/lda_filings/2025_first_quarter"
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+client_funders", "+bill_lobbying")
+
+
 def filing(n: int, client: str, description: str) -> dict:
     uuid = f"20000000-0000-0000-0000-{n:012d}"
     return {
@@ -46,7 +50,7 @@ def test_a_client_named_as_a_pacs_sponsor_matches_up_to_case_and_punctuation_and
         filing(2, "PLACEHOLDER CORPORATION, INC.", "S. 9999"),
         filing(3, "UNRELATED CLIENT LLC", "S. 9999"),
     )
-    assert build(raw, tmp_path / "work").returncode == 0
+    assert build(raw, tmp_path / "work", select=READS).returncode == 0
     assert funders(tmp_path / "work") == [("Placeholder Corporation.", "C90000101", "connected_org")]
 
 
@@ -58,7 +62,7 @@ def test_a_funders_bill_lobbying_row_lists_the_filings_behind_it(tmp_path):
         filing(3, "PLACEHOLDER CORPORATION", "an unrelated matter"),
         filing(4, "UNRELATED CLIENT LLC", "S. 9999"),
     )
-    assert build(raw, tmp_path / "work").returncode == 0
+    assert build(raw, tmp_path / "work", select=READS).returncode == 0
     rows = query(
         tmp_path / "work",
         "select bill_key, committee_id, client_name, filing_count, filing_uuids from bill_lobbying",
@@ -80,7 +84,7 @@ def test_an_override_row_wins_over_the_clients_own_match(tmp_path):
     with (rules / "seeds" / "lobbying_client_overrides.csv").open("a") as file:
         file.write("PLACEHOLDER CORPORATION,C90000102,fixture: its other PAC,Craig,2026-12-09\n")
         file.write("A DIFFERENT NAME INC,C90000101,fixture: renamed sponsor,Craig,2026-12-09\n")
-    result = build(raw, tmp_path / "work", project=copy_project(tmp_path, rules))
+    result = build(raw, tmp_path / "work", project=copy_project(tmp_path, rules), select=READS)
     assert result.returncode == 0, result.stdout
     assert funders(tmp_path / "work") == [
         ("A DIFFERENT NAME INC", "C90000101", "override"),

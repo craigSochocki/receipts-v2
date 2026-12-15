@@ -12,6 +12,10 @@ pytestmark = pytest.mark.dbt
 QUARTER = "2026/lda_filings/2025_first_quarter"
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+bill_mentions",)
+
+
 def filing(n: int, *descriptions: str, posted: str = "2025-04-11") -> dict:
     uuid = f"10000000-0000-0000-0000-{n:012d}"
     return {
@@ -40,7 +44,7 @@ def mentions_of(descriptions: list[str], tmp_path) -> dict[int, list[tuple[str, 
     page = {"count": len(filings), "next": None, "previous": None, "results": filings}
     (raw / QUARTER / "page-0002.json").write_text(json.dumps(page))
     work = tmp_path / "work"
-    assert build(raw, work).returncode == 0
+    assert build(raw, work, select=READS).returncode == 0
     found: dict[int, list[tuple[str, str]]] = {}
     for uuid, key, rule in query(work, "select filing_uuid, bill_key, matched_by from bill_mentions order by 1, 2"):
         match = re.fullmatch(r"10000000-0000-0000-0000-(\d{12})", uuid)

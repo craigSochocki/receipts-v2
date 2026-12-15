@@ -131,6 +131,10 @@ SENATE_CASES = [
 ]
 
 
+# The tables these tests read; their builds make only these and what feeds them.
+READS = ("+roll_call_kinds",)
+
+
 @pytest.fixture(scope="module")
 def kinds(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("kinds")
@@ -150,7 +154,7 @@ def kinds(tmp_path_factory):
         )
     )
     work = tmp_path / "work"
-    result = build(raw, work)
+    result = build(raw, work, select=READS)
     assert result.returncode == 0, result.stdout
     rows = query(
         work,

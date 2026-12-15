@@ -1,4 +1,4 @@
-name: data.daily.refresh-fec
+name: "04 Daily: refresh FEC files"
 
 on:
   schedule:

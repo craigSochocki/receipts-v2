@@ -8,6 +8,10 @@ from dbt_runner import FIXTURES, build, copy_fixtures, copy_project, query
 pytestmark = pytest.mark.dbt
 
 
+# The tables these tests read and the checks they expect to fail; their builds make only these and what feeds them.
+READS = ("+candidate_totals", "+contributions", "+assert_published_gifts_match_raw_file")
+
+
 def test_refunds_and_memos_stay_out_of_the_itemized_total(built):
     [(cents,)] = query(
         built, "select individual_itemized_cents from candidate_totals where candidate_id = 'H6XX01001'"
@@ -18,7 +22,7 @@ def test_refunds_and_memos_stay_out_of_the_itemized_total(built):
 def test_candidate_money_stays_out_of_the_itemized_total(tmp_path):
     raw = copy_fixtures(tmp_path)
     append_individual_row(raw, transaction_type="15C", amount="5000", source_id="4000000000000000099")
-    result = build(raw, tmp_path)
+    result = build(raw, tmp_path, select=READS)
     assert result.returncode == 0, result.stdout
     [(cents,)] = query(
         tmp_path, "select individual_itemized_cents from candidate_totals where candidate_id = 'H6XX01001'"
@@ -83,7 +87,7 @@ def test_a_double_counted_gift_blocks_the_build(tmp_path):
         "select * from individual_rows\nunion all\n",
         "select * from individual_rows\nunion all\nselect * from individual_rows where amount_cents = 30000\nunion all\n",
     ))
-    result = build(FIXTURES, tmp_path, project=project)
+    result = build(FIXTURES, tmp_path, project=project, select=READS)
     assert result.returncode != 0
     assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
 
@@ -96,13 +100,13 @@ def test_a_dropped_gift_blocks_the_build(tmp_path):
     model.write_text(sql.replace(
         "select * from individual_rows\n", "select * from individual_rows where amount_cents != 30000\n"
     ))
-    result = build(FIXTURES, tmp_path, project=project)
+    result = build(FIXTURES, tmp_path, project=project, select=READS)
     assert result.returncode != 0
     assert "FAIL 1 assert_published_gifts_match_raw_file" in result.stdout
 
 
 def status_after_build(raw: Path, work_dir: Path, candidate_id: str) -> str:
-    result = build(raw, work_dir)
+    result = build(raw, work_dir, select=READS)
     assert result.returncode == 0, result.stdout
     [(status,)] = query(
         work_dir, f"select fec_summary_status from candidate_totals where candidate_id = '{candidate_id}'"
@@ -154,7 +158,7 @@ def test_memos_refunds_and_candidate_money_do_not_move_rows_thru(tmp_path):
     append_dated_individual_row(raw, "15", "12312026", memo=True, source_id="4000000000000000097")
     append_dated_individual_row(raw, "22Y", "12302026", memo=False, source_id="4000000000000000098")
     append_dated_individual_row(raw, "15C", "12292026", memo=False, source_id="4000000000000000099")
-    assert build(raw, tmp_path).returncode == 0
+    assert build(raw, tmp_path, select=READS).returncode == 0
     [(rows_thru,)] = query(tmp_path, "select rows_thru from candidate_totals where candidate_id = 'H6XX01001'")
     assert rows_thru == date(2026, 3, 21)
 
@@ -162,7 +166,7 @@ def test_memos_refunds_and_candidate_money_do_not_move_rows_thru(tmp_path):
 def test_a_gift_dated_after_the_cycle_does_not_move_rows_thru(tmp_path):
     raw = copy_fixtures(tmp_path)
     append_dated_individual_row(raw, "15", "01013312", memo=False, source_id="4000000000000000100")
-    assert build(raw, tmp_path).returncode == 0
+    assert build(raw, tmp_path, select=READS).returncode == 0
     [(rows_thru,)] = query(tmp_path, "select rows_thru from candidate_totals where candidate_id = 'H6XX01001'")
     assert rows_thru == date(2026, 3, 21)
 

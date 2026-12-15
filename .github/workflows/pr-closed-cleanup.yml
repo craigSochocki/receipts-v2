@@ -1,4 +1,4 @@
-name: pr.closed.cleanup
+name: "10 PR closed: cleanup"
 
 # When a PR merges or closes, stop any run still going on its branch, so nothing keeps checking
 # code that is no longer headed anywhere (Craig, Dec 14, 2026).

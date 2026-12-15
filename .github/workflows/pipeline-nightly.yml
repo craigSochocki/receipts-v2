@@ -1,4 +1,4 @@
-name: data.nightly.pipeline
+name: "03 Nightly: build and publish data"
 
 on:
   schedule:
@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
   # A PR that changes the fetch code gets a dry run on real data before merge (Craig, Dec 8 and Dec 14, 2026).
-  # Other pipeline, rules or model changes are covered by code.push.checks; run this by hand when one needs real data.
+  # Other pipeline, rules or model changes are covered by 08 PR and merge: code checks; run this by hand when one needs real data.
   pull_request:
     paths:
       - "pipeline/fec/fetch_raw.py"
@@ -132,7 +132,7 @@ jobs:
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
       # A scheduled run fetches every source but the campaign site crawls, which run apart an hour earlier
-      # (data.nightly.crawls) and are put back from their newest run (Craig, Dec 15, 2026: "I want the
+      # (01 Nightly: crawl campaign sites) and are put back from their newest run (Craig, Dec 15, 2026: "I want the
       # nightly split"). A PR's dry run restores last night's downloads, then fetches over them only the
       # sources whose code the PR changes (fec.fetch_plan); the crawls only when their own code changes.
       # A dry run by hand with reuse_night fetches nothing.

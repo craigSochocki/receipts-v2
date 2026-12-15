@@ -1,5 +1,6 @@
 import pytest
 from dbt_runner import FIXTURES, build
+from sharding import pytest_collection_modifyitems  # noqa: F401  (splits CI jobs)
 
 
 @pytest.fixture(scope="session")
