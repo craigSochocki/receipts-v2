@@ -174,6 +174,34 @@ def test_quotes_are_escaped_and_types_written_as_sqlite_reads_them(d1):
     assert row["has_other_candidate_ids"] == 0
 
 
+def rules_shown(d1) -> dict[str, str]:
+    return {row["donor_committee_id"]: row["rule"] for row in d1.query("select donor_committee_id, rule from ask_donor_blocs")}
+
+
+def test_a_row_longer_than_a_d1_statement_loads_whole(d1):
+    # Like a long CRS bill summary: one row's text is over D1's 100,000-byte statement limit by itself.
+    long_rule = "O'Brien’s placeholder rule. " * 5_000
+    archive = Archive()
+    archive.snapshots["2026-12-07"] = {
+        "donor_blocs": [(literal("C1"), literal("aipac"), literal(long_rule)), bloc("C2")],
+        "committees": [committee("C9")],
+    }
+    assert load(d1, archive, "2026-12-07")[0]
+    assert rules_shown(d1) == {"C1": long_rule, "C2": "placeholder rule"}
+
+
+def test_statements_are_kept_under_d1s_limit_in_bytes_not_characters(d1):
+    # Each rule is 40 characters but 120 bytes, so characters alone would overfill a statement.
+    rule = "’" * 40
+    archive = Archive()
+    archive.snapshots["2026-12-07"] = {
+        "donor_blocs": [(literal(f"C{n}"), literal("aipac"), literal(rule)) for n in range(2_000)],
+        "committees": [committee("C9")],
+    }
+    assert load(d1, archive, "2026-12-07")[0]
+    assert len(rules_shown(d1)) == 2_000
+
+
 def test_literals():
     assert literal(None) == "NULL"
     assert literal(True) == "1"
