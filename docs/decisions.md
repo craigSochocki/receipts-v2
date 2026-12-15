@@ -261,6 +261,16 @@ From the design interview with Craig; full plan in
   dispute link, and counts until Craig rules; a dispute goes to the front of his queue (Craig, Dec 14,
   2026: "Yes, labeled, dispute to queue").
 
+## Promises: statements with no bill number — 2026-12-15
+
+- The finder's second reading list is the statements that commit the speaker to something ahead ("will",
+  "won't", "I'll", "pledge", "vow", "committed to", "going to") and name no bill by number
+  (`promise_candidates_no_bill`, a published rule). Craig picked this next (Dec 15, 2026: "No bill number").
+- The words only make the list; two separate reads decide whether each is a promise and which side it takes
+  on what. Every promise found this way goes to the blind review queue as pending, with no bill key; none
+  skips review, since the skip rule needs a bill named exactly.
+- A statement already on the bill-number list stays off this one, so nothing is read twice.
+
 ## Promises: first finder run — 2026-12-14
 
 - Two separate AI reads went through the 207 statement-bill pairs from the finder's reading list

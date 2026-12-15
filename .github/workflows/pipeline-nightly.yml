@@ -208,6 +208,9 @@ jobs:
       # The promise finder's reading list, in full, so its reads can be checked against the log.
       - name: Show the statements that name a bill number
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select statement_id[:12] as id, candidate_id, number_as_written as bill, page_url, exact_text from promise_candidates order by candidate_id, statement_id').show(max_rows=1000, max_width=100000)"
+      # The second reading list (no bill number), counted and in full, so its reads can be checked against the log.
+      - name: Show the statements that commit to something without a bill number
+        run: python3 -c "import duckdb; c = duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True); c.sql('select count(*) as statements, count(distinct candidate_id) as members from promise_candidates_no_bill').show(); c.sql('select statement_id[:12] as id, candidate_id, commitment_as_written as words, page_url, exact_text from promise_candidates_no_bill order by candidate_id, statement_id').show(max_rows=5000, max_width=100000)"
       - name: Show the campaign websites filed with the FEC
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select count(*) as committees_saved, count(website) as with_website, count(*) - count(website) as left_blank from stg_fec__campaign_websites').show()"
       - name: Show what the failed checks caught
