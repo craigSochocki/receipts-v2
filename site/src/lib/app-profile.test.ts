@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type ProfileExtras, raisedCents, renderProfile } from './app-profile';
-import type { CountedRollCall, MemberScreen, ProfileFunder, ProfileScreen } from './screens.generated';
+import type { CountedRollCall, MemberScreen, ProfileFunder, ProfileScreen, ProfileSummary } from './screens.generated';
 
 // PLACEHOLDER data shaped like profiles/<id>.json.
 function funder(n: number, extra: Partial<ProfileFunder> = {}): ProfileFunder {
@@ -24,11 +24,41 @@ function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
   return {
     schema: 'profile/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
     district: '01', is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
-    challenger: null, other_challengers: 0, funders: [LOBBIED], ...extra,
+    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, ...extra,
   };
 }
 
 const CHALLENGER = { candidate_id: 'H8XX01009', display_name: 'Frankie Placeholder', party: 'REP', raised_cents: 1200000 };
+
+const SUMMARY: ProfileSummary = {
+  written_on: '2026-12-15',
+  basis: 'two AI reads agreed',
+  sentences: [{
+    text: 'Alex Placeholder has [raised $2.1 million](raised) <b>so far</b>.',
+    claims: [{ fact_id: 'raised', text: 'raised $2.1 million', detail: '$1,300,000 from people (itemized)', link: '/receipts/app/member?id=H6XX01001' }],
+  }],
+};
+
+describe('the written summary', () => {
+  test('opens the profile, labeled AI-written, each claim a closed chip over its record', () => {
+    const html = renderProfile(screen({ summary: SUMMARY }));
+    expect(html.indexOf('Who they are, from the record')).toBeLessThan(html.indexOf('Who funds them'));
+    expect(html).toContain('AI-written, two AI reads agreed');
+    expect(html).toContain('Alex Placeholder has <button type="button" class="claim" data-claim aria-expanded="false" aria-controls="pf-claim-0-0">raised $2.1 million');
+    expect(html).toContain('<div class="figs" id="pf-claim-0-0" hidden><p>$1,300,000 from people (itemized) <a class="lnk" href="/receipts/app/member?id=H6XX01001">');
+    expect(html).toContain(' &#60;b&#62;so far&#60;/b&#62;.');
+  });
+
+  test('is left out when no sentence holds tonight', () => {
+    expect(renderProfile(screen())).not.toContain('Who they are');
+    expect(renderProfile(screen({ summary: { ...SUMMARY, sentences: [] } }))).not.toContain('Who they are');
+  });
+
+  test('links a claim only to this site', () => {
+    const outside = { ...SUMMARY.sentences[0], claims: [{ ...SUMMARY.sentences[0].claims[0], link: 'https://example.com' }] };
+    expect(renderProfile(screen({ summary: { ...SUMMARY, sentences: [outside] } }))).not.toContain('example.com');
+  });
+});
 
 describe('renderProfile', () => {
   test('shows the member alone, with no toggle, until a challenger files', () => {

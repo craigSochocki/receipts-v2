@@ -585,3 +585,23 @@ From the design interview with Craig; full plan in
 - Votes section: the member's counted roll calls (passage, amendments, conference reports, veto overrides) in this
   Congress and the last, newest first, ten then "Show all". Amendments are named by their purpose. Each links its
   roll call file. This PR is site-only, so no pipeline dry run.
+
+## Member profile: the written summary — 2026-12-15
+
+- Each profile opens with a short summary of who the member is, built from their record (Craig, Dec 15: "I want a
+  nice narrative summary for each member"). Sketch posted in the task thread; Craig picked how it is written:
+  "I write it, nightly checks it", over rules-written sentences, a nightly paid AI rewrite, or rules that lead
+  with what stands out. The repo holds no AI key, so a nightly AI rewrite would need one and cost money each night.
+- `profile_facts` (rules) lists what a summary may state: money raised and the share from committees, how many
+  committees gave and how many of their sponsors lobbied, the top funder, what it gave, how many bills its sponsor
+  lobbied on and how many of those the member voted on, votes cast in this Congress and the last, and corporate PAC
+  and AIPAC money kept this term under the clean rule. Money is said as $2.1 million, to the nearest thousand from
+  $10,000 up, and in whole dollars below; each chip opens to the exact figure.
+- Two separate AI reads write it: one writes from the facts, one checks each sentence; only agreed sentences go
+  into `rules/seeds/profile_summaries.csv`. Instructions: `rules/reads/profile_summaries.md`. Labeled "AI-written,
+  two AI reads agreed" with the date it was written.
+- Nightly check (`profile_summary_claims`): a claim is written `[chip text](fact_id)` and holds while its chip
+  text still contains the fact's shown value. A sentence shows only while every claim in it holds, so a moved
+  figure or a new top funder hides the sentence until it is written again. The nightly log counts the hidden ones.
+- Chips work as on the verdict receipt: closed by default, the arrow turns when open, the record unfolds under the
+  sentence, with a link to the filings page or the section below.

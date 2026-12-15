@@ -162,6 +162,20 @@ funders as (
     group by members.candidate_id
 )
 
+-- The written summary, only the sentences whose every claim still holds tonight (profile_summary_claims).
+summaries as (
+    select candidate_id, max(written_on) as written_on, list({'text': text, 'claims': claims} order by sentence_no)
+        as sentences
+    from (
+        select candidate_id, sentence_no, any_value(text) as text, any_value(written_on) as written_on,
+            list({'fact_id': fact_id, 'text': chip_text, 'detail': detail, 'link': link} order by place) as claims
+        from {{ ref('profile_summary_claims') }}
+        where sentence_holds
+        group by candidate_id, sentence_no
+    )
+    group by candidate_id
+)
+
 select
     'profiles/' || members.candidate_id || '.json' as path,
     to_json({
@@ -181,10 +195,16 @@ select
             'raised_cents': challengers.raised_cents
         } end,
         'other_challengers': coalesce(challengers.filed - 1, 0),
-        'funders': coalesce(funders.funders, [])
+        'funders': coalesce(funders.funders, []),
+        'summary': case when summaries.candidate_id is not null then {
+            'written_on': summaries.written_on,
+            'basis': 'two AI reads agreed',
+            'sentences': summaries.sentences
+        } end
     }) as body
 from members
 left join {{ ref('candidates') }} as candidates using (candidate_id)
 left join {{ ref('candidate_totals') }} as totals using (candidate_id)
 left join challengers on challengers.candidate_id = members.candidate_id and challengers.place = 1
 left join funders on funders.candidate_id = members.candidate_id
+left join summaries on summaries.candidate_id = members.candidate_id

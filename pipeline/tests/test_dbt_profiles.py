@@ -3,16 +3,28 @@ member's funders, biggest first, with the member's votes on the bills each funde
 The world seats the fixture votes' House member in MI-01, has the fixture PAC's sponsor lobby on H.R. 9999, and
 files a challenger for MI-01 in 2028. Fixture amounts are whole dollars."""
 
+import csv
 import json
+import re
 
 import pytest
-from dbt_runner import build, copy_fixtures, query
+from dbt_runner import build, copy_fixtures, copy_project, copy_rules, query
 from test_dbt_lobbying_funders import QUARTER, filing
 from test_dbt_member_votes import ROSTER
 
 pytestmark = pytest.mark.dbt
 
 READS = ("+profile_screens",)
+
+# Written summary sentences: one whose claim matches tonight's facts, one whose figure has moved since it was
+# written, and one with no claim at all.
+SUMMARIES = [
+    {"candidate_id": "H6XX01001", "sentence_no": 1, "text": "[2 committees](funder_count) gave to Placeholder.",
+     "written_on": "2026-12-15"},
+    {"candidate_id": "H6XX01001", "sentence_no": 2, "text": "Placeholder has [raised $999.9 million](raised).",
+     "written_on": "2026-12-15"},
+    {"candidate_id": "H6XX01001", "sentence_no": 3, "text": "Placeholder serves in the House.", "written_on": "2026-12-15"},
+]
 
 CHALLENGER = "H8XX01009|PLACEHOLDER, FRANKIE|REP|2028|MI|H|01|C|C|C90000009|||PLACEHOLDER CITY|MI|48220\n"
 
@@ -30,9 +42,14 @@ def world(tmp_path_factory):
     (bills / "hr" / "BILLSTATUS-119hr9999.xml").write_text(house_bill)
     with (raw / "2026" / "cn" / "cn.txt").open("a") as candidates:
         candidates.write(CHALLENGER)
+    rules = copy_rules(work)
+    with (rules / "seeds" / "profile_summaries.csv").open("w", newline="") as seed:
+        writer = csv.DictWriter(seed, fieldnames=list(SUMMARIES[0]))
+        writer.writeheader()
+        writer.writerows(SUMMARIES)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", "2026-12-07")
-        result = build(raw, work, select=READS)
+        result = build(raw, work, project=copy_project(work, rules), select=READS)
     assert result.returncode == 0, result.stdout[-3000:]
     return work
 
@@ -101,3 +118,27 @@ def test_a_senators_challenger_filed_for_the_year_their_class_is_next_up(world):
 
 def test_a_member_no_committee_gave_to_has_no_funders(world):
     assert profile(world, "S0XX00022")["funders"] == []
+
+
+def facts(world, candidate_id: str) -> dict:
+    rows = query(world, f"select fact_id, shown from profile_facts where candidate_id = '{candidate_id}'")
+    return dict(rows)
+
+
+def test_facts_count_the_committees_that_gave_and_those_whose_sponsor_lobbied(world):
+    member = facts(world, "H6XX01001")
+    assert (member["funder_count"], member["lobbying_funders"]) == ("2", "1")
+    assert re.fullmatch(r"\$[\d,]+(\.\d million)?", member["raised"])
+
+
+def test_a_summary_keeps_only_sentences_whose_every_claim_still_matches_the_facts(world):
+    summary = profile(world, "H6XX01001")["summary"]
+    assert summary["basis"] == "two AI reads agreed"
+    [sentence] = summary["sentences"]
+    assert sentence["text"] == "[2 committees](funder_count) gave to Placeholder."
+    [claim] = sentence["claims"]
+    assert (claim["fact_id"], claim["text"], claim["link"]) == ("funder_count", "2 committees", "#pf-funders")
+
+
+def test_a_member_with_no_written_summary_has_none(world):
+    assert profile(world, "S0XX00022")["summary"] is None

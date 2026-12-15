@@ -17,6 +17,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   import { FUNDERS_SHOWN, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN } from '../../../lib/app-profile';
   import { latestSnapshot, loadScreen, pinnedSnapshot } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
+  import { wireClaims } from '../../../lib/verdict-why';
   import type { MemberScreen, MemberVotesScreen, ProfileScreen, RollCallsScreen } from '../../../lib/screens.generated';
 
   const target = document.getElementById('profile') as HTMLElement;
@@ -36,6 +37,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     const draw = (): void => {
       target.innerHTML = renderProfile(screen, { ...state, extras });
     };
+    wireClaims(target);
     target.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (button === null) return;

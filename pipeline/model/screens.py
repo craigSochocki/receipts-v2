@@ -602,6 +602,33 @@ class ProfileChallenger:
 
 
 @dataclass(frozen=True)
+class ProfileClaim:
+    """One claim in a summary sentence, written [text](fact_id) in the sentence. detail is the exact figure or
+    record the chip opens to; link is where the records live: a page on the site or a section of the profile."""
+
+    fact_id: str
+    text: str
+    detail: str
+    link: str | None
+
+
+@dataclass(frozen=True)
+class ProfileSentence:
+    text: str
+    claims: tuple[ProfileClaim, ...]
+
+
+@dataclass(frozen=True)
+class ProfileSummary:
+    """The member's written summary: only the sentences whose every claim still matches tonight's facts.
+    basis says who checked it (Craig, Dec 15, 2026: "I write it, nightly checks it")."""
+
+    written_on: date
+    basis: Literal["two AI reads agreed"]
+    sentences: tuple[ProfileSentence, ...]
+
+
+@dataclass(frozen=True)
 class ProfileScreen:
     """One member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them,
     biggest first, with their votes on the bills each funder lobbied on, beside the challenger. challenger is null
@@ -619,6 +646,7 @@ class ProfileScreen:
     challenger: ProfileChallenger | None
     other_challengers: int
     funders: tuple[ProfileFunder, ...]
+    summary: ProfileSummary | None
 
 
 SCREENS: dict[str, type] = {

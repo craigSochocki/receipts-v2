@@ -21,6 +21,8 @@ models:
       +materialized: table
     lobbying:
       +materialized: table
+    profiles:
+      +materialized: table
 
 seeds:
   receipts_rules:
@@ -100,3 +102,9 @@ seeds:
         decision: varchar
         reason: varchar
         decided_on: varchar
+    profile_summaries:
+      +column_types:
+        candidate_id: varchar
+        sentence_no: integer
+        text: varchar
+        written_on: date

@@ -8,8 +8,8 @@ import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
-  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileFunder, ProfileGift, ProfileScreen, ProfileVote,
-  RollCallsScreen,
+  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileClaim, ProfileFunder, ProfileGift, ProfileScreen,
+  ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
 } from './screens.generated';
 
 export const FUNDERS_SHOWN = 10;
@@ -97,6 +97,43 @@ export function raisedCents(member: MemberScreen | null): number | null {
 
 function tile(value: string, label: string): string {
   return `<div class="pf-num"><b>${escapeHtml(value)}</b><span class="xs mut">${escapeHtml(label)}</span></div>`;
+}
+
+// A claim's records: a page on this site, a section of this profile, or nothing.
+function claimLink(url: string | null): string {
+  if (url === null || !(url.startsWith('/receipts/') || url.startsWith('#pf-'))) return '';
+  return ` <a class="lnk" href="${escapeHtml(url)}">${url.startsWith('#') ? 'See below' : 'The filings'} ›</a>`;
+}
+
+const CLAIM = /\[([^\]]+)\]\(([a-z_]+)\)/g;
+
+// A sentence is written with its claims as [chip text](fact_id); each claim becomes a chip that unfolds its record.
+function sentence(line: ProfileSentence, index: number): string {
+  const claims: ProfileClaim[] = [...line.claims];
+  const panels: string[] = [];
+  let place = 0;
+  let html = '';
+  let last = 0;
+  for (const match of line.text.matchAll(CLAIM)) {
+    const claim = claims[place];
+    const panel = `pf-claim-${index}-${place}`;
+    html += escapeHtml(line.text.slice(last, match.index));
+    html += `<button type="button" class="claim" data-claim aria-expanded="false" aria-controls="${panel}">` +
+      `${escapeHtml(match[1])}<span class="arr" aria-hidden="true">›</span></button>`;
+    panels.push(`<div class="figs" id="${panel}" hidden><p>${escapeHtml(claim?.detail ?? '')}${claimLink(claim?.link ?? null)}</p></div>`);
+    last = (match.index ?? 0) + match[0].length;
+    place += 1;
+  }
+  return `<p class="pf-line">${html}${escapeHtml(line.text.slice(last))}</p>${panels.join('')}`;
+}
+
+// The written summary: only sentences whose every claim matched tonight's facts reach the file.
+function summaryBlock(summary: ProfileSummary | null): string {
+  if (summary === null || summary.sentences.length === 0) return '';
+  return '<p class="kick">Who they are, from the record</p>' +
+    `<p class="xs mut">AI-written, ${escapeHtml(summary.basis)} · written ${escapeHtml(shortDate(summary.written_on))}. ` +
+    'Tap a claim for its record.</p>' +
+    `<div class="why pf-sum">${summary.sentences.map(sentence).join('')}</div>`;
 }
 
 // Key numbers with real data behind them. Promises kept and breaks with party wait for their data (docs/decisions.md).
@@ -199,13 +236,13 @@ function voteSection(extras: ProfileExtras, shown: number): string {
   const more = lines.length > shown
     ? `<button type="button" class="rate" id="votes-all">Show all ${lines.length} votes</button>`
     : '';
-  return '<p class="kick">How they voted, newest first</p>' +
+  return '<p class="kick" id="pf-votes">How they voted, newest first</p>' +
     '<p class="xs mut">Votes to pass bills, change them by amendment, accept conference reports or override vetoes, ' +
     'in this Congress and the last.</p>' + lines.slice(0, shown).join('') + more;
 }
 
 function funderSection(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
-  return '<p class="kick">Who funds them, biggest first</p>' +
+  return '<p class="kick" id="pf-funders">Who funds them, biggest first</p>' +
     '<p class="xs mut">Committees that gave, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
     'A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
     funderRows(screen, shown, withChallenger);
@@ -218,7 +255,7 @@ export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOpt
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
   const body = view === 'compare'
     ? [funderSection(screen, funders, true)]
-    : [overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
+    : [summaryBlock(screen.summary ?? null), overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
   return [
     '<p class="kick">Profile</p>',
     header(screen, view),
