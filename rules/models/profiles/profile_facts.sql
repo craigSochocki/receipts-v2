@@ -154,7 +154,9 @@ facts as (
     select candidate_id, 'top_funder_voted', cast(voted_bills as varchar),
         'The member voted on ' || voted_bills || ' of the ' || lobbied_bills || ' bills ' || name || '''s sponsor lobbied on',
         '#pf-funders'
+    -- Only for a member with roll calls on record: a newcomer has cast no votes yet, so "voted on 0" would mislead.
     from funders where place = 1 and lobbied_bills > 0
+        and candidate_id in (select vote_counts.candidate_id from vote_counts)
     union all
     select candidate_id, 'votes_cast', cast(cast_votes as varchar),
         'Voted on ' || cast_votes || ' of ' || counted || ' roll calls in this Congress and the last', '#pf-votes'

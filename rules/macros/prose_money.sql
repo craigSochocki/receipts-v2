@@ -1,9 +1,9 @@
-{#- Money as a summary sentence says it: $2.1 million from a million up, the nearest thousand from $10,000 up, whole
-    dollars below. The chip under the sentence shows the exact figure from the filings. -#}
+{#- Money as a summary sentence says it: $2.1 million from a million up, the nearest thousand from $100,000 up, whole
+    dollars below, so a gift of $12,500 never reads as $13,000. The chip under the sentence shows the exact figure from the filings. -#}
 {% macro prose_money(cents) -%}
     case
         when {{ cents }} >= 100000000 then '$' || printf('%.1f', {{ cents }} / 100000000.0) || ' million'
-        when {{ cents }} >= 1000000 then '$' || format('{:,}', cast(round({{ cents }} / 100000.0) * 1000 as bigint))
+        when {{ cents }} >= 10000000 then '$' || format('{:,}', cast(round({{ cents }} / 100000.0) * 1000 as bigint))
         else '$' || format('{:,}', cast(round({{ cents }} / 100.0) as bigint))
     end
 {%- endmacro %}

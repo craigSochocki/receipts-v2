@@ -596,7 +596,12 @@ From the design interview with Craig; full plan in
   committees gave and how many of their sponsors lobbied, the top funder, what it gave, how many bills its sponsor
   lobbied on and how many of those the member voted on, votes cast in this Congress and the last, and corporate PAC
   and AIPAC money kept this term under the clean rule. Money is said as $2.1 million, to the nearest thousand from
-  $10,000 up, and in whole dollars below; each chip opens to the exact figure.
+  $100,000 up, and in whole dollars below; each chip opens to the exact figure.
+- How many of the top funder's bills the member voted on is stated only for a member with roll calls on record, so
+  a newcomer is never said to have voted on 0.
+- First pass, Dec 15: 654 members, 1,844 sentences written, 1,823 kept by the checker. The 21 dropped were a
+  "lobbied Congress" phrase without "on a bill" (and the "Its sponsor" sentence after it) and one "1 bill / 1 of
+  them" wording slip; they are left out until the next pass, not rewritten.
 - Two separate AI reads write it: one writes from the facts, one checks each sentence; only agreed sentences go
   into `rules/seeds/profile_summaries.csv`. Instructions: `rules/reads/profile_summaries.md`. Labeled "AI-written,
   two AI reads agreed" with the date it was written.
