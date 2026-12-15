@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated: Dec 15, 2026, on branch `claude/project-thread-169jrj`.
+Last updated: Dec 15, 2026, on branch `claude/member-profile-slice1-3tidzq-links`.
 
 ## Priority (Craig)
 
@@ -14,6 +14,11 @@ the rules in `AGENTS.md`.
 
 ## Working now
 
+- **Member profile, slice 1** (spec `docs/superpowers/specs/2026-12-15-member-profile-design.md`, plan
+  `docs/superpowers/plans/2026-12-15-member-profile-slice-1.md`): PR 237 (`claude/member-profile-slice1-3tidzq`,
+  `profiles/<id>.json`), PR 238 (`-page`, `/receipts/app/profile`, stacked on 237), PR 239 (`-links`, names link to
+  the profile, stacked on 238). 238 and 239 wait for Craig's OK on the preview. Not in slice 1: the "voted their way"
+  tally (no source for funders' sides), promises in funder rows (none publish), portrait (slice 2), badges (slice 3).
 - **Learn at /learn** (docs/decisions.md, Dec 14): the prototype ported as a stack of PRs, stacked by base
   branch. PR 1 (`claude/nice-lovelace-7g14uj`) is the shell: steps, pinned picture, scroll, jump links, saved
   progress, every toy a PLACEHOLDER stub. Then one toy per PR, each on `claude/nice-lovelace-7g14uj-<toy>`

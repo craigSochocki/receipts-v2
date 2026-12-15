@@ -201,7 +201,7 @@ export function memberRows(dots: Dot[], filters: Filters, shown: number): string
     const inner = `<div class="ln"><span>${escapeHtml(name)}${dot.seat.candidate_id ? ' ›' : ''}</span>` +
       `<span>${total === null ? '—' : escapeHtml(money(total))}</span></div><div class="xs mut">${escapeHtml(where)}</div>`;
     return dot.seat.candidate_id
-      ? `<a class="lr" href="/receipts/app/member?id=${encodeURIComponent(dot.seat.candidate_id)}">${inner}</a>`
+      ? `<a class="lr" href="/receipts/app/profile?id=${encodeURIComponent(dot.seat.candidate_id)}">${inner}</a>`
       : `<div class="lr">${inner}</div>`;
   });
   const more = rows.length > shown

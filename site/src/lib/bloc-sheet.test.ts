@@ -29,7 +29,7 @@ describe('blocSheet', () => {
   test('links members with an id to their page and shows the amount', () => {
     const { title, html } = blocSheet([dot('Pat', 'C001', [['aipac', 250_000]])], 'aipac');
     expect(title).toBe('AIPAC');
-    expect(html.includes('href="/receipts/app/member?id=C001"')).toBe(true);
+    expect(html.includes('href="/receipts/app/profile?id=C001"')).toBe(true);
     expect(html.includes('$2,500')).toBe(true);
   });
   test('says so when nobody took from the bloc', () => {

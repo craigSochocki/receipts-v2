@@ -560,3 +560,9 @@ From the design interview with Craig; full plan in
   even year for the House; for the Senate, class 1 in 2030, class 2 in 2032, class 3 in 2028, and every six years on.
   With several, the one who raised the most is shown and the rest are counted. A special election for a Senate seat
   is not caught by this rule (Claude's call, flagged).
+- Names that open the profile: the dots and lists of seated members (Explore, the bloc sheet) and "Their full record"
+  on the verdict. Lists of candidates in general (a donor's recipients, ask box answers) still open the member page,
+  since profiles are published only for seated members. A sitting member's page links to their profile.
+- Funder rows say "Voted on N of the M bills it lobbied on" (Craig, Dec 15). "Voted their way X of Y" waits for each
+  funder's side on a bill, taken from the funders' own letters (votes plan, PR 31, choice 8 and challengers plan,
+  PR 33, choice 1); lobbying filings never say a side.

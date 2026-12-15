@@ -32,6 +32,11 @@ describe('renderAppMember', () => {
     expect(html).toContain('Alex &#60;Placeholder&#62;');
   });
 
+  test("a sitting member's page links to their profile; a challenger's has no profile to link", () => {
+    expect(html).toContain('href="/receipts/app/profile?id=H6XX01001"');
+    expect(renderAppMember({ ...member, is_incumbent: false })).not.toContain('/receipts/app/profile');
+  });
+
   test('stamps a People-funded member from its explore line, and nothing without one', () => {
     expect(html).not.toContain('People-funded');
     const seat = {

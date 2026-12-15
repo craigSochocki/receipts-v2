@@ -37,7 +37,7 @@ function row(taker: Taker): string {
     `<span>${escapeHtml(money(taker.cents))}</span></div><div class="xs mut">${escapeHtml(where)} · ${taker.count} ` +
     `${taker.count === 1 ? 'gift' : 'gifts'}</div>`;
   return dot.seat.candidate_id
-    ? `<a class="lr" href="/receipts/app/member?id=${encodeURIComponent(dot.seat.candidate_id)}">${inner}</a>`
+    ? `<a class="lr" href="/receipts/app/profile?id=${encodeURIComponent(dot.seat.candidate_id)}">${inner}</a>`
     : `<div class="lr">${inner}</div>`;
 }
 
