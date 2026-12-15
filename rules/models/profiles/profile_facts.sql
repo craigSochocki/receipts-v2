@@ -1,3 +1,4 @@
+{{ config(materialized='table') }}
 -- The facts a member's summary may state, one row per member and fact (docs/superpowers/specs/2026-12-15-member-
 -- profile-design.md, portrait). shown is the fact as a sentence states it; a claim in a written summary publishes
 -- only while its chip still contains the fact's shown value (profile_summary_claims). detail is what the chip opens
@@ -50,17 +51,27 @@ voted_bills as (
         and roll_calls.bill_key is not null
 ),
 
-funders as (
+funder_bills as (
     select
-        gifts.*,
+        gifts.candidate_id,
+        gifts.committee_id,
         count(distinct lobbied.bill_key) as lobbied_bills,
-        count(distinct voted_bills.bill_key) as voted_bills,
-        row_number() over (partition by gifts.candidate_id order by gifts.amount_cents desc, gifts.name, gifts.committee_id)
-            as place
+        count(distinct voted_bills.bill_key) as voted_bills
     from gifts
     left join lobbied using (committee_id)
     left join voted_bills on voted_bills.candidate_id = gifts.candidate_id and voted_bills.bill_key = lobbied.bill_key
-    group by all
+    group by gifts.candidate_id, gifts.committee_id
+),
+
+funders as (
+    select
+        gifts.*,
+        funder_bills.lobbied_bills,
+        funder_bills.voted_bills,
+        row_number() over (partition by gifts.candidate_id order by gifts.amount_cents desc, gifts.name, gifts.committee_id)
+            as place
+    from gifts
+    inner join funder_bills using (candidate_id, committee_id)
 ),
 
 funder_counts as (

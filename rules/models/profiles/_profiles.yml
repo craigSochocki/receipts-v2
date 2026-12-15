@@ -7,6 +7,12 @@ seeds:
       checks it"). Two separate AI reads write and check each sentence against profile_facts; only sentences both
       agree on are kept. A claim is written [chip text](fact_id), and its chip text holds the fact's shown value.
       Behavior with evidence only: no sentence guesses why a member did anything.
+    config:
+      column_types:
+        candidate_id: varchar
+        sentence_no: integer
+        text: varchar
+        written_on: date
     columns:
       - name: candidate_id
         data_tests: [not_null]

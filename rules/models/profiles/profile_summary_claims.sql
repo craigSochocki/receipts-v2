@@ -1,3 +1,4 @@
+{{ config(materialized='table') }}
 -- Each claim in each written summary sentence (rules/seeds/profile_summaries.csv), checked against tonight's facts.
 -- A claim is written [chip text](fact_id); it holds while the chip still contains the fact's shown value as whole
 -- words, case aside. A sentence publishes only while every claim in it holds, so a figure that moves or a funder that
