@@ -2,6 +2,6 @@
 
 Source: https://www.fec.gov/files/bulk-downloads/2026/pas226.zip
 (the file `itpas2.txt` inside the zip, stored here unmodified)
-Downloaded: 2026-12-08T03:17:06+00:00
-Rows: 255,985
-SHA-256: 2d24faab568ff9ee87d9ea4adc5c90155895f16bbd2ae1be548dc995f49d93f1
+Downloaded: 2026-12-15T11:06:04+00:00
+Rows: 261,172
+SHA-256: 192eb6d9924136ff31551abbe9b0bbbd3cff338dd60667959cb8d21e3dad2418
