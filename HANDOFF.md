@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated: Dec 14, 2026, on branch `claude/nice-lovelace-7g14uj`.
+Last updated: Dec 15, 2026, on branch `claude/project-thread-169jrj`.
 
 ## Priority (Craig)
 
@@ -42,6 +42,10 @@ the rules in `AGENTS.md`.
   root, the hidden previews, the prototype, the cleanup in `CUTOVER.md`. No gate box is ticked.
 - **Skip-fetch branch** `claude/skip-fetch-on-pr` (be17a11): pushed, dry run green, never opened as a PR; the merged
   `reuse_night` input and PR file-path rule may already cover it. Verify before doing anything.
+- **CI runtime pass** (`claude/project-thread-169jrj`, Dec 15): the closed-cycles PR trigger now ignores generic
+  `fetch_raw.py` edits, the older-cycles cache key hashes its direct loader dependencies, and each fetch source
+  logs elapsed time and its manifest-file count. Incremental dbt rebuilds remain unimplemented pending a correctness
+  check. Run the real-data dry run after these changes before merging.
 - Remote branch `claude/lda-probe` is left over; Craig deletes it on GitHub (delete was refused here).
 - Job logs: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`. Dry run without a PR:
   `gh api -X POST repos/craigSochocki/receipts-v2/actions/workflows/pipeline-nightly.yml/dispatches -f ref=<branch>
@@ -139,8 +143,9 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   Dec 9: bills and roll_calls load into D1 for the ask box; votes stays out. Per Craig's sequencing call the
   loader change (D1 table entries, regenerated schema and views, ask views) is folded into the remodel: it
   lands with step 2, against the split bills shape, not as a standalone build against today's tables.
-- Fetch step: Craig thinks it is a bottleneck on PR runs. It took 2m46s on 48189200527. Idea: skip Fetch on PRs that do
-  not change fetching and rebuild from last night's raw files in R2. Not decided.
+- Fetch step: the 2026-12-15 full dry run (49465575212) spent 22m49s in Fetch and 6m23s in Build and check; the
+  referenced crawler PR run (49472508075) was still running when last checked. Per-source timing is now in the fetch
+  logs; use it to identify the next bottleneck before considering incremental dbt rebuilds.
 - Scratch branches to delete (Craig's yes first): `claude/diagnose-summary-duplicates`, `claude/rerun-duplicate-fix`;
   `claude/check-earmarks` too per CUTOVER.md.
 - Small fixes: 22Z refunds with blank OTHER_ID dropped (add a count); `congress.ts` escapes and unknown marks; empty

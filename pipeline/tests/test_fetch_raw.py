@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import logging
 import zipfile
 from dataclasses import dataclass
 
@@ -48,6 +49,24 @@ def test_fetch_raw_lays_files_out_like_data_fec(tmp_path, fake_fec):
     fetch_raw(["cn", "committee_summary"], 2026, tmp_path)
     assert (tmp_path / "2026/cn/cn.txt").read_text() == fake_fec.cn_text
     assert (tmp_path / "2026/committee_summary/committee_summary_2026.csv").read_text() == fake_fec.summary_text
+
+
+def test_fetch_raw_logs_each_source_runtime(tmp_path, fake_fec, caplog):
+    with caplog.at_level(logging.INFO):
+        fetch_raw(["cn"], 2026, tmp_path)
+
+    assert "cn: completed; manifest_files=1 in " in caplog.text
+
+
+def test_fetch_raw_logs_runtime_and_preserves_a_source_failure(tmp_path, monkeypatch, caplog):
+    def fail_fetch(*_args):
+        raise RuntimeError("fetch failed")
+
+    monkeypatch.setattr("fec.fetch_raw.fetch_key", fail_fetch)
+    with caplog.at_level(logging.INFO), pytest.raises(RuntimeError, match="fetch failed"):
+        fetch_raw(["cn"], 2026, tmp_path)
+
+    assert "cn: failed in " in caplog.text
 
 
 def test_manifest_records_checksum_and_rows(tmp_path, fake_fec):
