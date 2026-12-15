@@ -86,6 +86,7 @@ seeds:
         bill_summary: varchar
         proposed_side: varchar
         match_type: varchar
+        statement_kind: varchar
         reasoning: varchar
         redact: varchar
         proposed_on: varchar
