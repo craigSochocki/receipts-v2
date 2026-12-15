@@ -126,10 +126,11 @@ jobs:
             !pipeline/.raw/2026/
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
-      # A scheduled run fetches every source. A PR's dry run restores last night's downloads, then fetches
-      # over them only the sources whose code the PR changes (fec.fetch_plan); the slow campaign site
-      # crawls only when their own code changes (Craig, Dec 15, 2026). A dry run by hand with reuse_night
-      # fetches nothing.
+      # A scheduled run fetches every source but the campaign site crawls, which run apart an hour earlier
+      # (data.nightly.crawls) and are put back from their newest run (Craig, Dec 15, 2026: "I want the
+      # nightly split"). A PR's dry run restores last night's downloads, then fetches over them only the
+      # sources whose code the PR changes (fec.fetch_plan); the crawls only when their own code changes.
+      # A dry run by hand with reuse_night fetches nothing.
       - name: Decide what to fetch
         id: plan
         env:
@@ -145,6 +146,7 @@ jobs:
               | python3 -m fec.fetch_plan --changed)
           fi
           echo "restore=$restore" >> "$GITHUB_OUTPUT"
+          echo "crawls=$([ "$restore" = false ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "keys=$keys" >> "$GITHUB_OUTPUT"
       - name: Restore last night's downloads
         id: night
@@ -159,6 +161,21 @@ jobs:
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
           echo "snapshot=$(python3 -m publish restore-night --store "$store")" >> "$GITHUB_OUTPUT"
+      # If no crawls can be put back, the fetch below crawls the sites itself, as before the split.
+      - name: Restore the newest site crawls
+        id: crawls
+        if: ${{ steps.plan.outputs.crawls == 'true' }}
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          files=$(python3 -m publish restore-crawls --store "$store")
+          echo "::notice::Site crawls put back from their newest run ($files saved files); not crawled in this run."
       - name: Say what was fetched
         if: ${{ steps.night.outcome == 'success' }}
         run: |
@@ -190,6 +207,8 @@ jobs:
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
           if [ "${{ steps.night.outcome }}" = success ]; then
             python3 -m fec.fetch_raw --reuse-store "$store" --keep-others 2026 ${{ steps.plan.outputs.keys }}
+          elif [ "${{ steps.crawls.outcome }}" = success ]; then
+            python3 -m fec.fetch_raw --reuse-store "$store" --keep-others 2026 $(python3 -m fec.fetch_plan --without-crawls)
           else
             python3 -m fec.fetch_raw --reuse-store "$store" 2026 $(python3 -m fec.fetch_plan)
           fi

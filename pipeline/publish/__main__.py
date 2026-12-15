@@ -37,8 +37,9 @@ import duckdb
 from model.published import PUBLISHED
 from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
+from publish.crawls import restore_crawls, store_crawls
 from publish.d1 import DAILY_WRITE_BUDGET, load_from_store, open_d1
-from publish.reuse import restore_night
+from publish.reuse import restore_night, store_downloads
 from publish.snapshot import (
     SNAPSHOT_ID,
     checked_files,
@@ -54,7 +55,6 @@ from publish.store import (
     ObjectStore,
     open_store,
     publish_snapshot,
-    raw_key,
     snapshot_key,
 )
 
@@ -71,15 +71,7 @@ def publish_raw(store: ObjectStore, raw_dir: Path, snapshot_id: str | None) -> s
     """Store each download once by checksum, then the night's manifest under its snapshot ID."""
     snapshot_id = snapshot_id or next_snapshot_id(datetime.now(UTC).date(), snapshot_ids(store))
     manifest = (raw_dir / "manifest.json").read_bytes()
-    for entry in json.loads(manifest)["files"]:
-        if entry.get("zip_path"):
-            path, sha256 = raw_dir / entry["zip_path"], entry["zip_sha256"]
-        else:
-            path, sha256 = raw_dir / entry["path"], entry["sha256"]
-        if file_digest(path) != sha256:
-            raise SystemExit(f"{path} does not match its checksum in the manifest")
-        written = store.put_file_once(raw_key(entry), path, sha256, "application/octet-stream")
-        logging.info(f"{entry['key']}: {'stored' if written else 'already stored'}")
+    store_downloads(store, raw_dir, json.loads(manifest)["files"])
     key = f"manifests/{snapshot_id}.json"
     if not store.put_once(key, manifest, JSON) and store.get(key) != manifest:
         raise ObjectDiffers(f"{key} already exists with another night's manifest")
@@ -233,7 +225,7 @@ def main(argv: list[str] | None = None) -> None:
     d1.add_argument("--snapshot", type=snapshot_arg, required=True)
     d1.add_argument("--d1", required=True, help="cloudflare or sqlite:<file>")
     d1.add_argument("--budget", type=int, default=DAILY_WRITE_BUDGET, help="rows to write at most")
-    for name in ("closed", "restore-closed", "restore-night"):
+    for name in ("closed", "restore-closed", "restore-night", "crawls", "restore-crawls"):
         command = commands.add_parser(name)
         command.add_argument("--store", required=True, help="r2 or local:<dir>")
         command.add_argument(
@@ -248,6 +240,10 @@ def main(argv: list[str] | None = None) -> None:
         restore_closed(store, args.raw_dir, args.current_cycle)
     elif args.command == "restore-night":
         print(restore_night(store, args.raw_dir))
+    elif args.command == "crawls":
+        print(store_crawls(store, args.raw_dir))
+    elif args.command == "restore-crawls":
+        print(restore_crawls(store, args.raw_dir))
     elif args.command == "d1":
         load_from_store(store, open_d1(args.d1), args.snapshot, args.budget, datetime.now(UTC).date())
     elif args.command == "raw":

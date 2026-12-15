@@ -13,7 +13,13 @@ where it is specified in full.
 - Master's build is reused only when the dry run fetched nothing over last night; otherwise it builds in full.
 - Scheduled runs still fetch every source. A dry run that can't restore last night fetches everything.
 - Dropped: asking GovInfo whether its bill files changed. They take about a minute a night.
-- Not done yet: moving the nightly crawls to a separate job. Proposed, not built.
+- The nightly crawls run apart, in data.nightly.crawls at 06:00 UTC, an hour before the nightly (Craig,
+  Dec 15, 2026: "I want the nightly split"). Each crawl run picks up its pages from the last one and stores
+  what it saved under `crawls/manifests/` in R2 (`pipeline/publish/crawls.py`). The nightly puts the newest
+  crawls back instead of crawling, so its fetch drops from about 23 minutes to about 4.
+- Before the first crawl run, the nightly puts back last night's crawls. If none can be put back, it crawls
+  itself, as before. A crawl run that's late or failed leaves the nightly on the previous run's pages.
+- A dry run's restored night, and any fetch that reuses last night, take the newest crawl run's pages.
 
 ## Dry runs reuse master's build and rebuild only what a change touches — 2026-12-15
 

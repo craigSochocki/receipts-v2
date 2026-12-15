@@ -5,6 +5,8 @@ changed. The campaign site crawls take most of a full fetch (about 19 of 23 minu
 so they are fetched only when their own code changes.
 
     python3 -m fec.fetch_plan              # every source, in fetch order
+    python3 -m fec.fetch_plan --without-crawls     # the nightly's own fetch; the crawls run apart
+    python3 -m fec.fetch_plan --crawl-run          # the crawl workflow's fetch
     git diff --name-only | python3 -m fec.fetch_plan --changed   # the sources those files touch
 """
 
@@ -18,6 +20,11 @@ CRAWLS = ["campaign_websites", "campaign_pages", "campaign_captures"]
 
 # Fetch order matters: the crawls read the roster, and the pages and captures read the websites.
 ALL = [*FEC, *ROSTER, *VOTES, "house_schedule", *CRAWLS, "govinfo_bills", "lda_filings", "ces"]
+
+# The nightly restores the crawls from their own run (publish.crawls), which fetches them after the files
+# they read: the candidate master and the roster.
+WITHOUT_CRAWLS = [key for key in ALL if key not in CRAWLS]
+CRAWL_RUN = ["cn", "legislators", *CRAWLS]
 
 # Code every source goes through. A change here fetches everything but the crawls.
 SHARED = [
@@ -60,7 +67,7 @@ def touched_by(path: str) -> list[str]:
         if matches(path, prefix):
             return keys
     if any(matches(path, prefix) for prefix in SHARED):
-        return [key for key in ALL if key not in CRAWLS]
+        return WITHOUT_CRAWLS
     return []
 
 
@@ -70,9 +77,19 @@ def matches(path: str, prefix: str) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Print the sources a run fetches.")
-    parser.add_argument("--changed", action="store_true", help="read changed file paths from stdin")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--changed", action="store_true", help="read changed file paths from stdin")
+    which.add_argument(
+        "--without-crawls", action="store_true", help="every source but the site crawls"
+    )
+    which.add_argument(
+        "--crawl-run", action="store_true", help="the site crawls and the files they read"
+    )
     args = parser.parse_args()
-    keys = sources_for(sys.stdin.read().split()) if args.changed else ALL
+    if args.changed:
+        keys = sources_for(sys.stdin.read().split())
+    else:
+        keys = WITHOUT_CRAWLS if args.without_crawls else CRAWL_RUN if args.crawl_run else ALL
     print(" ".join(keys))
 
 
