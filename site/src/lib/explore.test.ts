@@ -130,7 +130,7 @@ describe('memberRows', () => {
 
   test('a seat with a candidate links to its member page, names escaped', () => {
     const html = memberRows(named, noFilters(), 50);
-    expect(html).toContain('href="/receipts/app/member?id=H6XX01001"');
+    expect(html).toContain('href="/receipts/app/profile?id=H6XX01001"');
     expect(html).toContain('Alex &#60;Placeholder&#62; ›');
   });
 

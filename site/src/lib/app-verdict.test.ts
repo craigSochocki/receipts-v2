@@ -55,6 +55,11 @@ describe('the match', () => {
     expect(html).toContain('did not vote');
     expect(renderResult(pick, reasonsFor(cards, { a: 'support' }, votes, 'H'))).toContain('Matches you: 100%');
   });
+
+  test("links the member's full record to their profile", () => {
+    const html = renderResult(pick, reasonsFor(cards, {}, votes, 'H'));
+    expect(html).toContain(`href="/receipts/app/profile?id=${pick.candidate_id}"`);
+  });
 });
 
 describe('the header and why line', () => {

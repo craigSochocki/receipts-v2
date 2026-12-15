@@ -127,5 +127,5 @@ export function renderResult(pick: Pick, reasons: Reason[]): string {
     '<div class="barcode" aria-hidden="true"></div></div></div>' +
     (score.percent === null ? '' : '<p><button type="button" class="btn full" id="share-receipt">Share my receipt</button></p>') +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +
-    `<a class="lnk" href="/receipts/app/member?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
+    `<a class="lnk" href="/receipts/app/profile?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
 }

@@ -99,6 +99,13 @@ function evidenceIntro(refs: LedgerPageRef[]): string {
     '<button type="button" class="rate" id="givers-load">Load every gift</button>';
 }
 
+// Profiles are published for seated members; a sitting member's file says incumbent.
+function profileLink(screen: MemberScreen): string {
+  if (!screen.is_incumbent) return '';
+  return `<p class="sm"><a class="lnk" href="/receipts/app/profile?id=${encodeURIComponent(screen.candidate_id)}">` +
+    'Profile: who funds them and how they voted on the bills those funders lobbied on ›</a></p>';
+}
+
 export interface MemberOptions {
   changes?: Change[];
   pinned?: string | null;
@@ -113,6 +120,7 @@ export function renderAppMember(screen: MemberScreen, options: MemberOptions = {
   return [
     `<p class="kick">${escapeHtml(where(screen))}</p>`,
     `<h1>${partyDot(screen.party)}${escapeHtml(screen.display_name ?? 'Name not filed')}</h1>`,
+    profileLink(screen),
     '<div class="tabs" role="tablist" id="member-tabs">' +
       '<button role="tab" aria-selected="true" aria-controls="member-money" data-tab="money">Money</button>' +
       '<button role="tab" aria-selected="false" aria-controls="member-votes" data-tab="votes">Votes</button>' +
