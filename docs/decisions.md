@@ -272,3 +272,15 @@ From the design interview with Craig; full plan in
 - Record claims are not promises, so they are not proposed. Whether they belong in the queue as stated
   positions to check against the real votes is open for Craig.
 - Known gap: the reading list keeps "H.R.25" and "H.R. 25" as two rows; the proposals dedupe by bill key.
+
+## Hidden dev index at /dev — 2026-12-15
+
+- Holding the wordmark for 2 seconds on any app page opens /dev, a hidden index of the pages used while
+  building (Craig, Dec 15, 2026: "Build it", on the sketch). A normal tap still goes home; moving the finger
+  cancels, and the wordmark has no text select or link callout on a hold.
+- Hidden, not locked: out of the nav, noindex, and nothing private on it.
+- A page lists itself with one `// @dev Area | Link text | Note` line in its frontmatter, so new dev pages
+  show up without editing the index. Learn toys come from the course steps, one link per toy at
+  `/learn#step-N`, which opens the course up to that step.
+- "Last nightly run" pass or fail is left out for now: the static build has no run status to read. It needs
+  the nightly pipeline to publish one first.

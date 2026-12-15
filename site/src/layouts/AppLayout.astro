@@ -58,8 +58,10 @@ import { markup as sheetMarkup } from '../lib/sheet';
     <script>
       import { initSheets } from '../lib/sheet';
       import { initThemeSwitch } from '../lib/theme';
+      import { onLongPress } from '../lib/long-press';
 
       initSheets();
+      onLongPress(document.querySelector('.wm') as HTMLElement, () => location.assign('/dev'));
       initThemeSwitch(document.getElementById('theme-switch') as HTMLElement);
     </script>
   </body>

@@ -25,12 +25,17 @@ export function initScrolly(root: HTMLElement): void {
     setActive(active ?? FIRST);
   };
 
+  // /learn#step-N (from the dev index) opens the course up to that step and scrolls to it.
+  const linked = Number(/^#step-(\d+)$/.exec(location.hash)?.[1]);
+  if (ORDER.includes(linked)) jumpTo(linked);
+
   reveal();
   subscribe(reveal);
   const observer = new IntersectionObserver(pickActive, { rootMargin: '0px 0px -45% 0px' });
   steps.forEach((el) => observer.observe(el));
   addEventListener('resize', pickActive);
   pickActive();
+  if (ORDER.includes(linked)) root.querySelector(`[data-n="${linked}"]`)?.scrollIntoView();
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
