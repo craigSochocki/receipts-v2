@@ -1,0 +1,48 @@
+---
+// The hidden developer index: hold the wordmark for 2 seconds on any app page to open it. Hidden, not
+// locked: out of the nav, noindex, and nothing private on it. Pages list themselves with a `// @dev` line
+// (src/lib/dev-index.ts); Learn toys come from the course steps.
+import Layout from '../layouts/Layout.astro';
+import { devLinkFrom, groupByArea, learnToyLinks, type DevLink } from '../lib/dev-index';
+import { STEPS } from '../lib/learn-course/steps';
+
+const sources = import.meta.glob<string>('./**/*.astro', { query: '?raw', import: 'default', eager: true });
+const pages = Object.entries(sources)
+  .map(([file, source]) => devLinkFrom(file, source))
+  .filter((link): link is DevLink => link !== null)
+  .sort((a, b) => a.area.localeCompare(b.area) || a.label.localeCompare(b.label));
+const data: DevLink[] = [
+  { area: 'Data', href: '/data/latest', label: 'Latest snapshot', note: 'Which dated snapshot the site reads now.' },
+];
+const groups = groupByArea([...pages, ...learnToyLinks(STEPS), ...data]);
+---
+
+<Layout
+  title="Dev index · The Receipts"
+  description="A hidden index of the pages used while building The Receipts."
+  url="https://receipts-v2.pages.dev/dev"
+  noindex
+>
+  <main class="receipt dev-index">
+    <h1 class="receipt-name">Dev index</h1>
+    <p class="receipt-about">Hidden pages used while building. Hold the wordmark to come back here.</p>
+    {groups.map(([area, links]) => (
+      <section>
+        <h2>{area}</h2>
+        <ul>
+          {links.map((link) => (
+            <li><a href={link.href}>{link.label}</a> <span>{link.note}</span></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Layout>
+
+<style>
+  .dev-index h2 { margin: 1.5rem 0 0.4rem; font: 700 0.75rem/1.2 ui-monospace, monospace; letter-spacing: 0.15em; text-transform: uppercase; border-bottom: 1px dashed currentColor; padding-bottom: 0.3rem; }
+  .dev-index ul { list-style: none; margin: 0; padding: 0; }
+  .dev-index li { padding: 0.45rem 0; border-bottom: 1px dotted color-mix(in srgb, currentColor 35%, transparent); }
+  .dev-index li a { font-weight: 600; }
+  .dev-index li span { display: block; font-size: 0.85rem; opacity: 0.7; }
+</style>
