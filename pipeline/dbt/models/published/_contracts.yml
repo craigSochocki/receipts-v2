@@ -177,6 +177,9 @@ models:
       - name: candidate_id
         data_type: varchar
         data_tests: [not_null]
+      - name: candidate_matched_by
+        data_type: varchar
+        data_tests: [not_null]
       - name: stance
         data_type: varchar
         data_tests: [not_null]

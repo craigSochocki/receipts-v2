@@ -410,3 +410,17 @@ From the design interview with Craig; full plan in
   - G: the Archive's capture index is asked only for home and issues pages, two sites at a time.
 - Not picked: browser-like headers for the 403 sites (we keep identifying as a crawler), a longer
   timeout, and older encryption.
+
+## Outside spending with no candidate ID is placed by name and race — 2026-12-15
+
+- Craig, Dec 15: "Place outside spending". About 4,300 of this cycle's itemized independent expenditures name no
+  candidate ID, so no Clean mark could count them, which can make a member look cleaner than they are.
+- A row with no ID is placed when exactly one of this cycle's House or Senate candidates runs in the race the spender
+  filed (office, state, and district for the House) under the same last name, with the same first initial when both
+  names give one. `outside_spending.candidate_matched_by` says `filed` or `name and race`, so every placement shows
+  its rule and can be disputed.
+- Anything less sure stays out and is listed in `outside_spending_unplaced` with its reason and the name and race
+  the spender filed. Presidential and other offices stay unplaced.
+- The risk: two candidates in one race with the same last name and initial stay unplaced, and a misspelled name
+  stays unplaced; a spender who filed the wrong district could be placed on the wrong candidate's race only if that
+  race has a candidate with the same last name and initial.
