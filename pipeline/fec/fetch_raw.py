@@ -128,13 +128,23 @@ class IncompleteDownload(Exception):
 
 
 def fetch_raw(
-    keys: list[str], cycle: int, raw_dir: Path, last_night: LastNight | None = None
+    keys: list[str],
+    cycle: int,
+    raw_dir: Path,
+    last_night: LastNight | None = None,
+    keep_others: bool = False,
 ) -> list[RawFile]:
+    """Fetch these sources and write the manifest.
+
+    keep_others keeps the manifest's entries for every other source, for a dry run that restored
+    last night's downloads and fetches only what its change touches over them.
+    """
     raw_dir.mkdir(parents=True, exist_ok=True)
+    kept = others_in_manifest(raw_dir, keys) if keep_others else []
     raw_files = [
         raw_file for key in keys for raw_file in fetch_key(key, cycle, raw_dir, last_night)
     ]
-    write_manifest(raw_dir, cycle, raw_files)
+    write_manifest(raw_dir, cycle, raw_files, kept)
     if last_night is not None:
         log_reuse(raw_files)
     return raw_files
@@ -550,11 +560,20 @@ def download_from(url: str | urllib.request.Request, target: Path) -> Source:
     return source_of(headers, target.stat().st_size)
 
 
-def write_manifest(raw_dir: Path, cycle: int, raw_files: list[RawFile]) -> None:
+def others_in_manifest(raw_dir: Path, keys: list[str]) -> list[dict]:
+    manifest = raw_dir / "manifest.json"
+    if not manifest.exists():
+        return []
+    return [entry for entry in json.loads(manifest.read_text())["files"] if entry["key"] not in keys]
+
+
+def write_manifest(
+    raw_dir: Path, cycle: int, raw_files: list[RawFile], kept: list[dict] | None = None
+) -> None:
     manifest = {
         "cycle": cycle,
         "fetched_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "files": [asdict(raw_file) for raw_file in raw_files],
+        "files": [*(kept or []), *(asdict(raw_file) for raw_file in raw_files)],
     }
     (raw_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -569,6 +588,11 @@ def main() -> None:
         "--reuse-store",
         help="r2 or local:<dir>: restore an FEC file from last night's copy there when unchanged",
     )
+    parser.add_argument(
+        "--keep-others",
+        action="store_true",
+        help="keep the manifest's other sources (a restored night that a dry run fetches over)",
+    )
     args = parser.parse_args()
     last_night = None
     if args.reuse_store:
@@ -576,7 +600,7 @@ def main() -> None:
         from publish.reuse import last_night_in
 
         last_night = last_night_in(args.reuse_store)
-    fetch_raw(args.keys, args.cycle, args.raw_dir, last_night)
+    fetch_raw(args.keys, args.cycle, args.raw_dir, last_night, args.keep_others)
 
 
 if __name__ == "__main__":

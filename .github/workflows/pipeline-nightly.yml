@@ -22,6 +22,7 @@ on:
   pull_request:
     paths:
       - "pipeline/fec/fetch_raw.py"
+      - "pipeline/fec/fetch_plan.py"
       - "pipeline/fec/files.py"
       - "pipeline/fec/refresh.py"
       - "pipeline/fec/kept_rows.py"
@@ -125,25 +126,29 @@ jobs:
             !pipeline/.raw/2026/
             pipeline/.raw/closed-manifest.json
           key: ${{ steps.closed_key.outputs.key }}
-      # A PR that leaves the fetching code alone builds from last night's stored downloads instead of fetching.
-      # Its dry run then reads last night's data; a PR that touches fetching, and every scheduled run, fetches.
-      - name: Decide whether to fetch
+      # A scheduled run fetches every source. A PR's dry run restores last night's downloads, then fetches
+      # over them only the sources whose code the PR changes (fec.fetch_plan); the slow campaign site
+      # crawls only when their own code changes (Craig, Dec 15, 2026). A dry run by hand with reuse_night
+      # fetches nothing.
+      - name: Decide what to fetch
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          skip=false
-          if [ "${{ inputs.reuse_night && inputs.dry_run }}" = true ]; then skip=true; fi
+          restore=false
+          keys=$(python3 -m fec.fetch_plan)
+          if [ "${{ inputs.reuse_night && inputs.dry_run }}" = true ]; then restore=true; keys=""; fi
           if [ -n "$PR" ]; then
-            changed=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' \
-              | grep -E '^(pipeline/fec/|pipeline/votes/|pipeline/lobbying/|pipeline/publish/reuse\.py$|\.github/workflows/pipeline-nightly\.yml$)' || true)
-            if [ -z "$changed" ]; then skip=true; else echo "Fetching, because the PR changes: $changed"; fi
+            restore=true
+            keys=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' \
+              | python3 -m fec.fetch_plan --changed)
           fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "restore=$restore" >> "$GITHUB_OUTPUT"
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
       - name: Restore last night's downloads
         id: night
-        if: ${{ steps.plan.outputs.skip == 'true' }}
+        if: ${{ steps.plan.outputs.restore == 'true' }}
         continue-on-error: true
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -154,14 +159,19 @@ jobs:
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
           echo "snapshot=$(python3 -m publish restore-night --store "$store")" >> "$GITHUB_OUTPUT"
-      - name: Say the fetch was skipped
+      - name: Say what was fetched
         if: ${{ steps.night.outcome == 'success' }}
         run: |
-          echo "::notice::Fetch skipped. Built from last night's stored downloads."
+          if [ -z "${{ steps.plan.outputs.keys }}" ]; then
+            echo "::notice::Fetch skipped. Built from last night's stored downloads."
+          else
+            echo "::notice::Fetched only ${{ steps.plan.outputs.keys }}. Everything else is last night's stored downloads."
+          fi
       # An FEC file whose date and size match last night's manifest is restored from its stored copy
       # instead of downloaded. A PR's dry run reads last night's copies from R2 too; it never writes there.
+      # If last night can't be restored, the dry run fetches every source instead.
       - name: Fetch
-        if: ${{ steps.night.outcome != 'success' }}
+        if: ${{ steps.night.outcome != 'success' || steps.plan.outputs.keys != '' }}
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -178,7 +188,11 @@ jobs:
         run: |
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
-          python3 -m fec.fetch_raw --reuse-store "$store" 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills lda_filings ces
+          if [ "${{ steps.night.outcome }}" = success ]; then
+            python3 -m fec.fetch_raw --reuse-store "$store" --keep-others 2026 ${{ steps.plan.outputs.keys }}
+          else
+            python3 -m fec.fetch_raw --reuse-store "$store" 2026 $(python3 -m fec.fetch_plan)
+          fi
       # Runs before the checks, so a night whose checks fail still keeps its input for a week.
       - name: Store raw downloads
         id: raw
@@ -192,11 +206,12 @@ jobs:
           echo "snapshot=$snapshot" >> "$GITHUB_OUTPUT"
       # A dry run built from last night's downloads starts from master's build of that same night, so it
       # rebuilds and checks only the models the change touches and what reads them (Craig, Dec 15, 2026).
-      # The key names the night, so a build of other downloads is never mixed in; without a match the
+      # Only when nothing was fetched over that night. The key names the night, so a build of other
+      # downloads is never mixed in; without a match the
       # dry run builds everything, as before.
       - name: Reuse master's build of last night
         id: master_build
-        if: ${{ steps.night.outcome == 'success' }}
+        if: ${{ steps.night.outcome == 'success' && steps.plan.outputs.keys == '' }}
         uses: actions/cache/restore@v4
         with:
           path: |

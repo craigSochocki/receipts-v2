@@ -102,7 +102,7 @@ def test_the_nightly_fetch_is_left_out_without_a_key(tmp_path, monkeypatch):
 
 def test_the_nightly_command_accepts_the_websites_key(tmp_path, monkeypatch):
     asked = []
-    monkeypatch.setattr("fec.fetch_raw.fetch_raw", lambda keys, cycle, raw_dir, last_night=None: asked.append(keys))
+    monkeypatch.setattr("fec.fetch_raw.fetch_raw", lambda keys, cycle, raw_dir, last_night=None, keep_others=False: asked.append(keys))
     monkeypatch.setattr("sys.argv", ["fetch_raw", "--raw-dir", str(tmp_path), "2026", "campaign_websites"])
     main()
     assert asked == [["campaign_websites"]]
