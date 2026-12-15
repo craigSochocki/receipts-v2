@@ -10,12 +10,15 @@ import logging
 import zipfile
 from pathlib import Path
 
+from fec.fetch_plan import CRAWLS
 from publish.canonical import file_digest
 from publish.snapshot import SNAPSHOT_ID
 from publish.store import ObjectStore, open_store, raw_key
 from votes.files import unpack
 
 MANIFESTS = "manifests/"
+# The campaign site crawls run in their own workflow and keep their own manifests (publish.crawls).
+CRAWL_MANIFESTS = "crawls/manifests/"
 
 
 class StoredNight:
@@ -72,6 +75,19 @@ def is_packed(entry: dict) -> bool:
     return not entry.get("zip_path") and entry["path"].endswith(".zip")
 
 
+def store_downloads(store: ObjectStore, raw_dir: Path, entries: list[dict]) -> None:
+    """Store each download once by checksum, as raw/<sha256>, after checking it against its entry."""
+    for entry in entries:
+        if entry.get("zip_path"):
+            path, sha256 = raw_dir / entry["zip_path"], entry["zip_sha256"]
+        else:
+            path, sha256 = raw_dir / entry["path"], entry["sha256"]
+        if file_digest(path) != sha256:
+            raise SystemExit(f"{path} does not match its checksum in the manifest")
+        written = store.put_file_once(raw_key(entry), path, sha256, "application/octet-stream")
+        logging.info(f"{entry['key']}: {'stored' if written else 'already stored'}")
+
+
 def checked(path: Path, sha256: str) -> bool:
     if file_digest(path) == sha256:
         return True
@@ -91,19 +107,43 @@ def newest(snapshot_ids: set[str]) -> str | None:
 
 
 def last_night(store: ObjectStore) -> StoredNight | None:
-    ids = {
-        Path(key).stem
-        for key in store.keys(MANIFESTS)
-        if key.endswith(".json") and SNAPSHOT_ID.fullmatch(Path(key).stem)
-    }
-    snapshot_id = newest(ids)
+    """The newest night's manifest, its site crawls swapped for the newest crawl run's.
+
+    The crawls run before the nightly, so their newest record is the one a fetch or a build should start from.
+    """
+    snapshot_id = newest(ids_in(store, MANIFESTS))
     if snapshot_id is None:
         logging.info("no earlier night in the bucket, so every file is downloaded")
         return None
     manifest = store.get(f"{MANIFESTS}{snapshot_id}.json")
     if manifest is None:
         return None
-    return StoredNight(store, snapshot_id, json.loads(manifest))
+    return StoredNight(store, snapshot_id, with_newest_crawls(store, json.loads(manifest)))
+
+
+def with_newest_crawls(store: ObjectStore, manifest: dict) -> dict:
+    crawls = newest_crawls(store)
+    if crawls is None:
+        return manifest
+    others = [entry for entry in manifest["files"] if entry["key"] not in CRAWLS]
+    return {**manifest, "files": [*others, *crawls["files"]]}
+
+
+def newest_crawls(store: ObjectStore) -> dict | None:
+    """The newest crawl run's manifest, or None before the first one."""
+    crawl_id = newest(ids_in(store, CRAWL_MANIFESTS))
+    if crawl_id is None:
+        return None
+    manifest = store.get(f"{CRAWL_MANIFESTS}{crawl_id}.json")
+    return None if manifest is None else json.loads(manifest)
+
+
+def ids_in(store: ObjectStore, prefix: str) -> set[str]:
+    return {
+        Path(key).stem
+        for key in store.keys(prefix)
+        if key.endswith(".json") and SNAPSHOT_ID.fullmatch(Path(key).stem)
+    }
 
 
 def last_night_in(spec: str) -> StoredNight | None:
