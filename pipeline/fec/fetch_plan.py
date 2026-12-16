@@ -19,7 +19,7 @@ VOTES = ["house_votes", "senate_votes"]
 CRAWLS = ["campaign_websites", "campaign_pages", "campaign_captures"]
 
 # Fetch order matters: the crawls read the roster, and the pages and captures read the websites.
-ALL = [*FEC, *ROSTER, *VOTES, "house_schedule", *CRAWLS, "govinfo_bills", "lda_filings", "ces"]
+ALL = [*FEC, *ROSTER, *VOTES, "house_schedule", *CRAWLS, "govinfo_bills", "lda_filings", "ces", "voteview"]
 
 # The nightly restores the crawls from their own run (publish.crawls), which fetches them after the files
 # they read: the candidate master and the roster.
@@ -51,6 +51,7 @@ OWN = {
     "pipeline/bills/keys.py": ["govinfo_bills"],
     "pipeline/lobbying/": ["lda_filings"],
     "pipeline/polls/ces.py": ["ces"],
+    "pipeline/ideology/": ["voteview"],
 }
 
 

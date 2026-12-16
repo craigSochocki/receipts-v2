@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills ces
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills ces voteview
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
@@ -24,7 +24,8 @@ callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
 serving and members who have left. ces fetches each CES survey year's
-Harvard Dataverse record, with its license and file list. oth keeps only committees'
+Harvard Dataverse record, with its license and file list. voteview fetches
+Voteview's member scores for this Congress and the last (ideology.voteview). oth keeps only committees'
 refunds to other committees (fec.kept_rows).
 
 Files land at {raw_dir}/{cycle}/{key}/{file}, the same layout as
@@ -59,6 +60,7 @@ from zipfile import ZipFile
 from bills import congressgov, govinfo
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
+from ideology import voteview
 from lobbying import lda
 from polls import ces
 from results.files import FILES as RESULT_FILES
@@ -270,7 +272,14 @@ def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
         ]
     if key == ces.KEY:
         return [fetch_ces_dataset(year, cycle, raw_dir) for year in ces.DATASETS]
+    if key == voteview.KEY:
+        return [fetch_voteview(congress, cycle, raw_dir) for congress in voteview.CONGRESSES]
     raise ValueError(f"{key}: not a file this fetch knows")
+
+
+def fetch_voteview(congress: int, cycle: int, raw_dir: Path) -> RawFile:
+    url = voteview.url(congress)
+    return describe(voteview.KEY, url, download(url, voteview.path(raw_dir, cycle, congress)), raw_dir)
 
 
 def fetch_ces_dataset(year: int, cycle: int, raw_dir: Path) -> RawFile:
@@ -591,7 +600,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, wayback.KEY, fec_websites.KEY, live_pages.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, wayback.KEY, fec_websites.KEY, live_pages.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY, voteview.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

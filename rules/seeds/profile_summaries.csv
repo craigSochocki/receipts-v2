@@ -1,5 +1,5 @@
 candidate_id,sentence_no,text,written_on
-H0AL01055,1,"Jerry Lee Carl Jr. [raised $1.1 million](raised) this term, [44% from committees](committee_share), and kept [$108,000 in corporate PAC money](corporate_pac_kept) and [$62,750 from AIPAC](aipac_kept).",2026-12-15
+H0AL01055,1,"Jerry Lee Carl Jr. [raised $1.1 million](raised) in 2025-26, [44% from committees](committee_share), and kept [$108,000 in corporate PAC money](corporate_pac_kept) and [$62,750 from AIPAC](aipac_kept).",2026-12-15
 H0AL01055,2,[147 committees](funder_count) gave; [30 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0AL01055,3,"Top giver [RAPTOR PAC](top_funder) gave [$12,500](top_funder_amount).",2026-12-15
 H0AL01055,4,They [voted on 907](votes_cast) [of 915 roll calls](votes_counted) this Congress and last.,2026-12-15
@@ -17,25 +17,25 @@ H0AZ01259,2,"Most notably, they were [the only Republican](party_break_alone) wh
 H0AZ01259,3,"They voted yes on [14 of 20](topic_one_yes) votes on [Armed Forces and National Security](topic_one_name) bills while the rest of the party voted yes [97%](topic_one_party) of the time, notably as [1 funder](topic_one_funders) whose sponsor lobbied on those bills gave [$8,000](topic_one_funders_amount).",2026-12-16
 H0CA03078,1,"Amerish Bera, a Democrat, has voted against most of the party on [32 of 707](party_breaks) bills, more often than [59 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H0CA03078,2,"Most notably, on [H.J.Res. 98](party_break_number) they [voted yes](party_break_vote) as [one of 8 Democrats](party_break_alone).",2026-12-16
-H0CA03078,3,"They kept [$316,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0CA03078,3,"They kept [$316,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0CA08135,1,Jay Obernolte votes with their party on all but [10 of 695](party_breaks) bills.,2026-12-16
-H0CA08135,2,"They kept [$584,000](corporate_pac_kept) from corporate PACs this term, more than [78 in 100 House members](corporate_pac_rank).",2026-12-16
+H0CA08135,2,"They kept [$584,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [78 in 100 House members](corporate_pac_rank).",2026-12-16
 H0CA08135,3,"They have raised [$1.5 million](raised), [70%](committee_share) of it from committees.",2026-12-16
 H0CA10073,1,"Mark Desaulnier, a Democrat, has sided with most of the party on all but [20 of 704](party_breaks) votes on bills.",2026-12-16
-H0CA10073,2,"They kept [$80,500](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0CA10073,2,"They kept [$80,500](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0CA10073,3,"Of the [$599,000](raised) they raised, [56%](committee_share) came from committees.",2026-12-16
 H0CA10149,1,John Garamendi has voted with most Democrats on all but [13 of 614](party_breaks) bills.,2026-12-16
-H0CA10149,2,"They kept [$127,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0CA10149,2,"They kept [$127,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0CA10149,3,"They have raised [$531,000](raised), [73%](committee_share) of it from committees.",2026-12-16
-H0CA15213,1,"Aisha Wahab [raised $818,000](raised) this term, [15% from committees](committee_share), and kept [$4,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H0CA15213,1,"Aisha Wahab [raised $818,000](raised) in 2025-26, [15% from committees](committee_share), and kept [$4,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H0CA15213,2,[29 committees](funder_count) gave; [8 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0CA15213,3,"Top giver [AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E](top_funder) gave [$15,000](top_funder_amount).",2026-12-15
 H0CA15213,4,They [voted on 41](votes_cast) [of 41 roll calls](votes_counted) this Congress and last.,2026-12-15
 H0CA32101,1,Judy Chu votes with their party on all but [19 of 695](party_breaks) bills.,2026-12-16
-H0CA32101,2,"They kept [$111,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0CA32101,2,"They kept [$111,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0CA32101,3,"Of the [$990,000](raised) they raised, [51%](committee_share) came from committees.",2026-12-16
 H0CA48024,1,"Darrell Issa, a Republican, has sided with most of the party on all but [7 of 701](party_breaks) votes on bills.",2026-12-16
-H0CA48024,2,"They kept [$53,472](aipac_kept) from AIPAC this term, earmarks included, more than [71 in 100 House members](aipac_rank), alongside [$415,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0CA48024,2,"They kept [$53,472](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [71 in 100 House members](aipac_rank), alongside [$415,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0CA48024,3,"They have raised [$793,000](raised), [40%](committee_share) of it from committees.",2026-12-16
 H0CA48198,1,[1 committee](funder_count) gave to Michelle Steel; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0CA48198,2,"That committee, [RYAN LLC POLITICAL ACTION COMMITTEE (RYANPAC)](top_funder), gave [$5,000](top_funder_amount).",2026-12-15
@@ -51,16 +51,16 @@ H0DC00058,1,[7 committees](funder_count) gave to Eleanor Holmes Norton; [4 have 
 H0DC00058,2,"Top giver [AMALGAMATED TRANSIT UNION - COPE](top_funder) gave [$2,500](top_funder_amount); its sponsor lobbied on [19 bills](top_funder_lobbied).",2026-12-15
 H0FL03175,1,"Kat Cammack breaks with the party more often than [80 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [55 of 692](party_breaks) bills.",2026-12-16
 H0FL03175,2,"Most notably, they were [one of 16 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Airport and Airway Extension Act of 2024, Part II](party_break_bill).",2026-12-16
-H0FL03175,3,"They kept [$68,375](aipac_kept) from AIPAC this term, earmarks included, more than [74 in 100 House members](aipac_rank), alongside [$367,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0FL03175,3,"They kept [$68,375](aipac_kept) from AIPAC in 2025-26, earmarks included, more than [74 in 100 House members](aipac_rank), alongside [$367,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0FL08208,1,"Daniel Webster, a Republican, has voted against most of the party on [22 of 687](party_breaks) bills, more often than [63 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0FL08208,2,"Most notably, on the [Beagle Brigade Act](party_break_bill) they [voted no](party_break_vote) as [one of 17 Republicans](party_break_alone).",2026-12-16
-H0FL08208,3,"They kept [$75,530](aipac_kept) from AIPAC this term, earmarks included, more than [77 in 100 House members](aipac_rank), alongside [$194,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0FL08208,3,"They kept [$75,530](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [77 in 100 House members](aipac_rank), alongside [$194,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0FL13158,1,"Anna Paulina Luna voted against most of their party on [79 of 591 votes](party_breaks) on bills, breaking with it more often than [89 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0FL13158,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3838](party_break_number), [one of 3 Republicans](party_break_alone) to do so.",2026-12-16
 H0FL13158,3,"On [Armed Forces and National Security](topic_one_name) bills they voted yes [10 of 14](topic_one_yes) times, while the rest of the party voted yes [97%](topic_one_party) of the time; notably, [9 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$33,000](topic_one_funders_amount).",2026-12-16
 H0FL15104,1,"Scott Franklin breaks with the party more often than [58 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [18 of 708](party_breaks) bills.",2026-12-16
 H0FL15104,2,"Most notably, they were [one of 36 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Common Sense 250 Act of 2026](party_break_bill).",2026-12-16
-H0FL15104,3,"They kept [$55,586](aipac_kept) from AIPAC this term, earmarks included, more than [71 in 100 House members](aipac_rank), alongside [$225,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0FL15104,3,"They kept [$55,586](aipac_kept) from AIPAC in 2025-26, earmarks included, more than [71 in 100 House members](aipac_rank), alongside [$225,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0FL17068,1,Frederica S. Wilson has voted with most Democrats on all but [12 of 524](party_breaks) bills.,2026-12-16
 H0FL17068,2,"Of the [$147,000](raised) they raised, [81%](committee_share) came from committees.",2026-12-16
 H0FL17068,3,"This term they kept [$125,000](corporate_pac_kept) from corporate PACs and [$21,400](aipac_kept) from AIPAC.",2026-12-16
@@ -86,11 +86,11 @@ H0GA09246,3,"They voted yes on [7 of 12](topic_one_yes) votes on [Science, Techn
 H0GA14030,1,"Clay Fuller, a Republican, has voted against most of the party on [5 of 115](party_breaks) bills, more often than [69 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0GA14030,2,"Most notably, on the [21st Century ROAD to Housing Act](party_break_bill) they [voted no](party_break_vote) as [one of 33 Republicans](party_break_alone).",2026-12-16
 H0GA14030,3,"On [Environmental Protection](topic_one_name) bills they voted yes [6 of 10](topic_one_yes) times, while the rest of the party voted yes [86%](topic_one_party) of the time; notably, [6 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$52,000](topic_one_funders_amount).",2026-12-16
-H0GA14048,1,"John Cowan [raised $825,000](raised) this term, [29% from committees](committee_share), and kept [$25,000 in corporate PAC money](corporate_pac_kept) and [$16,000 from AIPAC](aipac_kept).",2026-12-15
+H0GA14048,1,"John Cowan [raised $825,000](raised) in 2025-26, [29% from committees](committee_share), and kept [$25,000 in corporate PAC money](corporate_pac_kept) and [$16,000 from AIPAC](aipac_kept).",2026-12-15
 H0GA14048,2,[64 committees](funder_count) gave; [22 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0GA14048,3,"Top giver [AMERICAN ASSOCIATION OF NEUROLOGICAL SURGEONS POLITICAL ACTION COMMITTEE (NEUROSURGERYPAC)](top_funder) gave [$15,000](top_funder_amount).",2026-12-15
 H0IA01174,1,Ashley Hinson votes with their party on all but [5 of 702](party_breaks) bills.,2026-12-16
-H0IA01174,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs this term, more than [91 in 100 House members](corporate_pac_rank).",2026-12-16
+H0IA01174,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [91 in 100 House members](corporate_pac_rank).",2026-12-16
 H0IA01174,3,They cast votes on [1333](votes_cast) of [1345 roll calls](votes_counted) in this Congress and the last.,2026-12-16
 H0IA04145,1,"Randall Feenstra, a Republican, has sided with most of the party on all but [8 of 707](party_breaks) votes on bills.",2026-12-16
 H0IA04145,2,"This term they kept [$1.2 million](corporate_pac_kept) from corporate PACs, more than [94 in 100 House members](corporate_pac_rank).",2026-12-16
@@ -100,16 +100,16 @@ H0IL05096,2,"Most notably, on the [Continuing Appropriations Act, 2024 and Other
 H0IL05096,3,"This term they kept [$301,000](corporate_pac_kept) from corporate PACs and [$3,000](aipac_kept) from AIPAC.",2026-12-16
 H0IL15129,1,"Mary Miller voted against most of their party on [88 of 681 votes](party_breaks) on bills, breaking with it more often than [88 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0IL15129,2,"Most notably, they [voted no](party_break_vote) on the [American Access to Banking Act](party_break_bill), [one of 4 Republicans](party_break_alone) to do so.",2026-12-16
-H0IL15129,3,"They kept little corporate PAC money this term ([$20,500](corporate_pac_kept), more than just [9 in 100 House members](corporate_pac_rank)) and [$6,000](aipac_kept) from AIPAC.",2026-12-16
+H0IL15129,3,"They kept little corporate PAC money in 2025-26 ([$20,500](corporate_pac_kept), more than just [9 in 100 House members](corporate_pac_rank)) and [$6,000](aipac_kept) from AIPAC.",2026-12-16
 H0IN01150,1,"Frank J. Mrvan breaks with the party more often than [84 in 100 House Democrats](party_breaks_rank), voting against most fellow Democrats on [68 of 700](party_breaks) bills.",2026-12-16
 H0IN01150,2,"Most notably, they were [one of 7 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [Home Appliance Protection and Affordability Act](party_break_bill).",2026-12-16
 H0IN01150,3,"They voted yes on [6 of 10](topic_one_yes) votes on [Education](topic_one_name) bills while the rest of the party voted yes [23%](topic_one_party) of the time, notably as [21 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$88,050](topic_one_funders_amount).",2026-12-16
 H0IN03198,1,"Marlin A Stutzman, a Republican, has voted against most of the party on [10 of 328](party_breaks) bills, more often than [62 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0IN03198,2,"Most notably, on the [Major Richard Star Act](party_break_bill) they [voted no](party_break_vote) as [one of 18 Republicans](party_break_alone).",2026-12-16
-H0IN03198,3,"They kept little corporate PAC money this term ([$34,500](corporate_pac_kept), more than just [11 in 100 House members](corporate_pac_rank)) and [$15,000](aipac_kept) from AIPAC.",2026-12-16
+H0IN03198,3,"They kept little corporate PAC money in 2025-26 ([$34,500](corporate_pac_kept), more than just [11 in 100 House members](corporate_pac_rank)) and [$15,000](aipac_kept) from AIPAC.",2026-12-16
 H0IN05326,1,"Victoria Spartz voted against most of their party on [68 of 651 votes](party_breaks) on bills, breaking with it more often than [84 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0IN05326,2,"Most notably, they [voted no](party_break_vote) on [H.R. 5371](party_break_number), [one of 2 Republicans](party_break_alone) to do so.",2026-12-16
-H0IN05326,3,"They kept [$86,000](aipac_kept) from AIPAC this term, earmarks included, more than [78 in 100 House members](aipac_rank), alongside [$24,500](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0IN05326,3,"They kept [$86,000](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [78 in 100 House members](aipac_rank), alongside [$24,500](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0KS01123,1,"Tracey Robert Mann breaks with the party more often than [59 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [20 of 707](party_breaks) bills.",2026-12-16
 H0KS01123,2,"Most notably, they were [one of 22 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Lahaina National Heritage Area Study Act](party_break_bill).",2026-12-16
 H0KS01123,3,"Of the [$1.1 million](raised) they raised, [68%](committee_share) came from committees.",2026-12-16
@@ -117,19 +117,19 @@ H0KY05015,1,Harold Dallas Rogers has voted with most Republicans on all but [4 o
 H0KY05015,2,"This term they kept [$187,000](corporate_pac_kept) from corporate PACs and [$10,000](aipac_kept) from AIPAC.",2026-12-16
 H0KY05015,3,"They have raised [$840,000](raised), [46%](committee_share) of it from committees.",2026-12-16
 H0KY06104,1,Andy Barr votes with their party on all but [8 of 658](party_breaks) bills.,2026-12-16
-H0KY06104,2,"They kept [$2.1 million](corporate_pac_kept) from corporate PACs this term, more than [99 in 100 House members](corporate_pac_rank), and [$193,000](aipac_kept) from AIPAC, more than [86 in 100 House members](aipac_rank).",2026-12-16
+H0KY06104,2,"They kept [$2.1 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [99 in 100 House members](corporate_pac_rank), and [$193,000](aipac_kept) from AIPAC, more than [86 in 100 House members](aipac_rank).",2026-12-16
 H0KY06104,3,They cast votes on [1259](votes_cast) of [1345 roll calls](votes_counted) in this Congress and the last.,2026-12-16
 H0LA01087,1,"Steve Scalise, a Republican, has sided with most of the party on all but [7 of 657](party_breaks) votes on bills.",2026-12-16
-H0LA01087,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs this term, more than [93 in 100 House members](corporate_pac_rank), and [$397,000](aipac_kept) from AIPAC, more than [93 in 100 House members](aipac_rank).",2026-12-16
+H0LA01087,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs in 2025-26, more than [93 in 100 House members](corporate_pac_rank), and [$397,000](aipac_kept) from AIPAC, more than [93 in 100 House members](aipac_rank).",2026-12-16
 H0LA01087,3,"They have raised [$3.1 million](raised), [59%](committee_share) of it from committees.",2026-12-16
 H0MA04192,1,"Jake Auchincloss, a Democrat, has voted against most of the party on [40 of 682](party_breaks) bills, more often than [71 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H0MA04192,2,"Most notably, on the [Coast Guard Authorization Act](party_break_bill) they [voted no](party_break_vote) as [the only Democrat](party_break_alone).",2026-12-16
-H0MA04192,3,"They kept [$434,000](aipac_kept) from AIPAC this term, earmarks included, more than [94 in 100 House members](aipac_rank), alongside [$414,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0MA04192,3,"They kept [$434,000](aipac_kept) from AIPAC in 2025-26, earmarks included, more than [94 in 100 House members](aipac_rank), alongside [$414,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0MA06098,1,[3 committees](funder_count) gave to Jamie Marie Zahlaway Belsito; [1 has a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0MA06098,2,"Top giver [AMERICAN COLLEGE OF OB-GYNS PAC (OB-GYN PAC)](top_funder) gave [$2,500](top_funder_amount).",2026-12-15
 H0MA10082,1,"William R Keating voted against most of their party on [26 of 672 votes](party_breaks) on bills, breaking with it more often than [47 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H0MA10082,2,"Most notably, they [voted yes](party_break_vote) on the [Deporting Fraudsters Act of 2026](party_break_bill), [one of 21 Democrats](party_break_alone) to do so.",2026-12-16
-H0MA10082,3,"They kept little corporate PAC money this term ([$56,000](corporate_pac_kept), more than just [14 in 100 House members](corporate_pac_rank)) and [no AIPAC money](aipac_kept).",2026-12-16
+H0MA10082,3,"They kept little corporate PAC money in 2025-26 ([$56,000](corporate_pac_kept), more than just [14 in 100 House members](corporate_pac_rank)) and [no AIPAC money](aipac_kept).",2026-12-16
 H0MI02094,1,"William P Huizenga, a Republican, has sided with most of the party on all but [6 of 701](party_breaks) votes on bills.",2026-12-16
 H0MI02094,2,"This term they kept [$1.8 million](corporate_pac_kept) from corporate PACs, more than [98 in 100 House members](corporate_pac_rank).",2026-12-16
 H0MI02094,3,"Of the [$3.4 million](raised) they raised, [58%](committee_share) came from committees.",2026-12-16
@@ -137,34 +137,34 @@ H0MI03316,1,"Hillary Scholten, a Democrat, has voted against most of the party o
 H0MI03316,2,"Most notably, on the [Protecting Taxpayers and Victims of Unemployment Fraud Act](party_break_bill) they [voted yes](party_break_vote) as [one of 7 Democrats](party_break_alone).",2026-12-16
 H0MI03316,3,"They voted yes on [7 of 10](topic_one_yes) votes on [Education](topic_one_name) bills while the rest of the party voted yes [23%](topic_one_party) of the time, notably as [18 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$61,000](topic_one_funders_amount).",2026-12-16
 H0MI10287,1,Lisa McClain votes with their party on all but [4 of 674](party_breaks) bills.,2026-12-16
-H0MI10287,2,"They kept [$876,000](corporate_pac_kept) from corporate PACs this term, more than [89 in 100 House members](corporate_pac_rank), and [$216,000](aipac_kept) from AIPAC, more than [87 in 100 House members](aipac_rank).",2026-12-16
+H0MI10287,2,"They kept [$876,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [89 in 100 House members](corporate_pac_rank), and [$216,000](aipac_kept) from AIPAC, more than [87 in 100 House members](aipac_rank).",2026-12-16
 H0MI10287,3,"Of the [$3.6 million](raised) they raised, [45%](committee_share) came from committees.",2026-12-16
 H0MN04049,1,"Betty McCollum, a Democrat, has sided with most of the party on all but [13 of 704](party_breaks) votes on bills.",2026-12-16
-H0MN04049,2,"They kept [$325,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0MN04049,2,"They kept [$325,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0MN04049,3,"They have raised [$1.4 million](raised), [41%](committee_share) of it from committees.",2026-12-16
 H0MN07091,1,"Michelle Fischbach, a Republican, has voted against most of the party on [21 of 711](party_breaks) bills, more often than [61 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0MN07091,2,"Most notably, on the [Building Chips in America Act](party_break_bill) they [voted no](party_break_vote) as [one of 11 Republicans](party_break_alone).",2026-12-16
 H0MN07091,3,"Of the [$1.3 million](raised) they raised, [70%](committee_share) came from committees.",2026-12-16
 H0MO06073,1,Samuel B. Graves Jr. votes with their party on all but [7 of 655](party_breaks) bills.,2026-12-16
-H0MO06073,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs this term, more than [96 in 100 House members](corporate_pac_rank).",2026-12-16
+H0MO06073,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [96 in 100 House members](corporate_pac_rank).",2026-12-16
 H0MO06073,3,"They have raised [$1.3 million](raised), [70%](committee_share) of it from committees.",2026-12-16
 H0MT00116,1,[2 committees](funder_count) gave to Matthew Rains; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0MT00116,2,"Top giver [MARYLAND ASSOCIATION FOR CONCERNED CITIZENS POLITICAL ACTION COMMITTEE](top_funder) gave [$2,000](top_funder_amount).",2026-12-15
 H0NC02125,1,"Deborah Ross, a Democrat, has sided with most of the party on all but [16 of 703](party_breaks) votes on bills.",2026-12-16
-H0NC02125,2,"They kept [$372,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0NC02125,2,"They kept [$372,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0NC02125,3,"Of the [$1.8 million](raised) they raised, [43%](committee_share) came from committees.",2026-12-16
 H0NC03172,1,Gregory Francis Murphy has voted with most Republicans on all but [9 of 628](party_breaks) bills.,2026-12-16
-H0NC03172,2,"They kept [$717,000](corporate_pac_kept) from corporate PACs this term, more than [86 in 100 House members](corporate_pac_rank), and [$74,371](aipac_kept) from AIPAC, more than [76 in 100 House members](aipac_rank).",2026-12-16
+H0NC03172,2,"They kept [$717,000](corporate_pac_kept) from corporate PACs in 2023-26, more than [86 in 100 House members](corporate_pac_rank), and [$74,371](aipac_kept) from AIPAC, more than [76 in 100 House members](aipac_rank).",2026-12-16
 H0NC03172,3,"They have raised [$2.3 million](raised), [52%](committee_share) of it from committees.",2026-12-16
 H0NJ07261,1,"Thomas H. Kean Jr. voted against most of their party on [12 of 641 votes](party_breaks) on bills, breaking with it more often than [44 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0NJ07261,2,"Most notably, they [voted no](party_break_vote) on [H.J.Res. 44](party_break_number), [one of 2 Republicans](party_break_alone) to do so.",2026-12-16
-H0NJ07261,3,"They kept [$700,000](corporate_pac_kept) from corporate PACs this term, more than [85 in 100 House members](corporate_pac_rank), and [$597,000](aipac_kept) from AIPAC, more than [96 in 100 House members](aipac_rank).",2026-12-16
+H0NJ07261,3,"They kept [$700,000](corporate_pac_kept) from corporate PACs in 2023-26, more than [85 in 100 House members](corporate_pac_rank), and [$597,000](aipac_kept) from AIPAC, more than [96 in 100 House members](aipac_rank).",2026-12-16
 H0NM03102,1,"Teresa Leger Fernandez, a Democrat, has sided with most of the party on all but [16 of 670](party_breaks) votes on bills.",2026-12-16
-H0NM03102,2,"They kept little corporate PAC money this term ([$29,500](corporate_pac_kept), more than just [11 in 100 House members](corporate_pac_rank)) and [no AIPAC money](aipac_kept).",2026-12-16
+H0NM03102,2,"They kept little corporate PAC money in 2025-26 ([$29,500](corporate_pac_kept), more than just [11 in 100 House members](corporate_pac_rank)) and [no AIPAC money](aipac_kept).",2026-12-16
 H0NM03102,3,"They have raised [$1.2 million](raised), [24%](committee_share) of it from committees.",2026-12-16
 H0NY02234,1,"Andrew Garbarino, a Republican, has voted against most of the party on [17 of 686](party_breaks) bills, more often than [57 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0NY02234,2,"Most notably, on the [Farm, Food, and National Security Act of 2026](party_break_bill) they [voted no](party_break_vote) as [one of 4 Republicans](party_break_alone).",2026-12-16
-H0NY02234,3,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs this term, more than [92 in 100 House members](corporate_pac_rank), and [$139,000](aipac_kept) from AIPAC, more than [84 in 100 House members](aipac_rank).",2026-12-16
+H0NY02234,3,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs in 2025-26, more than [92 in 100 House members](corporate_pac_rank), and [$139,000](aipac_kept) from AIPAC, more than [84 in 100 House members](aipac_rank).",2026-12-16
 H0NY02267,1,[62 committees](funder_count) gave to Mike Lipetri; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0NY02267,2,"Top giver [CONSERVATIVE OPPORTUNITY LEADERSHIP AND ENTERPRISE PAC](top_funder) gave [$10,000](top_funder_amount).",2026-12-15
 H0NY11078,1,"Nicole Malliotakis voted against most of their party on [14 of 700 votes](party_breaks) on bills, breaking with it more often than [48 in 100 House Republicans](party_breaks_rank).",2026-12-16
@@ -172,21 +172,21 @@ H0NY11078,2,"Most notably, they [voted no](party_break_vote) on the [National Co
 H0NY11078,3,"This term they kept [$394,000](corporate_pac_kept) from corporate PACs and [$10,000](aipac_kept) from AIPAC.",2026-12-16
 H0NY15160,1,"Ritchie John Torres breaks with the party more often than [73 in 100 House Democrats](party_breaks_rank), voting against most fellow Democrats on [41 of 674](party_breaks) bills.",2026-12-16
 H0NY15160,2,"Most notably, they were [one of 15 Democrats](party_break_alone) who [voted no](party_break_vote) on [H.R. 8469](party_break_number).",2026-12-16
-H0NY15160,3,"They kept [$825,000](aipac_kept) from AIPAC this term, earmarks included, more than [98 in 100 House members](aipac_rank), alongside [$406,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0NY15160,3,"They kept [$825,000](aipac_kept) from AIPAC in 2025-26, earmarks included, more than [98 in 100 House members](aipac_rank), alongside [$406,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0NY15194,1,[1 committee](funder_count) gave to Michael Blake; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0NY15194,2,"That committee, [OUR VOICE OUR VOTE ARIZONA PAC](top_funder), gave [$2,900](top_funder_amount).",2026-12-15
 H0OK05205,1,Stephanie Bice has voted with most Republicans on all but [7 of 697](party_breaks) bills.,2026-12-16
-H0OK05205,2,"They kept [$617,000](corporate_pac_kept) from corporate PACs this term, more than [79 in 100 House members](corporate_pac_rank).",2026-12-16
+H0OK05205,2,"They kept [$617,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [79 in 100 House members](corporate_pac_rank).",2026-12-16
 H0OK05205,3,"They have raised [$1.7 million](raised), [69%](committee_share) of it from committees.",2026-12-16
 H0OR02127,1,Cliff Bentz votes with their party on all but [5 of 707](party_breaks) bills.,2026-12-16
-H0OR02127,2,"They kept [$326,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H0OR02127,2,"They kept [$326,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H0OR02127,3,"Of the [$1.2 million](raised) they raised, [62%](committee_share) came from committees.",2026-12-16
 H0PA03271,1,"George J Kelly Jr., a Republican, has sided with most of the party on all but [5 of 667](party_breaks) votes on bills.",2026-12-16
 H0PA03271,2,"This term they kept [$425,000](corporate_pac_kept) from corporate PACs and [$21,000](aipac_kept) from AIPAC.",2026-12-16
 H0PA03271,3,"They have raised [$1.3 million](raised), [75%](committee_share) of it from committees.",2026-12-16
 H0SC01394,1,"Nancy Mace, a Republican, has voted against most of the party on [26 of 621](party_breaks) bills, more often than [68 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0SC01394,2,"Most notably, on the [Trust the Science Act](party_break_bill) they [voted no](party_break_vote) as [one of 2 Republicans](party_break_alone).",2026-12-16
-H0SC01394,3,"They kept [$49,055](aipac_kept) from AIPAC this term, earmarks included, more than [69 in 100 House members](aipac_rank), alongside [$197,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0SC01394,3,"They kept [$49,055](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [69 in 100 House members](aipac_rank), alongside [$197,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0TN01118,1,"Diana Harshbarger voted against most of their party on [79 of 706 votes](party_breaks) on bills, breaking with it more often than [85 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0TN01118,2,"Most notably, they [voted no](party_break_vote) on the [ACES Act](party_break_bill), [one of 5 Republicans](party_break_alone) to do so.",2026-12-16
 H0TN01118,3,"This term they kept [$386,000](corporate_pac_kept) from corporate PACs and [$11,500](aipac_kept) from AIPAC.",2026-12-16
@@ -203,15 +203,15 @@ H0TX04219,2,"Most notably, they [voted no](party_break_vote) on the [NTIA Reauth
 H0TX04219,3,"Of the [$686,000](raised) they raised, [60%](committee_share) came from committees.",2026-12-16
 H0TX07170,1,"Wesley Hunt breaks with the party more often than [77 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [37 of 571](party_breaks) bills.",2026-12-16
 H0TX07170,2,"Most notably, they were [one of 11 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Continuing Appropriations and Other Matters Act, 2025](party_break_bill).",2026-12-16
-H0TX07170,3,"They kept [$65,724](aipac_kept) from AIPAC this term, earmarks included, more than [73 in 100 House members](aipac_rank), alongside [$312,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0TX07170,3,"They kept [$65,724](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [73 in 100 House members](aipac_rank), alongside [$312,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0TX11230,1,August Lee Pfluger II has voted with most Republicans on all but [7 of 705](party_breaks) bills.,2026-12-16
-H0TX11230,2,"They kept [$613,000](corporate_pac_kept) from corporate PACs this term, more than [78 in 100 House members](corporate_pac_rank), and [$88,586](aipac_kept) from AIPAC, more than [79 in 100 House members](aipac_rank).",2026-12-16
+H0TX11230,2,"They kept [$613,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [78 in 100 House members](corporate_pac_rank), and [$88,586](aipac_kept) from AIPAC, more than [79 in 100 House members](aipac_rank).",2026-12-16
 H0TX11230,3,"Of the [$1.7 million](raised) they raised, [69%](committee_share) came from committees.",2026-12-16
 H0TX13228,1,"Ronny Lynn Jackson voted against most of their party on [40 of 688 votes](party_breaks) on bills, breaking with it more often than [75 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0TX13228,2,"Most notably, they [voted no](party_break_vote) on [H.R. 5862](party_break_number), [one of 8 Republicans](party_break_alone) to do so.",2026-12-16
 H0TX13228,3,"They voted yes on [16 of 23](topic_one_yes) votes on [Environmental Protection](topic_one_name) bills while the rest of the party voted yes [91%](topic_one_party) of the time, notably as [17 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$73,613](topic_one_funders_amount).",2026-12-16
 H0TX15124,1,"Monica De La Cruz, a Republican, has sided with most of the party on all but [4 of 656](party_breaks) votes on bills.",2026-12-16
-H0TX15124,2,"They kept [$540,000](corporate_pac_kept) from corporate PACs this term, more than [77 in 100 House members](corporate_pac_rank), and [$130,000](aipac_kept) from AIPAC, more than [83 in 100 House members](aipac_rank).",2026-12-16
+H0TX15124,2,"They kept [$540,000](corporate_pac_kept) from corporate PACs in 2023-26, more than [77 in 100 House members](corporate_pac_rank), and [$130,000](aipac_kept) from AIPAC, more than [83 in 100 House members](aipac_rank).",2026-12-16
 H0TX15124,3,"Of the [$3.5 million](raised) they raised, [30%](committee_share) came from committees.",2026-12-16
 H0TX22302,1,"Troy Nehls, a Republican, has voted against most of the party on [40 of 621](party_breaks) bills, more often than [77 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0TX22302,2,"Most notably, on the [Spending Reduction and Border Security Act](party_break_bill) they [voted no](party_break_vote) as [one of 16 Republicans](party_break_alone).",2026-12-16
@@ -222,7 +222,7 @@ H0TX24209,3,"This term they kept [$683,000](corporate_pac_kept) from corporate P
 H0TX35015,1,[135 committees](funder_count) gave to Ernest Anthony Tony Gonzales II; [50 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0TX35015,2,"Top giver [DIAMONDBACK ENERGY, INC. POLITICAL ACTION COMMITTEE (DIAMONDBACK ENERGY PAC)](top_funder) gave [$10,000](top_funder_amount).",2026-12-15
 H0UT01205,1,"Blake Moore, a Republican, has sided with most of the party on all but [11 of 701](party_breaks) votes on bills.",2026-12-16
-H0UT01205,2,"They kept [$840,000](corporate_pac_kept) from corporate PACs this term, more than [88 in 100 House members](corporate_pac_rank).",2026-12-16
+H0UT01205,2,"They kept [$840,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [88 in 100 House members](corporate_pac_rank).",2026-12-16
 H0UT01205,3,"They have raised [$2.6 million](raised), [60%](committee_share) of it from committees.",2026-12-16
 H0UT04076,1,Burgess Owens has voted with most Republicans on all but [8 of 693](party_breaks) bills.,2026-12-16
 H0UT04076,2,"Of the [$425,000](raised) they raised, [32%](committee_share) came from committees.",2026-12-16
@@ -236,22 +236,22 @@ H0VA09055,1,"Morgan Griffith breaks with the party more often than [73 in 100 Ho
 H0VA09055,2,"Most notably, they were [the only Republican](party_break_alone) who [voted no](party_break_vote) on the [Creating Confidence in Clean Water Permitting Act](party_break_bill).",2026-12-16
 H0VA09055,3,"This term they kept [$697,000](corporate_pac_kept) from corporate PACs, more than [85 in 100 House members](corporate_pac_rank).",2026-12-16
 H0WA02080,1,Rick Larsen has voted with most Democrats on all but [21 of 692](party_breaks) bills.,2026-12-16
-H0WA02080,2,"They kept [$746,000](corporate_pac_kept) from corporate PACs this term, more than [87 in 100 House members](corporate_pac_rank).",2026-12-16
+H0WA02080,2,"They kept [$746,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [87 in 100 House members](corporate_pac_rank).",2026-12-16
 H0WA02080,3,"They have raised [$2.3 million](raised), [63%](committee_share) of it from committees.",2026-12-16
 H0WA08046,1,Suzan K Delbene votes with their party on all but [15 of 702](party_breaks) bills.,2026-12-16
-H0WA08046,2,"They kept [$902,000](corporate_pac_kept) from corporate PACs this term, more than [90 in 100 House members](corporate_pac_rank), and [$70,750](aipac_kept) from AIPAC, more than [75 in 100 House members](aipac_rank).",2026-12-16
+H0WA08046,2,"They kept [$902,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [90 in 100 House members](corporate_pac_rank), and [$70,750](aipac_kept) from AIPAC, more than [75 in 100 House members](aipac_rank).",2026-12-16
 H0WA08046,3,"Of the [$2.9 million](raised) they raised, [61%](committee_share) came from committees.",2026-12-16
 H0WA10034,1,"Marilyn Strickland breaks with the party more often than [41 in 100 House Democrats](party_breaks_rank), voting against most fellow Democrats on [24 of 690](party_breaks) bills.",2026-12-16
 H0WA10034,2,"Most notably, they were [one of 42 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [Foreign Intelligence Accountability Act](party_break_bill).",2026-12-16
-H0WA10034,3,"They kept [$483,000](corporate_pac_kept) from corporate PACs this term, more than [73 in 100 House members](corporate_pac_rank), and [$116,000](aipac_kept) from AIPAC, more than [82 in 100 House members](aipac_rank).",2026-12-16
+H0WA10034,3,"They kept [$483,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [73 in 100 House members](corporate_pac_rank), and [$116,000](aipac_kept) from AIPAC, more than [82 in 100 House members](aipac_rank).",2026-12-16
 H0WI03159,1,[11 committees](funder_count) gave to Jessi Ebben; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H0WI03159,2,"Top giver [CLUB FOR GROWTH PAC](top_funder) gave [$11,958](top_funder_amount).",2026-12-15
 H0WI03175,1,"Derrick F. Van Orden, a Republican, has voted against most of the party on [13 of 665](party_breaks) bills, more often than [47 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0WI03175,2,"Most notably, on [S. 1020](party_break_number) they [voted no](party_break_vote) as [one of 14 Republicans](party_break_alone).",2026-12-16
-H0WI03175,3,"They kept [$157,000](aipac_kept) from AIPAC this term, earmarks included, more than [85 in 100 House members](aipac_rank), alongside [$191,000](corporate_pac_kept) from corporate PACs.",2026-12-16
+H0WI03175,3,"They kept [$157,000](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [85 in 100 House members](aipac_rank), alongside [$191,000](corporate_pac_kept) from corporate PACs.",2026-12-16
 H0WI05113,1,"Scott Fitzgerald voted against most of their party on [12 of 701 votes](party_breaks) on bills, breaking with it more often than [41 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H0WI05113,2,"Most notably, they [voted no](party_break_vote) on the [Building Chips in America Act](party_break_bill), [one of 11 Republicans](party_break_alone) to do so.",2026-12-16
-H0WI05113,3,"They kept [$486,000](corporate_pac_kept) from corporate PACs this term, more than [73 in 100 House members](corporate_pac_rank).",2026-12-16
+H0WI05113,3,"They kept [$486,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [73 in 100 House members](corporate_pac_rank).",2026-12-16
 H0WI07101,1,"Tom Tiffany breaks with the party more often than [81 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [59 of 627](party_breaks) bills.",2026-12-16
 H0WI07101,2,"Most notably, they were [one of 9 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Investing in Main Street Act](party_break_bill).",2026-12-16
 H0WI07101,3,"Of the [$162,000](raised) they raised, [39%](committee_share) came from committees.",2026-12-16
@@ -261,16 +261,16 @@ H2AK01083,3,"This term they kept [$280,000](corporate_pac_kept) from corporate P
 H2AK01158,1,[24 committees](funder_count) gave to Mary Peltola; [6 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2AK01158,2,"Top giver [AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)](top_funder) gave [$10,000](top_funder_amount).",2026-12-15
 H2AL03032,1,Michael Rogers votes with their party on all but [10 of 684](party_breaks) bills.,2026-12-16
-H2AL03032,2,"They kept [$529,000](corporate_pac_kept) from corporate PACs this term, more than [76 in 100 House members](corporate_pac_rank), and [$53,000](aipac_kept) from AIPAC, more than [70 in 100 House members](aipac_rank).",2026-12-16
+H2AL03032,2,"They kept [$529,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [76 in 100 House members](corporate_pac_rank), and [$53,000](aipac_kept) from AIPAC, more than [70 in 100 House members](aipac_rank).",2026-12-16
 H2AL03032,3,"Of the [$2.4 million](raised) they raised, [34%](committee_share) came from committees.",2026-12-16
 H2AL05102,1,"Dale Whitney Strong breaks with the party more often than [50 in 100 House Republicans](party_breaks_rank), voting against most fellow Republicans on [14 of 694](party_breaks) bills.",2026-12-16
 H2AL05102,2,"Most notably, they were [one of 33 Republicans](party_break_alone) who [voted no](party_break_vote) on [S. 4077](party_break_number).",2026-12-16
-H2AL05102,3,"They kept [$500,000](corporate_pac_kept) from corporate PACs this term, more than [73 in 100 House members](corporate_pac_rank).",2026-12-16
+H2AL05102,3,"They kept [$500,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [73 in 100 House members](corporate_pac_rank).",2026-12-16
 H2AZ01354,1,"Eli Crane, a Republican, has voted against most of the party on [194 of 700](party_breaks) bills, more often than [98 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2AZ01354,2,"Most notably, on the [National Defense Authorization Act](party_break_bill) they [voted no](party_break_vote) as [one of 3 Republicans](party_break_alone).",2026-12-16
 H2AZ01354,3,"On [Science, Technology, Communications](topic_one_name) bills they voted yes [6 of 11](topic_one_yes) times, while the rest of the party voted yes [92%](topic_one_party) of the time; notably, [2 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$9,000](topic_one_funders_amount).",2026-12-16
 H2AZ02360,1,Juan Ciscomani votes with their party on all but [8 of 660](party_breaks) bills.,2026-12-16
-H2AZ02360,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs this term, more than [93 in 100 House members](corporate_pac_rank), and [$1.3 million](aipac_kept) from AIPAC, more than [99 in 100 House members](aipac_rank).",2026-12-16
+H2AZ02360,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [93 in 100 House members](corporate_pac_rank), and [$1.3 million](aipac_kept) from AIPAC, more than [99 in 100 House members](aipac_rank).",2026-12-16
 H2AZ02360,3,"They have raised [$4.2 million](raised), [46%](committee_share) of it from committees.",2026-12-16
 H2AZ06155,1,[2 committees](funder_count) gave to Travis W. Grantham; [1 has a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2AZ06155,2,"Top giver [NATIONAL CATTLEMEN'S BEEF ASSOCIATION POLITICAL ACTION COMMITTEE (NCBA-PAC)](top_funder) gave [$5,000](top_funder_amount); its sponsor lobbied on [7 bills](top_funder_lobbied).",2026-12-15
@@ -279,41 +279,41 @@ H2CA00120,2,"Of the [$492,000](raised) they raised, [60%](committee_share) came 
 H2CA00120,3,"This term they kept [$294,000](corporate_pac_kept) from corporate PACs and [$35,622](aipac_kept) from AIPAC.",2026-12-16
 H2CA02142,1,[100 committees](funder_count) gave to Doug Lamalfa; [24 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2CA02142,2,"Top giver [FARMERS' RICE COOPERATIVE FUND](top_funder) gave [$11,200](top_funder_amount).",2026-12-15
-H2CA03157,1,"Kevin Kiley [raised $2.2 million](raised) this term, [20% from committees](committee_share), and kept [$293,000 in corporate PAC money](corporate_pac_kept) and [$43,482 from AIPAC](aipac_kept).",2026-12-15
+H2CA03157,1,"Kevin Kiley [raised $2.2 million](raised) in 2025-26, [20% from committees](committee_share), and kept [$293,000 in corporate PAC money](corporate_pac_kept) and [$43,482 from AIPAC](aipac_kept) in 2023-26.",2026-12-15
 H2CA03157,2,[134 committees](funder_count) gave; [51 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2CA03157,3,"Top giver [NORPAC](top_funder) gave [$18,000](top_funder_amount).",2026-12-15
 H2CA03157,4,They [voted on 1335](votes_cast) [of 1344 roll calls](votes_counted) this Congress and last.,2026-12-15
 H2CA06259,1,Jared Huffman has voted with most Democrats on all but [21 of 684](party_breaks) bills.,2026-12-16
-H2CA06259,2,"They kept [$118,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H2CA06259,2,"They kept [$118,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H2CA06259,3,"They have raised [$870,000](raised), [46%](committee_share) of it from committees.",2026-12-16
 H2CA13115,1,"Adam C. Gray voted against most of their party on [96 of 312 votes](party_breaks) on bills, breaking with it more often than [98 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2CA13115,2,"Most notably, they [voted yes](party_break_vote) on the [Undersea Cable Protection Act of 2025](party_break_bill), [one of 3 Democrats](party_break_alone) to do so.",2026-12-16
 H2CA13115,3,"On [Immigration](topic_one_name) bills they voted yes [12 of 13](topic_one_yes) times, while the rest of the party voted yes [33%](topic_one_party) of the time; notably, [29 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$137,000](topic_one_funders_amount).",2026-12-16
 H2CA14162,1,"Kevin Mullin, a Democrat, has sided with most of the party on all but [16 of 659](party_breaks) votes on bills.",2026-12-16
-H2CA14162,2,"They kept [$265,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H2CA14162,2,"They kept [$265,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H2CA14162,3,"They have raised [$863,000](raised), [65%](committee_share) of it from committees.",2026-12-16
 H2CA15094,1,[79 committees](funder_count) gave to Eric Michael Swalwell; [40 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2CA15094,2,"Top giver [ADVANCING DEMOCRACY AND MOBILIZATION PAC](top_funder) gave [$5,000](top_funder_amount).",2026-12-15
 H2CA20094,1,"David Valadao, a Republican, has voted against most of the party on [14 of 697](party_breaks) bills, more often than [49 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2CA20094,2,"Most notably, on the [Save SBA from Sanctuary Cities Act of 2025](party_break_bill) they [voted no](party_break_vote) as [one of 4 Republicans](party_break_alone).",2026-12-16
-H2CA20094,3,"They kept [$1.2 million](corporate_pac_kept) from corporate PACs this term, more than [95 in 100 House members](corporate_pac_rank), and [$286,000](aipac_kept) from AIPAC, more than [91 in 100 House members](aipac_rank).",2026-12-16
+H2CA20094,3,"They kept [$1.2 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [95 in 100 House members](corporate_pac_rank), and [$286,000](aipac_kept) from AIPAC, more than [91 in 100 House members](aipac_rank).",2026-12-16
 H2CA21233,1,[1 committee](funder_count) gave to Rudy Salas; [1 has a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2CA21233,2,"That committee, [MACHINISTS NON PARTISAN POLITICAL LEAGUE OF THE INTERNATIONAL ASSOCIATION OF MACHINISTS & AEROSPACE WORKERS](top_funder), gave [$5,000](top_funder_amount); its sponsor lobbied on [65 bills](top_funder_lobbied).",2026-12-15
 H2CA31125,1,Pete Aguilar votes with their party on all but [19 of 706](party_breaks) bills.,2026-12-16
-H2CA31125,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs this term, more than [96 in 100 House members](corporate_pac_rank), and [$596,000](aipac_kept) from AIPAC, more than [96 in 100 House members](aipac_rank).",2026-12-16
+H2CA31125,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs in 2025-26, more than [96 in 100 House members](corporate_pac_rank), and [$596,000](aipac_kept) from AIPAC, more than [96 in 100 House members](aipac_rank).",2026-12-16
 H2CA31125,3,"They have raised [$4.3 million](raised), [57%](committee_share) of it from committees.",2026-12-16
 H2CA36439,1,"Raul Ruiz, a Democrat, has sided with most of the party on all but [22 of 705](party_breaks) votes on bills.",2026-12-16
 H2CA36439,2,"Of the [$2.2 million](raised) they raised, [54%](committee_share) came from committees.",2026-12-16
 H2CA36439,3,"This term they kept [$413,000](corporate_pac_kept) from corporate PACs and [$16,750](aipac_kept) from AIPAC.",2026-12-16
 H2CA37023,1,Ken Calvert has voted with most Republicans on all but [7 of 711](party_breaks) bills.,2026-12-16
-H2CA37023,2,"They kept [$668,000](corporate_pac_kept) from corporate PACs this term, more than [83 in 100 House members](corporate_pac_rank), and [$280,000](aipac_kept) from AIPAC, more than [90 in 100 House members](aipac_rank).",2026-12-16
+H2CA37023,2,"They kept [$668,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [83 in 100 House members](corporate_pac_rank), and [$280,000](aipac_kept) from AIPAC, more than [90 in 100 House members](aipac_rank).",2026-12-16
 H2CA37023,3,"They have raised [$4.1 million](raised), [37%](committee_share) of it from committees.",2026-12-16
 H2CA37304,1,"Sydney Kamlager-Dove voted against most of their party on [28 of 680 votes](party_breaks) on bills, breaking with it more often than [55 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2CA37304,2,"Most notably, they [voted no](party_break_vote) on the [Next Generation Pipelines Research and Development Act](party_break_bill), [one of 19 Democrats](party_break_alone) to do so.",2026-12-16
-H2CA37304,3,"They kept [$149,000](corporate_pac_kept) from corporate PACs this term and [no AIPAC money](aipac_kept).",2026-12-16
+H2CA37304,3,"They kept [$149,000](corporate_pac_kept) from corporate PACs in 2025-26 and [no AIPAC money](aipac_kept).",2026-12-16
 H2CA39078,1,Linda Sanchez votes with most House Democrats on all but [16 of 695](party_breaks) votes on bills.,2026-12-16
 H2CA39078,2,"Most notably, they [voted no](party_break_vote) on the [Tax Relief for American Families and Workers Act](party_break_bill) as [one of 20 Democrats](party_break_alone).",2026-12-16
-H2CA39078,3,"They kept [$659,000 from corporate PACs](corporate_pac_kept) this term, more than [82 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
+H2CA39078,3,"They kept [$659,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [82 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
 H2CA43245,1,Mark Takano sides with most House Democrats on all but [26 of 708](party_breaks) votes on bills.,2026-12-16
 H2CA43245,2,"Most notably, they were [one of 2 Democrats](party_break_alone) who [voted no](party_break_vote) on [H.R. 1103](party_break_number), the Hong Kong Economic and Trade Office certification bill.",2026-12-16
 H2CA43245,3,"They kept [$96,750 in corporate PAC money](corporate_pac_kept), more than only [19 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
@@ -325,7 +325,7 @@ H2CA50026,2,"Most notably, they [voted no](party_break_vote) on the spending bil
 H2CA50026,3,"They kept [$133,000 from AIPAC](aipac_kept), more than [83 in 100 House members](aipac_rank), along with [$235,000 from corporate PACs](corporate_pac_kept).",2026-12-16
 H2CA52089,1,"Scott Peters split from most House Democrats on [42 of 696](party_breaks) votes on bills, more often than [72 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2CA52089,2,"Most notably, they were [one of 9 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [Mining Regulatory Clarity Act](party_break_bill).",2026-12-16
-H2CA52089,3,"Their [$849,000 in corporate PAC money](corporate_pac_kept) this term is more than [88 in 100 House members](corporate_pac_rank) kept, and they kept [no AIPAC money](aipac_kept).",2026-12-16
+H2CA52089,3,"Their [$849,000 in corporate PAC money](corporate_pac_kept) in 2025-26 is more than [88 in 100 House members](corporate_pac_rank) kept, and they kept [no AIPAC money](aipac_kept).",2026-12-16
 H2CO08020,1,[6 committees](funder_count) gave to Yadira Caraveo; [2 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2CO08020,2,"Top giver [AMERICAN SOCIETY OF ANESTHESIOLOGISTS POLITICAL ACTION COMMITTEE (ASA PAC)](top_funder) gave [$2,500](top_funder_amount); its sponsor lobbied on [61 bills](top_funder_lobbied).",2026-12-15
 H2CT02112,1,"Joseph Courtney broke with most House Democrats on [36 of 694](party_breaks) votes on bills, more often than [64 in 100 House Democrats](party_breaks_rank).",2026-12-16
@@ -336,7 +336,7 @@ H2FL04211,2,"Most notably, they were [one of 2 Republicans](party_break_alone) w
 H2FL04211,3,"On [Environmental Protection](topic_one_name) bills they voted yes [16 of 23](topic_one_yes) times while the rest of the party voted yes [91%](topic_one_party) of the time, notably as [39](topic_one_funders) funders whose sponsors lobbied on such bills gave [$175,000](topic_one_funders_amount).",2026-12-16
 H2FL07156,1,"Cory Mills voted against most of their party on [63 of 671](party_breaks) votes on bills, more often than [81 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2FL07156,2,"Most notably, they [voted no](party_break_vote) on the [Israel Security Supplemental Appropriations Act](party_break_bill), [one of 11 Republicans](party_break_alone) to do so.",2026-12-16
-H2FL07156,3,"They kept [$113,000 from corporate PACs](corporate_pac_kept) this term, more than only [21 in 100](corporate_pac_rank) House members, and [$23,350 from AIPAC](aipac_kept).",2026-12-16
+H2FL07156,3,"They kept [$113,000 from corporate PACs](corporate_pac_kept) in 2023-26, more than only [21 in 100](corporate_pac_rank) House members, and [$23,350 from AIPAC](aipac_kept).",2026-12-16
 H2FL10259,1,"Maxwell Alejandro Frost broke with most House Democrats on [37 of 705](party_breaks) votes on bills, more often than [65 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2FL10259,2,"Most notably, they were [one of 9 Democrats](party_break_alone) who [voted no](party_break_vote) on the [Support for Patients and Communities Reauthorization Act](party_break_bill).",2026-12-16
 H2FL10259,3,"They kept [$4,500 in corporate PAC money](corporate_pac_kept), more than only [6 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
@@ -344,13 +344,13 @@ H2FL13139,1,[2 committees](funder_count) gave to Jan Schneider; [0 have a sponso
 H2FL13139,2,"Top giver [AMERICAN FEDERATION OF TEACHERS, AFL-CIO COMMITTEE ON POLITICAL EDUCATION](top_funder) gave [$10,000](top_funder_amount).",2026-12-15
 H2FL14053,1,Lois J. Frankel votes with most House Democrats on all but [24 of 669](party_breaks) votes on bills.,2026-12-16
 H2FL14053,2,"Most notably, they [voted yes](party_break_vote) on the [Israel Security Assistance Support Act](party_break_bill) as [one of 13 Democrats](party_break_alone).",2026-12-16
-H2FL14053,3,"They kept [$348,000 from AIPAC](aipac_kept) this term, more than [92 in 100 House members](aipac_rank).",2026-12-16
+H2FL14053,3,"They kept [$348,000 from AIPAC](aipac_kept) in 2025-26, more than [92 in 100 House members](aipac_rank).",2026-12-16
 H2FL14186,1,"Byron Donalds broke with most House Republicans on [75 of 629](party_breaks) votes on bills, more often than [87 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2FL14186,2,"Most notably, they [voted no](party_break_vote) on the [Emergency Medical Services for Children Reauthorization Act](party_break_bill), [one of 12 Republicans](party_break_alone) who did.",2026-12-16
 H2FL14186,3,"This term they kept [$283,000 from corporate PACs](corporate_pac_kept) and [$15,760 from AIPAC](aipac_kept).",2026-12-16
 H2FL15241,1,Laurel Lee votes with most House Republicans on all but [8 of 696](party_breaks) votes on bills.,2026-12-16
 H2FL15241,2,"Most notably, they [voted no](party_break_vote) on the [NASA Reauthorization Act](party_break_bill), [one of 20 Republicans](party_break_alone) who did.",2026-12-16
-H2FL15241,3,"They kept [$455,000 from corporate PACs](corporate_pac_kept) this term, more than [71 in 100 House members](corporate_pac_rank).",2026-12-16
+H2FL15241,3,"They kept [$455,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [71 in 100 House members](corporate_pac_rank).",2026-12-16
 H2FL20043,1,[1 committee](funder_count) gave to Joe Kaufman; [0 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2FL20043,2,"That committee, [FREEDOM'S DEFENSE FUND](top_funder), gave [$4,000](top_funder_amount).",2026-12-15
 H2FL22171,1,"Jared Moskowitz broke with their party on [87 of 676](party_breaks) votes on bills, more often than [92 in 100 House Democrats](party_breaks_rank).",2026-12-16
@@ -365,7 +365,7 @@ H2GA02031,2,"Most notably, they were [one of 4 Democrats](party_break_alone) who
 H2GA02031,3,"On [Environmental Protection](topic_one_name) bills they voted yes [12 of 23](topic_one_yes) times, while the rest of the party did so [32%](topic_one_party) of the time, notably as [32](topic_one_funders) funders whose sponsors lobbied on such bills gave [$143,000](topic_one_funders_amount).",2026-12-16
 H2GA12121,1,Richard W Allen votes with most House Republicans on all but [15 of 703](party_breaks) votes on bills.,2026-12-16
 H2GA12121,2,"Most notably, they [voted no](party_break_vote) on the [Weather Act Reauthorization Act](party_break_bill) as [one of 17 Republicans](party_break_alone).",2026-12-16
-H2GA12121,3,"They kept [$247,000 from corporate PACs](corporate_pac_kept) and [$21,250 from AIPAC](aipac_kept) this term.",2026-12-16
+H2GA12121,3,"They kept [$247,000 from corporate PACs](corporate_pac_kept) and [$21,250 from AIPAC](aipac_kept) in 2025-26.",2026-12-16
 H2GA13012,1,[93 committees](funder_count) gave to David Albert Scott; [32 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2GA13012,2,"Top giver [AMERICAN BANKERS ASSOCIATION PAC (BANKPAC)](top_funder) gave [$10,000](top_funder_amount).",2026-12-15
 H2GU01031,1,[14 committees](funder_count) gave to James C. Moylan; [3 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
@@ -376,12 +376,12 @@ H2HI02128,3,"They voted yes on [5 of 10](topic_one_yes) votes on [Education](top
 H2HI02581,1,Jill Naomi Tokuda votes with most House Democrats on all but [15 of 705](party_breaks) votes on bills.,2026-12-16
 H2HI02581,2,"Most notably, they [voted no](party_break_vote) on the [Equal Opportunity for All Investors Act of 2023](party_break_bill), [one of 15 Democrats](party_break_alone) who did.",2026-12-16
 H2HI02581,3,"They kept [$250 from corporate PACs](corporate_pac_kept), more than only [3 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
-H2IA02111,1,"Christina Bohannan [raised $6.9 million](raised) this term, [10% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H2IA02111,1,"Christina Bohannan [raised $6.9 million](raised) in 2025-26, [10% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H2IA02111,2,[158 committees](funder_count) gave; [18 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2IA02111,3,"Top giver [JSTREETPAC](top_funder) gave [$31,790](top_funder_amount); its sponsor lobbied on [200 bills](top_funder_lobbied).",2026-12-15
 H2IA03119,1,Zach Nunn sides with most House Republicans on all but [7 of 679](party_breaks) votes on bills.,2026-12-16
 H2IA03119,2,"Most notably, they [voted yes](party_break_vote) on the [Breaking the Gridlock Act](party_break_bill), [one of 17 Republicans](party_break_alone) who did.",2026-12-16
-H2IA03119,3,"They kept [$1.3 million from corporate PACs](corporate_pac_kept) this term, more than [95 in 100 House members](corporate_pac_rank), and [$178,000 from AIPAC](aipac_kept), more than [86 in 100](aipac_rank).",2026-12-16
+H2IA03119,3,"They kept [$1.3 million from corporate PACs](corporate_pac_kept) in 2023-26, more than [95 in 100 House members](corporate_pac_rank), and [$178,000 from AIPAC](aipac_kept), more than [86 in 100](aipac_rank).",2026-12-16
 H2ID01192,1,[3 committees](funder_count) gave to Kaylee Jade Peterson; [1 has a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2ID01192,2,"Top giver [MACHINISTS NON PARTISAN POLITICAL LEAGUE OF THE INTERNATIONAL ASSOCIATION OF MACHINISTS & AEROSPACE WORKERS](top_funder) gave [$10,000](top_funder_amount); its sponsor lobbied on [65 bills](top_funder_lobbied).",2026-12-15
 H2IL01349,1,"Jonathan Jackson broke with most House Democrats on [39 of 673](party_breaks) votes on bills, more often than [70 in 100 House Democrats](party_breaks_rank).",2026-12-16
@@ -389,7 +389,7 @@ H2IL01349,2,"Most notably, they [voted no](party_break_vote) on the aviation bil
 H2IL01349,3,"They kept [$107,000 from corporate PACs](corporate_pac_kept), more than only [20 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
 H2IL02172,1,Robin Kelly votes with most House Democrats on all but [10 of 689](party_breaks) votes on bills.,2026-12-16
 H2IL02172,2,"Most notably, they [voted no](party_break_vote) on [H.R. 340](party_break_number), a bill on financing for terrorist groups, as [one of 39 Democrats](party_break_alone).",2026-12-16
-H2IL02172,3,"They kept [$859,000 from corporate PACs](corporate_pac_kept) this term, more than [89 in 100 House members](corporate_pac_rank).",2026-12-16
+H2IL02172,3,"They kept [$859,000 from corporate PACs](corporate_pac_kept) in 2023-26, more than [89 in 100 House members](corporate_pac_rank).",2026-12-16
 H2IL03162,1,"Delia Ramirez broke with their party on [60 of 688](party_breaks) votes on bills, more often than [82 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2IL03162,2,"Most notably, they were [one of 2 Democrats](party_break_alone) who [voted no](party_break_vote) on the nuclear fuel bill [H.R. 3978](party_break_number).",2026-12-16
 H2IL03162,3,"On [International Affairs](topic_one_name) bills they voted yes [6 of 12](topic_one_yes) times while the rest of the party voted yes [86%](topic_one_party) of the time, notably as [10](topic_one_funders) funders whose sponsors lobbied on such bills gave [$39,000](topic_one_funders_amount).",2026-12-16
@@ -424,9 +424,9 @@ H2KY04121,2,"Most notably, they were [the only Republican](party_break_alone) wh
 H2KY04121,3,"On [Economics and Public Finance](topic_one_name) bills they voted yes [7 of 24](topic_one_yes) times while the rest of the party voted yes [97%](topic_one_party) of the time, notably as [7](topic_one_funders) funders whose sponsors lobbied on such bills gave [$16,500](topic_one_funders_amount).",2026-12-16
 H2LA02149,1,Troy A. Carter Sr. votes with most House Democrats on all but [20 of 695](party_breaks) votes on bills.,2026-12-16
 H2LA02149,2,"Most notably, they [voted yes](party_break_vote) on the [LEOSA Reform Act](party_break_bill) as [one of 14 Democrats](party_break_alone).",2026-12-16
-H2LA02149,3,"They kept [$663,000 from corporate PACs](corporate_pac_kept) this term, more than [83 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
+H2LA02149,3,"They kept [$663,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [83 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
 H2LA05126,1,Julia Letlow votes with most House Republicans on all but [4 of 669](party_breaks) votes on bills.,2026-12-16
-H2LA05126,2,"They kept [$1.2 million from corporate PACs](corporate_pac_kept) this term, more than [94 in 100 House members](corporate_pac_rank).",2026-12-16
+H2LA05126,2,"They kept [$1.2 million from corporate PACs](corporate_pac_kept) in 2023-26, more than [94 in 100 House members](corporate_pac_rank).",2026-12-16
 H2LA05126,3,"They also kept [$232,000 from AIPAC](aipac_kept), more than [88 in 100 House members](aipac_rank).",2026-12-16
 H2MA09072,1,"Stephen Lynch broke with most House Democrats on [39 of 678](party_breaks) votes on bills, more often than [68 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2MA09072,2,"Most notably, they were [one of 14 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [LEOSA Reform Act](party_break_bill).",2026-12-16
@@ -446,7 +446,7 @@ H2MI07123,2,"Most notably, they [voted no](party_break_vote) on the [Foreign Int
 H2MI07123,3,"They kept [$113,000 from AIPAC](aipac_kept), more than [81 in 100 House members](aipac_rank), and [$324,000 from corporate PACs](corporate_pac_kept).",2026-12-16
 H2MI10150,1,John James votes with most House Republicans on all but [4 of 638](party_breaks) votes on bills.,2026-12-16
 H2MI10150,2,"Most notably, they were [one of 76 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Fourth Amendment Is Not For Sale Act](party_break_bill).",2026-12-16
-H2MI10150,3,"They kept [$420,000 from corporate PACs](corporate_pac_kept) this term, more than [67 in 100 House members](corporate_pac_rank).",2026-12-16
+H2MI10150,3,"They kept [$420,000 from corporate PACs](corporate_pac_kept) in 2023-26, more than [67 in 100 House members](corporate_pac_rank).",2026-12-16
 H2MI13204,1,"Shri Thanedar broke with most House Democrats on [34 of 704](party_breaks) votes on bills, more often than [61 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2MI13204,2,"Most notably, they were [one of 2 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [Anti-CBDC Surveillance State Act](party_break_bill).",2026-12-16
 H2MI13204,3,"They kept [$757,000 from AIPAC](aipac_kept), more than [97 in 100 House members](aipac_rank), and [$55,500 from corporate PACs](corporate_pac_kept), more than only [14 in 100](corporate_pac_rank).",2026-12-16
@@ -456,10 +456,10 @@ H2MI13360,1,[1 committee](funder_count) gave to Martell De'Angelo Bivings; [0 ha
 H2MI13360,2,"That committee, [MARTELL BIVINGS FOR CONGRESS](top_funder), gave [$300](top_funder_amount).",2026-12-15
 H2MN01223,1,Brad Finstad votes with most House Republicans on all but [18 of 707](party_breaks) votes on bills.,2026-12-16
 H2MN01223,2,"Most notably, they [voted no](party_break_vote) on [H.R. 4368](party_break_number), the agriculture and FDA spending bill, as [one of 24 Republicans](party_break_alone).",2026-12-16
-H2MN01223,3,"They kept [$680,000 from corporate PACs](corporate_pac_kept) this term, more than [84 in 100 House members](corporate_pac_rank), and [$52,500 from AIPAC](aipac_kept).",2026-12-16
+H2MN01223,3,"They kept [$680,000 from corporate PACs](corporate_pac_kept) in 2023-26, more than [84 in 100 House members](corporate_pac_rank), and [$52,500 from AIPAC](aipac_kept).",2026-12-16
 H2MO02102,1,Ann L. Wagner votes with most House Republicans on all but [8 of 675](party_breaks) votes on bills.,2026-12-16
 H2MO02102,2,"Most notably, they [voted no](party_break_vote) on the [Tax Relief for American Families and Workers Act](party_break_bill), [one of 36 Republicans](party_break_alone) who did.",2026-12-16
-H2MO02102,3,"They kept [$1.7 million from corporate PACs](corporate_pac_kept) this term, more than [97 in 100 House members](corporate_pac_rank).",2026-12-16
+H2MO02102,3,"They kept [$1.7 million from corporate PACs](corporate_pac_kept) in 2023-26, more than [97 in 100 House members](corporate_pac_rank).",2026-12-16
 H2MO03167,1,[2 committees](funder_count) gave to Bethany Mann; [1 has a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2MO03167,2,"Top giver [UAW - V - CAP (UAW VOLUNTARY COMMUNITY ACTION PROGRAM) 'INT'L UNION UNITED AUTOMOBILE AEROSPACE & AGRICULTURAL IMPLEMENT WORKERS OF AMERICA UAW](top_funder) gave [$5,000](top_funder_amount).",2026-12-15
 H2MO04199,1,[30 committees](funder_count) gave to Richard Brattin; [2 have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
@@ -488,20 +488,20 @@ H2NC06114,1,Valerie Foushee votes with most House Democrats on all but [20 of 68
 H2NC06114,2,"Most notably, they were [one of 4 Democrats](party_break_alone) who [voted no](party_break_vote) on the [NTIA Reauthorization Act](party_break_bill).",2026-12-16
 H2NC06114,3,"They kept [$159,000 from corporate PACs](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-16
 H2NC07096,1,David Rouzer votes with most House Republicans on all but [6 of 701](party_breaks) votes on bills.,2026-12-16
-H2NC07096,2,"They kept [$649,000 from corporate PACs](corporate_pac_kept) this term, more than [81 in 100 House members](corporate_pac_rank).",2026-12-16
+H2NC07096,2,"They kept [$649,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [81 in 100 House members](corporate_pac_rank).",2026-12-16
 H2NC07096,3,"They also kept [$31,500 from AIPAC](aipac_kept), more than [59 in 100 House members](aipac_rank).",2026-12-16
 H2NC08185,1,Richard L. Hudson Jr. votes with most House Republicans on all but [4 of 696](party_breaks) votes on bills.,2026-12-16
-H2NC08185,2,"They kept [$2.2 million from corporate PACs](corporate_pac_kept) this term, more than [99 in 100 House members](corporate_pac_rank).",2026-12-16
+H2NC08185,2,"They kept [$2.2 million from corporate PACs](corporate_pac_kept) in 2023-26, more than [99 in 100 House members](corporate_pac_rank).",2026-12-16
 H2NC08185,3,"They also kept [$242,000 from AIPAC](aipac_kept), more than [89 in 100 House members](aipac_rank).",2026-12-16
 H2NC13243,1,"Pat Harrigan broke with most House Republicans on [45 of 336](party_breaks) votes on bills, more often than [89 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2NC13243,2,"Most notably, they [voted no](party_break_vote) on [Kari's Law Reporting Act](party_break_bill), [one of 5 Republicans](party_break_alone) who did.",2026-12-16
 H2NC13243,3,"They voted yes on [7 of 12](topic_one_yes) votes on [Science, Technology, Communications](topic_one_name) bills against [93%](topic_one_party) for the rest of the party, notably as [19](topic_one_funders) funders whose sponsors lobbied on such bills gave [$75,500](topic_one_funders_amount).",2026-12-16
 H2NC14050,1,"Chuck Edwards broke with most House Republicans on [20 of 688](party_breaks) votes on bills, more often than [60 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H2NC14050,2,"Most notably, they were [one of 10 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Understanding Cybersecurity of Mobile Networks Act](party_break_bill).",2026-12-16
-H2NC14050,3,"They kept [$76,592 from AIPAC](aipac_kept) this term, more than [77 in 100 House members](aipac_rank), and [$203,000 from corporate PACs](corporate_pac_kept).",2026-12-16
+H2NC14050,3,"They kept [$76,592 from AIPAC](aipac_kept) in 2023-26, more than [77 in 100 House members](aipac_rank), and [$203,000 from corporate PACs](corporate_pac_kept).",2026-12-16
 H2NE01118,1,Mike Flood votes with most House Republicans on all but [6 of 705](party_breaks) votes on bills.,2026-12-16
 H2NE01118,2,"Most notably, they [voted yes](party_break_vote) on the [Finish the Arkansas Valley Conduit Act](party_break_bill), [one of 35 Republicans](party_break_alone) who did.",2026-12-16
-H2NE01118,3,"They kept [$678,000 from corporate PACs](corporate_pac_kept) this term, more than [84 in 100 House members](corporate_pac_rank).",2026-12-16
+H2NE01118,3,"They kept [$678,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [84 in 100 House members](corporate_pac_rank).",2026-12-16
 H2NH02260,1,"[2 committees](funder_count) gave to Lily Tang Williams, [0 with a sponsor that lobbied Congress](lobbying_funders); the top, [THE GUARDIAN FUND](top_funder), gave [$5,000](top_funder_amount).",2026-12-15
 H2NJ08232,1,Robert J. Menendez votes with most House Democrats on all but [23 of 710](party_breaks) votes on bills.,2026-12-16
 H2NJ08232,2,"Most notably, they [voted no](party_break_vote) on [H.R. 2483](party_break_number), the SUPPORT for Patients and Communities reauthorization, as [one of 30 Democrats](party_break_alone).",2026-12-16
@@ -525,7 +525,7 @@ H2NY00010,2,"Most notably, they [voted no](party_break_vote) on [H.R. 1103](part
 H2NY00010,3,"They kept [$16,400 from corporate PACs](corporate_pac_kept), more than only [9 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
 H2NY01190,1,Lalota Nick votes with most House Republicans on all but [18 of 698](party_breaks) votes on bills.,2026-12-16
 H2NY01190,2,"Most notably, they were [one of 2 Republicans](party_break_alone) who [voted no](party_break_vote) on [H.R. 4763](party_break_number), a financial innovation and technology bill.",2026-12-16
-H2NY01190,3,"They kept [$268,000 from corporate PACs](corporate_pac_kept) and [$10,000 from AIPAC](aipac_kept) this term.",2026-12-16
+H2NY01190,3,"They kept [$268,000 from corporate PACs](corporate_pac_kept) and [$10,000 from AIPAC](aipac_kept) in 2025-26.",2026-12-16
 H2NY04244,1,"Laura Gillen broke with their party on [66 of 333](party_breaks) votes on bills, more often than [96 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2NY04244,2,"Most notably, they [voted yes](party_break_vote) on [H.R. 2931](party_break_number), a sanctuary cities bill, [one of 5 Democrats](party_break_alone) who did.",2026-12-16
 H2NY04244,3,"They voted yes on [11 of 13](topic_two_yes) votes on [Immigration](topic_two_name) bills against [33%](topic_two_party) for the rest of the party, notably as [16](topic_two_funders) funders whose sponsors lobbied on such bills gave [$51,500](topic_two_funders_amount).",2026-12-16
@@ -534,14 +534,14 @@ H2NY06116,1,Grace Meng votes with most House Democrats on all but [22 of 631](pa
 H2NY06116,2,"Most notably, they [voted yes](party_break_vote) on the [Anti-BDS Labeling Act](party_break_bill) as [one of 16 Democrats](party_break_alone).",2026-12-16
 H2NY06116,3,"They kept [$218,000 from AIPAC](aipac_kept), more than [88 in 100 House members](aipac_rank), and [$313,000 from corporate PACs](corporate_pac_kept).",2026-12-16
 H2NY10092,1,Hakeem Jeffries votes with most House Democrats on all but [12 of 708](party_breaks) votes on bills.,2026-12-16
-H2NY10092,2,"They kept [$1.4 million from corporate PACs](corporate_pac_kept) this term, more than [96 in 100 House members](corporate_pac_rank).",2026-12-16
+H2NY10092,2,"They kept [$1.4 million from corporate PACs](corporate_pac_kept) in 2025-26, more than [96 in 100 House members](corporate_pac_rank).",2026-12-16
 H2NY10092,3,"They also kept [$28,250 from AIPAC](aipac_kept), more than [56 in 100 House members](aipac_rank).",2026-12-16
 H2NY10308,1,Daniel Goldman votes with most House Democrats on all but [21 of 615](party_breaks) votes on bills.,2026-12-16
 H2NY10308,2,"Most notably, they were [one of 28 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [CLEAN Act](party_break_bill).",2026-12-16
 H2NY10308,3,"They kept [$389,000 from AIPAC](aipac_kept), more than [92 in 100 House members](aipac_rank), and [$18,500 from corporate PACs](corporate_pac_kept), more than only [9 in 100](corporate_pac_rank).",2026-12-16
 H2NY13096,1,Adriano Espaillat votes with most House Democrats on all but [24 of 703](party_breaks) votes on bills.,2026-12-16
 H2NY13096,2,"Most notably, they [voted no](party_break_vote) on the [Next Generation Pipelines Research and Development Act](party_break_bill), [one of 19 Democrats](party_break_alone) who did.",2026-12-16
-H2NY13096,3,"They kept [$317,000 from AIPAC](aipac_kept) this term, more than [91 in 100 House members](aipac_rank).",2026-12-16
+H2NY13096,3,"They kept [$317,000 from AIPAC](aipac_kept) in 2023-26, more than [91 in 100 House members](aipac_rank).",2026-12-16
 H2NY17071,1,Jerrold L Nadler votes with most House Democrats on all but [21 of 662](party_breaks) votes on bills.,2026-12-16
 H2NY17071,2,"Most notably, they were [one of 4 Democrats](party_break_alone) who [voted no](party_break_vote) on the [Consumer Safety Technology Act](party_break_bill).",2026-12-16
 H2NY17071,3,"They kept [$176,000 from corporate PACs](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-16
@@ -550,7 +550,7 @@ H2NY17162,2,"Most notably, they were [one of 2 Republicans](party_break_alone) w
 H2NY17162,3,"They kept [$1.2 million from AIPAC](aipac_kept), more than [99 in 100 House members](aipac_rank), and [$1.1 million from corporate PACs](corporate_pac_kept), more than [93 in 100](corporate_pac_rank).",2026-12-16
 H2NY23228,1,Nick Langworthy votes with most House Republicans on all but [5 of 676](party_breaks) votes on bills.,2026-12-16
 H2NY23228,2,"Most notably, they [voted yes](party_break_vote) on the [Faster Labor Contracts Act](party_break_bill), [one of 20 Republicans](party_break_alone) who did.",2026-12-16
-H2NY23228,3,"They kept [$425,000 from corporate PACs](corporate_pac_kept) this term, more than [68 in 100 House members](corporate_pac_rank).",2026-12-16
+H2NY23228,3,"They kept [$425,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [68 in 100 House members](corporate_pac_rank).",2026-12-16
 H2NY24127,1,"[1 committee](funder_count) gave to Steven Wesley Holden Sr.: [HOLDEN FOR CONGRESS](top_funder), with [$2,500](top_funder_amount).",2026-12-15
 H2NY24127,2,[0 committee donors have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H2OH01194,1,"Greg Landsman broke with their party on [76 of 692](party_breaks) votes on bills, more often than [88 in 100 House Democrats](party_breaks_rank).",2026-12-16
@@ -562,7 +562,7 @@ H2OH03067,2,"Most notably, they were [the only Republican](party_break_alone) wh
 H2OH03067,3,"They kept [$571,000 from corporate PACs](corporate_pac_kept), more than [77 in 100 House members](corporate_pac_rank), and [$174,000 from AIPAC](aipac_kept), more than [85 in 100](aipac_rank).",2026-12-16
 H2OH03125,1,Joyce Beatty votes with most House Democrats on all but [13 of 682](party_breaks) votes on bills.,2026-12-16
 H2OH03125,2,"Most notably, they [voted yes](party_break_vote) on the [Law-Enforcement Innovate to De-Escalate Act](party_break_bill), [one of 22 Democrats](party_break_alone) who did.",2026-12-16
-H2OH03125,3,"They kept [$661,000 from corporate PACs](corporate_pac_kept) this term, more than [82 in 100 House members](corporate_pac_rank), and [$5,000 from AIPAC](aipac_kept).",2026-12-16
+H2OH03125,3,"They kept [$661,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [82 in 100 House members](corporate_pac_rank), and [$5,000 from AIPAC](aipac_kept).",2026-12-16
 H2OH09031,1,"Marcy M.c. Kaptur broke with most House Democrats on [80 of 688](party_breaks) votes on bills, more often than [90 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H2OH09031,2,"Most notably, they were [one of 3 Democrats](party_break_alone) who [voted no](party_break_vote) on [H.R. 1093](party_break_number), a State Department reporting bill.",2026-12-16
 H2OH09031,3,"They voted yes on [18 of 24](topic_two_yes) votes on [Crime and Law Enforcement](topic_two_name) bills against [41%](topic_two_party) for the rest of the party, notably as [30](topic_two_funders) funders whose sponsors lobbied on such bills gave [$159,000](topic_two_funders_amount).",2026-12-16
@@ -574,7 +574,7 @@ H2OH13264,2,"Most notably, they [voted yes](party_break_vote) on the [LEOSA Refo
 H2OH13264,3,"They kept [$96,311 from AIPAC](aipac_kept), more than [80 in 100 House members](aipac_rank), and [$247,000 from corporate PACs](corporate_pac_kept).",2026-12-16
 H2OH14064,1,David P. Joyce votes with most House Republicans on all but [13 of 682](party_breaks) votes on bills.,2026-12-16
 H2OH14064,2,"Most notably, they were [one of 17 Republicans](party_break_alone) who [voted yes](party_break_vote) on the [Breaking the Gridlock Act](party_break_bill).",2026-12-16
-H2OH14064,3,"They kept [$502,000 from corporate PACs](corporate_pac_kept) this term, more than [74 in 100 House members](corporate_pac_rank).",2026-12-16
+H2OH14064,3,"They kept [$502,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [74 in 100 House members](corporate_pac_rank).",2026-12-16
 H2OH15228,1,Mike Carey votes with most House Republicans on all but [10 of 703](party_breaks) votes on bills.,2026-12-16
 H2OH15228,2,"Most notably, they were [one of 10 Republicans](party_break_alone) who [voted yes](party_break_vote) on [H.R. 1689](party_break_number), which would designate Haiti for temporary protected status.",2026-12-16
 H2OH15228,3,"They kept [$1.7 million from corporate PACs](corporate_pac_kept), more than [98 in 100 House members](corporate_pac_rank), and [$87,350 from AIPAC](aipac_kept), more than [78 in 100](aipac_rank).",2026-12-16
@@ -612,7 +612,7 @@ H2RI02184,2,"Most notably, they [voted yes](party_break_vote) on the [Deporting 
 H2RI02184,3,"On [Education](topic_one_name) bills they voted yes [5 of 10](topic_one_yes) times against [23%](topic_one_party) for the rest of the party, notably as [13](topic_one_funders) funders whose sponsors lobbied on such bills gave [$47,000](topic_one_funders_amount).",2026-12-16
 H2SC02042,1,James E Clyburn votes with most House Democrats on all but [22 of 699](party_breaks) votes on bills.,2026-12-16
 H2SC02042,2,"Most notably, they were [one of 20 Democrats](party_break_alone) who [voted yes](party_break_vote) on the [Consolidated Appropriations Act, 2026](party_break_bill).",2026-12-16
-H2SC02042,3,"They kept [$493,000 from corporate PACs](corporate_pac_kept) this term, more than [73 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
+H2SC02042,3,"They kept [$493,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [73 in 100 House members](corporate_pac_rank), and [no AIPAC money](aipac_kept).",2026-12-16
 H2SC02059,1,Joe The Wilson votes with most House Republicans on all but [9 of 677](party_breaks) votes on bills.,2026-12-16
 H2SC02059,2,"Most notably, they [voted no](party_break_vote) on [H.R. 9600](party_break_number), naming a post office in Plains, Georgia for Jimmy and Rosalynn Carter, as [one of 15 Republicans](party_break_alone).",2026-12-16
 H2SC02059,3,"They kept [$122,000 from AIPAC](aipac_kept), more than [82 in 100 House members](aipac_rank).",2026-12-16
@@ -630,7 +630,7 @@ H2TX00064,2,"Most notably, they were [the only Republican](party_break_alone) wh
 H2TX00064,3,"They voted yes on [11 of 24](topic_two_yes) votes on [Commerce](topic_two_name) bills while the rest of the party voted yes [93%](topic_two_party) of the time, notably as [2](topic_two_funders) funders whose sponsors lobbied on such bills gave [$3,000](topic_two_funders_amount).",2026-12-16
 H2TX01112,1,Nathaniel Quentin Moran votes with most House Republicans on all but [17 of 706](party_breaks) votes on bills.,2026-12-16
 H2TX01112,2,"Most notably, they were [one of 30 Republicans](party_break_alone) who [voted no](party_break_vote) on the [American Relief Act](party_break_bill).",2026-12-16
-H2TX01112,3,"They kept [$503,000 from corporate PACs](corporate_pac_kept) this term, more than [74 in 100 House members](corporate_pac_rank).",2026-12-16
+H2TX01112,3,"They kept [$503,000 from corporate PACs](corporate_pac_kept) in 2025-26, more than [74 in 100 House members](corporate_pac_rank).",2026-12-16
 H2TX03126,1,"Pete Sessions broke with their party on [14 of 695](party_breaks) bill votes, more often than [49 in 100](party_breaks_rank) House Republicans.",2026-12-16
 H2TX03126,2,"Most notably, they [voted no](party_break_vote) on the [USE IT Act](party_break_bill), [one of 2 Republicans](party_break_alone) to do so.",2026-12-16
 H2TX03126,3,"Their campaign has raised [$1.2 million](raised), [52%](committee_share) of it from committees.",2026-12-16
@@ -704,7 +704,7 @@ H4AR04048,2,"Most notably, they [voted no](party_break_vote) on the [Sunshine Pr
 H4AR04048,3,"They kept [$625,000](corporate_pac_kept) from corporate PACs, more than [80 in 100](corporate_pac_rank) House members.",2026-12-16
 H4AR04048,4,"Their campaign has raised [$2.0 million](raised), [63%](committee_share) of it from committees.",2026-12-16
 H4AS00036,1,"[12 committees](funder_count) gave to Aumua Amata, [0 with a sponsor that lobbied Congress](lobbying_funders); the top, [ELECTING MAJORITY MAKING EFFECTIVE REPUBLICANS PAC](top_funder), gave [$5,000](top_funder_amount).",2026-12-15
-H4AZ01194,1,"Amish Shah [raised $1.5 million](raised) this term, [32% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H4AZ01194,1,"Amish Shah [raised $1.5 million](raised) in 2025-26, [32% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H4AZ01194,2,"[140 committees](funder_count) gave, [24 with a sponsor that lobbied Congress](lobbying_funders); the top, [SWING LEFT](top_funder), gave [$13,410](top_funder_amount).",2026-12-15
 H4AZ01228,1,"[15 committees](funder_count) gave to Marlene Galan-Woods, [3 with a sponsor that lobbied Congress](lobbying_funders); the top, [AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E](top_funder), gave [$5,000](top_funder_amount).",2026-12-15
 H4AZ02184,1,"[84 committees](funder_count) gave to Jonathan Michael Nez, [4 with a sponsor that lobbied Congress](lobbying_funders); the top, [AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
@@ -931,7 +931,7 @@ H4NC05146,1,"Virginia Ann Foxx has voted against most Republicans on [33 of 713]
 H4NC05146,2,"Most notably, they were [one of 3 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Maternal and Child Health Stillbirth Prevention Act](party_break_bill).",2026-12-16
 H4NC05146,3,"They kept [$633,000](corporate_pac_kept) from corporate PACs, more than [80 in 100](corporate_pac_rank) House members.",2026-12-16
 H4NC05146,4,"Their campaign has raised [$2.0 million](raised), [30%](committee_share) of it from committees.",2026-12-16
-H4NC05294,1,"Chuck Hubbard [raised $341,000](raised) this term, [0% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H4NC05294,1,"Chuck Hubbard [raised $341,000](raised) in 2025-26, [0% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H4NC05294,2,"[1 committee](funder_count) gave: [PRICE FOR CONGRESS](top_funder), with [$1,000](top_funder_amount).",2026-12-15
 H4NC05294,3,[0 committee donors have a sponsor that lobbied Congress](lobbying_funders).,2026-12-15
 H4NC06177,1,Addison McDowell broke with most of their party on [6 of 335](party_breaks) bill votes.,2026-12-16
@@ -978,7 +978,7 @@ H4NJ10176,2,"Most notably, they [voted no](party_break_vote) on [H.R. 2483](part
 H4NJ10176,3,"They have raised [$1.2 million](raised), with [50%](committee_share) coming from committees.",2026-12-16
 H4NJ12149,1,Bonnie Watson Coleman has voted against most Democrats on [21 of 681](party_breaks) votes on bills.,2026-12-16
 H4NJ12149,2,"Most notably, they were [one of 30 Democrats](party_break_alone) who [voted no](party_break_vote) on [H.R. 2483](party_break_number).",2026-12-16
-H4NJ12149,3,"They kept [$172,000](corporate_pac_kept) from corporate PACs this term.",2026-12-16
+H4NJ12149,3,"They kept [$172,000](corporate_pac_kept) from corporate PACs in 2023-26.",2026-12-16
 H4NV03225,1,"Marty O'Donnell got money from [48 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H4NV03225,2,"The top giver was [AMERICAN REVIVAL PAC](top_funder), at [$10,000](top_funder_amount).",2026-12-15
 H4NV04108,1,"David Flippo got money from [55 committees](funder_count), and [2 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1006,7 +1006,7 @@ H4NY22085,3,"On [Crime and Law Enforcement](topic_one_name) bills they voted yes
 H4NY22085,4,"[Immigration](topic_two_name) bills drew [7 of 13](topic_two_yes) yes votes from them against [33%](topic_two_party) for the party, notably as [23 committees](topic_two_funders) whose sponsors lobbied on them gave [$102,000](topic_two_funders_amount).",2026-12-16
 H4NY26078,1,"Timothy Kennedy, a Democrat, votes with most of their party on all but [18 of 476](party_breaks) bills.",2026-12-16
 H4NY26078,2,"Most notably, they [voted no](party_break_vote) on the [Lumbee Fairness Act](party_break_bill) as [one of 9 Democrats](party_break_alone).",2026-12-16
-H4NY26078,3,"They [kept $129,000](aipac_kept) from AIPAC this term, more than [83 in 100](aipac_rank) House members.",2026-12-16
+H4NY26078,3,"They [kept $129,000](aipac_kept) from AIPAC in 2025-26, more than [83 in 100](aipac_rank) House members.",2026-12-16
 H4OH02248,1,"David Taylor, a Republican, has sided with most of their party on all but [4 of 343](party_breaks) bills.",2026-12-16
 H4OH02248,2,"Most notably, they [voted no](party_break_vote) on the [Great Lakes Mass Marking Program Act of 2025](party_break_bill), [one of 57 Republicans](party_break_alone) to do so.",2026-12-16
 H4OH02248,3,"This term they [kept $42,000](aipac_kept) from AIPAC, more than [66 in 100](aipac_rank) House members.",2026-12-16
@@ -1031,7 +1031,7 @@ H4OR05304,3,"They [kept $429,000](corporate_pac_kept) from corporate PACs, more 
 H4PA08124,1,"Rob Bresnahan broke with most Republicans on [8 of 335](party_breaks) bills, more often than [56 in 100](party_breaks_rank) House Republicans.",2026-12-16
 H4PA08124,2,"Most notably, they were [one of 5 Republicans](party_break_alone) who [voted no](party_break_vote) on [H.R. 8646](party_break_number), an agriculture appropriations bill.",2026-12-16
 H4PA08124,3,"They [kept $85,100](aipac_kept) from AIPAC, more than [78 in 100](aipac_rank) House members.",2026-12-16
-H4PA10104,1,"Janelle Stelson [raised $6.1 million](raised) this term, [11% from committees](committee_share), and kept [$34,219 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H4PA10104,1,"Janelle Stelson [raised $6.1 million](raised) in 2025-26, [11% from committees](committee_share), and kept [$34,219 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H4PA10104,2,"Of [188 committees](funder_count) that gave, [20 have sponsors that lobbied Congress](lobbying_funders); the top giver, [DEMOCRACY ENGINE, INC., PAC](top_funder), gave [$18,719](top_funder_amount).",2026-12-15
 H4PA12068,1,"James Hayes got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H4PA12068,2,"The top giver was [PENNSYLVANIA HONOR](top_funder), at [$3,500](top_funder_amount).",2026-12-15
@@ -1047,7 +1047,7 @@ H4RI01265,3,"They [kept $366,000](corporate_pac_kept) from corporate PACs, more 
 H4SC01313,1,"Sheri Biggs broke with most Republicans on [44 of 341](party_breaks) bills, more often than [88 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H4SC01313,2,"Most notably, they [voted no](party_break_vote) on [H.R. 7618](party_break_number), the American Battlefield Protection Program amendments, as [one of 13 Republicans](party_break_alone).",2026-12-16
 H4SC01313,3,"They [kept $96,225](corporate_pac_kept) from corporate PACs, more than only [19 in 100](corporate_pac_rank) House members.",2026-12-16
-H4TN04270,1,"Victoria Broderick [raised $25,620](raised) this term, [1% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H4TN04270,1,"Victoria Broderick [raised $25,620](raised) in 2025-26, [1% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H4TN04270,2,"Of [2 committees](funder_count) that gave, [0 have sponsors that lobbied Congress](lobbying_funders); the top giver, [THE CENTER FOR FREETHOUGHT EQUALITY PAC](top_funder), gave [$250](top_funder_amount).",2026-12-15
 H4TX09095,1,Alexander Green votes with most Democrats on all but [18 of 695](party_breaks) bills.,2026-12-16
 H4TX09095,2,"Most notably, they were [the only Democrat](party_break_alone) who [voted no](party_break_vote) on the [Promoting Resilient Supply Chains Act](party_break_bill).",2026-12-16
@@ -1122,7 +1122,7 @@ H4WA06117,2,"Most notably, they [voted no](party_break_vote) on [H.R. 2483](part
 H4WA06117,3,"They kept [no AIPAC money](aipac_kept) and [$73,250](corporate_pac_kept) from corporate PACs, more than just [17 in 100](corporate_pac_rank) House members.",2026-12-16
 H4WA09061,1,"Douglas Michael Basler got money from [1 committee](funder_count), [WASHINGTON STATE REPUBLICAN PARTY](top_funder), which gave [$2,500](top_funder_amount).",2026-12-15
 H4WA09061,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
-H4WI03169,1,"Rebecca Cooke [raised $7.4 million](raised) this term, [9% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H4WI03169,1,"Rebecca Cooke [raised $7.4 million](raised) in 2025-26, [9% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H4WI03169,2,"Of [168 committees](funder_count) that gave, [19 have sponsors that lobbied Congress](lobbying_funders); the top giver, [JSTREETPAC](top_funder), gave [$18,290](top_funder_amount).",2026-12-15
 H4WI03169,3,Its sponsor lobbied on [200 bills](top_funder_lobbied).,2026-12-15
 H4WI04183,1,"Gwen S Moore broke with most Democrats on [35 of 668](party_breaks) bills, more often than [64 in 100 House Democrats](party_breaks_rank).",2026-12-16
@@ -1207,31 +1207,31 @@ H6AZ05216,2,[1 of the committees that gave](lobbying_funders) has a sponsor that
 H6AZ05216,3,Its sponsor lobbied on [2 bills](top_funder_lobbied).,2026-12-15
 H6AZ05240,1,"Elizabeth Lee got money from [5 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6AZ05240,2,"The top giver was [HEALTHCARE FOR ACTION PAC](top_funder), at [$2,500](top_funder_amount).",2026-12-15
-H6AZ05265,1,"Mark Lamb [raised $900,000](raised) this term, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6AZ05265,1,"Mark Lamb [raised $900,000](raised) in 2025-26, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6AZ05265,2,"Of [43 committees](funder_count) that gave, [1 has sponsors that lobbied Congress](lobbying_funders); the top giver, [AMERICAN REVIVAL PAC](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
-H6AZ06099,1,"Joanna Mendoza [raised $5.8 million](raised) this term, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6AZ06099,1,"Joanna Mendoza [raised $5.8 million](raised) in 2025-26, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6AZ06099,2,"Of [189 committees](funder_count) that gave, [16 have sponsors that lobbied Congress](lobbying_funders); the top giver, [EMILYS LIST](top_funder), gave [$24,019](top_funder_amount).",2026-12-15
 H6AZ07121,1,"Adelita Grijalva broke with most Democrats on [9 of 197](party_breaks) bills, more often than [60 in 100 House Democrats](party_breaks_rank).",2026-12-16
 H6AZ07121,2,"Most notably, they [voted no](party_break_vote) on the [Community Bank Deposit Access Act of 2025](party_break_bill) as [one of 16 Democrats](party_break_alone).",2026-12-16
 H6AZ07121,3,"They kept just [$1,000](corporate_pac_kept) from corporate PACs, more than only [3 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
 H6CA01251,1,"Audrey Denney got money from [4 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA01251,2,"The top giver was [314 ACTION FUND](top_funder), at [$5,000](top_funder_amount).",2026-12-15
-H6CA01269,1,"Mike McGuire [raised $1.6 million](raised) this term, [23% from committees](committee_share), and kept [$2,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA01269,1,"Mike McGuire [raised $1.6 million](raised) in 2025-26, [23% from committees](committee_share), and kept [$2,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA01269,2,"Of [72 committees](funder_count) that gave, [24 have sponsors that lobbied Congress](lobbying_funders); the top giver, [UNITED PILOTS PAC/UNITED AIRLINES MASTER EXECUTIVE COUNCIL](top_funder), gave [$20,000](top_funder_amount).",2026-12-15
-H6CA01285,1,"James Gallagher [raised $1.3 million](raised) this term, [26% from committees](committee_share), and kept [$36,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA01285,1,"James Gallagher [raised $1.3 million](raised) in 2025-26, [26% from committees](committee_share), and kept [$36,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA01285,2,"Of [99 committees](funder_count) that gave, [16 have sponsors that lobbied Congress](lobbying_funders); the top giver, [AMERICAN PISTACHIO GROWERS PISTACHIO POLITICAL ACTION COMMITTEE](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
 H6CA01285,3,They [voted on 89](votes_cast) [of 94 roll calls](votes_counted) in this Congress and the last.,2026-12-15
 H6CA02317,1,"Nicolette G. Hahn got money from [1 committee](funder_count), [AMERICAN INDEPENDENT PARTY OF CALIFORNIA](top_funder), which gave [$9,949](top_funder_amount).",2026-12-15
 H6CA02317,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
 H6CA03133,1,"Heidi Hall got money from [4 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA03133,2,"The top giver was [JANE FONDA CLIMATE PAC](top_funder), at [$5,000](top_funder_amount).",2026-12-15
-H6CA03158,1,"Richard Pan [raised $1.7 million](raised) this term, [33% from committees](committee_share), and kept [$17,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA03158,1,"Richard Pan [raised $1.7 million](raised) in 2025-26, [33% from committees](committee_share), and kept [$17,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA03158,2,"Of [153 committees](funder_count) that gave, [29 have sponsors that lobbied Congress](lobbying_funders); the top giver, [AMERICAN ASSOCIATION OF NEUROLOGICAL SURGEONS POLITICAL ACTION COMMITTEE (NEUROSURGERYPAC)](top_funder), gave [$15,000](top_funder_amount).",2026-12-15
 H6CA03174,1,"Robb Tucker got money from [1 committee](funder_count), [YUBA COUNTY REPUBLICAN PARTY (FED. ACCT.)](top_funder), which gave [$5,000](top_funder_amount).",2026-12-15
 H6CA03174,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
 H6CA04198,1,"Laurie John Mackenzie got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA04198,2,"The top giver was [CLF](top_funder), at [$10,000](top_funder_amount).",2026-12-15
-H6CA04222,1,"Eric Jones [raised $3.0 million](raised) this term, [0% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA04222,1,"Eric Jones [raised $3.0 million](raised) in 2025-26, [0% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA05195,1,Doris Matsui votes with most Democrats on all but [19 of 710](party_breaks) bills.,2026-12-16
 H6CA05195,2,"Most notably, they [voted no](party_break_vote) on [H.R. 8469](party_break_number), a military construction and veterans affairs spending bill, as [one of 15 Democrats](party_break_alone).",2026-12-16
 H6CA05195,3,"They [kept $437,000](corporate_pac_kept) from corporate PACs, more than [69 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
@@ -1271,7 +1271,7 @@ H6CA20152,3,"They voted yes on [7 of 10](topic_one_yes) [Education](topic_one_na
 H6CA20152,4,"They [kept $875,000](corporate_pac_kept) from corporate PACs, more than [89 in 100](corporate_pac_rank) House members.",2026-12-16
 H6CA21234,1,"Lorenzo Rios got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA21234,2,"The top giver was [JOHN DUARTE FOR CONGRESS](top_funder), at [$2,000](top_funder_amount).",2026-12-15
-H6CA22190,1,"Randy Villegas [raised $3.8 million](raised) this term, [11% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA22190,1,"Randy Villegas [raised $3.8 million](raised) in 2025-26, [11% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA22190,2,"Of [131 committees](funder_count) that gave, [8 have sponsors that lobbied Congress](lobbying_funders); the top giver, [ZINC COLLECTIVE PAC](top_funder), gave [$22,500](top_funder_amount).",2026-12-15
 H6CA22208,1,"Jasmeet Bains got money from [66 committees](funder_count), and [12 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA22208,2,"The top giver was [INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS POLITICAL ACTION COMMITTEE](top_funder), at [$10,000](top_funder_amount).",2026-12-15
@@ -1294,7 +1294,7 @@ H6CA25219,1,"Joe Males got money from [1 committee](funder_count), [RIVERSIDE CO
 H6CA25219,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
 H6CA26241,1,"Samuel Gallucci got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA26241,2,"The top giver was [FIRST IN FREEDOM PAC](top_funder), at [$5,000](top_funder_amount).",2026-12-15
-H6CA26266,1,"Jacqui V Irwin [raised $1.1 million](raised) this term, [27% from committees](committee_share), and kept [$20,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA26266,1,"Jacqui V Irwin [raised $1.1 million](raised) in 2025-26, [27% from committees](committee_share), and kept [$20,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA26266,2,"Of [85 committees](funder_count) that gave, [32 have sponsors that lobbied Congress](lobbying_funders); the top giver, [CARPENTERS LEGISLATIVE IMPROVEMENT COMMITTEE UNITED BROTHERHOOD OF CARPENTERS AND JOINERS](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
 H6CA26266,3,Its sponsor lobbied on [9 bills](top_funder_lobbied).,2026-12-15
 H6CA27306,1,"Jason Gibbs got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1307,9 +1307,9 @@ H6CA32256,1,"Marena Lin got money from [1 committee](funder_count), [MARENA LIN 
 H6CA32256,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
 H6CA33114,1,"Stephanie M. Vargas got money from [1 committee](funder_count), [EUREKA POLITICAL ACTION COMMITTEE](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
 H6CA33114,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
-H6CA34286,1,"Angela Gonzales-Torres [raised $213,000](raised) this term, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA34286,1,"Angela Gonzales-Torres [raised $213,000](raised) in 2025-26, [13% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA34286,2,"Of [6 committees](funder_count) that gave, [0 have sponsors that lobbied Congress](lobbying_funders); the top giver, [JUSTICE DEMOCRATS PAC](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
-H6CA38139,1,"Hilda Solis [raised $1.0 million](raised) this term, [18% from committees](committee_share), and kept [$3,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA38139,1,"Hilda Solis [raised $1.0 million](raised) in 2025-26, [18% from committees](committee_share), and kept [$3,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA38139,2,"Of [43 committees](funder_count) that gave, [11 have sponsors that lobbied Congress](lobbying_funders); the top giver, [CARPENTERS LEGISLATIVE IMPROVEMENT COMMITTEE UNITED BROTHERHOOD OF CARPENTERS AND JOINERS](top_funder), gave [$10,000](top_funder_amount).",2026-12-15
 H6CA38139,3,Its sponsor lobbied on [9 bills](top_funder_lobbied).,2026-12-15
 H6CA38147,1,"Monica Sanchez got money from [4 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1345,7 +1345,7 @@ H6CA46116,2,"Most notably, they were [one of 4 Democrats](party_break_alone) who
 H6CA46116,3,"They voted yes on [14 of 28](topic_one_yes) votes on [Energy](topic_one_name) bills while the rest of the party voted yes [16%](topic_one_party) of the time, notably as [20](topic_one_funders) funders whose sponsor lobbied on Energy bills gave [$109,000](topic_one_funders_amount).",2026-12-16
 H6CA47114,1,"Jenny Rae Le Roux got money from [5 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA47114,2,"The top giver was [THE LINCOLN CLUB OF ORANGE COUNTY FEDERAL PAC](top_funder), at [$5,000](top_funder_amount).",2026-12-15
-H6CA48310,1,"Marni Von Wilpert [raised $3.6 million](raised) this term, [20% from committees](committee_share), and kept [$1,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CA48310,1,"Marni Von Wilpert [raised $3.6 million](raised) in 2025-26, [20% from committees](committee_share), and kept [$1,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CA48310,2,"Of [193 committees](funder_count) that gave, [19 have sponsors that lobbied Congress](lobbying_funders); the top giver, [ZINC COLLECTIVE PAC](top_funder), gave [$22,500](top_funder_amount).",2026-12-15
 H6CA49128,1,"Jim Desmond got money from [80 committees](funder_count), and [5 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CA49128,2,"The top giver was [AIR LINE PILOTS ASSOCIATION PAC](top_funder), at [$10,000](top_funder_amount).",2026-12-15
@@ -1355,7 +1355,7 @@ H6CA49169,2,[0 of the committees that gave](lobbying_funders) have a sponsor tha
 H6CO01141,1,Diana L Degette votes with most Democrats on all but [17 of 697](party_breaks) bills.,2026-12-16
 H6CO01141,2,"Most notably, they [voted no](party_break_vote) on [H.R. 2483](party_break_number), the SUPPORT for Patients and Communities reauthorization, as [one of 30 Democrats](party_break_alone).",2026-12-16
 H6CO01141,3,"They [kept $728,000](corporate_pac_kept) from corporate PACs, more than [86 in 100](corporate_pac_rank) House members, and [no AIPAC money](aipac_kept).",2026-12-16
-H6CO01273,1,"Melat Kiros [raised $734,000](raised) this term, [7% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
+H6CO01273,1,"Melat Kiros [raised $734,000](raised) in 2025-26, [7% from committees](committee_share), and kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6CO01273,2,"Of [17 committees](funder_count) that gave, [2 have sponsors that lobbied Congress](lobbying_funders); the top giver, [CONGRESSIONAL PROGRESSIVE CAUCUS PAC](top_funder), gave [$5,000](top_funder_amount).",2026-12-15
 H6CO01299,1,"Wanda James got money from [1 committee](funder_count), [COURIER PLUS, INC. D/B/A DUTCHIE POLITICAL ACTION COMMITTEE](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
 H6CO01299,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
@@ -1367,9 +1367,9 @@ H6CO03238,1,"Hope G Scheppelman got money from [1 committee](funder_count), [NAT
 H6CO03238,2,[0 of the committees that gave](lobbying_funders) have a sponsor that lobbied Congress on a bill.,2026-12-15
 H6CO03253,1,"Dwayne Romero got money from [10 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO03253,2,"[WINTHECENTER PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6CO04202,1,Eileen Laubacher [raised $4.1 million](raised) this term; [10 committees](funder_count) gave [1% of it](committee_share).,2026-12-15
+H6CO04202,1,Eileen Laubacher [raised $4.1 million](raised) in 2025-26; [10 committees](funder_count) gave [1% of it](committee_share).,2026-12-15
 H6CO04202,2,"[0 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [VOTEVETS](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6CO04202,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.,2026-12-15
+H6CO04202,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.,2026-12-15
 H6CO04228,1,"Jenna Michalik Preston got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO04228,2,"That committee was [PSYCHOLOGY PAC OF AMERICAN PSYCHOLOGICAL ASSOCIATION SERVICES INC.](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
 H6CO05142,1,"Jeff Crank broke with most Republicans on [21 of 342](party_breaks) bills, more often than [75 in 100 House Republicans](party_breaks_rank).",2026-12-16
@@ -1377,14 +1377,14 @@ H6CO05142,2,"Most notably, they [voted no](party_break_vote) on [H.R. 2215](part
 H6CO05142,3,"On [Environmental Protection](topic_one_name) bills they voted yes on [16 of 23](topic_one_yes) votes, compared with [91%](topic_one_party) for the rest of the party, notably as [13](topic_one_funders) funders whose sponsor lobbied on those bills gave [$62,000](topic_one_funders_amount).",2026-12-16
 H6CO05308,1,"Zurit Zuriel Horowitz got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO05308,2,"That committee was [THE CENTER FOR FREETHOUGHT EQUALITY PAC](top_funder), which gave [$250](top_funder_amount).",2026-12-15
-H6CO05324,1,Jessica Willow Killin [raised $3.6 million](raised) this term; [120 committees](funder_count) gave [11% of it](committee_share).,2026-12-15
+H6CO05324,1,Jessica Willow Killin [raised $3.6 million](raised) in 2025-26; [120 committees](funder_count) gave [11% of it](committee_share).,2026-12-15
 H6CO05324,2,"[2 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [FAIR SHOT PAC](top_funder) gave the most, [$13,456](top_funder_amount).",2026-12-15
-H6CO05324,3,"They kept [$3,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6CO05324,3,"They kept [$3,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6CO05332,1,"Matthew Cavanaugh got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO05332,2,"[TIMBER PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6CO08013,1,Manny Rutinel [raised $4.8 million](raised) this term; [130 committees](funder_count) gave [8% of it](committee_share).,2026-12-15
+H6CO08013,1,Manny Rutinel [raised $4.8 million](raised) in 2025-26; [130 committees](funder_count) gave [8% of it](committee_share).,2026-12-15
 H6CO08013,2,"[14 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [SWING LEFT](top_funder) gave the most, [$11,020](top_funder_amount).",2026-12-15
-H6CO08013,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.,2026-12-15
+H6CO08013,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.,2026-12-15
 H6CO08047,1,"Shannon Kathleen Bird got money from [43 committees](funder_count), and [7 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO08047,2,"[FLIP THE CONGRESS PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6CO08062,1,"Amie Baca-Oehlert got money from [2 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1392,9 +1392,9 @@ H6CO08062,2,"[NEA FUND FOR CHILDREN AND PUBLIC EDUCATION](top_funder) gave the m
 H6CO08062,3,Its sponsor [lobbied on 262 bills](top_funder_lobbied).,2026-12-15
 H6CO08088,1,"Evan Munsing got money from [4 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CO08088,2,"[SERVE AMERICA PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6CT01206,1,Luke Bronin [raised $3.5 million](raised) this term; [17 committees](funder_count) gave [2% of it](committee_share).,2026-12-15
+H6CT01206,1,Luke Bronin [raised $3.5 million](raised) in 2025-26; [17 committees](funder_count) gave [2% of it](committee_share).,2026-12-15
 H6CT01206,2,"[5 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [VOTEVETS](top_funder) gave the most, [$15,000](top_funder_amount).",2026-12-15
-H6CT01206,3,"They kept [$5,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6CT01206,3,"They kept [$5,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6CT01222,1,"Jillian Gilchrest got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6CT01222,2,"[CONNECTICUT ASSOCIATION OF OPTOMETRISTS INC PAC; THE](top_funder) gave the most, [$2,000](top_funder_amount).",2026-12-15
 H6CT02196,1,"George Patrick Austin got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1427,9 +1427,9 @@ H6FL02299,1,"Amanda Marie Green got money from [8 committees](funder_count), and
 H6FL02299,2,"[HARVEST PAC](top_funder) gave the most, [$6,000](top_funder_amount).",2026-12-15
 H6FL02315,1,"Evan Power got money from [9 committees](funder_count), and [2 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL02315,2,"[CIRCLE THE WAGONS PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6FL02331,1,"Austin Rogers [raised $914,000](raised) this term; [60 committees](funder_count) gave [16% of it](committee_share).",2026-12-15
+H6FL02331,1,"Austin Rogers [raised $914,000](raised) in 2025-26; [60 committees](funder_count) gave [16% of it](committee_share).",2026-12-15
 H6FL02331,2,"[10 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [ELECTING MAJORITY MAKING EFFECTIVE REPUBLICANS PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6FL02331,3,"They kept [$26,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL02331,3,"They kept [$26,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL04105,1,"John Rutherford broke with most Republicans on [17 of 674](party_breaks) bills, more often than [57 in 100 House Republicans](party_breaks_rank).",2026-12-16
 H6FL04105,2,"Most notably, they were [one of 4 Republicans](party_break_alone) who [voted no](party_break_vote) on the [Epstein Files Transparency Act II](party_break_bill).",2026-12-16
 H6FL04105,3,"They [kept $331,000](corporate_pac_kept) from corporate PACs, more than [57 in 100](corporate_pac_rank) House members.",2026-12-16
@@ -1461,9 +1461,9 @@ H6FL07215,1,"Bale Dalton got money from [79 committees](funder_count), and [4 of
 H6FL07215,2,"[AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6FL07223,1,"Sarah Ulrich got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL07223,2,"That committee was [ERIC BURLISON FOR CONGRESS](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
-H6FL07231,1,"Ryan Elijah [raised $528,000](raised) this term; [35 committees](funder_count) gave [14% of it](committee_share).",2026-12-15
+H6FL07231,1,"Ryan Elijah [raised $528,000](raised) in 2025-26; [35 committees](funder_count) gave [14% of it](committee_share).",2026-12-15
 H6FL07231,2,"[5 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [SPACE COAST LEADERSHIP PAC](top_funder) gave the most, [$5,500](top_funder_amount).",2026-12-15
-H6FL07231,3,"They kept [$8,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL07231,3,"They kept [$8,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL08213,1,"Alan Mark Grayson got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL08213,2,"[GUTS POLITICAL ACTION COMMITTEE A/K/A TRUE BLUE DEMOCRATS](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6FL09070,1,Gus M Bilirakis votes with most Republicans on all but [5 of 688](party_breaks) bills.,2026-12-16
@@ -1486,9 +1486,9 @@ H6FL11282,2,"That committee was [AIR LINE PILOTS ASSOCIATION PAC](top_funder), w
 H6FL11282,3,Its sponsor [lobbied on 58 bills](top_funder_lobbied).,2026-12-15
 H6FL11316,1,"Razack got money from [2 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL11316,2,"[AMERICAN ASSOCIATION OF NEUROLOGICAL SURGEONS POLITICAL ACTION COMMITTEE (NEUROSURGERYPAC)](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6FL11332,1,"Joe Strada [raised $433,000](raised) this term; [37 committees](funder_count) gave [20% of it](committee_share).",2026-12-15
+H6FL11332,1,"Joe Strada [raised $433,000](raised) in 2025-26; [37 committees](funder_count) gave [20% of it](committee_share).",2026-12-15
 H6FL11332,2,"[1 of those committees](lobbying_funders) has a sponsor that lobbied Congress on a bill, and [ELECTING MAJORITY MAKING EFFECTIVE REPUBLICANS PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6FL11332,3,"They kept [$10,000 in corporate PAC money](corporate_pac_kept) and [$5,000 in AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL11332,3,"They kept [$10,000 in corporate PAC money](corporate_pac_kept) and [$5,000 in AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL11340,1,"Carey Baker got money from [3 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL11340,2,"[NATIONAL ASSOCIATION OF REALTORS POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6FL11340,3,Its sponsor [lobbied on 106 bills](top_funder_lobbied).,2026-12-15
@@ -1514,9 +1514,9 @@ H6FL15168,1,"Robert People got money from [1 committee](funder_count), and [0 of
 H6FL15168,2,"That committee was [ENGAGE Y'ALL PAC](top_funder), which gave [$200](top_funder_amount).",2026-12-15
 H6FL15192,1,"Darren McAuley got money from [15 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL15192,2,"[AMERICAN OSTEOPATHIC INFORMATION ASSOCIATION - OSTEOPATHIC POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6FL16141,1,Sydney Gruters [raised $1.5 million](raised) this term; [84 committees](funder_count) gave [20% of it](committee_share).,2026-12-15
+H6FL16141,1,Sydney Gruters [raised $1.5 million](raised) in 2025-26; [84 committees](funder_count) gave [20% of it](committee_share).,2026-12-15
 H6FL16141,2,"[21 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICAN INSTITUTE OF CERTIFIED PUBLIC ACCOUNTANTS POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6FL16141,3,"They kept [$43,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL16141,3,"They kept [$43,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL16158,1,"Kelly Kirschner got money from [6 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL16158,2,"[AMERIPAC: THE FUND FOR A GREATER AMERICA](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6FL18097,1,"Brian Mast broke with most Republicans on [32 of 689](party_breaks) bills, more often than [70 in 100 House Republicans](party_breaks_rank).",2026-12-16
@@ -1526,9 +1526,9 @@ H6FL18204,1,"Deva Simmons got money from [1 committee](funder_count), and [0 of 
 H6FL18204,2,"That committee was [ALPHA KAPPA ALPHA SORORITY PAC, INC. (AKA AKA 1908 PAC)](top_funder), which gave [$5,000](top_funder_amount).",2026-12-15
 H6FL19129,1,"James Oberweis got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL19129,2,"That committee was [FAMILY-PAC FEDERAL](top_funder), which gave [$2,500](top_funder_amount).",2026-12-15
-H6FL19137,1,Jim Schwartzel [raised $1.3 million](raised) this term; [47 committees](funder_count) gave [9% of it](committee_share).,2026-12-15
+H6FL19137,1,Jim Schwartzel [raised $1.3 million](raised) in 2025-26; [47 committees](funder_count) gave [9% of it](committee_share).,2026-12-15
 H6FL19137,2,"[5 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6FL19137,3,"They kept [$17,500 in corporate PAC money](corporate_pac_kept) and [$5,000 in AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL19137,3,"They kept [$17,500 in corporate PAC money](corporate_pac_kept) and [$5,000 in AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL19160,1,"Ola Nesheswat Hawatmeh got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL19160,2,"[MCGUIRE FOR VIRGINIA](top_funder) gave the most, [$4,000](top_funder_amount).",2026-12-15
 H6FL19186,1,"Catalina Lauf got money from [16 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1539,9 +1539,9 @@ H6FL20077,1,"Elijah Manley got money from [1 committee](funder_count), and [0 of
 H6FL20077,2,"That committee was [GRAYPAC](top_funder), which gave [$3,500](top_funder_amount).",2026-12-15
 H6FL21034,1,"Bernard Taylor got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL21034,2,"That committee was [ANTI-ZIONIST AMERICA PAC](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
-H6FL21059,1,Pia Dandiya [raised $2.9 million](raised) this term; [87 committees](funder_count) gave [9% of it](committee_share).,2026-12-15
+H6FL21059,1,Pia Dandiya [raised $2.9 million](raised) in 2025-26; [87 committees](funder_count) gave [9% of it](committee_share).,2026-12-15
 H6FL21059,2,"[3 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [CA LUV PAC (CALIFORNIA LEADERSHIP UNITED FOR VICTORY PAC)](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6FL21059,3,"They kept [$1,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6FL21059,3,"They kept [$1,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6FL21075,1,"James Martin got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL21075,2,"That committee was [ALEX VINDMAN FOR FLORIDA](top_funder), which gave [$2,000](top_funder_amount).",2026-12-15
 H6FL22099,1,"Anna Medvedeva got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1560,7 +1560,7 @@ H6FL23188,1,"Scott M. Singer got money from [51 committees](funder_count), and [
 H6FL23188,2,"[THE EYE OF THE TIGER POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6FL24087,1,"Shevrin Jones got money from [14 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL24087,2,"[314 ACTION FUND](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6FL24095,1,Oliver G. Gilbert III [raised $1.3 million](raised) this term; [25 committees](funder_count) gave [6% of it](committee_share).,2026-12-15
+H6FL24095,1,Oliver G. Gilbert III [raised $1.3 million](raised) in 2025-26; [25 committees](funder_count) gave [6% of it](committee_share).,2026-12-15
 H6FL24095,2,"They kept [$34,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept).",2026-12-15
 H6FL24111,1,"Kendrick Meek got money from [26 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL24111,2,"[AMERICA NOW](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
@@ -1578,9 +1578,9 @@ H6FL27098,1,"Eliott Rodriguez got money from [9 committees](funder_count), and [
 H6FL27098,2,"[BAN ASSAULT WEAPONS NOW PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6FL28047,1,"Hector Daniel Mujica got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6FL28047,2,"[INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL AND TRANSPORTATION WORKERS POLITICAL ACTION LEAGUE](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6GA01109,1,James Morris Kingston [raised $2.3 million](raised) this term; [113 committees](funder_count) gave [17% of it](committee_share).,2026-12-15
+H6GA01109,1,James Morris Kingston [raised $2.3 million](raised) in 2025-26; [113 committees](funder_count) gave [17% of it](committee_share).,2026-12-15
 H6GA01109,2,"[23 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICAN REVIVAL PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6GA01109,3,"They kept [$88,500 in corporate PAC money](corporate_pac_kept) and [$8,500 in AIPAC money](aipac_kept) this term.",2026-12-15
+H6GA01109,3,"They kept [$88,500 in corporate PAC money](corporate_pac_kept) and [$8,500 in AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6GA01133,1,"Michael McCord got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6GA01133,2,"That committee was [THE CENTER FOR FREETHOUGHT EQUALITY PAC](top_funder), which gave [$250](top_funder_amount).",2026-12-15
 H6GA01158,1,"Amanda Hollowell got money from [3 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1594,8 +1594,8 @@ H6GA07221,1,"Anthony Lawrence Kozycki got money from [2 committees](funder_count
 H6GA07221,2,"[MARCH ON PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6GA09250,1,"Sam Couvillon got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6GA09250,2,"[INDEPENDENT INSURANCE AGENTS & BROKERS OF AMERICA, INC. POLITICAL ACTION COMMITTEE (INSURPAC)](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6GA10175,1,Houston Gaines [raised $2.4 million](raised) this term; [90 committees](funder_count) gave [12% of it](committee_share).,2026-12-15
-H6GA10175,2,"They kept [$65,000 in corporate PAC money](corporate_pac_kept) and [$13,500 in AIPAC money](aipac_kept) this term.",2026-12-15
+H6GA10175,1,Houston Gaines [raised $2.4 million](raised) in 2025-26; [90 committees](funder_count) gave [12% of it](committee_share).,2026-12-15
+H6GA10175,2,"They kept [$65,000 in corporate PAC money](corporate_pac_kept) and [$13,500 in AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6GA11116,1,"Christopher Matthew Harden got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6GA11116,2,"[UNITED FOOD AND COMMERCIAL WORKERS INTERNATIONAL UNION ACTIVE BALLOT CLUB](top_funder) gave the most, [$2,000](top_funder_amount).",2026-12-15
 H6GA11181,1,"Rob Adkerson got money from [15 committees](funder_count), and [3 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1609,8 +1609,8 @@ H6GA12098,2,"That committee was [ELIZABETH ANDERSON FOR CONGRESS](top_funder), w
 H6GA13039,1,"Emanuel Jones got money from [2 committees](funder_count), and [2 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6GA13039,2,"[NATIONAL ASSOCIATION OF REALTORS POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6GA13039,3,Its sponsor [lobbied on 106 bills](top_funder_lobbied).,2026-12-15
-H6GA13070,1,"Jasmine Clark [raised $829,000](raised) this term; [48 committees](funder_count) gave [16% of it](committee_share).",2026-12-15
-H6GA13070,2,"They kept [$7,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6GA13070,1,"Jasmine Clark [raised $829,000](raised) in 2025-26; [48 committees](funder_count) gave [16% of it](committee_share).",2026-12-15
+H6GA13070,2,"They kept [$7,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6GA13104,1,"Heavenly Kimes got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6GA13104,2,"[AMERICAN DENTAL ASSOCIATION POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6GA13153,1,"Marcye Scott got money from [5 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1631,9 +1631,9 @@ H6IA02179,1,"Kevin W Techau got money from [2 committees](funder_count), and [0 
 H6IA02179,2,"[THERESA GREENFIELD FOR IOWA](top_funder) gave the most, [$2,000](top_funder_amount).",2026-12-15
 H6IA02195,1,"Clinton Gene Twedt-Ball got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA02195,2,"That committee was [RESIST RECLAIM REBUILD PAC](top_funder), which gave [$2,000](top_funder_amount).",2026-12-15
-H6IA02211,1,Lindsay James [raised $3.0 million](raised) this term; [120 committees](funder_count) gave [14% of it](committee_share).,2026-12-15
+H6IA02211,1,Lindsay James [raised $3.0 million](raised) in 2025-26; [120 committees](funder_count) gave [14% of it](committee_share).,2026-12-15
 H6IA02211,2,"[18 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [SWING LEFT](top_funder) gave the most, [$11,667](top_funder_amount).",2026-12-15
-H6IA02211,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.,2026-12-15
+H6IA02211,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.,2026-12-15
 H6IA02229,1,"Charlie McClintock got money from [1 committee](funder_count), and [1 of their committee funders](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA02229,2,"That committee was [SYNGENTA CORPORATION EMPLOYEE POLITICAL ACTION COMMITTEE](top_funder), which gave [$500](top_funder_amount).",2026-12-15
 H6IA02229,3,Its sponsor [lobbied on 5 bills](top_funder_lobbied).,2026-12-15
@@ -1644,16 +1644,16 @@ H6IA02252,2,"That committee was [NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPAN
 H6IA02252,3,Its sponsor [lobbied on 460 bills](top_funder_lobbied).,2026-12-15
 H6IA02260,1,"Dave Bushaw got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA02260,2,"[FORWARD PARTY](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6IA03268,1,Sarah Trone Garriott [raised $6.1 million](raised) this term; [152 committees](funder_count) gave [10% of it](committee_share).,2026-12-15
+H6IA03268,1,Sarah Trone Garriott [raised $6.1 million](raised) in 2025-26; [152 committees](funder_count) gave [10% of it](committee_share).,2026-12-15
 H6IA03268,2,"[13 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [FAIR SHOT PAC](top_funder) gave the most, [$13,456](top_funder_amount).",2026-12-15
-H6IA03268,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.,2026-12-15
+H6IA03268,3,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.,2026-12-15
 H6IA03276,1,"Jennifer Konfrst got money from [6 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA03276,2,"[PURPOSE PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6IA03284,1,"Michael Xavier Carrigan got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA03284,2,"That committee was [THE CENTER FOR FREETHOUGHT EQUALITY PAC](top_funder), which gave [$250](top_funder_amount).",2026-12-15
-H6IA04167,1,"Chris McGowan [raised $840,000](raised) this term; [61 committees](funder_count) gave [26% of it](committee_share).",2026-12-15
+H6IA04167,1,"Chris McGowan [raised $840,000](raised) in 2025-26; [61 committees](funder_count) gave [26% of it](committee_share).",2026-12-15
 H6IA04167,2,"[8 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICAN REVIVAL PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6IA04167,3,"They kept [$18,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6IA04167,3,"They kept [$18,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6IA04175,1,"Matt Windschitl got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IA04175,2,"That committee was [AMERICA'S CREDIT UNIONS PAC](top_funder), which gave [$5,000](top_funder_amount).",2026-12-15
 H6IA04183,1,"Stephanie Steiner got money from [2 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1672,15 +1672,15 @@ H6IL02124,1,"Jesse L. Jackson Jr. got money from [4 committees](funder_count), a
 H6IL02124,2,"[MARCH ON PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6IL02298,1,"Robert James Peters got money from [34 committees](funder_count), and [8 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL02298,2,"[A NEW POLICY PAC](top_funder) gave the most, [$21,952](top_funder_amount).",2026-12-15
-H6IL02355,1,Donna Miller [raised $2.6 million](raised) this term; [67 committees](funder_count) gave [8% of it](committee_share).,2026-12-15
+H6IL02355,1,Donna Miller [raised $2.6 million](raised) in 2025-26; [67 committees](funder_count) gave [8% of it](committee_share).,2026-12-15
 H6IL02355,2,"[24 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICAN DENTAL ASSOCIATION POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6IL02355,3,"They kept [$21,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6IL02355,3,"They kept [$21,500 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6IL02363,1,"Willie Junior Preston got money from [7 committees](funder_count), and [3 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL02363,2,"[CHARTER SCHOOLS ACTION PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6IL04153,1,"Patty Garcia [raised $424,000](raised) this term; [59 committees](funder_count) gave [54% of it](committee_share).",2026-12-15
+H6IL04153,1,"Patty Garcia [raised $424,000](raised) in 2025-26; [59 committees](funder_count) gave [54% of it](committee_share).",2026-12-15
 H6IL04153,2,"[22 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMALGAMATED TRANSIT UNION - COPE](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
 H6IL04153,3,Its sponsor [lobbied on 19 bills](top_funder_lobbied).,2026-12-15
-H6IL04153,4,"They kept [$12,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6IL04153,4,"They kept [$12,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6IL04179,1,"Mayra Macias got money from [6 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL04179,2,"[MOMS FED UP](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
 H6IL04195,1,"Christopher Roman Getty got money from [2 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1688,9 +1688,9 @@ H6IL04195,2,"[MIKE THUROW FOR CONGRESS](top_funder) gave the most, [$250](top_fu
 H6IL07339,1,"Jason Friedman got money from [6 committees](funder_count), and [2 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL07339,2,"[AIR LINE PILOTS ASSOCIATION PAC](top_funder) gave the most, [$2,500](top_funder_amount).",2026-12-15
 H6IL07339,3,Its sponsor [lobbied on 58 bills](top_funder_lobbied).,2026-12-15
-H6IL07354,1,"La Shawn K Ford [raised $587,000](raised) this term; [41 committees](funder_count) gave [20% of it](committee_share).",2026-12-15
+H6IL07354,1,"La Shawn K Ford [raised $587,000](raised) in 2025-26; [41 committees](funder_count) gave [20% of it](committee_share).",2026-12-15
 H6IL07354,2,"[17 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AMERICA'S CREDIT UNIONS PAC](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6IL07354,3,"They kept [$5,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.",2026-12-15
+H6IL07354,3,"They kept [$5,000 in corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6IL07370,1,"Richard Boykin got money from [2 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL07370,2,"[ACADEMY OF NUTRITION AND DIETETICS POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$1,000](top_funder_amount).",2026-12-15
 H6IL07396,1,"Rory E. Hoskins got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -1719,17 +1719,17 @@ H6IL08287,1,"Dan Tully got money from [3 committees](funder_count), and [0 of th
 H6IL08287,2,"[POPULAR HOPE & RENEWAL PAC](top_funder) gave the most, [$3,000](top_funder_amount).",2026-12-15
 H6IL08311,1,"Jennifer Davis got money from [8 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL08311,2,"[VALUE IN ELECTING WOMEN POLITICAL ACTION COMMITTEE](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6IL08329,1,Melissa Luburich Bean [raised $1.9 million](raised) this term; [105 committees](funder_count) gave [19% of it](committee_share).,2026-12-15
+H6IL08329,1,Melissa Luburich Bean [raised $1.9 million](raised) in 2025-26; [105 committees](funder_count) gave [19% of it](committee_share).,2026-12-15
 H6IL08329,2,"[29 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [AAR CORP. PAC](top_funder) gave the most, [$10,000](top_funder_amount).",2026-12-15
-H6IL08329,3,"They kept [$110,000 in corporate PAC money](corporate_pac_kept) and [$27,500 in AIPAC money](aipac_kept) this term.",2026-12-15
+H6IL08329,3,"They kept [$110,000 in corporate PAC money](corporate_pac_kept) and [$27,500 in AIPAC money](aipac_kept) in 2025-26.",2026-12-15
 H6IL09178,1,"Katherine M. Abughazaleh got money from [7 committees](funder_count), and [0 of them](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL09178,2,"[A NEW POLICY PAC](top_funder) gave the most, [$19,926](top_funder_amount).",2026-12-15
 H6IL09194,1,"Laura Fine got money from [9 committees](funder_count), and [1 of them](lobbying_funders) has a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL09194,2,"[ELECT DEMOCRATIC WOMEN](top_funder) gave the most, [$5,000](top_funder_amount).",2026-12-15
-H6IL09228,1,Daniel Biss [raised $3.2 million](raised) this term; [79 committees](funder_count) gave [10% of it](committee_share).,2026-12-15
+H6IL09228,1,Daniel Biss [raised $3.2 million](raised) in 2025-26; [79 committees](funder_count) gave [10% of it](committee_share).,2026-12-15
 H6IL09228,2,"[27 of those committees](lobbying_funders) have a sponsor that lobbied Congress on a bill, and [JSTREETPAC](top_funder) gave the most, [$39,219](top_funder_amount).",2026-12-15
 H6IL09228,3,Its sponsor [lobbied on 200 bills](top_funder_lobbied).,2026-12-15
-H6IL09228,4,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) this term.,2026-12-15
+H6IL09228,4,They kept [no corporate PAC money](corporate_pac_kept) and [no AIPAC money](aipac_kept) in 2025-26.,2026-12-15
 H6IL09236,1,"Bushra Amiwala got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
 H6IL09236,2,"That committee was [THE IMPACT FUND](top_funder), which gave [$1,000](top_funder_amount).",2026-12-15
 H6IL09251,1,"Howard Rosenblum got money from [1 committee](funder_count), and [0 of their committee funders](lobbying_funders) have a sponsor that lobbied Congress on a bill.",2026-12-15
@@ -2194,26 +2194,26 @@ S0KS00091,3,"They raised [$648,000](raised), [68%](committee_share) of it from c
 S0KS00091,4,"Their top committee funder, [National Association of Broadcasters Political Action Committee (NABPAC)](top_funder), gave [$11,850](top_funder_amount); its sponsor lobbied on [34 bills](top_funder_lobbied), and they voted on [2](top_funder_voted) of them.",2026-12-16
 S0KS00315,1,"Roger W Marshall broke with most of the party on [10 of 113](party_breaks) votes on bills, more often than [69 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S0KS00315,2,"Most notably, they [voted no](party_break_vote) on [H.R. 5860](party_break_bill); they were [one of 7 Republicans](party_break_alone) who did.",2026-12-16
-S0KS00315,3,"They kept [$2.0 million](corporate_pac_kept) from corporate PACs this term, more than [87 in 100 Senate members](corporate_pac_rank), and [$239,000](aipac_kept) from AIPAC, more than [73 in 100 Senate members](aipac_rank).",2026-12-16
+S0KS00315,3,"They kept [$2.0 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [87 in 100 Senate members](corporate_pac_rank), and [$239,000](aipac_kept) from AIPAC, more than [73 in 100 Senate members](aipac_rank).",2026-12-16
 S0KY00156,1,"Rand Paul split from most of their party on [42 of 112](party_breaks) votes on bills, more often than [97 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S0KY00156,2,"Most notably, they were [the only Republican](party_break_alone) who [voted no](party_break_vote) on [Lindsey O. Graham Sanctioning Russia and Iran Act of 2026](party_break_bill).",2026-12-16
 S0KY00156,3,"They voted yes on [1 of 13](topic_one_yes) votes on [Economics and Public Finance](topic_one_name) bills while the rest of the party voted yes [82%](topic_one_party) of the time, notably as [14 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$40,300](topic_one_funders_amount).",2026-12-16
 S0ND00093,1,"John Hoeven broke with most of the party on [6 of 115](party_breaks) votes on bills, more often than [48 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S0ND00093,2,"Most notably, they [voted no](party_break_vote) on [H.R. 1520](party_break_number), [one of 4 Republicans](party_break_alone) to do so.",2026-12-16
-S0ND00093,3,"They kept [$132,000](aipac_kept) from AIPAC this term, earmarks included, more than [63 in 100 Senate members](aipac_rank).",2026-12-16
+S0ND00093,3,"They kept [$132,000](aipac_kept) from AIPAC in 2021-26, earmarks included, more than [63 in 100 Senate members](aipac_rank).",2026-12-16
 S0NH00219,1,"Jeanne Shaheen keeps close to the party, breaking with most Democrats on [6 of 112](party_breaks) votes on bills.",2026-12-16
 S0NH00219,2,"Most notably, they [voted yes](party_break_vote) on [Full-Year Continuing Appropriations and Extensions Act, 2025](party_break_bill); they were [the only Democrat](party_break_alone) who did.",2026-12-16
 S0NH00219,3,"On [Economics and Public Finance](topic_one_name) bills they voted yes on [9 of 13](topic_one_yes) votes, against a party yes rate of [46%](topic_one_party), notably as [7 funders](topic_one_funders) whose sponsors lobbied on such bills gave [$22,000](topic_one_funders_amount).",2026-12-16
-S0NH00219,4,"They kept [$1.2 million](corporate_pac_kept) from corporate PACs this term, more than [64 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S0NH00219,4,"They kept [$1.2 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [64 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S0NM00058,1,Ben Ray Lujan sided against most Democrats on only [6 of 116](party_breaks) votes on bills.,2026-12-16
 S0NM00058,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 109](party_break_bill), [one of 9 Democrats](party_break_alone) to do so.",2026-12-16
 S0NM00058,3,"They voted on [256](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [A NEW DIRECTION PAC](top_funder) at [$10,000](top_funder_amount).",2026-12-16
 S0NY00410,1,"Kirsten Gillibrand keeps close to the party, breaking with most Democrats on [7 of 115](party_breaks) votes on bills.",2026-12-16
 S0NY00410,2,"Most notably, they were [one of 9 Democrats](party_break_alone) who [voted yes](party_break_vote) on [H.J.Res. 109](party_break_bill).",2026-12-16
-S0NY00410,3,"Their corporate PAC money was [$135,000](corporate_pac_kept) this term, more than only [19 in 100 Senate members](corporate_pac_rank), while their [$478,000](aipac_kept) from AIPAC tops [85 in 100 Senate members](aipac_rank).",2026-12-16
+S0NY00410,3,"Their corporate PAC money was [$135,000](corporate_pac_kept) in 2023-26, more than only [19 in 100 Senate members](corporate_pac_rank), while their [$478,000](aipac_kept) from AIPAC tops [85 in 100 Senate members](aipac_rank).",2026-12-16
 S0TN00169,1,"Bill Hagerty broke with most of the party on [7 of 110](party_breaks) votes on bills, more often than [55 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S0TN00169,2,"Most notably, they [voted no](party_break_vote) on [H.R. 5860](party_break_bill); they were [one of 7 Republicans](party_break_alone) who did.",2026-12-16
-S0TN00169,3,"They kept [$970,000](corporate_pac_kept) from corporate PACs this term, more than [54 in 100 Senate members](corporate_pac_rank), and [$126,000](aipac_kept) from AIPAC, more than [62 in 100 Senate members](aipac_rank).",2026-12-16
+S0TN00169,3,"They kept [$970,000](corporate_pac_kept) from corporate PACs in 2025-26, more than [54 in 100 Senate members](corporate_pac_rank), and [$126,000](aipac_kept) from AIPAC, more than [62 in 100 Senate members](aipac_rank).",2026-12-16
 S0UT00165,1,"Mike Lee split from most of their party on [23 of 110](party_breaks) votes on bills, more often than [95 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S0UT00165,2,"Most notably, they [voted no](party_break_vote) on [Motion to Concur in the House Amendment to S. 4367](party_break_bill), [the only Republican](party_break_alone) to do so.",2026-12-16
 S0UT00165,3,"This term they kept more corporate PAC money than [53 in 100 Senate members](corporate_pac_rank), [$930,000](corporate_pac_kept) in all.",2026-12-16
@@ -2224,14 +2224,14 @@ S0WY00137,1,"Cynthia Marie Lummis broke with most of the party on [9 of 111](par
 S0WY00137,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3944](party_break_number); they were [one of 2 Republicans](party_break_alone) who did.",2026-12-16
 S0WY00137,3,"They voted on [246](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [COMMON SENSE FOR AMERICA PAC](top_funder) at [$10,000](top_funder_amount).",2026-12-16
 S2AL00145,1,"Katie Boyd Britt votes with most Republicans on nearly every bill, breaking on only [4 of 110](party_breaks) votes.",2026-12-16
-S2AL00145,2,"Their corporate PAC money this term, [$1.6 million](corporate_pac_kept), tops [80 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$95,050](aipac_kept), earmarks included, tops [54 in 100 Senate members](aipac_rank).",2026-12-16
+S2AL00145,2,"Their corporate PAC money in 2021-26, [$1.6 million](corporate_pac_kept), tops [80 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$95,050](aipac_kept), earmarks included, tops [54 in 100 Senate members](aipac_rank).",2026-12-16
 S2AL00145,3,"Their top committee funder, [ELECT - THE PAC OF THE ALABAMA FARMERS FEDERATION](top_funder), gave [$15,000](top_funder_amount); its sponsor lobbied on [39 bills](top_funder_lobbied), and they voted on [1](top_funder_voted) of them.",2026-12-16
 S2CA00955,1,"Alex Padilla broke with most of the party on [10 of 114](party_breaks) votes on bills, more often than [66 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S2CA00955,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3944](party_break_number), [one of 6 Democrats](party_break_alone) to do so.",2026-12-16
 S2CA00955,3,"This term they kept more corporate PAC money than [57 in 100 Senate members](corporate_pac_rank), [$1.0 million](corporate_pac_kept) in all.",2026-12-16
 S2CT00132,1,"Christopher S Murphy voted against most Democrats on [10 of 110](party_breaks) votes on bills, more often than [71 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S2CT00132,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3944](party_break_number); they were [one of 6 Democrats](party_break_alone) who did.",2026-12-16
-S2CT00132,3,"Their corporate PAC money was [$15,500](corporate_pac_kept) this term, more than only [12 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S2CT00132,3,"Their corporate PAC money was [$15,500](corporate_pac_kept) in 2023-26, more than only [12 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S2HI00106,1,Mazie K. Hirono sided against most Democrats on only [6 of 116](party_breaks) votes on bills.,2026-12-16
 S2HI00106,2,"Most notably, they were [one of 9 Democrats](party_break_alone) who [voted no](party_break_vote) on [Lindsey O. Graham Sanctioning Russia and Iran Act of 2026](party_break_bill).",2026-12-16
 S2HI00106,3,"Their top committee funder, [INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS POLITICAL ACTION COMMITTEE](top_funder), gave [$5,000](top_funder_amount); its sponsor lobbied on [44 bills](top_funder_lobbied), and they voted on [3](top_funder_voted) of them.",2026-12-16
@@ -2241,56 +2241,56 @@ S2KY00012,3,"This term they kept more corporate PAC money than [93 in 100 Senate
 S2MA00170,1,"Elizabeth Warren broke with most of the party on [15 of 114](party_breaks) votes on bills, more often than [92 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S2MA00170,2,"Most notably, they [voted no](party_break_vote) on [Continuing Appropriations and Extensions Act, 2027](party_break_bill), [one of 3 Democrats](party_break_alone) to do so.",2026-12-16
 S2MA00170,3,"They voted yes on [3 of 13](topic_one_yes) votes on [Economics and Public Finance](topic_one_name) bills while the rest of the party voted yes [47%](topic_one_party) of the time, notably as [1 funder](topic_one_funders) whose sponsor lobbied on those bills gave [$2,500](topic_one_funders_amount).",2026-12-16
-S2MA00170,4,"Their corporate PAC money was [$2,500](corporate_pac_kept) this term, more than only [3 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S2MA00170,4,"Their corporate PAC money was [$2,500](corporate_pac_kept) in 2023-26, more than only [3 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S2MO00544,1,"Eric Schmitt split from most of their party on [13 of 112](party_breaks) votes on bills, more often than [83 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S2MO00544,2,"Most notably, they [voted no](party_break_vote) on [H.R. 1520](party_break_number); they were [one of 4 Republicans](party_break_alone) who did.",2026-12-16
 S2MO00544,3,"Their top committee funder, [NATIONAL PORK PRODUCERS COUNCIL PORK PAC](top_funder), gave [$10,000](top_funder_amount); its sponsor lobbied on [10 bills](top_funder_lobbied), and they voted on [1](top_funder_voted) of them.",2026-12-16
 S2MT00096,1,"Steve Daines broke with most of the party on [6 of 115](party_breaks) votes on bills, more often than [48 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S2MT00096,2,"Most notably, they [voted no](party_break_vote) on [H.R. 7888](party_break_bill); they were [one of 15 Republicans](party_break_alone) who did.",2026-12-16
-S2MT00096,3,"They kept [$2.8 million](corporate_pac_kept) from corporate PACs this term, more than [95 in 100 Senate members](corporate_pac_rank), and [$481,000](aipac_kept) from AIPAC, more than [86 in 100 Senate members](aipac_rank).",2026-12-16
+S2MT00096,3,"They kept [$2.8 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [95 in 100 Senate members](corporate_pac_rank), and [$481,000](aipac_kept) from AIPAC, more than [86 in 100 Senate members](aipac_rank).",2026-12-16
 S2NC00505,1,"Theodore P Budd split from most of their party on [10 of 112](party_breaks) votes on bills, more often than [72 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S2NC00505,2,"Most notably, they were [one of 9 Republicans](party_break_alone) who [voted no](party_break_vote) on [21st Century ROAD to Housing Act](party_break_bill).",2026-12-16
 S2NC00505,3,"Their top committee funder, [NATIONAL PORK PRODUCERS COUNCIL PORK PAC](top_funder), gave [$10,000](top_funder_amount); its sponsor lobbied on [10 bills](top_funder_lobbied), and they voted on [1](top_funder_voted) of them.",2026-12-16
 S2NE00094,1,"Debra S. Fischer keeps close to the party, breaking with most Republicans on [2 of 116](party_breaks) votes on bills.",2026-12-16
-S2NE00094,2,"They kept [$1.3 million](corporate_pac_kept) from corporate PACs this term, more than [69 in 100 Senate members](corporate_pac_rank), and [$431,000](aipac_kept) from AIPAC, more than [82 in 100 Senate members](aipac_rank).",2026-12-16
+S2NE00094,2,"They kept [$1.3 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [69 in 100 Senate members](corporate_pac_rank), and [$431,000](aipac_kept) from AIPAC, more than [82 in 100 Senate members](aipac_rank).",2026-12-16
 S2NE00094,3,"Their top committee funder, [C.H. ROBINSON WORLDWIDE INC. PAC](top_funder), gave [$10,000](top_funder_amount), and they voted on [256](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S2NM00088,1,Martin Heinrich sided against most Democrats on only [6 of 112](party_breaks) votes on bills.,2026-12-16
-S2NM00088,2,"Their corporate PAC money this term, [$1.3 million](corporate_pac_kept), tops [67 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S2NM00088,2,"Their corporate PAC money in 2023-26, [$1.3 million](corporate_pac_kept), tops [67 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S2NM00088,3,"Their top committee funder, [APPLIED RESEARCH ASSOCIATES, INC. POLITICAL ACTION COMMITTEE (ARAPAC)](top_funder), gave [$10,000](top_funder_amount); its sponsor lobbied on [2 bills](top_funder_lobbied), and they voted on [1](top_funder_voted) of them.",2026-12-16
 S2SD00068,1,John R. Thune sided against most Republicans on only [3 of 116](party_breaks) votes on bills.,2026-12-16
-S2SD00068,2,"Their corporate PAC money this term, [$2.5 million](corporate_pac_kept), tops [94 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$122,000](aipac_kept), earmarks included, tops [61 in 100 Senate members](aipac_rank).",2026-12-16
+S2SD00068,2,"Their corporate PAC money in 2021-26, [$2.5 million](corporate_pac_kept), tops [94 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$122,000](aipac_kept), earmarks included, tops [61 in 100 Senate members](aipac_rank).",2026-12-16
 S2SD00068,3,"Their top committee funder, [MORTGAGE BANKERS ASSOCIATION POLITICAL ACTION COMMITTEE (MORPAC)](top_funder), gave [$21,250](top_funder_amount); its sponsor lobbied on [87 bills](top_funder_lobbied), and they voted on [5](top_funder_voted) of them.",2026-12-16
 S2TX00106,1,John Cornyn sided against most Republicans on only [2 of 113](party_breaks) votes on bills.,2026-12-16
-S2TX00106,2,"Their corporate PAC money this term, [$3.7 million](corporate_pac_kept), tops [98 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$1.1 million](aipac_kept), earmarks included, tops [94 in 100 Senate members](aipac_rank).",2026-12-16
+S2TX00106,2,"Their corporate PAC money in 2019-26, [$3.7 million](corporate_pac_kept), tops [98 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$1.1 million](aipac_kept), earmarks included, tops [94 in 100 Senate members](aipac_rank).",2026-12-16
 S2TX00106,3,"They voted on [249](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [NRSC](top_funder) at [$62,000](top_funder_amount).",2026-12-16
 S2TX00312,1,"Rafael Edward Ted Cruz split from most of their party on [12 of 110](party_breaks) votes on bills, more often than [81 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S2TX00312,2,"Most notably, they were [one of 5 Republicans](party_break_alone) who [voted no](party_break_vote) on [Consolidated Appropriations Act, 2026](party_break_bill).",2026-12-16
-S2TX00312,3,"They kept [$640,000](aipac_kept) from AIPAC this term, earmarks included, more than [91 in 100 Senate members](aipac_rank).",2026-12-16
+S2TX00312,3,"They kept [$640,000](aipac_kept) from AIPAC in 2023-26, earmarks included, more than [91 in 100 Senate members](aipac_rank).",2026-12-16
 S2VA00142,1,"On [9 of 116](party_breaks) votes on bills, Timothy Michael Kaine went against most Democrats, a break rate higher than [58 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S2VA00142,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 61](party_break_number), [one of 2 Democrats](party_break_alone) to do so.",2026-12-16
 S2VA00142,3,"This term they kept more corporate PAC money than [63 in 100 Senate members](corporate_pac_rank), [$1.2 million](corporate_pac_kept) in all.",2026-12-16
 S2VT00235,1,"Peter Welch split from most of their party on [14 of 115](party_breaks) votes on bills, more often than [89 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S2VT00235,2,"Most notably, they [voted no](party_break_vote) on [H.R. 815](party_break_number); they were [one of 2 Democrats](party_break_alone) who did.",2026-12-16
-S2VT00235,3,"Their corporate PAC money was [$82,025](corporate_pac_kept) this term, more than only [18 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S2VT00235,3,"Their corporate PAC money was [$82,025](corporate_pac_kept) in 2021-26, more than only [18 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S2WA00189,1,"Patty Murray keeps close to the party, breaking with most Democrats on [5 of 114](party_breaks) votes on bills.",2026-12-16
-S2WA00189,2,"They kept [$1.5 million](corporate_pac_kept) from corporate PACs this term, more than [76 in 100 Senate members](corporate_pac_rank), and [$97,750](aipac_kept) from AIPAC, more than [56 in 100 Senate members](aipac_rank).",2026-12-16
+S2WA00189,2,"They kept [$1.5 million](corporate_pac_kept) from corporate PACs in 2021-26, more than [76 in 100 Senate members](corporate_pac_rank), and [$97,750](aipac_kept) from AIPAC, more than [56 in 100 Senate members](aipac_rank).",2026-12-16
 S2WA00189,3,"Their top committee funder, [DELTA DENTAL PLANS ASSOCIATION PAC](top_funder), gave [$10,000](top_funder_amount), and they voted on [254](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S2WI00219,1,"Tammy Baldwin votes with most Democrats on nearly every bill, breaking on only [6 of 116](party_breaks) votes.",2026-12-16
 S2WI00219,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 39](party_break_bill), [one of 5 Democrats](party_break_alone) to do so.",2026-12-16
 S2WI00219,3,"They voted on [256](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [DELTA DENTAL PLANS ASSOCIATION PAC](top_funder) at [$10,000](top_funder_amount).",2026-12-16
 S4AK00099,1,"Lisa Murkowski broke with most of the party on [14 of 116](party_breaks) votes on bills, more often than [86 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S4AK00099,2,"Most notably, they were [the only Republican](party_break_alone) who [voted no](party_break_vote) on [Secure America Act](party_break_bill).",2026-12-16
-S4AK00099,3,"Their corporate PAC money this term, [$1.6 million](corporate_pac_kept), tops [78 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4AK00099,3,"Their corporate PAC money in 2021-26, [$1.6 million](corporate_pac_kept), tops [78 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4AK00214,1,"Dan Sullivan keeps close to the party, breaking with most Republicans on [3 of 112](party_breaks) votes on bills.",2026-12-16
 S4AK00214,2,"Most notably, they [voted no](party_break_vote) on [S.J.Res. 62](party_break_bill); they were [one of 3 Republicans](party_break_alone) who did.",2026-12-16
-S4AK00214,3,"They kept [$2.1 million](corporate_pac_kept) from corporate PACs this term, more than [88 in 100 Senate members](corporate_pac_rank), and [$1.2 million](aipac_kept) from AIPAC, more than [96 in 100 Senate members](aipac_rank).",2026-12-16
+S4AK00214,3,"They kept [$2.1 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [88 in 100 Senate members](corporate_pac_rank), and [$1.2 million](aipac_kept) from AIPAC, more than [96 in 100 Senate members](aipac_rank).",2026-12-16
 S4AR00103,1,"Thomas Cotton keeps close to the party, breaking with most Republicans on [2 of 112](party_breaks) votes on bills.",2026-12-16
-S4AR00103,2,"Their AIPAC money this term, [$1.1 million](aipac_kept), earmarks included, tops [95 in 100 Senate members](aipac_rank).",2026-12-16
+S4AR00103,2,"Their AIPAC money in 2025-26, [$1.1 million](aipac_kept), earmarks included, tops [95 in 100 Senate members](aipac_rank).",2026-12-16
 S4AR00103,3,"Their top committee funder, [NRSC](top_funder), gave [$62,000](top_funder_amount), and they voted on [251](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S4CA00555,1,Adam Schiff [voted no](party_break_vote) on [H.R. 3944](party_break_number); they were [one of 6 Democrats](party_break_alone) who did.,2026-12-16
-S4CA00555,2,"Their corporate PAC money was [$35,500](corporate_pac_kept) this term, more than only [17 in 100 Senate members](corporate_pac_rank), while their [$303,000](aipac_kept) from AIPAC tops [79 in 100 Senate members](aipac_rank).",2026-12-16
+S4CA00555,2,"Their corporate PAC money was [$35,500](corporate_pac_kept) in 2023-26, more than only [17 in 100 Senate members](corporate_pac_rank), while their [$303,000](aipac_kept) from AIPAC tops [79 in 100 Senate members](aipac_rank).",2026-12-16
 S4DE00060,1,Lisa Blunt Rochester was [one of 9 Democrats](party_break_alone) who [voted no](party_break_vote) on [Lindsey O. Graham Sanctioning Russia and Iran Act of 2026](party_break_bill).,2026-12-16
-S4DE00060,2,"Their corporate PAC money this term, [$1.4 million](corporate_pac_kept), tops [70 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4DE00060,2,"Their corporate PAC money in 2023-26, [$1.4 million](corporate_pac_kept), tops [70 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4HI00136,1,Brian Schatz sided against most Democrats on only [7 of 115](party_breaks) votes on bills.,2026-12-16
 S4HI00136,2,"Most notably, they [voted no](party_break_vote) on [21st Century ROAD to Housing Act](party_break_bill), [the only Democrat](party_break_alone) to do so.",2026-12-16
 S4HI00136,3,"They voted on [255](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [APPLIED INTUITION, INC. POLITICAL ACTION COMMITTEE (APPLIED PAC)](top_funder) at [$10,000](top_funder_amount).",2026-12-16
@@ -2306,20 +2306,20 @@ S4LA00107,3,"This term they kept more corporate PAC money than [92 in 100 Senate
 S4MA00028,1,"On [18 of 116](party_breaks) votes on bills, Edward Markey went against most Democrats, a break rate higher than [94 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S4MA00028,2,"Most notably, they [voted no](party_break_vote) on [Motion to Concur in the House Amendments to S. 870](party_break_bill); they were [the only Democrat](party_break_alone) who did.",2026-12-16
 S4MA00028,3,"On [Economics and Public Finance](topic_one_name) bills they voted yes on [2 of 13](topic_one_yes) votes, against a party yes rate of [47%](topic_one_party), notably as [29 funders](topic_one_funders) whose sponsors lobbied on such bills gave [$145,000](topic_one_funders_amount).",2026-12-16
-S4MA00028,4,"Their corporate PAC money was [$11,000](corporate_pac_kept) this term, more than only [5 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4MA00028,4,"Their corporate PAC money was [$11,000](corporate_pac_kept) in 2025-26, more than only [5 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4MI00355,1,"Gary Peters mostly votes the party line, going against most Democrats on just [6 of 114](party_breaks) votes on bills.",2026-12-16
 S4MI00355,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 39](party_break_bill); they were [one of 5 Democrats](party_break_alone) who did.",2026-12-16
-S4MI00355,3,"They kept [$2.2 million](corporate_pac_kept) from corporate PACs this term, more than [89 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4MI00355,3,"They kept [$2.2 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [89 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4MI00470,1,Elissa Slotkin was [the only Democrat](party_break_alone) who [voted yes](party_break_vote) on [H.J.Res. 88](party_break_number).,2026-12-16
-S4MI00470,2,"Their corporate PAC money was [$12,015](corporate_pac_kept) this term, more than only [7 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4MI00470,2,"Their corporate PAC money was [$12,015](corporate_pac_kept) in 2023-26, more than only [7 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4NC00162,1,"Thom R Tillis broke with most of the party on [8 of 107](party_breaks) votes on bills, more often than [60 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S4NC00162,2,"Most notably, they [voted no](party_break_vote) on [H.J.Res. 140](party_break_number), [one of 2 Republicans](party_break_alone) to do so.",2026-12-16
 S4NC00162,3,"This term they kept more corporate PAC money than [97 in 100 Senate members](corporate_pac_rank), [$3.5 million](corporate_pac_kept) in all, and more AIPAC money than [74 in 100 Senate members](aipac_rank), [$242,000](aipac_kept), earmarks included.",2026-12-16
 S4NJ00185,1,"Cory A. Booker voted against most Democrats on [18 of 113](party_breaks) votes on bills, more often than [97 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S4NJ00185,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3944](party_break_number); they were [one of 6 Democrats](party_break_alone) who did.",2026-12-16
 S4NJ00185,3,"On [Economics and Public Finance](topic_one_name) bills they voted yes on [3 of 13](topic_one_yes) votes, against a party yes rate of [47%](topic_one_party), notably as [8 funders](topic_one_funders) whose sponsors lobbied on such bills gave [$36,000](topic_one_funders_amount).",2026-12-16
-S4NJ00185,4,"Their corporate PAC money was [$1,500](corporate_pac_kept) this term, more than only [2 in 100 Senate members](corporate_pac_rank), while their [$714,000](aipac_kept) from AIPAC tops [93 in 100 Senate members](aipac_rank).",2026-12-16
-S4NJ00466,1,"Their corporate PAC money was [$12,750](corporate_pac_kept) this term, more than only [8 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S4NJ00185,4,"Their corporate PAC money was [$1,500](corporate_pac_kept) in 2025-26, more than only [2 in 100 Senate members](corporate_pac_rank), while their [$714,000](aipac_kept) from AIPAC tops [93 in 100 Senate members](aipac_rank).",2026-12-16
+S4NJ00466,1,"Their corporate PAC money was [$12,750](corporate_pac_kept) in 2023-26, more than only [8 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S4NJ00466,2,"They voted on [944](votes_cast) of [1028 roll calls](votes_counted), and their largest committee funder was [ALLIED PILOTS ASSOCIATION POLITICAL ACTION COMMITTEE](top_funder) at [$7,500](top_funder_amount).",2026-12-16
 S4OK00232,1,"James Paul Lankford mostly votes the party line, going against most Republicans on just [2 of 115](party_breaks) votes on bills.",2026-12-16
 S4OK00232,2,"This term they kept more corporate PAC money than [75 in 100 Senate members](corporate_pac_rank), [$1.5 million](corporate_pac_kept) in all.",2026-12-16
@@ -2329,18 +2329,18 @@ S4SC00240,2,"This term they kept more corporate PAC money than [91 in 100 Senate
 S4SC00240,3,"Their top committee funder, [LSTA, INC. PAC](top_funder), gave [$10,000](top_funder_amount), and they voted on [215](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S4SD00049,1,"Mike Rounds keeps close to the party, breaking with most Republicans on [5 of 116](party_breaks) votes on bills.",2026-12-16
 S4SD00049,2,"Most notably, they were [one of 2 Republicans](party_break_alone) who [voted no](party_break_vote) on [Bipartisan American Affordability and Jobs Act of 2026](party_break_bill).",2026-12-16
-S4SD00049,3,"Their AIPAC money this term, [$216,000](aipac_kept), earmarks included, tops [69 in 100 Senate members](aipac_rank).",2026-12-16
+S4SD00049,3,"Their AIPAC money in 2025-26, [$216,000](aipac_kept), earmarks included, tops [69 in 100 Senate members](aipac_rank).",2026-12-16
 S4UT00282,1,"John Curtis [voted no](party_break_vote) on [H.J.Res. 210](party_break_number), [one of 2 Republicans](party_break_alone) to do so.",2026-12-16
 S4UT00282,2,"This term they kept more corporate PAC money than [71 in 100 Senate members](corporate_pac_rank), [$1.4 million](corporate_pac_kept) in all.",2026-12-16
 S4WV00159,1,"Shelley Moore Capito votes with most Republicans on nearly every bill, breaking on only [2 of 114](party_breaks) votes.",2026-12-16
-S4WV00159,2,"Their corporate PAC money this term, [$1.1 million](corporate_pac_kept), tops [60 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$513,000](aipac_kept), earmarks included, tops [88 in 100 Senate members](aipac_rank).",2026-12-16
+S4WV00159,2,"Their corporate PAC money in 2025-26, [$1.1 million](corporate_pac_kept), tops [60 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$513,000](aipac_kept), earmarks included, tops [88 in 100 Senate members](aipac_rank).",2026-12-16
 S4WV00159,3,"They voted on [248](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [NRSC](top_funder) at [$62,000](top_funder_amount).",2026-12-16
 S6IL00151,1,"On [7 of 111](party_breaks) votes on bills, Richard J. Durbin went against most Democrats, a break rate higher than [51 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S6IL00151,2,"Most notably, they [voted yes](party_break_vote) on [H.R. 5371](party_break_number), [one of 7 Democrats](party_break_alone) to do so.",2026-12-16
 S6IL00151,3,"Their top committee funder, [NEA FUND FOR CHILDREN AND PUBLIC EDUCATION](top_funder), gave [$2,000](top_funder_amount); its sponsor lobbied on [262 bills](top_funder_lobbied), and they voted on [5](top_funder_voted) of them.",2026-12-16
 S6IL00292,1,"Tammy Duckworth broke with most of the party on [8 of 115](party_breaks) votes on bills, more often than [56 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S6IL00292,2,"Most notably, they were [one of 10 Democrats](party_break_alone) who [voted no](party_break_vote) on [H.R. 1520](party_break_number).",2026-12-16
-S6IL00292,3,"They kept [$106,000](aipac_kept) from AIPAC this term, earmarks included, more than [57 in 100 Senate members](aipac_rank).",2026-12-16
+S6IL00292,3,"They kept [$106,000](aipac_kept) from AIPAC in 2021-26, earmarks included, more than [57 in 100 Senate members](aipac_rank).",2026-12-16
 S6IN00191,1,Todd Christopher Young sided against most Republicans on only [5 of 115](party_breaks) votes on bills.,2026-12-16
 S6IN00191,2,"Most notably, they [voted no](party_break_vote) on [21st Century ROAD to Housing Act](party_break_bill), [one of 9 Republicans](party_break_alone) to do so.",2026-12-16
 S6IN00191,3,"This term they kept more corporate PAC money than [90 in 100 Senate members](corporate_pac_rank), [$2.2 million](corporate_pac_kept) in all.",2026-12-16
@@ -2349,13 +2349,13 @@ S6MD03441,2,"Most notably, they [voted no](party_break_vote) on [H.R. 3935, As A
 S6MD03441,3,"Their top committee funder, [AMALGAMATED TRANSIT UNION - COPE](top_funder), gave [$5,000](top_funder_amount); its sponsor lobbied on [19 bills](top_funder_lobbied), and they voted on [0](top_funder_voted) of them.",2026-12-16
 S6ME00159,1,"Susan M. Collins split from most of their party on [14 of 116](party_breaks) votes on bills, more often than [86 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S6ME00159,2,"Most notably, they were [the only Republican](party_break_alone) who [voted no](party_break_vote) on [H.J.Res. 131](party_break_number).",2026-12-16
-S6ME00159,3,"Their corporate PAC money this term, [$2.9 million](corporate_pac_kept), tops [96 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$3.3 million](aipac_kept), earmarks included, tops [98 in 100 Senate members](aipac_rank).",2026-12-16
+S6ME00159,3,"Their corporate PAC money in 2019-26, [$2.9 million](corporate_pac_kept), tops [96 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$3.3 million](aipac_kept), earmarks included, tops [98 in 100 Senate members](aipac_rank).",2026-12-16
 S6MN00267,1,Amy Klobuchar sided against most Democrats on only [4 of 113](party_breaks) votes on bills.,2026-12-16
 S6MN00267,2,"Most notably, they were [the only Democrat](party_break_alone) who [voted yes](party_break_vote) on [S.J.Res. 24](party_break_number).",2026-12-16
-S6MN00267,3,"Their corporate PAC money was [$14,750](corporate_pac_kept) this term, more than only [11 in 100 Senate members](corporate_pac_rank), while their [$121,000](aipac_kept) from AIPAC tops [60 in 100 Senate members](aipac_rank).",2026-12-16
+S6MN00267,3,"Their corporate PAC money was [$14,750](corporate_pac_kept) in 2023-26, more than only [11 in 100 Senate members](corporate_pac_rank), while their [$121,000](aipac_kept) from AIPAC tops [60 in 100 Senate members](aipac_rank).",2026-12-16
 S6NE00129,1,Pete Ricketts sided against most Republicans on only [5 of 116](party_breaks) votes on bills.,2026-12-16
 S6NE00129,2,"Most notably, they [voted no](party_break_vote) on [H.R. 662, as amended](party_break_bill); they were [one of 3 Republicans](party_break_alone) who did.",2026-12-16
-S6NE00129,3,"They kept [$166,000](aipac_kept) from AIPAC this term, earmarks included, more than [67 in 100 Senate members](aipac_rank).",2026-12-16
+S6NE00129,3,"They kept [$166,000](aipac_kept) from AIPAC in 2025-26, earmarks included, more than [67 in 100 Senate members](aipac_rank).",2026-12-16
 S6NH00091,1,Margaret Wood Hassan sided against most Democrats on only [7 of 116](party_breaks) votes on bills.,2026-12-16
 S6NH00091,2,"Most notably, they [voted yes](party_break_vote) on [H. J. Res. 42](party_break_bill), [one of 4 Democrats](party_break_alone) to do so.",2026-12-16
 S6NH00091,3,"This term they kept more corporate PAC money than [84 in 100 Senate members](corporate_pac_rank), [$1.9 million](corporate_pac_kept) in all.",2026-12-16
@@ -2365,62 +2365,62 @@ S6NV00200,3,"They voted yes on [9 of 13](topic_one_yes) votes on [Economics and 
 S6NV00200,4,"This term they kept more corporate PAC money than [73 in 100 Senate members](corporate_pac_rank), [$1.4 million](corporate_pac_kept) in all.",2026-12-16
 S6OR00110,1,"Ronald L. Wyden broke with most of the party on [13 of 116](party_breaks) votes on bills, more often than [82 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S6OR00110,2,"Most notably, they [voted no](party_break_vote) on [S. 2073](party_break_number); they were [the only Democrat](party_break_alone) who did.",2026-12-16
-S6OR00110,3,"They kept [$1.9 million](corporate_pac_kept) from corporate PACs this term, more than [83 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S6OR00110,3,"They kept [$1.9 million](corporate_pac_kept) from corporate PACs in 2021-26, more than [83 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S6PA00274,1,"John Karl Fetterman broke with most of the party on [12 of 107](party_breaks) votes on bills, more often than [84 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S6PA00274,2,"Most notably, they [voted yes](party_break_vote) on [S.J.Res. 80](party_break_number); they were [the only Democrat](party_break_alone) who did.",2026-12-16
 S6PA00274,3,"They voted yes on [10 of 13](topic_one_yes) votes on [Economics and Public Finance](topic_one_name) bills while the rest of the party voted yes [46%](topic_one_party) of the time, notably as [3 funders](topic_one_funders) whose sponsors lobbied on those bills gave [$8,875](topic_one_funders_amount).",2026-12-16
-S6PA00274,4,"Their corporate PAC money was [$28,696](corporate_pac_kept) this term, more than only [15 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S6PA00274,4,"Their corporate PAC money was [$28,696](corporate_pac_kept) in 2021-26, more than only [15 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S6RI00163,1,"John F. Reed keeps close to the party, breaking with most Democrats on [4 of 116](party_breaks) votes on bills.",2026-12-16
-S6RI00163,2,"Their AIPAC money this term, [$221,000](aipac_kept), earmarks included, tops [70 in 100 Senate members](aipac_rank).",2026-12-16
+S6RI00163,2,"Their AIPAC money in 2025-26, [$221,000](aipac_kept), earmarks included, tops [70 in 100 Senate members](aipac_rank).",2026-12-16
 S6RI00163,3,"Their top committee funder, [A NEW DIRECTION PAC](top_funder), gave [$10,000](top_funder_amount), and they voted on [256](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S6RI00221,1,"Sheldon Whitehouse votes with most Democrats on nearly every bill, breaking on only [4 of 109](party_breaks) votes.",2026-12-16
-S6RI00221,2,"Their corporate PAC money was [$14,500](corporate_pac_kept) this term, more than only [10 in 100 Senate members](corporate_pac_rank), while their [$147,000](aipac_kept) from AIPAC tops [64 in 100 Senate members](aipac_rank).",2026-12-16
+S6RI00221,2,"Their corporate PAC money was [$14,500](corporate_pac_kept) in 2023-26, more than only [10 in 100 Senate members](corporate_pac_rank), while their [$147,000](aipac_kept) from AIPAC tops [64 in 100 Senate members](aipac_rank).",2026-12-16
 S6RI00221,3,"Their top committee funder, [NATIONAL ASSOCIATION OF BROADCASTERS POLITICAL ACTION COMMITTEE (NABPAC)](top_funder), gave [$5,000](top_funder_amount); its sponsor lobbied on [34 bills](top_funder_lobbied), and they voted on [2](top_funder_voted) of them.",2026-12-16
 S6VA00093,1,"Mark Robert Warner voted against most Democrats on [10 of 114](party_breaks) votes on bills, more often than [66 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S6VA00093,2,"Most notably, they were [one of 2 Democrats](party_break_alone) who [voted yes](party_break_vote) on [H.J.Res. 61](party_break_number).",2026-12-16
-S6VA00093,3,"Their corporate PAC money this term, [$1.4 million](corporate_pac_kept), tops [72 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$468,000](aipac_kept), earmarks included, tops [84 in 100 Senate members](aipac_rank).",2026-12-16
+S6VA00093,3,"Their corporate PAC money in 2025-26, [$1.4 million](corporate_pac_kept), tops [72 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$468,000](aipac_kept), earmarks included, tops [84 in 100 Senate members](aipac_rank).",2026-12-16
 S6WY00068,1,John A Barrasso sided against most Republicans on only [5 of 110](party_breaks) votes on bills.,2026-12-16
 S6WY00068,2,"This term they kept more corporate PAC money than [82 in 100 Senate members](corporate_pac_rank), [$1.8 million](corporate_pac_kept) in all.",2026-12-16
 S6WY00068,3,"They voted on [242](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [AMERICAN PETROLEUM INSTITUTE POLITICAL ACTION COMMITTEE (API PAC)](top_funder) at [$10,000](top_funder_amount).",2026-12-16
 S8FL00273,1,"On [12 of 111](party_breaks) votes on bills, Rick Scott went against most Republicans, a break rate higher than [79 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S8FL00273,2,"Most notably, they were [one of 2 Republicans](party_break_alone) who [voted no](party_break_vote) on [Protect College Sports Act of 2026](party_break_bill).",2026-12-16
-S8FL00273,3,"Their AIPAC money this term, [$275,000](aipac_kept), earmarks included, tops [78 in 100 Senate members](aipac_rank).",2026-12-16
+S8FL00273,3,"Their AIPAC money in 2023-26, [$275,000](aipac_kept), earmarks included, tops [78 in 100 Senate members](aipac_rank).",2026-12-16
 S8GA00180,1,"Jon Ossoff voted against most Democrats on [8 of 116](party_breaks) votes on bills, more often than [53 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S8GA00180,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 20](party_break_number), [one of 2 Democrats](party_break_alone) to do so.",2026-12-16
-S8GA00180,3,"Their corporate PAC money was [$250](corporate_pac_kept) this term, more than only [1 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S8GA00180,3,"Their corporate PAC money was [$250](corporate_pac_kept) in 2025-26, more than only [1 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S8ID00027,1,"Michael D Crapo voted against most Republicans on [10 of 114](party_breaks) votes on bills, more often than [67 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S8ID00027,2,"Most notably, they [voted no](party_break_vote) on [H.R. 10545](party_break_bill); they were [one of 8 Republicans](party_break_alone) who did.",2026-12-16
-S8ID00027,3,"They kept [$1.9 million](corporate_pac_kept) from corporate PACs this term, more than [86 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S8ID00027,3,"They kept [$1.9 million](corporate_pac_kept) from corporate PACs in 2021-26, more than [86 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S8ID00092,1,"James E Risch voted against most Republicans on [8 of 112](party_breaks) votes on bills, more often than [58 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S8ID00092,2,"Most notably, they [voted no](party_break_vote) on [H.R. 10545](party_break_bill), [one of 8 Republicans](party_break_alone) to do so.",2026-12-16
-S8ID00092,3,"Their AIPAC money this term, [$515,000](aipac_kept), earmarks included, tops [89 in 100 Senate members](aipac_rank).",2026-12-16
+S8ID00092,3,"Their AIPAC money in 2025-26, [$515,000](aipac_kept), earmarks included, tops [89 in 100 Senate members](aipac_rank).",2026-12-16
 S8MN00578,1,"Tina Smith keeps close to the party, breaking with most Democrats on [3 of 109](party_breaks) votes on bills.",2026-12-16
-S8MN00578,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs this term, more than [62 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S8MN00578,2,"They kept [$1.1 million](corporate_pac_kept) from corporate PACs in 2019-26, more than [62 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S8MN00578,3,"Their top committee funder, [NATIONAL ASSOCIATION OF REALTORS POLITICAL ACTION COMMITTEE](top_funder), gave [$3,000](top_funder_amount); its sponsor lobbied on [106 bills](top_funder_lobbied), and they voted on [2](top_funder_voted) of them.",2026-12-16
 S8MO00160,1,"Joshua David Hawley voted against most Republicans on [17 of 111](party_breaks) votes on bills, more often than [93 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S8MO00160,2,"Most notably, they [voted no](party_break_vote) on [S.J.Res. 18](party_break_number); they were [the only Republican](party_break_alone) who did.",2026-12-16
-S8MO00160,3,"Their corporate PAC money was [$12,000](corporate_pac_kept) this term, more than only [6 in 100 Senate members](corporate_pac_rank), while their [$120,000](aipac_kept) from AIPAC tops [59 in 100 Senate members](aipac_rank).",2026-12-16
+S8MO00160,3,"Their corporate PAC money was [$12,000](corporate_pac_kept) in 2023-26, more than only [6 in 100 Senate members](corporate_pac_rank), while their [$120,000](aipac_kept) from AIPAC tops [59 in 100 Senate members](aipac_rank).",2026-12-16
 S8MS00196,1,"Roger Wicker keeps close to the party, breaking with most Republicans on [2 of 111](party_breaks) votes on bills.",2026-12-16
-S8MS00196,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs this term, more than [74 in 100 Senate members](corporate_pac_rank), and [$339,000](aipac_kept) from AIPAC, more than [81 in 100 Senate members](aipac_rank).",2026-12-16
+S8MS00196,2,"They kept [$1.4 million](corporate_pac_kept) from corporate PACs in 2023-26, more than [74 in 100 Senate members](corporate_pac_rank), and [$339,000](aipac_kept) from AIPAC, more than [81 in 100 Senate members](aipac_rank).",2026-12-16
 S8MS00196,3,"Their top committee funder, [BOOZ ALLEN HAMILTON INC. PAC (BOOZ ALLEN PAC)](top_funder), gave [$8,500](top_funder_amount), and they voted on [251](votes_cast) of [256 roll calls](votes_counted).",2026-12-16
 S8MS00261,1,"Cindy Hyde-Smith votes with most Republicans on nearly every bill, breaking on only [1 of 115](party_breaks) votes.",2026-12-16
 S8MS00261,2,"This term they kept more corporate PAC money than [61 in 100 Senate members](corporate_pac_rank), [$1.1 million](corporate_pac_kept) in all, and more AIPAC money than [71 in 100 Senate members](aipac_rank), [$222,000](aipac_kept), earmarks included.",2026-12-16
 S8MS00261,3,"They voted on [255](votes_cast) of [256 roll calls](votes_counted), and their largest committee funder was [NRSC](top_funder) at [$62,000](top_funder_amount).",2026-12-16
 S8ND00120,1,"Kevin Cramer keeps close to the party, breaking with most Republicans on [5 of 112](party_breaks) votes on bills.",2026-12-16
-S8ND00120,2,"Their AIPAC money this term, [$257,000](aipac_kept), earmarks included, tops [76 in 100 Senate members](aipac_rank).",2026-12-16
+S8ND00120,2,"Their AIPAC money in 2023-26, [$257,000](aipac_kept), earmarks included, tops [76 in 100 Senate members](aipac_rank).",2026-12-16
 S8ND00120,3,"Their top committee funder, [NATIONAL MARINE MANUFACTURERS ASSOCIATION AND MARINE RETAILERS ASSOCIATION BOAT PAC](top_funder), gave [$7,500](top_funder_amount); its sponsor lobbied on [24 bills](top_funder_lobbied), and they voted on [1](top_funder_voted) of them.",2026-12-16
 S8NV00156,1,"Jacky Rosen voted against most Democrats on [12 of 116](party_breaks) votes on bills, more often than [79 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S8NV00156,2,"Most notably, they were [one of 2 Democrats](party_break_alone) who [voted yes](party_break_vote) on [H.J. Res. 27](party_break_bill).",2026-12-16
-S8NV00156,3,"Their corporate PAC money this term, [$1.1 million](corporate_pac_kept), tops [59 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$1.3 million](aipac_kept), earmarks included, tops [97 in 100 Senate members](aipac_rank).",2026-12-16
+S8NV00156,3,"Their corporate PAC money in 2023-26, [$1.1 million](corporate_pac_kept), tops [59 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$1.3 million](aipac_kept), earmarks included, tops [97 in 100 Senate members](aipac_rank).",2026-12-16
 S8NY00082,1,"Charles E. Schumer keeps close to the party, breaking with most Democrats on [7 of 116](party_breaks) votes on bills.",2026-12-16
 S8NY00082,2,"Most notably, they [voted yes](party_break_vote) on [H.J.Res. 109](party_break_bill); they were [one of 9 Democrats](party_break_alone) who did.",2026-12-16
-S8NY00082,3,"They kept [$1.7 million](corporate_pac_kept) from corporate PACs this term, more than [81 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S8NY00082,3,"They kept [$1.7 million](corporate_pac_kept) from corporate PACs in 2021-26, more than [81 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S8OR00207,1,"Jeffrey Alan Merkley voted against most Democrats on [13 of 113](party_breaks) votes on bills, more often than [87 in 100 Senate Democrats](party_breaks_rank).",2026-12-16
 S8OR00207,2,"Most notably, they [voted no](party_break_vote) on [H.R. 815](party_break_number); they were [one of 2 Democrats](party_break_alone) who did.",2026-12-16
-S8OR00207,3,"Their corporate PAC money was [$5,000](corporate_pac_kept) this term, more than only [4 in 100 Senate members](corporate_pac_rank).",2026-12-16
+S8OR00207,3,"Their corporate PAC money was [$5,000](corporate_pac_kept) in 2025-26, more than only [4 in 100 Senate members](corporate_pac_rank).",2026-12-16
 S8TN00337,1,"Marsha Blackburn voted against most Republicans on [10 of 107](party_breaks) votes on bills, more often than [74 in 100 Senate Republicans](party_breaks_rank).",2026-12-16
 S8TN00337,2,"Most notably, they were [one of 7 Republicans](party_break_alone) who [voted no](party_break_vote) on [H.R. 5860](party_break_bill).",2026-12-16
-S8TN00337,3,"Their corporate PAC money this term, [$1.3 million](corporate_pac_kept), tops [68 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$307,000](aipac_kept), earmarks included, tops [80 in 100 Senate members](aipac_rank).",2026-12-16
+S8TN00337,3,"Their corporate PAC money in 2023-26, [$1.3 million](corporate_pac_kept), tops [68 in 100 Senate members](corporate_pac_rank), and their AIPAC money, [$307,000](aipac_kept), earmarks included, tops [80 in 100 Senate members](aipac_rank).",2026-12-16
 S8WA00194,1,"Maria Cantwell keeps close to the party, breaking with most Democrats on [5 of 115](party_breaks) votes on bills.",2026-12-16
-S8WA00194,2,"Their corporate PAC money was [$23,800](corporate_pac_kept) this term, more than only [14 in 100 Senate members](corporate_pac_rank), while their [$212,000](aipac_kept) from AIPAC tops [68 in 100 Senate members](aipac_rank).",2026-12-16
+S8WA00194,2,"Their corporate PAC money was [$23,800](corporate_pac_kept) in 2023-26, more than only [14 in 100 Senate members](corporate_pac_rank), while their [$212,000](aipac_kept) from AIPAC tops [68 in 100 Senate members](aipac_rank).",2026-12-16
 S8WA00194,3,"Their top committee funder, [ANTHROPIC PBC POLITICAL ACTION COMMITTEE](top_funder), gave [$3,500](top_funder_amount), and they voted on [255](votes_cast) of [256 roll calls](votes_counted).",2026-12-16

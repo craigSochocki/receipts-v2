@@ -24,7 +24,8 @@ function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
   return {
     schema: 'profile/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
     district: '01', is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
-    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, ...extra,
+    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null,
+    ...extra,
   };
 }
 
@@ -38,6 +39,25 @@ const SUMMARY: ProfileSummary = {
     claims: [{ fact_id: 'raised', text: 'raised $2.1 million', detail: '$1,300,000 from people (itemized)', link: '/receipts/app/member?id=H6XX01001' }],
   }],
 };
+
+describe('where their votes place them', () => {
+  test('puts the Voteview score on the left-to-right axis, the democracy axis left dashed and empty', () => {
+    const html = renderProfile(screen({ left_right: { score: -0.5, congress: 119, chamber: 'House' } }));
+    expect(html).toContain('<circle cx="90.0" cy="56" r="6" class="pf-ax-dot"/>');
+    expect(html).toContain('Voteview places their votes in the 119th Congress House at -0.50');
+    expect(html).toContain('stays dashed until our democracy test ships');
+  });
+
+  test('keeps a score past the edge inside the box', () => {
+    const html = renderProfile(screen({ left_right: { score: 1.2, congress: 118, chamber: 'Senate' } }));
+    expect(html).toContain('<circle cx="330.0"');
+    expect(html).toContain('118th Congress Senate at 1.20');
+  });
+
+  test('is left out when Voteview has no score for the member', () => {
+    expect(renderProfile(screen())).not.toContain('Where their votes place them');
+  });
+});
 
 describe('the written summary', () => {
   test('opens the profile, labeled AI-written, each claim a closed chip over its record', () => {

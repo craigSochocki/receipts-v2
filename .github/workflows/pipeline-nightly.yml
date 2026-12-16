@@ -31,6 +31,7 @@ on:
       - "pipeline/bills/keys.py"
       - "pipeline/lobbying/lda.py"
       - "pipeline/polls/ces.py"
+      - "pipeline/ideology/**"
       - "pipeline/results/files.py"
       - "pipeline/schedule/house.py"
       - "pipeline/statements/fec_websites.py"

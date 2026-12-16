@@ -435,6 +435,12 @@ export interface ProfileSummary {
   sentences: ProfileSentence[];
 }
 
+export interface ProfileLeftRight {
+  score: number;
+  congress: number;
+  chamber: "House" | "Senate";
+}
+
 export interface ProfileScreen {
   schema: "profile/1";
   candidate_id: string;
@@ -449,4 +455,5 @@ export interface ProfileScreen {
   other_challengers: number;
   funders: ProfileFunder[];
   summary: ProfileSummary | null;
+  left_right: ProfileLeftRight | null;
 }

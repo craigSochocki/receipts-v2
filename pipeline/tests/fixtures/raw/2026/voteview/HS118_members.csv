@@ -1,0 +1,4 @@
+congress,chamber,icpsr,state_icpsr,district_code,state_abbrev,party_code,occupancy,last_means,bioname,bioguide_id,born,died,nominate_dim1,nominate_dim2,nominate_log_likelihood,nominate_geo_mean_probability,nominate_number_of_votes,nominate_number_of_errors,conditional,nokken_poole_dim1,nokken_poole_dim2
+118,President,99912,99,0,USA,200,,,"PLACEHOLDER, PRESIDENT",,1950,,0.7,0.1,,,,,,,
+118,House,90001,23,1,MI,100,,,"PLACEHOLDER, ALEX",P000001,1970,,-0.2,0.1,-50.1,0.9,400,10,,-0.2,0.1
+118,Senate,90003,23,0,MI,200,,,"PLACEHOLDER, SENATOR",P000003,1960,,0.45,0.2,-40.2,0.9,300,8,,0.45,0.2

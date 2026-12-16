@@ -8,8 +8,8 @@ import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
-  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileClaim, ProfileFunder, ProfileGift, ProfileScreen,
-  ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
+  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight,
+  ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
 } from './screens.generated';
 
 export const FUNDERS_SHOWN = 10;
@@ -136,6 +136,41 @@ function summaryBlock(summary: ProfileSummary | null): string {
     `<div class="why pf-sum">${summary.sentences.map(sentence).join('')}</div>`;
 }
 
+// Where their roll call votes place them (summaries v2, part 2; Craig picked "Two axes", Dec 16, 2026). Left to right
+// is Voteview's DW-NOMINATE score, -1 to +1. Up and down is the democracy test (part 3), dashed and empty until it ships,
+// so the dot sits on the middle line and claims nothing about that axis.
+const BOX = { x: 10, y: 8, width: 320, height: 96 };
+
+function leftRightBlock(leftRight: ProfileLeftRight | null): string {
+  if (leftRight === null) return '';
+  const score = Math.max(-1, Math.min(1, leftRight.score));
+  const middleX = BOX.x + BOX.width / 2;
+  const middleY = BOX.y + BOX.height / 2;
+  const dotX = (middleX + score * (BOX.width / 2)).toFixed(1);
+  const shown = leftRight.score.toFixed(2);
+  const where = `the ${ordinal(leftRight.congress)} Congress ${leftRight.chamber}`;
+  const label = `Voteview places their votes in ${where} at ${shown}, on a scale from -1, the left of Congress, to +1, the right.`;
+  return '<p class="kick">Where their votes place them</p>' +
+    `<svg class="pf-axes" viewBox="0 0 340 130" width="100%" role="img" aria-label="${escapeHtml(label)}">` +
+    `<rect x="${BOX.x}" y="${BOX.y}" width="${BOX.width}" height="${BOX.height}" fill="none" class="pf-ax-box"/>` +
+    `<line x1="${middleX}" y1="${BOX.y}" x2="${middleX}" y2="${BOX.y + BOX.height}" class="pf-ax-mid"/>` +
+    `<line x1="${BOX.x}" y1="${middleY}" x2="${BOX.x + BOX.width}" y2="${middleY}" class="pf-ax-mid"/>` +
+    `<circle cx="${dotX}" cy="${middleY}" r="6" class="pf-ax-dot"/>` +
+    `<text x="${BOX.x}" y="122" class="pf-ax-txt">Left</text>` +
+    `<text x="${BOX.x + BOX.width}" y="122" text-anchor="end" class="pf-ax-txt">Right</text>` +
+    `<text x="${BOX.x + 4}" y="${BOX.y + 14}" class="pf-ax-txt">Democratic</text>` +
+    `<text x="${BOX.x + 4}" y="${BOX.y + BOX.height - 6}" class="pf-ax-txt">Authoritarian</text>` +
+    '</svg>' +
+    `<p class="xs mut">${escapeHtml(label)} Up and down, democratic to authoritarian, stays dashed until our democracy test ships. ` +
+    'Scores: <a class="lnk" href="https://voteview.com/">Voteview</a>, UCLA.</p>';
+}
+
+function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
 // Key numbers with real data behind them. Promises kept and breaks with party wait for their data (docs/decisions.md).
 function overview(extras: ProfileExtras): string {
   const tiles: string[] = [];
@@ -255,7 +290,7 @@ export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOpt
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
   const body = view === 'compare'
     ? [funderSection(screen, funders, true)]
-    : [summaryBlock(screen.summary ?? null), overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
+    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
   return [
     '<p class="kick">Profile</p>',
     header(screen, view),

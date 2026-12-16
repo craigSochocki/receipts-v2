@@ -217,6 +217,16 @@ models:
     columns:
       - name: ces_year
         data_tests: [not_null, unique]
+  - name: stg_voteview__members
+    description: Voteview's DW-NOMINATE scores, one row per member per chamber per Congress, this Congress and the last.
+    columns:
+      - name: congress
+        data_tests: [not_null]
+      - name: chamber
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['House', 'Senate']
   - name: stg_wayback__campaign_captures
     description: Each saved copy of a campaign site page on the Internet Archive, one row per page version.
     config:
