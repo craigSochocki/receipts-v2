@@ -256,3 +256,61 @@ describe('the overview and sections', () => {
     expect(html).not.toContain('How they voted');
   });
 });
+
+describe('the money switch, all cycles', () => {
+  const ALL = {
+    contributions_cents: 300000000, first_cycle: 2016, last_cycle: 2026, funder_count: 40,
+    races: [
+      { cycle: 2016, contributions_cents: 50000000, campaigns: [{ fec_id: 'H6XX01001', office: 'House', contributions_cents: 50000000, individual_cents: 40000000, committee_cents: 9000000, party_cents: 1000000, total_receipts_cents: 60000000, coverage_end_date: '2016-12-31' }] },
+      { cycle: 2020, contributions_cents: 250000000, campaigns: [
+        { fec_id: 'H6XX01001', office: 'House', contributions_cents: 100000000, individual_cents: 80000000, committee_cents: 20000000, party_cents: 0, total_receipts_cents: null, coverage_end_date: null },
+        { fec_id: 'P00000001', office: 'President', contributions_cents: 150000000, individual_cents: 150000000, committee_cents: 0, party_cents: 0, total_receipts_cents: 150000000, coverage_end_date: '2020-12-31' },
+      ] },
+    ],
+    funders: [{
+      committee_id: 'C00000009', name: 'PLACEHOLDER <PAC>', amount_cents: 1500000, gift_count: 2, first_cycle: 2016, last_cycle: 2020,
+      gifts: [{ source_id: '4100', cycle: 2016, contribution_date: '2016-03-01', amount_cents: 500000, image_number: '201603019000000001' }],
+    }],
+  };
+
+  test('is left out when the member has no race on file', () => {
+    expect(renderProfile(screen())).not.toContain('data-money');
+  });
+
+  test('opens on this campaign, with All cycles beside it', () => {
+    const html = renderProfile(screen({ all_cycles: ALL }));
+    expect(html).toContain('data-money="campaign" aria-selected="true"');
+    expect(html).toContain('data-money="all" aria-selected="false"');
+    expect(html).toContain('Who funds them, biggest first');
+    expect(html).not.toContain('pf-race');
+  });
+
+  test('all cycles shows the lifetime total and one bar per cycle, newest first, each opening its campaigns', () => {
+    const html = renderProfile(screen({ all_cycles: ALL }), { money: 'all' });
+    expect(html).toContain('<b>$3,000,000</b><span class="xs mut">Raised from people, committees and parties, every race');
+    expect(html).toContain('Cycles with a campaign, 2015–2026');
+    expect(html.indexOf('2019–20')).toBeLessThan(html.indexOf('2015–16'));
+    expect(html).toContain('<i style="width:100%">');
+    expect(html).toContain('<i style="width:20%">');
+    expect(html).toContain('href="https://www.fec.gov/data/candidate/P00000001/?cycle=2020"');
+    expect(html).toContain('President · P00000001');
+    expect(html).toContain('From people $400,000 · from committees $90,000 · from parties $10,000');
+    expect(html).toContain('All receipts $600,000');
+    expect(html).toContain('Report date not filed');
+  });
+
+  test('all cycles lists lifetime funders with each gift, its cycle and filing, and says how many it leaves out', () => {
+    const html = renderProfile(screen({ all_cycles: ALL }), { money: 'all' });
+    expect(html).toContain('Funder 1: PLACEHOLDER &#60;PAC&#62;');
+    expect(html).toContain('2 filed gifts, 2015–2020');
+    expect(html).toContain('2015–16 · FEC row 4100');
+    expect(html).toContain('The 1 biggest of 40 committees that gave.');
+    expect(html).not.toContain('Pro-Israel PACs');
+  });
+
+  test('the compare view stays on this campaign', () => {
+    const html = renderProfile(screen({ all_cycles: ALL, challenger: CHALLENGER }), { view: 'compare', money: 'all' });
+    expect(html).not.toContain('data-money');
+    expect(html).not.toContain('every race');
+  });
+});
