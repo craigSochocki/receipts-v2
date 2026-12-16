@@ -326,14 +326,23 @@ facts as (
         '#pf-votes'
     from notable_break
     union all
+    select candidate_id, 'party_break_number',
+        case split_part(bill_key, '-', 2)
+            when 'hr' then 'H.R. ' when 's' then 'S. ' when 'hjres' then 'H.J.Res. ' when 'sjres' then 'S.J.Res. '
+            when 'hres' then 'H.Res. ' when 'sres' then 'S.Res. ' when 'hconres' then 'H.Con.Res. '
+            when 'sconres' then 'S.Con.Res. ' end || split_part(bill_key, '-', 3),
+        bill_title || ' (' || split_part(bill_key, '-', 1) || 'th Congress)', '#pf-votes'
+    from notable_break
+    union all
     select candidate_id, 'party_break_vote', 'voted ' || position,
         'Voted ' || position || ' on ' || bill_title, '#pf-votes'
     from notable_break
     union all
     select candidate_id, 'party_break_alone',
         case when joined = 0 then 'the only ' || one else 'one of ' || (joined + 1) || ' ' || many end,
-        (joined + 1) || ' ' || many || ' voted ' || position || ' on ' || bill_title || '; ' || (rest_yes + rest_no - joined)
-            || ' voted the other way',
+        case when joined = 0 then 'No other ' || one || ' voted ' || position
+            else (joined + 1) || ' ' || many || ' voted ' || position end
+            || ' on ' || bill_title || '; ' || (rest_yes + rest_no - joined) || ' voted the other way',
         '#pf-votes'
     from notable_break
     union all
