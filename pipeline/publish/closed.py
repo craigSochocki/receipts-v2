@@ -20,7 +20,14 @@ import zipfile
 from dataclasses import asdict
 from pathlib import Path
 
-from fec.closed_cycles import CLOSED_KEYS, MANIFEST, VOTE_KEYS, fetch_closed, fetch_closed_keys, fetch_closed_votes
+from fec.closed_cycles import (
+    CLOSED_KEYS,
+    MANIFEST,
+    VOTE_KEYS,
+    fetch_closed,
+    fetch_closed_keys,
+    fetch_closed_votes,
+)
 from publish.canonical import digest, file_digest
 from publish.store import JSON, ObjectDiffers, ObjectStore
 from votes.files import unpack
