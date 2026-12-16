@@ -119,7 +119,11 @@ party_words as (
         case seat_chamber when 'H' then 'House' when 'S' then 'Senate' end as chamber_word
     from (
         select distinct on (candidate_id) candidate_id, chamber as seat_chamber, party as seat_party
-        from {{ ref('seats') }} where candidate_id is not null order by candidate_id, congress desc
+        from {{ ref('seats') }}
+        -- The newest seat with votes counted: a member who won a seat in the other chamber is still compared
+        -- with the chamber they vote in until the new Congress starts.
+        where candidate_id is not null and congress <= (select congress from newest)
+        order by candidate_id, congress desc
     )
 ),
 
@@ -152,6 +156,9 @@ member_votes as (
             or (bill_votes.position = 'no' and party_split.yes > party_split.no - 1) as broke
     from bill_votes
     inner join party_split using (chamber, congress, session, roll_number, party)
+    -- Only votes in the member's own chamber count, so a member who moved chambers is compared like for like.
+    inner join party_words on party_words.candidate_id = bill_votes.candidate_id
+        and party_words.seat_chamber = bill_votes.chamber
     where party_split.yes + party_split.no > 10
 ),
 
