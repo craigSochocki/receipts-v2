@@ -14,6 +14,10 @@ that file is fetched from 2022, AIPAC PAC's first cycle. A
 candidate's refunds to the PACs that gave to them sit in the
 committee-to-committee file. Both are kept in part (fec.kept_rows).
 
+Profiles show what a member raised in every race they ran, so the
+candidate summary file for all offices (weball) is fetched from 1980,
+its first cycle: each campaign's own totals, one row per candidate ID.
+
 Every roll call of each closed Congress from the 115th, both chambers,
 is fetched too: one zip per House year or Senate session, filed under
 the cycle of the Congress's second year. A closed Congress's votes
@@ -35,10 +39,10 @@ from fec.fetch_raw import RawFile, fetch_congress_votes, fetch_one
 from fec.kept_rows import KEPT_ROWS, fetch_kept_rows
 from votes import congress, house, senate
 
-CLOSED_KEYS = ("cn", "cm", "ccl", "pas2", "oth", "indiv")
+CLOSED_KEYS = ("cn", "cm", "ccl", "pas2", "oth", "indiv", "weball")
 # The first cycle FEC's bulk data page offers for each file, read Dec 7, 2026;
-# individual gifts from 2022, the first cycle of AIPAC's PAC.
-FIRST_CYCLE = {"cn": 1980, "cm": 1980, "ccl": 2000, "pas2": 1980, "oth": 1980, "indiv": 2022}
+# individual gifts from 2022, the first cycle of AIPAC's PAC. weball from 1980, read Dec 16, 2026.
+FIRST_CYCLE = {"cn": 1980, "cm": 1980, "ccl": 2000, "pas2": 1980, "oth": 1980, "indiv": 2022, "weball": 1980}
 MANIFEST = "closed-manifest.json"
 VOTE_KEYS = (house.KEY, senate.KEY)
 
@@ -49,11 +53,7 @@ def closed_cycles(key: str, current: int) -> range:
 
 def fetch_closed(current: int, raw_dir: Path) -> list[RawFile]:
     raw_dir.mkdir(parents=True, exist_ok=True)
-    raw_files = [
-        fetch_closed_file(key, cycle, raw_dir)
-        for key in CLOSED_KEYS
-        for cycle in closed_cycles(key, current)
-    ]
+    raw_files = fetch_closed_keys(CLOSED_KEYS, current, raw_dir)
     raw_files += fetch_closed_votes(current, raw_dir)
     manifest = {
         "before_cycle": current,
@@ -62,6 +62,10 @@ def fetch_closed(current: int, raw_dir: Path) -> list[RawFile]:
     }
     (raw_dir / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
     return raw_files
+
+
+def fetch_closed_keys(keys: tuple[str, ...], current: int, raw_dir: Path) -> list[RawFile]:
+    return [fetch_closed_file(key, cycle, raw_dir) for key in keys for cycle in closed_cycles(key, current)]
 
 
 def fetch_closed_votes(current: int, raw_dir: Path) -> list[RawFile]:

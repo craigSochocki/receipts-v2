@@ -56,14 +56,14 @@ def fetch_kept_rows(key: str, cycle: int, raw_dir: Path) -> RawFile:
     """The cycle's rows of this file that a mark reads, zipped as our own file."""
     fec_file = FILES[key]
     prefix, keep = KEPT_ROWS[key]
-    target = raw_dir / str(cycle) / key / fec_file.inner_name
+    target = raw_dir / str(cycle) / key / fec_file.file_name(cycle)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=raw_dir) as temp:
         fec_zip = Path(temp) / fec_file.zip_name(cycle)
         source = download_from(fec_file.url(cycle), fec_zip)
         with (
             zipfile.ZipFile(fec_zip) as archive,
-            archive.open(fec_file.inner_name) as rows,
+            archive.open(fec_file.file_name(cycle)) as rows,
             target.open("wb") as kept,
         ):
             kept.writelines(row for row in rows if keep(row))

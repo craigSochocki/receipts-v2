@@ -24,7 +24,7 @@ function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
   return {
     schema: 'profile/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
     district: '01', is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
-    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null, pro_israel: null,
+    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null, pro_israel: null, all_cycles: null,
     ...extra,
   };
 }

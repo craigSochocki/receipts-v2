@@ -454,6 +454,50 @@ export interface ProfileProIsrael {
   pacs: ProfilePacMoney[];
 }
 
+export interface ProfileCampaign {
+  fec_id: string;
+  office: string | null;
+  contributions_cents: number;
+  individual_cents: number;
+  committee_cents: number;
+  party_cents: number;
+  total_receipts_cents: number | null;
+  coverage_end_date: string | null;
+}
+
+export interface ProfileRace {
+  cycle: number;
+  contributions_cents: number;
+  campaigns: ProfileCampaign[];
+}
+
+export interface ProfileCareerGift {
+  source_id: string;
+  cycle: number;
+  contribution_date: string | null;
+  amount_cents: number;
+  image_number: string | null;
+}
+
+export interface ProfileCareerFunder {
+  committee_id: string;
+  name: string;
+  amount_cents: number;
+  gift_count: number;
+  first_cycle: number;
+  last_cycle: number;
+  gifts: ProfileCareerGift[];
+}
+
+export interface ProfileAllCycles {
+  contributions_cents: number | null;
+  first_cycle: number | null;
+  last_cycle: number | null;
+  races: ProfileRace[];
+  funder_count: number;
+  funders: ProfileCareerFunder[];
+}
+
 export interface ProfileScreen {
   schema: "profile/1";
   candidate_id: string;
@@ -470,4 +514,5 @@ export interface ProfileScreen {
   summary: ProfileSummary | null;
   left_right: ProfileLeftRight | null;
   pro_israel: ProfileProIsrael | null;
+  all_cycles: ProfileAllCycles | null;
 }

@@ -65,6 +65,17 @@ models:
     columns:
       - name: candidate_id
         data_tests: [not_null]
+  - name: stg_fec__campaign_summaries
+    description: >
+      Every campaign's own totals per two-year cycle, all offices: weball for the closed cycles from 1980, webl for
+      the current one. Feeds the race-by-race money on member profiles.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '|' || cycle"
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
   - name: stg_legislators__terms
     description: >
       congress-legislators rosters of members now serving and members who have left, one row per member term,

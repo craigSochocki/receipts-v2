@@ -13,18 +13,21 @@ class FecFile:
     """One FEC bulk file: where it comes from, where it pins."""
 
     key: str  # our name for it: "cm"
-    inner_name: str  # the file inside the zip: "cm.txt"
+    inner_name: str  # the file inside the zip: "cm.txt", or "webl{yy}.txt" where it names the cycle
     title: str  # plain words: "Committee master"
 
     def zip_name(self, cycle: int) -> str:
         return f"{self.key}{cycle % 100:02d}.zip"
+
+    def file_name(self, cycle: int) -> str:
+        return self.inner_name.format(yy=f"{cycle % 100:02d}")
 
     def url(self, cycle: int) -> str:
         base = "https://www.fec.gov/files/bulk-downloads"
         return f"{base}/{cycle}/{self.zip_name(cycle)}"
 
     def pinned_path(self, cycle: int) -> Path:
-        return Path("data/fec") / str(cycle) / self.key / self.inner_name
+        return Path("data/fec") / str(cycle) / self.key / self.file_name(cycle)
 
 
 FILES = {
@@ -32,12 +35,12 @@ FILES = {
     "cn": FecFile(key="cn", inner_name="cn.txt", title="Candidate master"),
     "ccl": FecFile(key="ccl", inner_name="ccl.txt", title="Candidate-committee linkage"),
     "pas2": FecFile(key="pas2", inner_name="itpas2.txt", title="Committee money for and against candidates"),
-    "webl": FecFile(key="webl", inner_name="webl26.txt", title="Candidate summary"),
-    "weball": FecFile(key="weball", inner_name="weball26.txt", title="Candidate summary, all offices"),
+    "webl": FecFile(key="webl", inner_name="webl{yy}.txt", title="Candidate summary"),
+    "weball": FecFile(key="weball", inner_name="weball{yy}.txt", title="Candidate summary, all offices"),
     "oth": FecFile(key="oth", inner_name="itoth.txt", title="Committee to committee transactions"),
     "oppexp": FecFile(key="oppexp", inner_name="oppexp.txt", title="Operating expenditures"),
     "indiv": FecFile(key="indiv", inner_name="itcont.txt", title="Individual contributions"),
-    "webk": FecFile(key="webk", inner_name="webk26.txt", title="Committee summary, PACs and parties"),
+    "webk": FecFile(key="webk", inner_name="webk{yy}.txt", title="Committee summary, PACs and parties"),
 }
 
 

@@ -84,6 +84,8 @@ def fake_fec(monkeypatch):
             return io.BytesIO(zipped_indiv(ALL_INDIV_ROWS))
         if key == "oth":
             return io.BytesIO(zipped("itoth.txt", ALL_OTH_ROWS))
+        if key == "weball":
+            return io.BytesIO(zipped(f"weball{folder[2:]}.txt", f"weball {folder}\n"))
         return io.BytesIO(zipped(INNER[key], f"{key} {folder}\n"))
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
@@ -147,7 +149,7 @@ def test_the_closed_manifest_lists_every_file_with_its_cycle(tmp_path, fake_fec)
     manifest = json.loads((tmp_path / MANIFEST).read_text())
     assert manifest["before_cycle"] == 2026
     paths = {entry["path"] for entry in manifest["files"]}
-    assert len(paths) == 4 * 23 + 13 + 2 + 4 * 2
+    assert len(paths) == 5 * 23 + 13 + 2 + 4 * 2
     assert "2024/pas2/itpas2.txt" in paths
 
 
@@ -184,6 +186,29 @@ def test_a_stored_zip_that_changed_fails_the_restore(tmp_path, fake_fec):
 def test_with_nothing_stored_yet_the_restore_fetches_from_fec(tmp_path, fake_fec):
     restore_closed(LocalStore(tmp_path / "bucket"), tmp_path / "restored", 2026)
     assert (tmp_path / "restored/2010/cn/cn.txt").read_text() == "cn 2010\n"
+
+
+def test_campaign_summaries_start_in_1980_named_for_their_cycle(tmp_path, fake_fec):
+    assert closed_cycles("weball", 2026)[0] == 1980
+    fetch_closed(2026, tmp_path)
+    assert (tmp_path / "1996/weball/weball96.txt").read_text() == "weball 1996\n"
+    assert (tmp_path / "2024/weball/weball24.txt").read_text() == "weball 2024\n"
+
+
+def test_a_family_the_last_monthly_run_did_not_store_is_fetched_from_fec(tmp_path, fake_fec):
+    fetched = tmp_path / "fetched"
+    fetch_closed(2026, fetched)
+    manifest = json.loads((fetched / MANIFEST).read_text())
+    manifest["files"] = [entry for entry in manifest["files"] if entry["key"] != "weball"]
+    (fetched / MANIFEST).write_text(json.dumps(manifest))
+    store = LocalStore(tmp_path / "bucket")
+    store_closed(store, fetched)
+    fake_fec.clear()
+    restore_closed(store, tmp_path / "restored", 2026)
+    assert fake_fec == [f"{BULK}/{cycle}/weball{cycle % 100:02d}.zip" for cycle in range(1980, 2026, 2)]
+    assert (tmp_path / "restored/2024/weball/weball24.txt").read_text() == "weball 2024\n"
+    restored = json.loads((tmp_path / "restored" / MANIFEST).read_text())
+    assert "2024/weball/weball24.txt" in {entry["path"] for entry in restored["files"]}
 
 
 def test_storing_the_same_month_twice_keeps_one_copy(tmp_path, fake_fec):

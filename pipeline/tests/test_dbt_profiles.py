@@ -173,3 +173,25 @@ def test_every_listed_pac_row_has_money_except_aipac(world):
             continue
         assert any(pac["key"] == "aipac_pac" for pac in box["pacs"])
         assert all(pac["kept_cents"] + pac["helped_cents"] > 0 for pac in box["pacs"] if pac["key"] != "aipac_pac")
+
+
+def test_all_cycles_has_a_bar_per_race_with_each_campaigns_own_report(world):
+    """Closed cycles come from weball, this cycle from webl; contributions = people + committees + parties."""
+    all_cycles = profile(world, "H6XX01001")["all_cycles"]
+    races = {race["cycle"]: race for race in all_cycles["races"]}
+    assert sorted(races) == [2024, 2026]
+    [campaign_2024] = races[2024]["campaigns"]
+    assert campaign_2024 | {"coverage_end_date": None} == {
+        "fec_id": "H6XX01001", "office": "House", "contributions_cents": 900000, "individual_cents": 600000,
+        "committee_cents": 250000, "party_cents": 50000, "total_receipts_cents": 900000, "coverage_end_date": None,
+    }
+    assert campaign_2024["coverage_end_date"] == "2024-12-31"
+    assert (all_cycles["first_cycle"], all_cycles["last_cycle"]) == (2024, 2026)
+    assert all_cycles["contributions_cents"] == sum(race["contributions_cents"] for race in all_cycles["races"])
+
+
+def test_all_cycles_funders_are_every_committee_that_gave_biggest_first(world):
+    funders = profile(world, "H6XX01001")["all_cycles"]["funders"]
+    amounts = [funder["amount_cents"] for funder in funders]
+    assert amounts == sorted(amounts, reverse=True) and amounts
+    assert all(gift["cycle"] in (2024, 2026) for funder in funders for gift in funder["gifts"])

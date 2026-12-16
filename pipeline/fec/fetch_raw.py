@@ -556,11 +556,11 @@ def describe(
 
 def fetch_zipped(fec_file: FecFile, cycle: int, raw_dir: Path) -> tuple[Path, Path, Source]:
     """The extracted file and the zip it came in, side by side, and FEC's headers for the zip."""
-    target = raw_dir / str(cycle) / fec_file.key / fec_file.inner_name
+    target = raw_dir / str(cycle) / fec_file.key / fec_file.file_name(cycle)
     zip_target = target.with_name(fec_file.zip_name(cycle))
     source = download_from(fec_file.url(cycle), zip_target)
     with ZipFile(zip_target) as archive:
-        archive.extract(fec_file.inner_name, target.parent)
+        archive.extract(fec_file.file_name(cycle), target.parent)
     return target, zip_target, source
 
 
