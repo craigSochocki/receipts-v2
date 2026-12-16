@@ -27,7 +27,37 @@ seeds:
           arguments:
             column_name: "candidate_id || '|' || sentence_no"
 
+  - name: pro_israel_pacs
+    description: >
+      PACs that call themselves pro-Israel in their own published words (Craig, Dec 16, 2026: "Self-described, each
+      named"), one row each with the words, the page they were read on and the date. Disputable: a group belongs
+      here by what it says of itself, never by how others describe it.
+    config:
+      column_types:
+        key: varchar
+        committee_id: varchar
+        name: varchar
+        own_words: varchar
+        source_url: varchar
+        read_on: date
+        note: varchar
+    columns:
+      - name: committee_id
+        data_tests: [not_null, unique]
+      - name: own_words
+        data_tests: [not_null]
+      - name: source_url
+        data_tests: [not_null]
+
 models:
+  - name: pro_israel_money
+    description: >
+      Per member and pro-Israel PAC, the current window's money: gifts kept (earmarks included, net of refunds) and
+      outside spending for the member or against their strongest opponent. One row per PAC; PACs are never summed.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '-' || candidate_id || '-' || committee_id"
   - name: profile_facts
     description: >
       The facts a member's summary may state, one row per member and fact: shown is the fact as a sentence states

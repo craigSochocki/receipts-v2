@@ -152,3 +152,24 @@ def test_left_right_is_the_newest_voteview_score_in_the_members_own_chamber(worl
 
 def test_a_member_voteview_has_not_scored_has_no_left_right(world):
     assert profile(world, "S0XX00011")["left_right"] is None
+
+
+def test_the_pro_israel_box_shows_aipac_beside_the_clean_rules_figure(world):
+    [(years, kept)] = query(
+        world,
+        "select years, aipac_kept_cents from clean_marks where candidate_id = 'H6XX01001' and mark_kind = 'current' "
+        "and mark <> 'no_money' order by congress desc limit 1",
+    )
+    box = profile(world, "H6XX01001")["pro_israel"]
+    assert box["years"] == years
+    [aipac] = [pac for pac in box["pacs"] if pac["key"] == "aipac_pac"]
+    assert (aipac["name"], aipac["kept_cents"], aipac["source_url"]) == ("AIPAC PAC", kept, "https://aipac.org/politics")
+
+
+def test_every_listed_pac_row_has_money_except_aipac(world):
+    for (body,) in query(world, "select body from profile_screens where path like 'profiles/%'"):
+        box = json.loads(body).get("pro_israel")
+        if box is None:
+            continue
+        assert any(pac["key"] == "aipac_pac" for pac in box["pacs"])
+        assert all(pac["kept_cents"] + pac["helped_cents"] > 0 for pac in box["pacs"] if pac["key"] != "aipac_pac")

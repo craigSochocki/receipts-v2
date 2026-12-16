@@ -178,6 +178,37 @@ summaries as (
 
 -- Where the member's roll call votes place them from left (-1) to right (+1): Voteview's DW-NOMINATE first dimension,
 -- from the newest Congress Voteview has scored them in, in the chamber they sit in now (summaries v2, part 2).
+-- Pro-Israel PACs box (Craig, Dec 16, 2026: "Own box", "Self-described, each named"): every PAC on the list that
+-- gave or spent in the window the member's Clean mark reads, each its own row, and AIPAC's PAC always, even at $0,
+-- so every member can be compared on the same line.
+money_window as (
+    select candidate_id, congress, years
+    from {{ ref('clean_marks') }}
+    where mark_kind = 'current' and mark <> 'no_money'
+    qualify row_number() over (partition by candidate_id order by congress desc) = 1
+),
+
+pro_israel as (
+    select
+        money_window.candidate_id,
+        any_value(money_window.years) as years,
+        list({
+            'key': pacs.key,
+            'name': pacs.name,
+            'source_url': pacs.source_url,
+            'kept_cents': coalesce(money.kept_cents, 0),
+            'helped_cents': coalesce(money.helped_cents, 0)
+        } order by coalesce(money.kept_cents, 0) + coalesce(money.helped_cents, 0) desc, pacs.name) as pacs
+    from money_window
+    cross join {{ ref('pro_israel_pacs') }} as pacs
+    left join {{ ref('pro_israel_money') }} as money
+        on money.candidate_id = money_window.candidate_id
+        and money.congress = money_window.congress
+        and money.committee_id = pacs.committee_id
+    where money.committee_id is not null or pacs.key = 'aipac_pac'
+    group by money_window.candidate_id
+),
+
 left_right as (
     select members.candidate_id, voteview.congress, voteview.chamber, round(voteview.nominate_dim1, 3) as score
     from members
@@ -217,6 +248,10 @@ select
             'score': left_right.score,
             'congress': left_right.congress,
             'chamber': left_right.chamber
+        } end,
+        'pro_israel': case when pro_israel.candidate_id is not null then {
+            'years': pro_israel.years,
+            'pacs': pro_israel.pacs
         } end
     }) as body
 from members
@@ -226,3 +261,4 @@ left join challengers on challengers.candidate_id = members.candidate_id and cha
 left join funders on funders.candidate_id = members.candidate_id
 left join summaries on summaries.candidate_id = members.candidate_id
 left join left_right on left_right.candidate_id = members.candidate_id
+left join pro_israel on pro_israel.candidate_id = members.candidate_id

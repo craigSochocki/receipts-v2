@@ -652,3 +652,20 @@ From the design interview with Craig; full plan in
   chips now name the years, e.g. "in 2025-26" for a senator just reelected, "in 2021-26" for one elected in 2020.
   Raised totals are this cycle's filings (2025-26). FEC shows AIPAC's PAC sent Ossoff nothing in 2021-26, earmarks
   included: it reports each earmark it forwards as its own disbursement ("EARMARK OF ...").
+
+### Member profile: the pro-Israel PACs box (Dec 16, 2026)
+
+- Craig picked "Own box" (a box under the key numbers, not a line in the summary) and "Self-described, each named":
+  a PAC is listed when its own words call it pro-Israel, and each PAC gets its own row. The list is public
+  (`rules/seeds/pro_israel_pacs.csv`), with the quote, where it was read and the date.
+- Listed: AIPAC PAC, United Democracy Project, NORPAC, JStreetPAC, J Street Action Fund, DMFI PAC, Pro-Israel
+  America PAC. Left out: JACPAC (its own words name "strong US-Israel relations" among five issues, never
+  "pro-Israel"), RJC PAC (doesn't describe itself as pro-Israel), To Protect Our Heritage and USI PAC (no words of
+  their own found). Two quotes (J Street Action Fund, Pro-Israel America) were not checked word for word, and UDP's
+  quote is AIPAC's words about it; the seed's note column says so.
+- Money is counted exactly as the Clean rule counts AIPAC: gifts plus earmarks the member kept in the current window,
+  net of refunds (oldest gifts repaid first), and outside spending to help them (for them, or against their strongest
+  opponent). Shared macros (`rules/macros/money_windows.sql`) keep the window and opponent logic in one place, and a
+  test checks the box's AIPAC figure equals `clean_marks.aipac_kept_cents`.
+- Every profile with money shows AIPAC PAC, even at $0, so its absence reads as a fact. Other PACs show only when
+  they gave or spent. The box states amounts beside each name and no motive.

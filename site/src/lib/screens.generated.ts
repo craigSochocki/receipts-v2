@@ -441,6 +441,19 @@ export interface ProfileLeftRight {
   chamber: "House" | "Senate";
 }
 
+export interface ProfilePacMoney {
+  key: string;
+  name: string;
+  source_url: string;
+  kept_cents: number;
+  helped_cents: number;
+}
+
+export interface ProfileProIsrael {
+  years: string;
+  pacs: ProfilePacMoney[];
+}
+
 export interface ProfileScreen {
   schema: "profile/1";
   candidate_id: string;
@@ -456,4 +469,5 @@ export interface ProfileScreen {
   funders: ProfileFunder[];
   summary: ProfileSummary | null;
   left_right: ProfileLeftRight | null;
+  pro_israel: ProfileProIsrael | null;
 }

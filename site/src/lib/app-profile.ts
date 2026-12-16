@@ -9,7 +9,7 @@ import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
   CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight,
-  ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
+  ProfilePacMoney, ProfileProIsrael, ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
 } from './screens.generated';
 
 export const FUNDERS_SHOWN = 10;
@@ -185,6 +185,24 @@ function overview(extras: ProfileExtras): string {
   return `<p class="kick">Overview</p><div class="pf-nums">${tiles.join('')}</div>`;
 }
 
+// Pro-Israel PACs (Craig, Dec 16, 2026): each PAC that calls itself pro-Israel and gave or spent in the window the
+// Clean mark reads, one row each and never added together, with AIPAC's PAC always shown, even at $0.
+function pacRow(pac: ProfilePacMoney): string {
+  const helped = pac.helped_cents > 0
+    ? `<span class="xs mut">${escapeHtml(money(pac.helped_cents))} spent to help them win</span>`
+    : '';
+  return `<div class="pf-pac"><span class="sm">${link(pac.source_url, pac.name)}</span>` +
+    `<span class="pf-pac-money"><b>${escapeHtml(money(pac.kept_cents))}</b>${helped}</span></div>`;
+}
+
+function proIsraelBlock(proIsrael: ProfileProIsrael | null): string {
+  if (proIsrael === null || proIsrael.pacs.length === 0) return '';
+  return `<p class="kick">Pro-Israel PACs, ${escapeHtml(proIsrael.years)}</p>` +
+    `<div class="pf-pacs">${proIsrael.pacs.map(pacRow).join('')}</div>` +
+    '<p class="xs mut">Money each PAC gave that the member kept, earmarks included. ' +
+    'A PAC is listed when its own words call it pro-Israel; tap a name to read them. Each PAC counts on its own.</p>';
+}
+
 function giftLine(gift: ProfileGift): string {
   const image = gift.image_number === null
     ? 'image not filed'
@@ -290,7 +308,7 @@ export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOpt
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
   const body = view === 'compare'
     ? [funderSection(screen, funders, true)]
-    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), overview(extras), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
+    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), overview(extras), proIsraelBlock(screen.pro_israel ?? null), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
   return [
     '<p class="kick">Profile</p>',
     header(screen, view),
