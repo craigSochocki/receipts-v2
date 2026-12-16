@@ -639,6 +639,27 @@ class ProfileLeftRight:
 
 
 @dataclass(frozen=True)
+class ProfilePacMoney:
+    """One PAC that calls itself pro-Israel: what the member kept from it, earmarks included, and what it spent
+    for them or against their strongest opponent. source_url is the page where the PAC says so in its own words."""
+
+    key: str
+    name: str
+    source_url: str
+    kept_cents: int
+    helped_cents: int
+
+
+@dataclass(frozen=True)
+class ProfileProIsrael:
+    """The pro-Israel PACs box, in the window the member's Clean mark reads: each PAC that gave or spent, and
+    AIPAC's PAC always, biggest first. PACs are never added together."""
+
+    years: str
+    pacs: tuple[ProfilePacMoney, ...]
+
+
+@dataclass(frozen=True)
 class ProfileScreen:
     """One member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them,
     biggest first, with their votes on the bills each funder lobbied on, beside the challenger. challenger is null
@@ -658,6 +679,7 @@ class ProfileScreen:
     funders: tuple[ProfileFunder, ...]
     summary: ProfileSummary | None
     left_right: ProfileLeftRight | None
+    pro_israel: ProfileProIsrael | None
 
 
 SCREENS: dict[str, type] = {

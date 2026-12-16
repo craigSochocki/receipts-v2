@@ -297,3 +297,21 @@ def test_the_published_marks_are_the_rules_marks(clean_world):
     published = query(clean_world, f"select {columns} from member_marks order by all")
     assert published == query(clean_world, f"select {columns} from clean_marks order by all")
     assert published
+
+
+def test_the_pro_israel_box_counts_aipac_like_the_clean_rule(clean_world):
+    rows = query(
+        clean_world,
+        "select m.candidate_id, m.aipac_kept_cents, coalesce(p.kept_cents, 0) from clean_marks m "
+        "left join pro_israel_money p on p.candidate_id = m.candidate_id and p.congress = m.congress "
+        "and p.committee_id = 'C00797670' where m.mark_kind = 'current' and m.aipac_kept_cents > 0",
+    )
+    assert rows
+    assert all(clean == box for _, clean, box in rows), rows
+
+
+def test_the_pro_israel_box_lists_only_money_from_listed_pacs(clean_world):
+    listed = {row[0] for row in query(clean_world, "select committee_id from pro_israel_pacs")}
+    boxed = {row[0] for row in query(clean_world, "select distinct committee_id from pro_israel_money")}
+    assert boxed <= listed
+    assert query(clean_world, "select count(*) from pro_israel_money where kept_cents < 0 or helped_cents < 0") == [(0,)]

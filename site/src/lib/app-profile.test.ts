@@ -24,7 +24,7 @@ function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
   return {
     schema: 'profile/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
     district: '01', is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
-    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null,
+    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null, pro_israel: null,
     ...extra,
   };
 }
@@ -56,6 +56,30 @@ describe('where their votes place them', () => {
 
   test('is left out when Voteview has no score for the member', () => {
     expect(renderProfile(screen())).not.toContain('Where their votes place them');
+  });
+});
+
+describe('the pro-Israel PACs box', () => {
+  const PACS = {
+    years: '2025-2026',
+    pacs: [
+      { key: 'jstreetpac', name: 'JStreetPAC', source_url: 'https://jstreetpac.org/criteria', kept_cents: 1996900, helped_cents: 0 },
+      { key: 'aipac_pac', name: 'AIPAC PAC', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 0 },
+      { key: 'udp', name: 'United Democracy Project', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 50000000 },
+    ],
+  };
+
+  test('lists each PAC on its own row, AIPAC at $0, under the key numbers', () => {
+    const html = renderProfile(screen({ pro_israel: PACS }));
+    expect(html).toContain('Pro-Israel PACs, 2025-2026');
+    expect(html).toContain('<a href="https://jstreetpac.org/criteria" rel="noopener">JStreetPAC</a></span><span class="pf-pac-money"><b>$19,969</b>');
+    expect(html).toContain('AIPAC PAC</a></span><span class="pf-pac-money"><b>$0</b></span>');
+    expect(html).toContain('$500,000 spent to help them win');
+    expect(html.indexOf('Pro-Israel PACs')).toBeLessThan(html.indexOf('Who funds them'));
+  });
+
+  test('is left out when the member has no money on file', () => {
+    expect(renderProfile(screen())).not.toContain('Pro-Israel PACs');
   });
 });
 
