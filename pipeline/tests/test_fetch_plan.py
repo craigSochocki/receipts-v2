@@ -26,3 +26,16 @@ def test_every_fec_file_the_plan_names_is_one_the_fetch_knows():
     from fec.fetch_raw import DIRECT_FILES, FILES
 
     assert set(FEC) <= {*FILES, *DIRECT_FILES}
+
+
+def test_fetch_raw_accepts_every_planned_key(monkeypatch, tmp_path):
+    """The nightly passes fetch_plan's keys to fetch_raw's command line, so each must be a choice."""
+    import sys
+
+    from fec import fetch_plan, fetch_raw
+
+    called = {}
+    monkeypatch.setattr(fetch_raw, "fetch_raw", lambda keys, *args: called.setdefault("keys", keys))
+    monkeypatch.setattr(sys, "argv", ["fetch_raw", "2026", *fetch_plan.ALL, "--raw-dir", str(tmp_path)])
+    fetch_raw.main()
+    assert called["keys"] == fetch_plan.ALL
