@@ -8,7 +8,8 @@ import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
-  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileBill, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight,
+  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileAllCycles, ProfileBill, ProfileCampaign, ProfileCareerFunder,
+  ProfileCareerGift, ProfileRace, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight,
   ProfilePacMoney, ProfileProIsrael, ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
 } from './screens.generated';
 
@@ -16,6 +17,8 @@ export const FUNDERS_SHOWN = 10;
 export const VOTES_SHOWN = 10;
 
 export type ProfileView = 'profile' | 'compare';
+// The money switch (Craig, Dec 16, 2026: "Switch plus race bars"): this campaign, or every race on record.
+export type MoneyView = 'campaign' | 'all';
 
 // The files beside profiles/<id>.json the overview reads. Each is null when it did not load.
 export interface ProfileExtras {
@@ -28,6 +31,7 @@ export interface ProfileOptions {
   view: ProfileView;
   funders: number;
   votes: number;
+  money: MoneyView;
   extras: ProfileExtras;
 }
 
@@ -294,6 +298,99 @@ function voteSection(extras: ProfileExtras, shown: number): string {
     'in this Congress and the last.</p>' + lines.slice(0, shown).join('') + more;
 }
 
+// The switch shows only on the profile view and only when the member has money on file from some race.
+function moneySwitch(allCycles: ProfileAllCycles | null, money: MoneyView): string {
+  if (allCycles === null) return '';
+  const tab = (value: MoneyView, label: string): string =>
+    `<button type="button" role="tab" data-money="${value}" aria-selected="${money === value}">${label}</button>`;
+  return `<div class="tabs pf-switch" role="tablist" aria-label="Money shown">${tab('campaign', 'This campaign')}${tab('all', 'All cycles')}</div>`;
+}
+
+// FEC's two-year cycle, named by both years: 2024 reads 2023–24.
+function cycleName(cycle: number): string {
+  return `${cycle - 1}–${String(cycle).slice(2)}`;
+}
+
+function fecCandidateLink(campaign: ProfileCampaign, cycle: number): string {
+  return link(`https://www.fec.gov/data/candidate/${encodeURIComponent(campaign.fec_id)}/?cycle=${cycle}`,
+    `${campaign.office ?? 'Office not filed'} · ${campaign.fec_id}`);
+}
+
+function campaignLines(campaign: ProfileCampaign, cycle: number): string {
+  const parts = [
+    `From people ${money(campaign.individual_cents)}`,
+    `from committees ${money(campaign.committee_cents)}`,
+    `from parties ${money(campaign.party_cents)}`,
+  ].join(' · ');
+  const total = campaign.total_receipts_cents === null
+    ? ''
+    : `<div class="fid">All receipts ${escapeHtml(money(campaign.total_receipts_cents))}, loans, transfers and their own money included</div>`;
+  const through = campaign.coverage_end_date === null ? 'Report date not filed' : `Reported through ${shortDate(campaign.coverage_end_date)}`;
+  return `<div class="pf-camp"><div class="sm">${fecCandidateLink(campaign, cycle)} · <b>${escapeHtml(money(campaign.contributions_cents))}</b></div>` +
+    `<div class="xs">${escapeHtml(parts)}</div>${total}<div class="fid">${escapeHtml(through)}</div></div>`;
+}
+
+// One bar per cycle, newest on top, each as wide as its share of the biggest; a tap opens that cycle's campaigns.
+function raceBar(race: ProfileRace, biggest: number): string {
+  const width = biggest > 0 ? Math.max(1, Math.round((race.contributions_cents / biggest) * 100)) : 0;
+  return `<details class="pf-race"><summary><span class="pf-race-yr">${escapeHtml(cycleName(race.cycle))}</span>` +
+    `<span class="pf-race-bar"><i style="width:${width}%"></i></span>` +
+    `<span class="pf-race-amt">${escapeHtml(money(race.contributions_cents))}</span></summary>` +
+    `${race.campaigns.map((campaign) => campaignLines(campaign, race.cycle)).join('')}</details>`;
+}
+
+function allCyclesOverview(allCycles: ProfileAllCycles): string {
+  const tiles: string[] = [];
+  if (allCycles.contributions_cents !== null) {
+    tiles.push(tile(money(allCycles.contributions_cents), 'Raised from people, committees and parties, every race'));
+  }
+  if (allCycles.races.length > 0 && allCycles.first_cycle !== null && allCycles.last_cycle !== null) {
+    tiles.push(tile(String(allCycles.races.length),
+      `${allCycles.races.length === 1 ? 'Cycle' : 'Cycles'} with a campaign, ${allCycles.first_cycle - 1}–${allCycles.last_cycle}`));
+  }
+  if (tiles.length === 0) return '';
+  const biggest = Math.max(0, ...allCycles.races.map((race) => race.contributions_cents));
+  const bars = [...allCycles.races].reverse().map((race) => raceBar(race, biggest)).join('');
+  return `<p class="kick">Overview, every race</p><div class="pf-nums">${tiles.join('')}</div>` +
+    (bars === '' ? '' : `<div class="pf-races">${bars}</div>`) +
+    '<p class="xs mut">As each campaign reported it to the FEC, House, Senate and President alike. ' +
+    'This campaign\'s figure counts itemized gifts from people, so the two measure differently.</p>';
+}
+
+function careerGiftLine(gift: ProfileCareerGift): string {
+  const image = gift.image_number === null
+    ? 'image not filed'
+    : link(filingLink(gift.image_number), `image ${gift.image_number}`);
+  return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
+    `${escapeHtml(cycleName(gift.cycle))} · FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+}
+
+function careerFunderRow(funder: ProfileCareerFunder, place: number): string {
+  const years = funder.first_cycle === funder.last_cycle
+    ? cycleName(funder.first_cycle)
+    : `${funder.first_cycle - 1}–${funder.last_cycle}`;
+  return `<section class="pf-fund"><p class="kick">Funder ${place}: ${escapeHtml(funder.name)}</p>` +
+    `<div class="pf-cell"><div class="pf-money">${escapeHtml(money(funder.amount_cents))}</div>` +
+    `<details class="pf-gifts"><summary class="xs mut">${plural(funder.gift_count, 'filed gift')}, ${escapeHtml(years)}</summary>` +
+    `${funder.gifts.map(careerGiftLine).join('')}</details></div></section>`;
+}
+
+function careerFunderSection(allCycles: ProfileAllCycles, shown: number): string {
+  const head = '<p class="kick" id="pf-funders">Who funded them across every race, biggest first</p>' +
+    '<p class="xs mut">Committees that gave in any race, refunds netted. Lobbying and votes beside each funder are on This campaign.</p>';
+  if (allCycles.funders.length === 0) {
+    return head + '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member in any race.</p>';
+  }
+  const rows = allCycles.funders.slice(0, shown).map((funder, i) => careerFunderRow(funder, i + 1));
+  const more = allCycles.funders.length > shown
+    ? `<button type="button" class="rate" id="funders-all">Show all ${allCycles.funders.length} funders</button>`
+    : '';
+  const cut = allCycles.funder_count > allCycles.funders.length && allCycles.funders.length <= shown
+    ? `<p class="xs mut">The ${allCycles.funders.length} biggest of ${allCycles.funder_count} committees that gave.</p>`
+    : '';
+  return head + rows.join('') + more + cut;
+}
+
 function funderSection(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
   return '<p class="kick" id="pf-funders">Who funds them, biggest first</p>' +
     '<p class="xs mut">Committees that gave, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
@@ -306,9 +403,14 @@ export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOpt
   const extras = options.extras ?? NO_EXTRAS;
   const funders = options.funders ?? FUNDERS_SHOWN;
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
+  const allCycles = screen.all_cycles ?? null;
+  const moneyView = allCycles === null ? 'campaign' : options.money ?? 'campaign';
+  const moneyBlocks = moneyView === 'all' && allCycles !== null
+    ? [allCyclesOverview(allCycles), careerFunderSection(allCycles, funders)]
+    : [overview(extras), proIsraelBlock(screen.pro_israel ?? null), funderSection(screen, funders, false)];
   const body = view === 'compare'
     ? [funderSection(screen, funders, true)]
-    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), overview(extras), proIsraelBlock(screen.pro_israel ?? null), funderSection(screen, funders, false), voteSection(extras, options.votes ?? VOTES_SHOWN)];
+    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), moneySwitch(allCycles, moneyView), ...moneyBlocks, voteSection(extras, options.votes ?? VOTES_SHOWN)];
   return [
     '<p class="kick">Profile</p>',
     header(screen, view),

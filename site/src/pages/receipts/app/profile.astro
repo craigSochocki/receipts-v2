@@ -14,7 +14,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
-  import { FUNDERS_SHOWN, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN } from '../../../lib/app-profile';
+  import { FUNDERS_SHOWN, type MoneyView, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN } from '../../../lib/app-profile';
   import { latestSnapshot, loadScreen, pinnedSnapshot } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
   import { wireClaims } from '../../../lib/verdict-why';
@@ -33,7 +33,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   function start(screen: ProfileScreen, extras: ProfileExtras): void {
-    const state = { view: 'profile' as ProfileView, funders: FUNDERS_SHOWN, votes: VOTES_SHOWN };
+    const state = { view: 'profile' as ProfileView, money: 'campaign' as MoneyView, funders: FUNDERS_SHOWN, votes: VOTES_SHOWN };
     const draw = (): void => {
       target.innerHTML = renderProfile(screen, { ...state, extras });
     };
@@ -41,12 +41,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     target.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (button === null) return;
-      if (button.id === 'funders-all') state.funders = screen.funders.length;
+      if (button.id === 'funders-all') state.funders = Infinity;
       else if (button.id === 'votes-all') state.votes = Infinity;
       else if (button.dataset.view === 'profile' || button.dataset.view === 'compare') state.view = button.dataset.view;
-      else return;
+      else if (button.dataset.money === 'campaign' || button.dataset.money === 'all') {
+        state.money = button.dataset.money;
+        state.funders = FUNDERS_SHOWN;
+      } else return;
       draw();
       if (button.dataset.view !== undefined) target.querySelector<HTMLElement>(`[data-view="${state.view}"]`)?.focus();
+      if (button.dataset.money !== undefined) target.querySelector<HTMLElement>(`[data-money="${state.money}"]`)?.focus();
     });
     draw();
   }

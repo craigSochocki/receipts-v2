@@ -276,3 +276,16 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-pac:first-child { border-top: 0; }
 .pf-pac-money { text-align: right; }
 .pf-pac-money b { display: block; font: 700 16px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+/* The money switch and race bars (docs/decisions.md, Member profile: money across all cycles). */
+.pf-switch { margin-top: 18px; }
+.pf-races { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); margin: 4px 0 8px; }
+.pf-race { border-top: 1px solid var(--line); }
+.pf-race:first-child { border-top: 0; }
+.pf-race summary { display: grid; grid-template-columns: 4.6em 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; cursor: pointer; list-style: none; }
+.pf-race summary::-webkit-details-marker { display: none; }
+.pf-race-yr { font: 600 12px/1 var(--mono); }
+.pf-race-bar { height: 10px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.pf-race-bar i { display: block; height: 100%; background: var(--ink); }
+.pf-race-amt { font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.pf-race[open] summary { border-bottom: 1px dashed var(--line); }
+.pf-camp { padding: 8px 10px; }
