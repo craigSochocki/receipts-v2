@@ -612,3 +612,28 @@ From the design interview with Craig; full plan in
   figure or a new top funder hides the sentence until it is written again. The nightly log counts the hidden ones.
 - Chips work as on the verdict receipt: closed by default, the arrow turns when open, the record unfolds under the
   sentence, with a link to the filings page or the section below.
+
+### Member summary v2 (Dec 16, 2026)
+
+- Craig on v1: "I'm not seeing any true insights." His picks for v2: "All three" (party breaks, votes by topic
+  with money beside them, ranks against peers), and money "Side by side, \"notably\"": money sits beside votes and
+  no sentence says it caused them.
+- A party break: a yes or no on a bill as a whole (passage, concurrence, conference report, veto override) in this
+  Congress or the last, where most of the rest of the member's party voted the other way. Only parties with more than
+  10 members voting count, and only votes in the chamber of the member's newest seat with votes, so a member who
+  moved chambers is compared like for like.
+- Ranks read "more than N in 100": N is the share of the group below the member, so the top member reads 99, never
+  100. Break ranks are within the member's party in their chamber, among members with 100 or more counted votes.
+  Money ranks are within the chamber, from corporate PAC and AIPAC money kept this term under the clean rule.
+- The notable break is the one where the rest of the party was most united, newest first on ties.
+- A topic is a Congress.gov policy area with 10 or more of the member's counted votes and a yes share at least 20
+  points from the rest of their party's; the two widest gaps are kept. Its funders are committees whose sponsor
+  lobbied on any bill in that area, never said to have lobbied for a side.
+- Second pass, Dec 16: 525 members (House and Senate) written, 1,727 sentences; the checker read kept all of them.
+  Counting only own-chamber votes then moved ranks: 390 rank chips were set to the new value, and 29 sentences
+  whose fact went away or changed were dropped (members who moved chambers, or left Congress). Members left with
+  fewer than 2 v2 sentences keep their v1 sentences; 515 members carry v2.
+- Later parts (Craig, Dec 16): a Voteview DW-NOMINATE left-to-right dot; democracy test (Levitsky and Ziblatt's 4
+  signs) and fascism test (Stanley's 10 tactics) with published evidence and the same test for every party; caucus
+  and endorsement markers. Thresholds for labels are Craig's to set before they go live. Known gap: no bill is tagged
+  with which side of an issue a vote takes.

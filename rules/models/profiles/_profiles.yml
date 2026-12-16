@@ -39,7 +39,11 @@ models:
           - accepted_values:
               arguments:
                 values: [raised, committee_share, funder_count, lobbying_funders, top_funder, top_funder_amount,
-                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept]
+                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept,
+                  party_breaks, party_breaks_rank, party_break_bill, party_break_number, party_break_vote, party_break_alone,
+                  topic_one_name, topic_one_yes, topic_one_party, topic_one_funders, topic_one_funders_amount,
+                  topic_two_name, topic_two_yes, topic_two_party, topic_two_funders, topic_two_funders_amount,
+                  corporate_pac_rank, aipac_rank]
       - name: shown
         data_tests: [not_null]
       - name: detail
@@ -58,4 +62,8 @@ models:
           - accepted_values:
               arguments:
                 values: [raised, committee_share, funder_count, lobbying_funders, top_funder, top_funder_amount,
-                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept]
+                  top_funder_lobbied, top_funder_voted, votes_cast, votes_counted, corporate_pac_kept, aipac_kept,
+                  party_breaks, party_breaks_rank, party_break_bill, party_break_number, party_break_vote, party_break_alone,
+                  topic_one_name, topic_one_yes, topic_one_party, topic_one_funders, topic_one_funders_amount,
+                  topic_two_name, topic_two_yes, topic_two_party, topic_two_funders, topic_two_funders_amount,
+                  corporate_pac_rank, aipac_rank]
