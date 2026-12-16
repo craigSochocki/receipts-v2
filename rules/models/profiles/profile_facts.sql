@@ -164,8 +164,10 @@ breaks as (
 -- Ranked within the member's party in their chamber, among members with 100 or more counted votes.
 break_ranks as (
     select breaks.candidate_id, breaks.counted, breaks.broke, party_words.many, party_words.chamber_word,
-        cast(floor(100 * percent_rank() over (partition by party_words.seat_chamber, party_words.many
-            order by breaks.broke / breaks.counted)) as bigint) as more_than
+        cast(floor(100.0 * (rank() over (partition by party_words.seat_chamber, party_words.many
+            order by breaks.broke / breaks.counted) - 1)
+            / count(*) over (partition by party_words.seat_chamber, party_words.many
+           )) as bigint) as more_than
     from breaks
     inner join party_words using (candidate_id)
     where breaks.counted >= 100 and party_words.many is not null
@@ -228,13 +230,14 @@ topic_facts as (
     where place <= 2
 ),
 
--- Money ranks against every member of the same chamber with a clean mark: "more than N in 100".
+-- Money ranks against every member of the same chamber with a clean mark: "more than N in 100", N the share of
+-- members below, so the top member reads 99, never 100.
 money_ranks as (
     select clean.candidate_id, party_words.chamber_word, clean.corporate_pac_kept_cents, clean.aipac_kept_cents,
-        cast(floor(100 * percent_rank() over (partition by party_words.seat_chamber order by clean.corporate_pac_kept_cents))
-            as bigint) as corporate_more_than,
-        cast(floor(100 * percent_rank() over (partition by party_words.seat_chamber order by clean.aipac_kept_cents))
-            as bigint) as aipac_more_than
+        cast(floor(100.0 * (rank() over (partition by party_words.seat_chamber order by clean.corporate_pac_kept_cents) - 1)
+            / count(*) over (partition by party_words.seat_chamber)) as bigint) as corporate_more_than,
+        cast(floor(100.0 * (rank() over (partition by party_words.seat_chamber order by clean.aipac_kept_cents) - 1)
+            / count(*) over (partition by party_words.seat_chamber)) as bigint) as aipac_more_than
     from clean
     inner join party_words using (candidate_id)
 ),
