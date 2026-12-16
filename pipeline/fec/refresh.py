@@ -51,15 +51,15 @@ def download_inner(fec_file: FecFile, cycle: int, folder: Path) -> Path:
         # copyfileobj streams the download to disk in chunks, never whole in memory.
         shutil.copyfileobj(response, file)
     with zipfile.ZipFile(zip_path) as archive:
-        archive.extract(fec_file.inner_name, folder)
-    return folder / fec_file.inner_name
+        archive.extract(fec_file.file_name(cycle), folder)
+    return folder / fec_file.file_name(cycle)
 
 
 def source_note(fec_file: FecFile, cycle: int, rows: int, sha256: str) -> str:
     return f"""# {fec_file.title}, {cycle} cycle
 
 Source: {fec_file.url(cycle)}
-(the file `{fec_file.inner_name}` inside the zip, stored here unmodified)
+(the file `{fec_file.file_name(cycle)}` inside the zip, stored here unmodified)
 Downloaded: {datetime.now().astimezone().isoformat(timespec="seconds")}
 Rows: {rows:,}
 SHA-256: {sha256}

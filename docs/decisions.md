@@ -3,6 +3,26 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Member profile: money across all cycles — 2026-12-16
+
+Craig asked Dec 16, 2026 to see a member's lifetime contributions, "not just 2026 but also the option for
+all cycles", and picked "Switch plus race bars" from the sketch.
+
+1. **A switch, This campaign | All cycles,** sits above the profile's money. All cycles shows one bar per
+   two-year cycle; each bar taps open that cycle's campaigns with their filed figures.
+2. **Every race, every office:** the races are every FEC candidate ID the member has held
+   (`money_windows`, career windows), House, Senate and President alike, each labeled with its office.
+3. **Each campaign's own summary report:** closed cycles come from FEC's all-candidates file `weball`
+   (from 1980), this cycle from `webl`. Itemized individual gifts aren't kept before 2022, so the
+   all-cycles figure is the campaign's reported contributions: individuals + other committees + parties
+   (`career_money`). It is not the same measure as this campaign's itemized figure, and the page says so.
+   Total receipts (loans, transfers, the candidate's own money) ride along but aren't added in.
+4. **Lifetime funders:** committees that gave in any race (pas2 24K/24Z, memo and earmark rows out),
+   netted per cycle against refunds the same way as this campaign's funders (`career_funders`). The
+   screen carries the 25 biggest and the count of all.
+5. **weball is a closed-cycle family:** the monthly closed-cycles fetch stores it with the rest. Until a
+   monthly run has stored it, the nightly restore fetches any missing family straight from FEC.
+
 ## Review queue: calls saved from a locked page — 2026-12-15
 
 Craig approved the design on Dec 14, 2026; built Dec 15 ("prioritize improving that review queue ui").

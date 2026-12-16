@@ -660,6 +660,68 @@ class ProfileProIsrael:
 
 
 @dataclass(frozen=True)
+class ProfileCareerGift:
+    """One gift from a committee in any race on record: its FEC row, the cycle it was filed in, and its image."""
+
+    source_id: str
+    cycle: int
+    contribution_date: date | None
+    amount_cents: int
+    image_number: str | None
+
+
+@dataclass(frozen=True)
+class ProfileCareerFunder:
+    """A committee that gave in any of the member's races, under any of their FEC candidate IDs, refunds netted."""
+
+    committee_id: str
+    name: str
+    amount_cents: int
+    gift_count: int
+    first_cycle: int
+    last_cycle: int
+    gifts: tuple[ProfileCareerGift, ...]
+
+
+@dataclass(frozen=True)
+class ProfileCampaign:
+    """One campaign's own summary report for a cycle: contributions from people, committees and parties, and its
+    total receipts (loans, transfers and the candidate's own money included). office is the FEC ID's office."""
+
+    fec_id: str
+    office: str | None
+    contributions_cents: int
+    individual_cents: int
+    committee_cents: int
+    party_cents: int
+    total_receipts_cents: int | None
+    coverage_end_date: date | None
+
+
+@dataclass(frozen=True)
+class ProfileRace:
+    """One bar of the race strip: a two-year cycle and every campaign the member reported in it."""
+
+    cycle: int
+    contributions_cents: int
+    campaigns: tuple[ProfileCampaign, ...]
+
+
+@dataclass(frozen=True)
+class ProfileAllCycles:
+    """The all-cycles side of the money switch (Craig, Dec 16, 2026: "Switch plus race bars"): contributions in
+    every race on record, as each campaign reported them, and the committees that gave across them, biggest first.
+    funder_count counts them all; funders holds the biggest."""
+
+    contributions_cents: int | None
+    first_cycle: int | None
+    last_cycle: int | None
+    races: tuple[ProfileRace, ...]
+    funder_count: int
+    funders: tuple[ProfileCareerFunder, ...]
+
+
+@dataclass(frozen=True)
 class ProfileScreen:
     """One member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them,
     biggest first, with their votes on the bills each funder lobbied on, beside the challenger. challenger is null
@@ -680,6 +742,7 @@ class ProfileScreen:
     summary: ProfileSummary | None
     left_right: ProfileLeftRight | None
     pro_israel: ProfileProIsrael | None
+    all_cycles: ProfileAllCycles | None
 
 
 SCREENS: dict[str, type] = {

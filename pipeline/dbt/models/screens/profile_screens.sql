@@ -209,6 +209,44 @@ pro_israel as (
     group by money_window.candidate_id
 ),
 
+-- The all-cycles side of the money switch (Craig, Dec 16, 2026: "Switch plus race bars"): one bar per cycle with
+-- each campaign's own reported contributions, and the committees that gave across every race, biggest first.
+career_races as (
+    select
+        candidate_id,
+        cast(sum(contributions_cents) as bigint) as contributions_cents,
+        min(cycle) as first_cycle,
+        max(cycle) as last_cycle,
+        list({
+            'cycle': cycle, 'contributions_cents': contributions_cents, 'campaigns': campaigns
+        } order by cycle) as races
+    from (
+        select
+            candidate_id, cycle,
+            cast(sum(contributions_cents) as bigint) as contributions_cents,
+            list({
+                'fec_id': fec_id, 'office': office, 'contributions_cents': contributions_cents,
+                'individual_cents': individual_cents, 'committee_cents': committee_cents, 'party_cents': party_cents,
+                'total_receipts_cents': total_receipts_cents, 'coverage_end_date': coverage_end_date
+            } order by fec_id) as campaigns
+        from {{ ref('career_money') }}
+        group by candidate_id, cycle
+    )
+    group by candidate_id
+),
+
+lifetime_funders as (
+    select
+        candidate_id,
+        count(*) as funder_count,
+        list({
+            'committee_id': committee_id, 'name': name, 'amount_cents': amount_cents, 'gift_count': gift_count,
+            'first_cycle': first_cycle, 'last_cycle': last_cycle, 'gifts': gifts
+        } order by amount_cents desc, committee_id)[1:{{ var('career_funders_shown', 25) }}] as funders
+    from {{ ref('career_funders') }}
+    group by candidate_id
+),
+
 left_right as (
     select members.candidate_id, voteview.congress, voteview.chamber, round(voteview.nominate_dim1, 3) as score
     from members
@@ -252,6 +290,14 @@ select
         'pro_israel': case when pro_israel.candidate_id is not null then {
             'years': pro_israel.years,
             'pacs': pro_israel.pacs
+        } end,
+        'all_cycles': case when career_races.candidate_id is not null or lifetime_funders.candidate_id is not null then {
+            'contributions_cents': career_races.contributions_cents,
+            'first_cycle': career_races.first_cycle,
+            'last_cycle': career_races.last_cycle,
+            'races': coalesce(career_races.races, []),
+            'funder_count': coalesce(lifetime_funders.funder_count, 0),
+            'funders': coalesce(lifetime_funders.funders, [])
         } end
     }) as body
 from members
@@ -262,3 +308,5 @@ left join funders on funders.candidate_id = members.candidate_id
 left join summaries on summaries.candidate_id = members.candidate_id
 left join left_right on left_right.candidate_id = members.candidate_id
 left join pro_israel on pro_israel.candidate_id = members.candidate_id
+left join career_races on career_races.candidate_id = members.candidate_id
+left join lifetime_funders on lifetime_funders.candidate_id = members.candidate_id

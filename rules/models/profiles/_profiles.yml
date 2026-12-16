@@ -97,3 +97,22 @@ models:
                   topic_one_name, topic_one_yes, topic_one_party, topic_one_funders, topic_one_funders_amount,
                   topic_two_name, topic_two_yes, topic_two_party, topic_two_funders, topic_two_funders_amount,
                   corporate_pac_rank, aipac_rank]
+
+  - name: career_money
+    description: >
+      Per member, every campaign summary on record under any of their FEC candidate IDs, one row per ID and cycle:
+      contributions from people, committees and parties, as each campaign reported them (Craig, Dec 16, 2026:
+      "Switch plus race bars").
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '-' || fec_id || '-' || cycle"
+
+  - name: career_funders
+    description: >
+      Per member and giving committee, every gift on record under any of the member's FEC candidate IDs, net of
+      refunds the way the clean rule counts them, with each gift's FEC row and image.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "candidate_id || '-' || committee_id"

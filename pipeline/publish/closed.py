@@ -7,6 +7,8 @@ latest month's files into its raw folder and checks every byte
 against that manifest. Before the first monthly run, the nightly
 fetches the closed cycles from FEC itself, and until a monthly run
 has stored the closed Congresses' roll calls, it fetches those itself.
+A file family added to the closed cycles after the last monthly run
+is fetched from FEC the same way until the next run stores it.
 
 A vote entry's file is itself a zip of vote files, so it is stored
 as it is and unpacked whole when restored.
@@ -15,9 +17,10 @@ as it is and unpacked whole when restored.
 import json
 import logging
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 
-from fec.closed_cycles import MANIFEST, VOTE_KEYS, fetch_closed, fetch_closed_votes
+from fec.closed_cycles import CLOSED_KEYS, MANIFEST, VOTE_KEYS, fetch_closed, fetch_closed_keys, fetch_closed_votes
 from publish.canonical import digest, file_digest
 from publish.store import JSON, ObjectDiffers, ObjectStore
 from votes.files import unpack
@@ -62,6 +65,14 @@ def restore_closed(store: ObjectStore, raw_dir: Path, current: int) -> None:
         restore_file(store, raw_dir, entry)
     (raw_dir / MANIFEST).write_bytes(manifest)
     logging.info(f"closed cycles restored from {key}")
+    stored_keys = {entry["key"] for entry in entries}
+    missing = tuple(key for key in CLOSED_KEYS if key not in stored_keys)
+    if missing:
+        logging.warning(f"{', '.join(missing)} not stored yet, so fetching them from FEC")
+        fetched = fetch_closed_keys(missing, current, raw_dir)
+        listed = json.loads(manifest)
+        listed["files"] += [asdict(raw_file) for raw_file in fetched]
+        (raw_dir / MANIFEST).write_text(json.dumps(listed, indent=2) + "\n")
     if not any(entry["key"] in VOTE_KEYS for entry in entries):
         logging.warning("no closed Congresses' roll calls stored yet, so fetching them from the House and Senate")
         fetch_closed_votes(current, raw_dir)
