@@ -637,3 +637,18 @@ From the design interview with Craig; full plan in
   signs) and fascism test (Stanley's 10 tactics) with published evidence and the same test for every party; caucus
   and endorsement markers. Thresholds for labels are Craig's to set before they go live. Known gap: no bill is tagged
   with which side of an issue a vote takes.
+
+### Member summary v2, part 2: the Voteview dot (Dec 16, 2026)
+
+- Craig picked "3. Two axes": left to right across, and democratic to authoritarian up and down. Up and down stays
+  dashed and empty until the democracy test (part 3) ships, so the dot sits on the middle line and claims nothing
+  about it.
+- Left to right is Voteview's DW-NOMINATE first dimension (-1 left, +1 right), from its member files for this
+  Congress and the last (`pipeline/ideology/voteview.py`, fetched nightly as `voteview`). A profile takes the newest
+  Congress Voteview scored the member in, in the chamber they sit in now; a member with no score shows no chart.
+- The y-axis labels read "Democratic" and "Authoritarian" in full: the sketch's "Dem." could be read as Democrat.
+- Money windows, after Craig doubted Ossoff's $250 (Dec 16): "this term" read as if it meant the member's whole time
+  in office. Corporate PAC and AIPAC money count from the race that won the member's current term, so summaries and
+  chips now name the years, e.g. "in 2025-26" for a senator just reelected, "in 2021-26" for one elected in 2020.
+  Raised totals are this cycle's filings (2025-26). FEC shows AIPAC's PAC sent Ossoff nothing in 2021-26, earmarks
+  included: it reports each earmark it forwards as its own disbursement ("EARMARK OF ...").

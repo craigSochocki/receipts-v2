@@ -174,6 +174,18 @@ summaries as (
         group by candidate_id, sentence_no
     )
     group by candidate_id
+),
+
+-- Where the member's roll call votes place them from left (-1) to right (+1): Voteview's DW-NOMINATE first dimension,
+-- from the newest Congress Voteview has scored them in, in the chamber they sit in now (summaries v2, part 2).
+left_right as (
+    select members.candidate_id, voteview.congress, voteview.chamber, round(voteview.nominate_dim1, 3) as score
+    from members
+    inner join {{ ref('stg_voteview__members') }} as voteview
+        on voteview.bioguide_id = members.bioguide_id
+        and voteview.chamber = case members.chamber when 'H' then 'House' else 'Senate' end
+    where voteview.nominate_dim1 is not null
+    qualify row_number() over (partition by members.candidate_id order by voteview.congress desc) = 1
 )
 
 select
@@ -200,6 +212,11 @@ select
             'written_on': summaries.written_on,
             'basis': 'two AI reads agreed',
             'sentences': summaries.sentences
+        } end,
+        'left_right': case when left_right.candidate_id is not null then {
+            'score': left_right.score,
+            'congress': left_right.congress,
+            'chamber': left_right.chamber
         } end
     }) as body
 from members
@@ -208,3 +225,4 @@ left join {{ ref('candidate_totals') }} as totals using (candidate_id)
 left join challengers on challengers.candidate_id = members.candidate_id and challengers.place = 1
 left join funders on funders.candidate_id = members.candidate_id
 left join summaries on summaries.candidate_id = members.candidate_id
+left join left_right on left_right.candidate_id = members.candidate_id

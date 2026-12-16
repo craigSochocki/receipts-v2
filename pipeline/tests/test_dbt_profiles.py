@@ -142,3 +142,13 @@ def test_a_summary_keeps_only_sentences_whose_every_claim_still_matches_the_fact
 
 def test_a_member_with_no_written_summary_has_none(world):
     assert profile(world, "S0XX00022")["summary"] is None
+
+
+def test_left_right_is_the_newest_voteview_score_in_the_members_own_chamber(world):
+    assert profile(world, "H6XX01001")["left_right"] == {"score": -0.35, "congress": 119, "chamber": "House"}
+    # A House score in the 119th is another chamber's, so the senator keeps their 118th Senate score.
+    assert profile(world, "S0XX00022")["left_right"] == {"score": 0.45, "congress": 118, "chamber": "Senate"}
+
+
+def test_a_member_voteview_has_not_scored_has_no_left_right(world):
+    assert profile(world, "S0XX00011")["left_right"] is None

@@ -629,6 +629,16 @@ class ProfileSummary:
 
 
 @dataclass(frozen=True)
+class ProfileLeftRight:
+    """Where the member's roll call votes place them from left (-1) to right (+1): Voteview's DW-NOMINATE first
+    dimension, from the newest Congress it scored them in, in their current chamber (summaries v2, part 2)."""
+
+    score: float
+    congress: int
+    chamber: Literal["House", "Senate"]
+
+
+@dataclass(frozen=True)
 class ProfileScreen:
     """One member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md, slice 1): who funds them,
     biggest first, with their votes on the bills each funder lobbied on, beside the challenger. challenger is null
@@ -647,6 +657,7 @@ class ProfileScreen:
     other_challengers: int
     funders: tuple[ProfileFunder, ...]
     summary: ProfileSummary | None
+    left_right: ProfileLeftRight | None
 
 
 SCREENS: dict[str, type] = {

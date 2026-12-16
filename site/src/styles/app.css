@@ -260,6 +260,11 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-bill { border-left: 3px solid var(--ink); padding-left: 8px; margin: 6px 0; }
 .pf-vote.not_voting { color: var(--mut); }
 .pf-sum .pf-line { margin: 0 0 6px; }
+.pf-axes { display: block; max-width: 340px; margin: 4px 0; }
+.pf-ax-box { stroke: var(--mut); stroke-dasharray: 3 3; }
+.pf-ax-mid { stroke: var(--line); }
+.pf-ax-dot { fill: var(--ink); }
+.pf-ax-txt { font: 12px var(--mono); fill: var(--mut); }
 .pf-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
 .pf-num { border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--paper); }
 .pf-num b { display: block; font: 700 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }

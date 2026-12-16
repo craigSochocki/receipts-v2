@@ -9,6 +9,7 @@ def test_a_source_s_own_code_fetches_only_that_source():
     assert sources_for(["pipeline/lobbying/lda.py"]) == ["lda_filings"]
     assert sources_for(["pipeline/fec/files.py"]) == FEC
     assert sources_for(["pipeline/statements/wayback.py"]) == ["campaign_pages", "campaign_captures"]
+    assert sources_for(["pipeline/ideology/voteview.py"]) == ["voteview"]
 
 
 def test_shared_fetch_code_fetches_everything_but_the_site_crawls():

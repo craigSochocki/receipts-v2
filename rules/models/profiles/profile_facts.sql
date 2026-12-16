@@ -308,13 +308,15 @@ facts as (
     union all
     select candidate_id, 'corporate_pac_kept',
         case when corporate_pac_kept_cents > 0 then {{ prose_money('corporate_pac_kept_cents') }} else 'no' end,
-        'Kept ' || {{ exact_money('corporate_pac_kept_cents') }} || ' from corporate PACs this term (' || years || ')',
+        'Kept ' || {{ exact_money('corporate_pac_kept_cents') }} || ' from corporate PACs in ' || years
+            || ', counting from the race that won this term',
         member_page.link
     from clean inner join member_page using (candidate_id)
     union all
     select candidate_id, 'aipac_kept',
         case when aipac_kept_cents > 0 then {{ prose_money('aipac_kept_cents') }} else 'no' end,
-        'Kept ' || {{ exact_money('aipac_kept_cents') }} || ' from AIPAC, earmarks included, this term (' || years || ')',
+        'Kept ' || {{ exact_money('aipac_kept_cents') }} || ' from AIPAC, earmarks included, in ' || years
+            || ', counting from the race that won this term',
         member_page.link
     from clean inner join member_page using (candidate_id)
     union all
@@ -380,13 +382,14 @@ facts as (
     from topic_facts where funders > 0
     union all
     select candidate_id, 'corporate_pac_rank', corporate_more_than || ' in 100',
-        'Kept more corporate PAC money this term than ' || corporate_more_than || ' in 100 ' || chamber_word || ' members',
+        'Kept more corporate PAC money than ' || corporate_more_than || ' in 100 ' || chamber_word
+            || ' members, each counted from the race that won their current term',
         '/receipts/app/member?id=' || candidate_id
     from money_ranks where corporate_pac_kept_cents > 0
     union all
     select candidate_id, 'aipac_rank', aipac_more_than || ' in 100',
-        'Kept more AIPAC money this term, earmarks included, than ' || aipac_more_than || ' in 100 ' || chamber_word
-            || ' members',
+        'Kept more AIPAC money, earmarks included, than ' || aipac_more_than || ' in 100 ' || chamber_word
+            || ' members, each counted from the race that won their current term',
         '/receipts/app/member?id=' || candidate_id
     from money_ranks where aipac_kept_cents > 0
 )
