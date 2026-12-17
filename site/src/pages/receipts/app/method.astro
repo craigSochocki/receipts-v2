@@ -51,6 +51,22 @@ import { EARNED_OVER, NOT_FOR_YOU_UNDER } from '../../../lib/verdict-stamp';
     <b>Blocs:</b> AIPAC's PAC and corporate PACs are matched by a published rule, shown on each member page. A bloc is a
     money fact about a gift, not a judgment of the person who took it.
   </p>
+  <h3 id="donor-blocs">How donor blocs are found</h3>
+  <p class="sm">
+    Some committees, like Democracy Engine, are conduits: they pass donors' gifts on to campaigns. To show who those donors
+    are without naming them, we look at the other PACs each donor gives to in the same cycle, from FEC's itemized gifts.
+  </p>
+  <p class="sm">
+    A donor is one person by last name, first name and ZIP code. Two PACs are linked when at least 10 donors give to both;
+    donors who give to more than 40 PACs are left out of the links. A standard community-finding method (Louvain, fixed
+    seed) groups linked PACs into blocs, and each bloc takes the name of the first well-known PAC in it from a published list
+    (AIPAC, EMILY's List, the Senate Conservatives Fund and others). A donor joins the bloc they gave the most PAC money to.
+  </p>
+  <p class="sm">
+    <b>No PACs</b> means the donor gave to none of these PACs. <b>Donors not named in filings</b> is money the conduit
+    reported as one lump. The blocs are found by a computer from giving patterns, not from anyone's stated views, and they
+    can shift a little from night to night. A bloc says where a donor's other money goes, not why they gave.
+  </p>
   <p class="sm">
     The older <a class="lnk" href="/methodology">Methodology page</a> has the money rules behind the roster and results pages,
     including the Clean mark.

@@ -1,6 +1,7 @@
 select
     CMTE_ID as committee_id,
     TRANSACTION_TP as transaction_type,
+    ENTITY_TP as entity_type,
     IMAGE_NUM as image_number,
     NAME as contributor_name,
     CITY as city,

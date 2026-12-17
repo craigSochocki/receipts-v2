@@ -36,6 +36,12 @@ seeds:
       +column_types:
         field: varchar
         code: varchar
+    donor_bloc_anchors:
+      +column_types:
+        place: integer
+        committee_id: varchar
+        bloc_name: varchar
+        anchor_name: varchar
     house_majority:
       +column_types:
         majority_party: varchar

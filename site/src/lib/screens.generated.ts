@@ -407,6 +407,12 @@ export interface ProfileBill {
   votes: ProfileVote[];
 }
 
+export interface ProfileDonorBloc {
+  name: string;
+  amount_cents: number;
+  donors: number;
+}
+
 export interface ProfileFunder {
   committee_id: string;
   name: string;
@@ -416,6 +422,8 @@ export interface ProfileFunder {
   challenger_amount_cents: number | null;
   lobbied_bill_count: number;
   bills: ProfileBill[];
+  donor_count: number | null;
+  donor_blocs: ProfileDonorBloc[];
 }
 
 export interface ProfileClaim {

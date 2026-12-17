@@ -578,10 +578,22 @@ class ProfileBill:
 
 
 @dataclass(frozen=True)
+class ProfileDonorBloc:
+    """Money a conduit passed on from donors in one donor bloc: the bloc whose PACs got most of each donor's PAC money
+    this cycle. "No PACs" holds donors who gave to no PAC; "Donors not named in filings" is the conduit's own checks.
+    donors counts donors as near as names and ZIP codes allow."""
+
+    name: str
+    amount_cents: int
+    donors: int
+
+
+@dataclass(frozen=True)
 class ProfileFunder:
     """A committee that gave to the member, refunds netted and memos left out. lobbied_bill_count counts every bill
     its sponsor lobbied on; bills holds only those the member voted on. challenger_amount_cents is what it gave the
-    challenger, null where it gave nothing."""
+    challenger, null where it gave nothing. A conduit (Democracy Engine) carries donor_count, the donors it passed
+    gifts on from, and donor_blocs, its money split by donor bloc; other funders carry null and none."""
 
     committee_id: str
     name: str
@@ -591,6 +603,8 @@ class ProfileFunder:
     challenger_amount_cents: int | None
     lobbied_bill_count: int
     bills: tuple[ProfileBill, ...]
+    donor_count: int | None
+    donor_blocs: tuple[ProfileDonorBloc, ...]
 
 
 @dataclass(frozen=True)

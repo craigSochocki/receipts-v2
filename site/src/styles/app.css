@@ -255,6 +255,24 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-fund { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
 .pf-cell { min-width: 0; overflow-wrap: anywhere; }
 .pf-money { font: 700 15px/1.4 var(--mono); }
+.pf-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--strong); border-radius: 3px; font-size: 10px; letter-spacing: 0.6px; }
+.pf-blocs { margin: 6px 0 8px; }
+.pf-blocbar { display: flex; height: 12px; margin: 4px 0 6px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.pf-bloc { flex-basis: 0; min-width: 2px; }
+.pf-legend { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.pf-legend li { display: flex; align-items: center; gap: 6px; }
+.pf-legend li span:nth-child(2) { flex: 1; }
+.pf-legend b { font: 700 13px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.pf-swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.b-aipac { background: light-dark(#c2873a, #e0a85a); }
+.b-grass { background: light-dark(#7fa7d9, #9cc0ec); }
+.b-estab { background: var(--blue); }
+.b-cons { background: light-dark(#d98a8a, #ef9f9f); }
+.b-trump { background: var(--red); }
+.b-docs { background: light-dark(#4f9a8b, #6fc0ae); }
+.b-other { background: var(--ind); }
+.b-none { background: light-dark(#cfcac0, #4a4a4a); }
+.b-unnamed { background: repeating-linear-gradient(45deg, var(--strong) 0 2px, transparent 2px 5px); }
 .pf-gifts summary { cursor: pointer; }
 .pf-votes { margin-top: 6px; }
 .pf-bill { border-left: 3px solid var(--ink); padding-left: 8px; margin: 6px 0; }

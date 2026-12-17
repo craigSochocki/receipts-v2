@@ -76,7 +76,10 @@ funder_rows as (
         contributions.contribution_date,
         contributions.amount_cents,
         contributions.image_number,
-        false as earmarked
+        -- A conduit's own check passes on donors' gifts it doesn't itemize (macro conduit_committee_ids).
+        contributions.donor_committee_id in {{ receipts_rules.conduit_committee_ids() }} as earmarked,
+        contributions.donor_committee_id in {{ receipts_rules.conduit_committee_ids() }} as conduit_check,
+        cast(null as varchar) as donor_key
     from {{ ref('contributions') }} as contributions
     where contributions.donor_committee_id is not null
         and not contributions.is_memo
@@ -93,7 +96,9 @@ funder_rows as (
         contributions.contribution_date,
         contributions.amount_cents,
         contributions.image_number,
-        true
+        true,
+        false,
+        {{ donor_key('earmarks.contributor_name', 'earmarks.zip_code') }}
     from {{ ref('contributions') }} as contributions
     join {{ ref('stg_fec__individual_contributions') }} as earmarks
         on earmarks.source_id = contributions.source_id and {{ current_cycle('earmarks') }}
@@ -119,6 +124,28 @@ committee_gifts as (
         } order by contribution_date desc nulls last, source_id) as gifts
     from funder_rows
     group by candidate_id, donor_committee_id
+),
+
+-- Where a conduit's money came from: each donor it passed on sits in the donor bloc that got most of their PAC money
+-- this cycle (int_donor_blocs). Its own checks name no donors (Craig, Dec 17, 2026: "Name it, show bloc split").
+conduit_blocs as (
+    select candidate_id, committee_id, cast(sum(donors) as integer) as donor_count,
+        list({'name': bloc_name, 'amount_cents': amount_cents, 'donors': donors}
+            order by amount_cents desc, bloc_name) as donor_blocs
+    from (
+        select
+            funder_rows.candidate_id,
+            funder_rows.donor_committee_id as committee_id,
+            case when funder_rows.conduit_check then 'Donors not named in filings'
+                else coalesce(blocs.bloc_name, 'No PACs') end as bloc_name,
+            cast(sum(funder_rows.amount_cents) as bigint) as amount_cents,
+            cast(count(distinct funder_rows.donor_key) as integer) as donors
+        from funder_rows
+        left join {{ ref('int_donor_blocs') }} as blocs using (donor_key)
+        where funder_rows.donor_committee_id in {{ receipts_rules.conduit_committee_ids() }}
+        group by all
+    )
+    group by candidate_id, committee_id
 ),
 
 filing_urls as (
@@ -192,7 +219,9 @@ funders as (
             'gifts': gifts.gifts,
             'challenger_amount_cents': challenger_gifts.amount_cents,
             'lobbied_bill_count': coalesce(funder_bills.lobbied_bill_count, 0),
-            'bills': coalesce(funder_bills.bills, [])
+            'bills': coalesce(funder_bills.bills, []),
+            'donor_count': conduit_blocs.donor_count,
+            'donor_blocs': coalesce(conduit_blocs.donor_blocs, [])
         } order by gifts.amount_cents desc, gifts.name, gifts.committee_id) as funders
     from members
     inner join committee_gifts as gifts using (candidate_id)
@@ -203,6 +232,8 @@ funders as (
         and challenger_gifts.amount_cents > 0
     left join funder_bills
         on funder_bills.candidate_id = gifts.candidate_id and funder_bills.committee_id = gifts.committee_id
+    left join conduit_blocs
+        on conduit_blocs.candidate_id = gifts.candidate_id and conduit_blocs.committee_id = gifts.committee_id
     where gifts.amount_cents > 0
     group by members.candidate_id
 ),

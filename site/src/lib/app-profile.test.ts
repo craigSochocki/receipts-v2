@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { type ProfileExtras, raisedCents, renderProfile } from './app-profile';
+import { donorBlocs, type ProfileExtras, raisedCents, renderProfile } from './app-profile';
 import type { CountedRollCall, MemberScreen, ProfileFunder, ProfileScreen, ProfileSummary } from './screens.generated';
 
 // PLACEHOLDER data shaped like profiles/<id>.json.
@@ -7,7 +7,7 @@ function funder(n: number, extra: Partial<ProfileFunder> = {}): ProfileFunder {
   return {
     committee_id: `C0000000${n}`, name: `PLACEHOLDER PAC ${n}`, amount_cents: 500000 - n, gift_count: 1,
     gifts: [{ source_id: `41000${n}`, contribution_date: '2026-03-21', amount_cents: 500000 - n, image_number: '202604159000000102', earmarked: false }],
-    challenger_amount_cents: null, lobbied_bill_count: 0, bills: [], ...extra,
+    challenger_amount_cents: null, lobbied_bill_count: 0, bills: [], donor_count: null, donor_blocs: [], ...extra,
   };
 }
 
@@ -319,5 +319,33 @@ describe('the money switch, all cycles', () => {
     const html = renderProfile(screen({ all_cycles: ALL, challenger: CHALLENGER }), { view: 'compare', money: 'all' });
     expect(html).not.toContain('data-money');
     expect(html).not.toContain('every race');
+  });
+});
+
+describe('a conduit funder', () => {
+  const CONDUIT = funder(2, {
+    name: 'PLACEHOLDER CONDUIT PAC', donor_count: 41,
+    donor_blocs: [
+      { name: 'No PACs', amount_cents: 3637500, donors: 21 },
+      { name: 'Democratic party establishment', amount_cents: 3260000, donors: 9 },
+      { name: 'Democratic grassroots groups', amount_cents: 1604500, donors: 10 },
+      { name: 'Other PACs', amount_cents: 700000, donors: 1 },
+      { name: 'Donors not named in filings', amount_cents: 0, donors: 0 },
+    ],
+  });
+
+  test('splits the money it passes on by donor bloc, with shares and a link to the method', () => {
+    const html = renderProfile(screen({ funders: [CONDUIT] }));
+    expect(html).toContain('<span class="pf-tag">conduit</span>');
+    expect(html).toContain('Passes on gifts from 41 donors. Who they also give to:');
+    expect(html).toContain('<span>No PACs</span><b>40%</b>');
+    expect(html).toContain('<span>Democratic party establishment</span><b>35%</b>');
+    expect(html).toContain('href="/receipts/app/method#donor-blocs"');
+    expect(html).not.toContain('Donors not named in filings');
+  });
+
+  test('shows no bar for an ordinary committee', () => {
+    expect(donorBlocs(funder(3))).toBe('');
+    expect(renderProfile(screen())).not.toContain('pf-tag');
   });
 });
