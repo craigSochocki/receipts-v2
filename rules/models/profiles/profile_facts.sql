@@ -237,8 +237,8 @@ topic_facts as (
     where place <= 2
 ),
 
--- Money ranks against every member of the same chamber with a clean mark: "more than N in 100", N the share of
--- members below, so the top member reads 99, never 100.
+-- Money ranks against every member of the same chamber with a clean mark: "more than N%", N the share of members
+-- below, so the top member reads 99%, never 100%. A percent, not "N in 100": a party or chamber is rarely 100 people.
 money_ranks as (
     select clean.candidate_id, party_words.chamber_word, clean.corporate_pac_kept_cents, clean.aipac_kept_cents,
         cast(floor(100.0 * (rank() over (partition by party_words.seat_chamber order by clean.corporate_pac_kept_cents) - 1)
@@ -326,8 +326,8 @@ facts as (
         '#pf-votes'
     from break_ranks
     union all
-    select candidate_id, 'party_breaks_rank', more_than || ' in 100',
-        'Broke with the party more often than ' || more_than || ' in 100 ' || chamber_word || ' ' || many
+    select candidate_id, 'party_breaks_rank', more_than || '%',
+        'Broke with the party more often than ' || more_than || '% of ' || chamber_word || ' ' || many
             || ' (' || broke || ' of ' || counted || ' votes)',
         '#pf-votes'
     from break_ranks
@@ -381,14 +381,14 @@ facts as (
         'Those ' || funders || ' committees gave ' || {{ exact_money('funders_cents') }}, '#pf-funders'
     from topic_facts where funders > 0
     union all
-    select candidate_id, 'corporate_pac_rank', corporate_more_than || ' in 100',
-        'Kept more corporate PAC money than ' || corporate_more_than || ' in 100 ' || chamber_word
+    select candidate_id, 'corporate_pac_rank', corporate_more_than || '%',
+        'Kept more corporate PAC money than ' || corporate_more_than || '% of ' || chamber_word
             || ' members, each counted from the race that won their current term',
         '/receipts/app/member?id=' || candidate_id
     from money_ranks where corporate_pac_kept_cents > 0
     union all
-    select candidate_id, 'aipac_rank', aipac_more_than || ' in 100',
-        'Kept more AIPAC money, earmarks included, than ' || aipac_more_than || ' in 100 ' || chamber_word
+    select candidate_id, 'aipac_rank', aipac_more_than || '%',
+        'Kept more AIPAC money, earmarks included, than ' || aipac_more_than || '% of ' || chamber_word
             || ' members, each counted from the race that won their current term',
         '/receipts/app/member?id=' || candidate_id
     from money_ranks where aipac_kept_cents > 0

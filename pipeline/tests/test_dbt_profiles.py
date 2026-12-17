@@ -6,6 +6,7 @@ files a challenger for MI-01 in 2028. Fixture amounts are whole dollars."""
 import csv
 import json
 import re
+from pathlib import Path
 
 import pytest
 from dbt_runner import build, copy_fixtures, copy_project, copy_rules, query
@@ -304,3 +305,8 @@ def test_all_cycles_funders_are_every_committee_that_gave_biggest_first(world):
     amounts = [funder["amount_cents"] for funder in funders]
     assert amounts == sorted(amounts, reverse=True) and amounts
     assert all(gift["cycle"] in (2024, 2026) for funder in funders for gift in funder["gifts"])
+
+
+def test_written_ranks_read_as_a_percent_never_n_in_100():
+    seed = Path(__file__).resolve().parents[2] / "rules" / "seeds" / "profile_summaries.csv"
+    assert " in 100" not in seed.read_text()
