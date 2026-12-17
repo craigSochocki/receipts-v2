@@ -17,7 +17,7 @@ const card = {
 const roll = (number: number, chamber: string): CountedRollCall => ({
   roll: `119-2-${chamber}-${number}`, congress: 119, session: 2, chamber, roll_number: number, vote_date: '2026-03-01',
   question: 'On Passage', result: 'Passed', swipe_kind: 'passage', bill_key: '119-hr-9', document: null, title: null,
-  amendment_purpose: null, yea: 1, nay: 1, present: 0, not_voting: 0, source_url: `https://example.test/${chamber}${number}`,
+  amendment_purpose: null, yea: 1, nay: 1, present: 0, not_voting: 0, source_url: `https://example.test/${chamber}${number}`, by_party: [],
 });
 
 const input: Evidence = {

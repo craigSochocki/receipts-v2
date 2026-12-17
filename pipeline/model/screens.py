@@ -431,6 +431,7 @@ class CountedRollCall:
     present: int | None
     not_voting: int | None
     source_url: str
+    by_party: tuple[PartyTally, ...]  # each party's split, as the vote file prints the members' parties
 
 
 @dataclass(frozen=True)
@@ -652,6 +653,10 @@ class ProfileLeftRight:
     score: float
     congress: int
     chamber: Literal["House", "Senate"]
+    party: Literal["DEM", "REP", "OTHER"]  # Voteview's party for the member that Congress
+    party_middle: float | None  # the median score of the member's party in that chamber and Congress
+    party_low: float | None  # the party's 10th percentile: with party_high, where most of the party sits
+    party_high: float | None  # the party's 90th percentile
 
 
 @dataclass(frozen=True)
@@ -664,6 +669,7 @@ class ProfilePacMoney:
     source_url: str
     kept_cents: int
     helped_cents: int
+    against_cents: int  # spent against the member or for their strongest opponent, and gifts kept by that opponent
 
 
 @dataclass(frozen=True)
@@ -673,6 +679,18 @@ class ProfileProIsrael:
 
     years: str
     pacs: tuple[ProfilePacMoney, ...]
+
+
+@dataclass(frozen=True)
+class ProfileOutside:
+    """Outside spending: money independent groups spent, never given to the member. For = spent for them or against
+    their strongest opponent; against = spent against them or for that opponent. The opponent credit uses this cycle's
+    general election results, as the Clean rule does. campaign = the window the Clean mark reads; all = every cycle."""
+
+    campaign_for_cents: int
+    campaign_against_cents: int
+    all_for_cents: int
+    all_against_cents: int
 
 
 @dataclass(frozen=True)
@@ -753,6 +771,8 @@ class ProfileScreen:
     party: str | None
     state: str
     district: str | None
+    bioguide_id: str | None  # names the member's public-domain portrait (unitedstates/images)
+    chamber_since: int | None  # the year their first term in their current chamber began
     is_incumbent: bool
     filed_thru: date | None
     lobbying_retrieved_on: date | None
@@ -762,6 +782,7 @@ class ProfileScreen:
     summary: ProfileSummary | None
     left_right: ProfileLeftRight | None
     pro_israel: ProfileProIsrael | None
+    outside: ProfileOutside | None
     all_cycles: ProfileAllCycles | None
 
 

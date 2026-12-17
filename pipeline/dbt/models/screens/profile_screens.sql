@@ -273,8 +273,11 @@ pro_israel as (
             'name': pacs.name,
             'source_url': pacs.source_url,
             'kept_cents': coalesce(money.kept_cents, 0),
-            'helped_cents': coalesce(money.helped_cents, 0)
-        } order by coalesce(money.kept_cents, 0) + coalesce(money.helped_cents, 0) desc, pacs.name) as pacs
+            'helped_cents': coalesce(money.helped_cents, 0),
+            'against_cents': coalesce(money.against_cents, 0)
+        } order by greatest(
+            coalesce(money.kept_cents, 0) + coalesce(money.helped_cents, 0), coalesce(money.against_cents, 0)
+        ) desc, pacs.name) as pacs
     from money_window
     cross join {{ ref('pro_israel_pacs') }} as pacs
     left join {{ ref('pro_israel_money') }} as money
@@ -324,13 +327,47 @@ lifetime_funders as (
 ),
 
 left_right as (
-    select members.candidate_id, voteview.congress, voteview.chamber, round(voteview.nominate_dim1, 3) as score
+    select members.candidate_id, voteview.congress, voteview.chamber, voteview.party, round(voteview.nominate_dim1, 3) as score
     from members
     inner join {{ ref('stg_voteview__members') }} as voteview
         on voteview.bioguide_id = members.bioguide_id
         and voteview.chamber = case members.chamber when 'H' then 'House' else 'Senate' end
     where voteview.nominate_dim1 is not null
     qualify row_number() over (partition by members.candidate_id order by voteview.congress desc) = 1
+),
+
+-- Where the member's party sits on the same line, that chamber and Congress: its median (the party middle) and its
+-- 10th to 90th percentile (where most of the party sits). Independents and minor parties get no band.
+party_spread as (
+    select congress, chamber, party,
+        round(quantile_cont(nominate_dim1, 0.5), 3) as middle,
+        round(quantile_cont(nominate_dim1, 0.1), 3) as low,
+        round(quantile_cont(nominate_dim1, 0.9), 3) as high
+    from {{ ref('stg_voteview__members') }}
+    where nominate_dim1 is not null and party in ('DEM', 'REP')
+    group by all
+),
+
+-- The year the member's first term in the chamber they sit in now began (congress-legislators).
+chamber_since as (
+    select members.candidate_id, min(year(terms.term_start)) as since
+    from members
+    inner join {{ ref('stg_legislators__terms') }} as terms
+        on terms.bioguide_id = members.bioguide_id and terms.chamber = members.chamber
+    group by all
+),
+
+-- Outside spending (outside_money), in the same window as the pro-Israel box and over every cycle.
+outside as (
+    select money_window.candidate_id,
+        any_value(money.for_cents) filter (where money.mark_kind = 'current') as campaign_for_cents,
+        any_value(money.against_cents) filter (where money.mark_kind = 'current') as campaign_against_cents,
+        any_value(money.for_cents) filter (where money.mark_kind = 'career') as all_for_cents,
+        any_value(money.against_cents) filter (where money.mark_kind = 'career') as all_against_cents
+    from money_window
+    inner join {{ ref('outside_money') }} as money
+        on money.candidate_id = money_window.candidate_id and money.congress = money_window.congress
+    group by all
 )
 
 select
@@ -342,6 +379,8 @@ select
         'party': candidates.party,
         'state': members.state,
         'district': members.district,
+        'bioguide_id': members.bioguide_id,
+        'chamber_since': chamber_since.since,
         'is_incumbent': coalesce(candidates.is_incumbent, false),
         'filed_thru': totals.rows_thru,
         'lobbying_retrieved_on': (select max(retrieved_on) from {{ ref('stg_lda__activities') }}),
@@ -361,11 +400,21 @@ select
         'left_right': case when left_right.candidate_id is not null then {
             'score': left_right.score,
             'congress': left_right.congress,
-            'chamber': left_right.chamber
+            'chamber': left_right.chamber,
+            'party': left_right.party,
+            'party_middle': party_spread.middle,
+            'party_low': party_spread.low,
+            'party_high': party_spread.high
         } end,
         'pro_israel': case when pro_israel.candidate_id is not null then {
             'years': pro_israel.years,
             'pacs': pro_israel.pacs
+        } end,
+        'outside': case when outside.candidate_id is not null then {
+            'campaign_for_cents': coalesce(outside.campaign_for_cents, 0),
+            'campaign_against_cents': coalesce(outside.campaign_against_cents, 0),
+            'all_for_cents': coalesce(outside.all_for_cents, 0),
+            'all_against_cents': coalesce(outside.all_against_cents, 0)
         } end,
         'all_cycles': case when career_races.candidate_id is not null or lifetime_funders.candidate_id is not null then {
             'contributions_cents': career_races.contributions_cents,
@@ -383,6 +432,12 @@ left join challengers on challengers.candidate_id = members.candidate_id and cha
 left join funders on funders.candidate_id = members.candidate_id
 left join summaries on summaries.candidate_id = members.candidate_id
 left join left_right on left_right.candidate_id = members.candidate_id
+left join party_spread
+    on party_spread.congress = left_right.congress
+    and party_spread.chamber = left_right.chamber
+    and party_spread.party = left_right.party
+left join chamber_since on chamber_since.candidate_id = members.candidate_id
+left join outside on outside.candidate_id = members.candidate_id
 left join pro_israel on pro_israel.candidate_id = members.candidate_id
 left join career_races on career_races.candidate_id = members.candidate_id
 left join lifetime_funders on lifetime_funders.candidate_id = members.candidate_id

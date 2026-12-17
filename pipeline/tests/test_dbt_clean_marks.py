@@ -142,6 +142,7 @@ def clean_world(tmp_path_factory):
         pas2_row(SECOND_CORPORATE_PAC, "C91000012", "H6MI10110", "05042026", 300, 10),
         pas2_row(SECOND_CORPORATE_PAC, "C91000012", "H6MI10110", "07042026", -300, 11),
         pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "05052026", 400, 12),
+        pas2_row(AIPAC, "C91000099", "H6MI08208", "05062026", 120, 18),  # to Winnie's strongest opponent
     ])
     append(raw / "2022" / "pas2" / "itpas2.txt", [pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "05012022", 400, 13)])
     append(raw / "2024" / "pas2" / "itpas2.txt", [pas2_row(CORPORATE_PAC, "C91000013", "H6MI11111", "02012023", -400, 14)])
@@ -163,6 +164,10 @@ def clean_world(tmp_path_factory):
         ie_row("H6MI02257", SUPER_PAC, "O", 700, 3100002),
         ie_row("H6MI08208", SUPER_PAC, "O", 800, 3100003),
         ie_row("H6XX02002", SUPER_PAC, "O", 600, 3100004),
+        ie_row("H6MI08108", SUPER_PAC, "O", 200, 3100005),  # against Winnie
+        ie_row("H6MI08208", SUPER_PAC, "S", 150, 3100006),  # for Winnie's strongest opponent
+        ie_row("H6MI08108", AIPAC, "O", 50, 3100007),
+        ie_row("H6MI08308", STATE_PARTY, "S", 90, 3100008),  # for a weaker opponent: not against Winnie
     ])
     append(raw / "2026" / "callthemap" / "races.csv", [
         race_row("MI-08", "won", "Winnie Placeholder", "D", 5000),
@@ -315,3 +320,21 @@ def test_the_pro_israel_box_lists_only_money_from_listed_pacs(clean_world):
     boxed = {row[0] for row in query(clean_world, "select distinct committee_id from pro_israel_money")}
     assert boxed <= listed
     assert query(clean_world, "select count(*) from pro_israel_money where kept_cents < 0 or helped_cents < 0") == [(0,)]
+
+
+def test_outside_money_reads_for_and_against_the_member_through_the_strongest_opponent(clean_world):
+    [(for_cents, against_cents)] = query(
+        clean_world,
+        "select for_cents, against_cents from outside_money"
+        " where congress = 120 and candidate_id = 'H6MI08108' and mark_kind = 'current'",
+    )
+    assert (for_cents, against_cents) == (80_000, 20_000 + 15_000 + 5_000)
+
+
+def test_pro_israel_against_counts_spending_against_the_member_and_gifts_to_their_rival(clean_world):
+    [(kept, helped, against)] = query(
+        clean_world,
+        "select kept_cents, helped_cents, against_cents from pro_israel_money"
+        f" where congress = 120 and candidate_id = 'H6MI08108' and committee_id = '{AIPAC}'",
+    )
+    assert (kept, helped, against) == (0, 0, 5_000 + 12_000)

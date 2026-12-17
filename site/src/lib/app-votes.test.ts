@@ -8,7 +8,7 @@ function roll(number: number, extra: Partial<CountedRollCall> = {}): CountedRoll
     roll: `119-2-H-${number}`, congress: 119, session: 2, chamber: 'H', roll_number: number, vote_date: '2026-01-07',
     question: 'On Passage', result: 'Passed', swipe_kind: 'passage', bill_key: '119-hr-9999', document: 'H R 9999',
     title: 'Placeholder <Act> of 2026', amendment_purpose: null, yea: 218, nay: 210, present: 0, not_voting: 4,
-    source_url: `https://clerk.house.gov/evs/2026/roll${number}.xml`, ...extra,
+    source_url: `https://clerk.house.gov/evs/2026/roll${number}.xml`, by_party: [], ...extra,
   };
 }
 

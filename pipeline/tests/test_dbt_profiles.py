@@ -229,9 +229,30 @@ def test_a_member_with_no_written_summary_has_none(world):
 
 
 def test_left_right_is_the_newest_voteview_score_in_the_members_own_chamber(world):
-    assert profile(world, "H6XX01001")["left_right"] == {"score": -0.35, "congress": 119, "chamber": "House"}
+    house = profile(world, "H6XX01001")["left_right"]
+    assert (house["score"], house["congress"], house["chamber"]) == (-0.35, 119, "House")
     # A House score in the 119th is another chamber's, so the senator keeps their 118th Senate score.
-    assert profile(world, "S0XX00022")["left_right"] == {"score": 0.45, "congress": 118, "chamber": "Senate"}
+    senate = profile(world, "S0XX00022")["left_right"]
+    assert (senate["score"], senate["congress"], senate["chamber"]) == (0.45, 118, "Senate")
+
+
+def test_left_right_carries_the_members_party_middle_and_spread_in_that_chamber_and_congress(world):
+    house = profile(world, "H6XX01001")["left_right"]
+    assert house["party"] == "DEM"
+    assert house["party_low"] <= house["party_middle"] <= house["party_high"]
+
+
+def test_a_profile_names_the_members_portrait_and_the_year_they_joined_their_chamber(world):
+    member = profile(world, "H6XX01001")
+    assert member["bioguide_id"] is not None
+    assert isinstance(member["chamber_since"], int)
+
+
+def test_outside_spending_is_never_null_inside_its_object(world):
+    for (body,) in query(world, "select body from profile_screens where path like 'profiles/%'"):
+        outside = json.loads(body).get("outside")
+        if outside is not None:
+            assert all(isinstance(value, int) and value >= 0 for value in outside.values())
 
 
 def test_a_member_voteview_has_not_scored_has_no_left_right(world):
@@ -256,7 +277,8 @@ def test_every_listed_pac_row_has_money_except_aipac(world):
         if box is None:
             continue
         assert any(pac["key"] == "aipac_pac" for pac in box["pacs"])
-        assert all(pac["kept_cents"] + pac["helped_cents"] > 0 for pac in box["pacs"] if pac["key"] != "aipac_pac")
+        assert all(pac["kept_cents"] + pac["helped_cents"] + pac["against_cents"] > 0
+                   for pac in box["pacs"] if pac["key"] != "aipac_pac")
 
 
 def test_all_cycles_has_a_bar_per_race_with_each_campaigns_own_report(world):

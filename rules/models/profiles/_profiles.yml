@@ -53,11 +53,20 @@ models:
   - name: pro_israel_money
     description: >
       Per member and pro-Israel PAC, the current window's money: gifts kept (earmarks included, net of refunds) and
-      outside spending for the member or against their strongest opponent. One row per PAC; PACs are never summed.
+      outside spending for the member or against their strongest opponent; and against_cents, spending against the
+      member or for that opponent plus gifts the opponent kept this cycle. One row per PAC; PACs are never summed.
     data_tests:
       - unique:
           arguments:
             column_name: "congress || '-' || candidate_id || '-' || committee_id"
+  - name: outside_money
+    description: >
+      Per member, Congress and window (current, career): outside spending for the member or against their strongest
+      opponent (for_cents), and against the member or for that opponent (against_cents). Never money they received.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '-' || candidate_id || '-' || mark_kind"
   - name: profile_facts
     description: >
       The facts a member's summary may state, one row per member and fact: shown is the fact as a sentence states

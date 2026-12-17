@@ -738,3 +738,61 @@ committee (FEC 15E, as the member's committee filed it) as that committee's, the
   summary sentences written against it keep holding. Rewriting those sentences on the new count is a follow-up.
 - Open: Democracy Engine passes on many earmarks and is now counted as their funder; Craig asked (Dec 7) to explore
   it later.
+
+## Donor-bloc colors stay off party red and blue (Dec 17)
+- Craig (Dec 17): "Swap out red and blue", then "Recolor both". Red and blue mean party and verdict on the profile,
+  so no bloc uses them: party establishment is violet, Trump-aligned PACs are brown.
+- Conservative movement groups move from pale pink to plum, because pink and doctors' teal looked almost the same to
+  readers with red-green color blindness. Checked with a palette validator: every pair of bloc hues clears the
+  color-blind separation target in light and dark mode. Violet and plum are the closest pair for full color vision.
+
+## Member profile E19: the data behind the new layout (Dec 17)
+
+Craig approved profile option E19 ("Send E19 to a build", Dec 17, 3:29 PM). The layout needs facts the profile files
+did not carry, so they come first, in their own pipeline PR with a real-data dry run.
+
+- **Pro-Israel PACs, For and Against** (Craig, 11:35 AM: "Show against too"). For is unchanged. Against mirrors it:
+  outside spending against the member or for their strongest opponent, plus gifts that opponent kept from the PAC this
+  cycle, earmarks included, net of refunds (`pro_israel_money.against_cents`). A row shows when either side is above
+  $0; AIPAC's PAC always shows. Rows sort by the larger side. PACs still never add up. Known limit: AIPAC's own issue
+  ads are mostly not FEC-reported, so Against can read low.
+- **Outside spending per member** (`outside_money`, new): every spender, for (for the member or against their
+  strongest opponent) and against (against them or for that opponent), in the Clean window and over every cycle. The
+  opponent credit uses this cycle's general-election results, as the Clean rule does. It is never money they received:
+  the funding bars show it apart from what they took.
+- **Party middle and spread on the left-right line**: the median DW-NOMINATE score of the member's party in the same
+  chamber and Congress, and its 10th to 90th percentile. Independents get no band. Same rule for every party.
+- **Portrait and "since" year**: `bioguide_id` (names the public-domain portrait in unitedstates/images) and
+  `chamber_since`, the year the member's first term in their current chamber began.
+- **Party split per counted roll call**: `roll-calls.json` rows carry `by_party`, each party's yea, nay, present and
+  not-voting count from the vote files, so a vote row can show how the member's own party voted.
+
+## Member profile E19: the site layout (Dec 17)
+
+The profile page now follows E19, which Craig approved ("Send E19 to a build", Dec 17, 3:29 PM). Spec:
+`/mnt/project-files/receipts/profile-review/build-spec-e19.md`.
+
+- **Card first.** A torn receipt card holds the portrait, name, a plain meta line ("Georgia Democrat · Senator since
+  2021"), the left-right ruler and the AI-written summary. "‹ Senate" or "‹ House" leads back to Explore. A portrait
+  that is missing or fails to load leaves an empty frame, never a stand-in face.
+- **Ruler.** One line from Left to Right: the party band (10th to 90th percentile), a tick at the party middle and the
+  member's dot. The line under it says which side of the middle they sit and opens the Voteview explanation.
+- **Claims are solid underlines** in mono, not chips; each opens its record in place. The summary keeps its
+  "AI-written" stamp and the two-reads note.
+- **Questions as headings**: "Who funds them?", "Do pro-Israel PACs back them?", "Do they vote with their party?".
+- **Party color means party.** Blue, red and the independent color mark party only (dot, band, tick, Party bar, the
+  vote split). Everything else is ink and grey.
+- **Funding as bars per $1 from people.** People, PACs, Party and Outside groups, each measured against money from
+  people ("25¢"), with a dash when people gave nothing. Outside is split: dark for them, lighter grey against their
+  strongest rival. "This term" covers the current Senate (3 cycles) or House (1 cycle) term; "Lifetime" covers every
+  race. Their own money is named and left out.
+- **Funder rows**: name and total, then one square per bill the funder lobbied on: filled = voted on it, hollow =
+  missed every vote, dash = never came to a vote they could cast. "Bills, not sides" stays in the key, since a
+  lobbying filing never says which side. Squares cap at 18, then "+N". Conduits keep their tag and donor-bloc bar.
+- **Pro-Israel PACs**: one row per PAC, For and Against columns, a dash for none.
+- **Votes with the party split**: a strip of ticks (one per vote, oldest first, raised = against most of their party),
+  a switch between "Against party" and "All", and per vote the member's chip and a bar of how their party split.
+  Ties in the party count as no majority.
+- **Shown before "more"**: 5 funders (the mockup showed 3; 5 fits a phone screen and covers most of the money) and 3
+  votes.
+- **Compare** moves behind "Compare with challenger ›" and keeps the side-by-side rows.
