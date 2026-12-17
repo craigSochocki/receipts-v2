@@ -738,3 +738,10 @@ committee (FEC 15E, as the member's committee filed it) as that committee's, the
   summary sentences written against it keep holding. Rewriting those sentences on the new count is a follow-up.
 - Open: Democracy Engine passes on many earmarks and is now counted as their funder; Craig asked (Dec 7) to explore
   it later.
+
+## Donor-bloc colors stay off party red and blue (Dec 17)
+- Craig (Dec 17): "Swap out red and blue", then "Recolor both". Red and blue mean party and verdict on the profile,
+  so no bloc uses them: party establishment is violet, Trump-aligned PACs are brown.
+- Conservative movement groups move from pale pink to plum, because pink and doctors' teal looked almost the same to
+  readers with red-green color blindness. Checked with a palette validator: every pair of bloc hues clears the
+  color-blind separation target in light and dark mode. Violet and plum are the closest pair for full color vision.
