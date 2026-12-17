@@ -814,3 +814,11 @@ The profile page now follows E19, which Craig approved ("Send E19 to a build", D
 - **Shown before "more"**: 5 funders (the mockup showed 3; 5 fits a phone screen and covers most of the money) and 3
   votes.
 - **Compare** moves behind "Compare with challenger ›" and keeps the side-by-side rows.
+
+## Member summary ranks read as a percent (Dec 17)
+
+- Craig, Dec 17: "Ted Cruz split more often than 81 of 100 Senate Republicans. There are not 100 senate
+  republicans." "N in 100" read as a head count. Ranks now read "more than 81% of Senate Republicans": the fact's
+  shown value is "81%", and its detail says "81% of Senate Republicans". The number itself is unchanged.
+- The 593 written sentences that held an "N in 100" rank were rewritten in place to the same figure as a percent, so
+  no sentence hides. The read prompt and checker now ask for a percent and never "N in 100".
