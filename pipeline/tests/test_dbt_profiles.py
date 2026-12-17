@@ -41,6 +41,29 @@ AIPAC_FILES_ITS_EARMARK_2024 = (
     "09152024|2500|C90000001|H6XX01001|SB23.9|9002404||EARMARKED CONTRIBUTION|4100000000000002404\n"
 )
 
+# A senator whose only funder is a conduit: two donors' gifts it passed on (15E naming it) and one lump check it
+# filed without naming the donors (24K, no memo), as Democracy Engine files them.
+CONDUIT = "C00468314"
+CONDUIT_SENATOR = {
+    "cn": "S0XX00011|PLACEHOLDER, MORGAN|DEM|2030|MI|S|00|I|C|C90000010|||PLACEHOLDER CITY|MI|48220\n",
+    "ccl": "S0XX00011|2030|2026|C90000010|S|P|11\n",
+    "cm": (
+        "C90000010|PLACEHOLDER MORGAN FOR SENATE|PLACEHOLDER, TREASURER|||PLACEHOLDER CITY|MI|48220|P|S|DEM|Q|||S0XX00011\n"
+        f"{CONDUIT}|DEMOCRACY ENGINE, INC., PAC|PLACEHOLDER, TREASURER|||PLACEHOLDER CITY|DC|20001|U|Q||M|C||\n"
+    ),
+    "indiv": (
+        "C90000010|N|Q2|P2030|202607159000000911|15E|IND|PLACEHOLDER, SAM|PLACEHOLDER CITY|MI|48220|PLACEHOLDER EMPLOYER|"
+        f"PLACEHOLDER OCCUPATION|04012026|500|{CONDUIT}|SA11AI.9|9000911||EARMARKED THROUGH CONDUIT|4000000000000000911\n"
+        "C90000010|N|Q2|P2030|202607159000000912|15E|IND|PLACEHOLDER, TAYLOR|PLACEHOLDER CITY|MI|48220|PLACEHOLDER EMPLOYER|"
+        f"PLACEHOLDER OCCUPATION|04022026|700|{CONDUIT}|SA11AI.9|9000912||EARMARKED THROUGH CONDUIT|4000000000000000912\n"
+    ),
+    "pas2": (
+        f"{CONDUIT}|N|M6|P2030|202606189000000913|24K|CCM|PLACEHOLDER MORGAN FOR SENATE|PLACEHOLDER CITY|MI|48220|||"
+        "05212026|1000|C90000010|S0XX00011|SB23.9|9000913|||4100000000000000913\n"
+    ),
+}
+CONDUIT_FILES = {"cn": "cn.txt", "ccl": "ccl.txt", "cm": "cm.txt", "indiv": "itcont.txt", "pas2": "itpas2.txt"}
+
 
 @pytest.fixture(scope="module")
 def world(tmp_path_factory):
@@ -59,6 +82,9 @@ def world(tmp_path_factory):
         gifts.write(EARMARKS_2026)
     with (raw / "2024" / "pas2" / "itpas2.txt").open("a") as gifts:
         gifts.write(AIPAC_FILES_ITS_EARMARK_2024)
+    for key, file_name in CONDUIT_FILES.items():
+        with (raw / "2026" / key / file_name).open("a") as rows:
+            rows.write(CONDUIT_SENATOR[key])
     rules = copy_rules(work)
     with (rules / "seeds" / "profile_summaries.csv").open("w", newline="") as seed:
         writer = csv.DictWriter(seed, fieldnames=list(SUMMARIES[0]))
@@ -137,6 +163,25 @@ def test_amendment_votes_are_left_out_of_a_funders_bill(world):
 def test_a_funder_that_lobbied_on_nothing_has_no_bills(world):
     other = funder(profile(world, "H6XX01001"), "C00797670")
     assert (other["lobbied_bill_count"], other["bills"]) == (0, [])
+
+
+def test_a_conduit_funder_splits_its_money_by_donor_bloc_and_keeps_the_lump_apart(world):
+    conduit = funder(profile(world, "S0XX00011"), CONDUIT)
+    assert conduit["amount_cents"] == 220000
+    assert conduit["donor_count"] == 2
+    # Taylor also gave to a PAC too small to sit in a bloc (Other PACs); Sam gave to none (No PACs); the lump check
+    # names no one.
+    assert conduit["donor_blocs"] == [
+        {"name": "Donors not named in filings", "amount_cents": 100000, "donors": 0},
+        {"name": "Other PACs", "amount_cents": 70000, "donors": 1},
+        {"name": "No PACs", "amount_cents": 50000, "donors": 1},
+    ]
+    assert all(gift["earmarked"] for gift in conduit["gifts"])
+
+
+def test_an_ordinary_committee_has_no_bloc_split(world):
+    pac = funder(profile(world, "H6XX01001"), "C90000101")
+    assert (pac["donor_count"], pac["donor_blocs"]) == (None, [])
 
 
 def test_the_challenger_is_who_filed_for_the_seats_next_election(world):

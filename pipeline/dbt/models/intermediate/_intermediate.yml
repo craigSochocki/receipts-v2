@@ -36,3 +36,21 @@ models:
           - accepted_values:
               arguments:
                 values: [aipac, corporate, other, none]
+  - name: int_donor_pac_gifts
+    description: What each donor (last name, first name, ZIP) gave each PAC this cycle, from itemized individual gifts.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "donor_key || '|' || pac_id"
+  - name: int_pac_links
+    description: Pairs of PACs that share at least 10 donors, with each PAC's donor count, for fec.donor_blocs.
+  - name: int_pac_blocs
+    description: Each linked PAC's donor bloc number and name, from Louvain on int_pac_links (fec.donor_blocs).
+    columns:
+      - name: pac_id
+        data_tests: [not_null, unique]
+  - name: int_donor_blocs
+    description: Each donor's bloc, the bloc whose PACs got most of their PAC money this cycle.
+    columns:
+      - name: donor_key
+        data_tests: [not_null, unique]

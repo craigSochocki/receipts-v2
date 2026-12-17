@@ -3,6 +3,35 @@
 Settled calls, newest first. Each entry names the decision and
 where it is specified in full.
 
+## Member profile: Democracy Engine named, its money split by donor bloc — 2026-12-17
+
+Craig picked "Name it, show bloc split" (Dec 17, 2026, 9:24 AM) for how a profile shows money a conduit passes
+on, and answered "Build it" to the sketch. A test on 2025-26 filings found 47% of Democracy Engine's money came
+from donors who mostly give to an AIPAC-and-business bloc of PACs.
+
+1. **Conduits are listed** in `rules/macros/conduits.sql` (`conduit_committee_ids`), from the `democracy_engine`
+   row of `named_committees`. Every 24K row a conduit files is donors' earmarked money: FEC's bulk file has no
+   description, but Democracy Engine's own filings call these checks "aggregated earmarked donations" (e.g. its
+   $18,719.31 check to Janelle Stelson, image 202606189870800745).
+2. **The funder row keeps its name** with a "conduit" tag. Every gift under it is marked passed on from a donor.
+3. **Donor blocs** (`int_donor_pac_gifts` → `int_pac_links` → `int_pac_blocs` → `int_donor_blocs`,
+   `pipeline/fec/donor_blocs.py`): a donor is last name | first given name | ZIP5 (IND rows only, memo rows out,
+   rows ActBlue, WinRed and conduits file left out). Two PACs (types N, Q, O, V, W) are linked when at least 10
+   donors give to both; a PAC needs 50 donors; a donor counts toward links if they give to 2 to 40 PACs. Link
+   weight is shared donors over the geometric mean of the two PACs' donors. Louvain (networkx, resolution 1.0,
+   seed 7) splits the PACs into blocs. A bloc takes the name of the first listed anchor it holds
+   (`rules/seeds/donor_bloc_anchors.csv`), else "Other PACs". A donor's bloc is the one their PAC money mostly
+   went to; a donor with no PAC gifts is "No PACs"; a conduit's lump check is "Donors not named in filings".
+4. **The blocs are algorithm output, not a published per-match rule** (the Dec 6 bloc rule is "published rules,
+   each match shows its rule, disputable"). Craig chose the split knowing this; the method and anchors are
+   published on How we know (`/receipts/app/method#donor-blocs`), and the page says a bloc says where a donor's
+   other money goes, not why they gave. Bloc lines can shift a little night to night as filings arrive.
+5. **Clean and the corporate PAC figure leave conduit checks out** (`clean_marks`, `candidate_bloc_money`), the
+   same as other earmarks: the money is the donors', not the conduit's. This is the Dec 7 rule ("Clean rule not
+   counting DE earmarks for now") applied to the lump rows it had missed. The corporate PAC bloc rule itself is
+   unchanged.
+6. **This campaign only** for now (2025-26 itemized gifts). Lifetime funders don't split yet.
+
 ## Member profile: money across all cycles — 2026-12-16
 
 Craig asked Dec 16, 2026 to see a member's lifetime contributions, "not just 2026 but also the option for

@@ -39,6 +39,8 @@ pac_gifts as (
     where transaction_type in ('24K', '24Z')
         and not is_memo
         and coalesce(memo_text, '') not ilike '%earmark%'
+        -- A conduit's 24K rows carry no memo in the bulk file but are donors' earmarks too (Democracy Engine, Dec 17).
+        and committee_id not in {{ conduit_committee_ids() }}
 ),
 
 aipac_earmarks as (

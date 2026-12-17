@@ -20,6 +20,7 @@ pipeline = [
     "dbt-core==1.12.8",
     "dbt-duckdb==1.11.1",
     "duckdb==2.0.1",
+    "networkx==3.7",
     "pydantic==2.14.4",
 ]
 
@@ -32,7 +33,7 @@ files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipelin
 mypy_path = "pipeline"
 
 [[tool.mypy.overrides]]
-module = ["boto3", "botocore.*"]
+module = ["boto3", "botocore.*", "networkx", "networkx.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
