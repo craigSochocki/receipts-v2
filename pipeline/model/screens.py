@@ -544,12 +544,14 @@ class VerdictScreen:
 
 @dataclass(frozen=True)
 class ProfileGift:
-    """One filed gift from a funder: FEC's ID for the row and the filing image it sits on."""
+    """One filed gift from a funder: FEC's ID for the row and the filing image it sits on. earmarked marks a donor's
+    gift the funder passed on, as the member's committee filed it."""
 
     source_id: str
     contribution_date: date | None
     amount_cents: int
     image_number: str | None
+    earmarked: bool
 
 
 @dataclass(frozen=True)
@@ -661,13 +663,15 @@ class ProfileProIsrael:
 
 @dataclass(frozen=True)
 class ProfileCareerGift:
-    """One gift from a committee in any race on record: its FEC row, the cycle it was filed in, and its image."""
+    """One gift from a committee in any race on record: its FEC row, the cycle it was filed in, and its image.
+    earmarked marks a donor's gift the committee passed on, as the member's committee filed it."""
 
     source_id: str
     cycle: int
     contribution_date: date | None
     amount_cents: int
     image_number: str | None
+    earmarked: bool
 
 
 @dataclass(frozen=True)

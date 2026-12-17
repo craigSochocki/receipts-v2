@@ -1,7 +1,8 @@
 {#- Every committee that gave to a member in any race on record, under any of the member's FEC candidate IDs, for
     the all-cycles side of the profile's money switch (Craig, Dec 16, 2026: "Switch plus race bars"). Checks and
-    in-kind gifts as the giving committee filed them (24K, 24Z), memos and passed-on earmarks left out, net of refunds
-    the way the clean rule counts them: per cycle, the larger of what the donor filed back and what the member's
+    in-kind gifts as the giving committee filed them (24K, 24Z), memos left out, and gifts donors earmarked through the
+    committee as the member's committee filed them (15E; Craig, Dec 16, 2026: "Count earmarks"), except those ActBlue
+    and WinRed passed on, which only process donors' payments. Net of refunds the way the clean rule counts them: per cycle, the larger of what the donor filed back and what the member's
     committee filed as refunded, never both. Each gift keeps its FEC row and image. -#}
 {{ config(materialized='table') }}
 {%- set current_cycle = var('cycle') -%}
@@ -16,13 +17,26 @@ member_ids as (
         and congress = (select max(congress) from windows as newest where newest.candidate_id = windows.candidate_id)
 ),
 
+earmark_platforms as (
+    select committee_id from {{ ref('named_committees') }} where key in ('actblue', 'winred')
+),
+
 gifts as (
+    -- A committee's own filing of an earmark it passed on is left out, so no gift counts twice.
     select 'pas2' as source_file, source_id, candidate_id as fec_id, cycle, committee_id as donor_committee_id,
-        amount_cents, contribution_date, image_number
+        amount_cents, contribution_date, image_number, false as earmarked
     from {{ ref('stg_fec__committee_contributions') }}
     where transaction_type in ('24K', '24Z')
         and not is_memo
         and coalesce(memo_text, '') not ilike '%earmark%'
+    union all
+    select 'indiv', earmarks.source_id, committee_candidates.candidate_id, earmarks.cycle, earmarks.other_id,
+        earmarks.amount_cents, earmarks.contribution_date, earmarks.image_number, true
+    from {{ ref('stg_fec__individual_contributions') }} as earmarks
+    join committee_candidates using (committee_id, cycle)
+    where earmarks.transaction_type = '15E'
+        and earmarks.other_id is not null
+        and earmarks.other_id not in (select committee_id from earmark_platforms)
 ),
 
 refunds_sent as (
@@ -38,7 +52,7 @@ member_gifts as (
     select member_ids.candidate_id, gifts.*
     from member_ids
     join gifts on gifts.fec_id = member_ids.fec_id
-    qualify row_number() over (partition by member_ids.candidate_id, gifts.source_id) = 1
+    qualify row_number() over (partition by member_ids.candidate_id, gifts.source_file, gifts.source_id) = 1
 ),
 
 member_refunds as (
@@ -88,7 +102,7 @@ filed as (
         count(*) filter (where amount_cents > 0) as gift_count,
         list({
             'source_id': source_id, 'cycle': cast(cycle as bigint), 'contribution_date': contribution_date,
-            'amount_cents': amount_cents, 'image_number': image_number
+            'amount_cents': amount_cents, 'image_number': image_number, 'earmarked': earmarked
         } order by contribution_date desc nulls last, source_id) as gifts
     from member_gifts
     group by all

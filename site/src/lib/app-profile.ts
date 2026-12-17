@@ -207,12 +207,17 @@ function proIsraelBlock(proIsrael: ProfileProIsrael | null): string {
     'A PAC is listed when its own words call it pro-Israel; tap a name to read them. Each PAC counts on its own.</p>';
 }
 
+// A donor's gift the committee passed on, as the member's committee filed it.
+function earmarkNote(gift: { earmarked: boolean }): string {
+  return gift.earmarked ? 'passed on from a donor · ' : '';
+}
+
 function giftLine(gift: ProfileGift): string {
   const image = gift.image_number === null
     ? 'image not filed'
     : link(filingLink(gift.image_number), `image ${gift.image_number}`);
   return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
-    `FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+    `${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
 }
 
 function voteLine(vote: ProfileVote): string {
@@ -362,7 +367,7 @@ function careerGiftLine(gift: ProfileCareerGift): string {
     ? 'image not filed'
     : link(filingLink(gift.image_number), `image ${gift.image_number}`);
   return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
-    `${escapeHtml(cycleName(gift.cycle))} · FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+    `${escapeHtml(cycleName(gift.cycle))} · ${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
 }
 
 function careerFunderRow(funder: ProfileCareerFunder, place: number): string {
@@ -377,7 +382,7 @@ function careerFunderRow(funder: ProfileCareerFunder, place: number): string {
 
 function careerFunderSection(allCycles: ProfileAllCycles, shown: number): string {
   const head = '<p class="kick" id="pf-funders">Who funded them across every race, biggest first</p>' +
-    '<p class="xs mut">Committees that gave in any race, refunds netted. Lobbying and votes beside each funder are on This campaign.</p>';
+    '<p class="xs mut">Committees that gave in any race, donors\' gifts they passed on included, refunds netted. Lobbying and votes beside each funder are on This campaign.</p>';
   if (allCycles.funders.length === 0) {
     return head + '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member in any race.</p>';
   }
@@ -393,7 +398,7 @@ function careerFunderSection(allCycles: ProfileAllCycles, shown: number): string
 
 function funderSection(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
   return '<p class="kick" id="pf-funders">Who funds them, biggest first</p>' +
-    '<p class="xs mut">Committees that gave, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
+    '<p class="xs mut">Committees that gave, donors\' gifts they passed on included, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
     'A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
     funderRows(screen, shown, withChallenger);
 }

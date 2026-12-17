@@ -59,20 +59,65 @@ challengers as (
     where {{ current_cycle('candidates') }}
 ),
 
--- What each committee gave each candidate: memos left out, refunds netted, as on the member page.
+-- What each committee gave each candidate: memos left out, refunds netted, as on the member page. Gifts donors
+-- earmarked through a committee count as that committee's, the way the clean rule counts AIPAC's (Craig, Dec 16,
+-- 2026: "Count earmarks"), except those passed on by ActBlue and WinRed, which only process donors' payments. A
+-- committee's own filing of an earmark it passed on is left out, so no gift counts twice.
+earmark_platforms as (
+    select committee_id from {{ ref('named_committees') }} where key in ('actblue', 'winred')
+),
+
+funder_rows as (
+    select
+        contributions.candidate_id,
+        contributions.donor_committee_id,
+        contributions.contributor_name,
+        contributions.source_id,
+        contributions.contribution_date,
+        contributions.amount_cents,
+        contributions.image_number,
+        false as earmarked
+    from {{ ref('contributions') }} as contributions
+    where contributions.donor_committee_id is not null
+        and not contributions.is_memo
+        and contributions.source_id not in (
+            select source_id from {{ ref('stg_fec__committee_contributions') }} as filed
+            where {{ current_cycle('filed') }} and coalesce(filed.memo_text, '') ilike '%earmark%'
+        )
+    union all
+    select
+        contributions.candidate_id,
+        earmarks.other_id,
+        conduits.name,
+        contributions.source_id,
+        contributions.contribution_date,
+        contributions.amount_cents,
+        contributions.image_number,
+        true
+    from {{ ref('contributions') }} as contributions
+    join {{ ref('stg_fec__individual_contributions') }} as earmarks
+        on earmarks.source_id = contributions.source_id and {{ current_cycle('earmarks') }}
+    left join {{ ref('stg_fec__committees') }} as conduits
+        on conduits.committee_id = earmarks.other_id and {{ current_cycle('conduits') }}
+    where contributions.donor_kind = 'individual'
+        and earmarks.transaction_type = '15E'
+        and earmarks.other_id is not null
+        and earmarks.other_id not in (select committee_id from earmark_platforms)
+),
+
 committee_gifts as (
     select
         candidate_id,
         donor_committee_id as committee_id,
-        any_value(coalesce(contributor_name, 'Name not filed') order by contribution_date desc nulls last) as name,
+        any_value(coalesce(contributor_name, 'Name not filed') order by earmarked, contribution_date desc nulls last)
+            as name,
         sum(amount_cents) as amount_cents,
         count(*) as gift_count,
         list({
             'source_id': source_id, 'contribution_date': contribution_date,
-            'amount_cents': amount_cents, 'image_number': image_number
+            'amount_cents': amount_cents, 'image_number': image_number, 'earmarked': earmarked
         } order by contribution_date desc nulls last, source_id) as gifts
-    from {{ ref('contributions') }}
-    where donor_committee_id is not null and not is_memo
+    from funder_rows
     group by candidate_id, donor_committee_id
 ),
 

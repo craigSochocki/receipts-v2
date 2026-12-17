@@ -388,6 +388,7 @@ export interface ProfileGift {
   contribution_date: string | null;
   amount_cents: number;
   image_number: string | null;
+  earmarked: boolean;
 }
 
 export interface ProfileVote {
@@ -477,6 +478,7 @@ export interface ProfileCareerGift {
   contribution_date: string | null;
   amount_cents: number;
   image_number: string | null;
+  earmarked: boolean;
 }
 
 export interface ProfileCareerFunder {
