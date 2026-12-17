@@ -169,10 +169,12 @@ def test_a_conduit_funder_splits_its_money_by_donor_bloc_and_keeps_the_lump_apar
     conduit = funder(profile(world, "S0XX00011"), CONDUIT)
     assert conduit["amount_cents"] == 220000
     assert conduit["donor_count"] == 2
-    # Neither donor gave to a PAC, so both are No PACs; the lump check names no one.
+    # Taylor also gave to a PAC too small to sit in a bloc (Other PACs); Sam gave to none (No PACs); the lump check
+    # names no one.
     assert conduit["donor_blocs"] == [
-        {"name": "No PACs", "amount_cents": 120000, "donors": 2},
         {"name": "Donors not named in filings", "amount_cents": 100000, "donors": 0},
+        {"name": "Other PACs", "amount_cents": 70000, "donors": 1},
+        {"name": "No PACs", "amount_cents": 50000, "donors": 1},
     ]
     assert all(gift["earmarked"] for gift in conduit["gifts"])
 
