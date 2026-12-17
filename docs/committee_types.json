@@ -2,12 +2,12 @@
   {
     "type": "House",
     "description": "A candidate's principal campaign committee for the U.S. House.",
-    "committees": 5783
+    "committees": 5784
   },
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3751
+    "committees": 3754
   },
   {
     "type": "PAC Qualified",
@@ -22,7 +22,7 @@
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1519
+    "committees": 1520
   },
   {
     "type": "Senate",
@@ -42,7 +42,7 @@
   {
     "type": "Party Nonqualified",
     "description": "A political party committee that has not yet qualified.",
-    "committees": 395
+    "committees": 396
   },
   {
     "type": "Party Qualified",
@@ -52,7 +52,7 @@
   {
     "type": "Hybrid PAC Qualified",
     "description": "A hybrid (Carey) PAC that has qualified: a regular PAC account plus a separate account taking unlimited money for independent ads.",
-    "committees": 178
+    "committees": 179
   },
   {
     "type": "Electioneering Communication",

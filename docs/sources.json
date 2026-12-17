@@ -3,19 +3,19 @@
     "source": "Candidate-committee linkage, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip",
     "rows": 8483,
-    "updated": "2026-12-16T21:27:49+00:00"
+    "updated": "2026-12-17T18:08:20+00:00"
   },
   {
     "source": "Committee master, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
-    "rows": 21209,
-    "updated": "2026-12-16T21:27:45+00:00"
+    "rows": 21216,
+    "updated": "2026-12-17T18:08:15+00:00"
   },
   {
     "source": "Candidate master, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip",
-    "rows": 9018,
-    "updated": "2026-12-16T21:27:47+00:00"
+    "rows": 9020,
+    "updated": "2026-12-17T18:08:17+00:00"
   },
   {
     "source": "Communication costs, 2026 cycle",
@@ -68,8 +68,8 @@
   {
     "source": "Candidate summary, all offices, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip",
-    "rows": 4377,
-    "updated": "2026-12-16T21:27:53+00:00"
+    "rows": 4376,
+    "updated": "2026-12-17T18:08:24+00:00"
   },
   {
     "source": "Committee summary (PACs and parties), 2026 cycle",
@@ -80,8 +80,8 @@
   {
     "source": "Candidate summary, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/webl26.zip",
-    "rows": 3031,
-    "updated": "2026-12-16T21:27:51+00:00"
+    "rows": 3030,
+    "updated": "2026-12-17T18:08:22+00:00"
   },
   {
     "source": "General election results, 2026 cycle",
