@@ -690,7 +690,8 @@ class ProfileCareerFunder:
 @dataclass(frozen=True)
 class ProfileCampaign:
     """One campaign's own summary report for a cycle: contributions from people, committees and parties, and its
-    total receipts (loans, transfers and the candidate's own money included). office is the FEC ID's office."""
+    total receipts (loans, transfers and the candidate's own money included). own_cents is what the candidate gave
+    their own campaign, kept out of contributions_cents. office is the FEC ID's office."""
 
     fec_id: str
     office: str | None
@@ -698,6 +699,7 @@ class ProfileCampaign:
     individual_cents: int
     committee_cents: int
     party_cents: int
+    own_cents: int
     total_receipts_cents: int | None
     coverage_end_date: date | None
 

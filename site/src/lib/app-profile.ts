@@ -327,12 +327,16 @@ function campaignLines(campaign: ProfileCampaign, cycle: number): string {
     `from committees ${money(campaign.committee_cents)}`,
     `from parties ${money(campaign.party_cents)}`,
   ].join(' · ');
+  // Their own money gets its own line and stays out of the total (Craig, Dec 17, 2026: "Add it as its own line").
+  const own = campaign.own_cents === 0
+    ? ''
+    : `<div class="xs">Their own money ${escapeHtml(money(campaign.own_cents))}, not counted in the total</div>`;
   const total = campaign.total_receipts_cents === null
     ? ''
     : `<div class="fid">All receipts ${escapeHtml(money(campaign.total_receipts_cents))}, loans, transfers and their own money included</div>`;
   const through = campaign.coverage_end_date === null ? 'Report date not filed' : `Reported through ${shortDate(campaign.coverage_end_date)}`;
   return `<div class="pf-camp"><div class="sm">${fecCandidateLink(campaign, cycle)} · <b>${escapeHtml(money(campaign.contributions_cents))}</b></div>` +
-    `<div class="xs">${escapeHtml(parts)}</div>${total}<div class="fid">${escapeHtml(through)}</div></div>`;
+    `<div class="xs">${escapeHtml(parts)}</div>${own}${total}<div class="fid">${escapeHtml(through)}</div></div>`;
 }
 
 // One bar per cycle, newest on top, each as wide as its share of the biggest; a tap opens that cycle's campaigns.

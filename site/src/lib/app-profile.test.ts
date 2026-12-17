@@ -261,10 +261,10 @@ describe('the money switch, all cycles', () => {
   const ALL = {
     contributions_cents: 300000000, first_cycle: 2016, last_cycle: 2026, funder_count: 40,
     races: [
-      { cycle: 2016, contributions_cents: 50000000, campaigns: [{ fec_id: 'H6XX01001', office: 'House', contributions_cents: 50000000, individual_cents: 40000000, committee_cents: 9000000, party_cents: 1000000, total_receipts_cents: 60000000, coverage_end_date: '2016-12-31' }] },
+      { cycle: 2016, contributions_cents: 50000000, campaigns: [{ fec_id: 'H6XX01001', office: 'House', contributions_cents: 50000000, individual_cents: 40000000, committee_cents: 9000000, party_cents: 1000000, own_cents: 0, total_receipts_cents: 60000000, coverage_end_date: '2016-12-31' }] },
       { cycle: 2020, contributions_cents: 250000000, campaigns: [
-        { fec_id: 'H6XX01001', office: 'House', contributions_cents: 100000000, individual_cents: 80000000, committee_cents: 20000000, party_cents: 0, total_receipts_cents: null, coverage_end_date: null },
-        { fec_id: 'P00000001', office: 'President', contributions_cents: 150000000, individual_cents: 150000000, committee_cents: 0, party_cents: 0, total_receipts_cents: 150000000, coverage_end_date: '2020-12-31' },
+        { fec_id: 'H6XX01001', office: 'House', contributions_cents: 100000000, individual_cents: 80000000, committee_cents: 20000000, party_cents: 0, own_cents: 250000, total_receipts_cents: null, coverage_end_date: null },
+        { fec_id: 'P00000001', office: 'President', contributions_cents: 150000000, individual_cents: 150000000, committee_cents: 0, party_cents: 0, own_cents: 0, total_receipts_cents: 150000000, coverage_end_date: '2020-12-31' },
       ] },
     ],
     funders: [{
@@ -297,6 +297,13 @@ describe('the money switch, all cycles', () => {
     expect(html).toContain('From people $400,000 · from committees $90,000 · from parties $10,000');
     expect(html).toContain('All receipts $600,000');
     expect(html).toContain('Report date not filed');
+  });
+
+  test('a campaign shows the candidate own money on its own line, outside the total, and only when there is some', () => {
+    const html = renderProfile(screen({ all_cycles: ALL }), { money: 'all' });
+    expect(html).toContain('Their own money $2,500, not counted in the total');
+    expect(html.match(/Their own money/g)?.length).toBe(1);
+    expect(html).toContain('<b>$3,000,000</b>');
   });
 
   test('all cycles lists lifetime funders with each gift, its cycle and filing, and says how many it leaves out', () => {

@@ -2,7 +2,8 @@
     "not just 2026 but also the option for all cycles"; picked "Switch plus race bars"). Every FEC candidate ID the
     member has run under counts, House, Senate and President alike, each from that campaign's own summary report.
     Contributions are from people, from PACs and other committees, and from parties; loans, transfers and the
-    candidate's own money are left out. -#}
+    candidate's own money are left out of them. The candidate's own contributions sit beside them as own_cents (Craig,
+    Dec 17, 2026: "Add it as its own line"); their loans stay out, since a loan can be paid back. -#}
 {{ config(materialized='table') }}
 {%- set current_cycle = var('cycle') -%}
 with {{ money_windows(current_cycle) }},
@@ -26,6 +27,7 @@ select
     coalesce(summaries.individual_contributions_cents, 0) as individual_cents,
     coalesce(summaries.committee_contributions_cents, 0) as committee_cents,
     coalesce(summaries.party_contributions_cents, 0) as party_cents,
+    coalesce(summaries.candidate_contributions_cents, 0) as own_cents,
     summaries.total_receipts_cents,
     summaries.coverage_end_date,
     summaries.source_file

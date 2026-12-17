@@ -462,6 +462,7 @@ export interface ProfileCampaign {
   individual_cents: number;
   committee_cents: number;
   party_cents: number;
+  own_cents: number;
   total_receipts_cents: number | null;
   coverage_end_date: string | null;
 }
