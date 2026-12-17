@@ -24,7 +24,9 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); overflow-x: clip; }
 .app { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--card); border-inline: 1px solid var(--line); }
 .app > header { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
-.bar { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 6px; }
+.bar { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 6px; }
+.find { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; padding: 0; }
+.find svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .wm { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: 900 21px/1 var(--sans); letter-spacing: -0.6px; color: var(--ink); text-decoration: none; }
 /* The wordmark doubles as the hold-to-open dev index, so no text select or link callout on a hold. */
 .wm { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -373,3 +375,11 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-dn { font: 13px/1 var(--mono); color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pf-vr .pf-lg { display: block; margin: 4px 0 0; }
 .pf-foot { margin-top: 40px; }
+
+/* Member search, in the bottom sheet the header's search button opens. */
+.ms-label { display: block; font-size: 13px; color: var(--mut); margin: 4px 0 6px; }
+.ms-input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--strong); border-radius: 8px; }
+.ms-results { list-style: none; margin: 10px 0 0; padding: 0; }
+.ms-results li + li { border-top: 1px solid var(--line); }
+.ms-row { display: flex; flex-direction: column; gap: 2px; min-height: 44px; justify-content: center; padding: 8px 2px; color: var(--ink); text-decoration: none; }
+.ms-name { font-weight: 600; }
