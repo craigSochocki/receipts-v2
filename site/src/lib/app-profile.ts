@@ -1,7 +1,8 @@
-// The member profile (docs/superpowers/specs/2026-12-15-member-profile-design.md). It lands on the member alone: an
-// overview of key numbers, then one section each for funders and votes. A toggle opens the slice 1 comparison, funder
-// by funder beside the challenger. Behavior with evidence only: no line says why a member voted. A number or section
-// shows only when real data backs it. Pure builders, so tests read the markup.
+// The member profile, layout E19 (docs/decisions.md, "Member profile E19"). A receipt card holds who they are: photo,
+// name, where their votes sit in their party, and the written summary. Three questions follow: who funds them, whether
+// pro-Israel PACs back them, and whether they vote with their party. A toggle opens the challenger comparison. Behavior
+// with evidence only: no line says why a member voted. A figure shows only when real data backs it. Pure builders, so
+// tests read the markup.
 
 import { filingLink } from './filing-link';
 import { money } from './format';
@@ -9,18 +10,20 @@ import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
   CountedRollCall, MemberScreen, MemberVotesScreen, ProfileAllCycles, ProfileBill, ProfileCampaign, ProfileCareerFunder,
-  ProfileCareerGift, ProfileRace, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight,
-  ProfilePacMoney, ProfileProIsrael, ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
+  ProfileCareerGift, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight, ProfileOutside, ProfilePacMoney,
+  ProfileProIsrael, ProfileRace, ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
 } from './screens.generated';
 
-export const FUNDERS_SHOWN = 10;
-export const VOTES_SHOWN = 10;
+export const FUNDERS_SHOWN = 5;
+export const VOTES_SHOWN = 3;
 
 export type ProfileView = 'profile' | 'compare';
-// The money switch (Craig, Dec 16, 2026: "Switch plus race bars"): this campaign, or every race on record.
+// The money switch: this term, or every race on record.
 export type MoneyView = 'campaign' | 'all';
+// The vote switch: only votes against most of their party, or every counted vote.
+export type VotesView = 'against' | 'all';
 
-// The files beside profiles/<id>.json the overview reads. Each is null when it did not load.
+// The files beside profiles/<id>.json the profile reads. Each is null when it did not load.
 export interface ProfileExtras {
   member: MemberScreen | null;
   votes: MemberVotesScreen | null;
@@ -32,6 +35,7 @@ export interface ProfileOptions {
   funders: number;
   votes: number;
   money: MoneyView;
+  voteView: VotesView;
   extras: ProfileExtras;
 }
 
@@ -39,7 +43,31 @@ const NO_EXTRAS: ProfileExtras = { member: null, votes: null, rolls: null };
 
 const DASH = '—';
 const PARTIES: Record<string, string> = { DEM: 'Democrat', REP: 'Republican', IND: 'Independent' };
+const PARTY_PLURAL: Record<string, string> = { D: 'Democrats', R: 'Republicans', I: 'independents' };
+const PARTY_LETTER: Record<string, string> = { DEM: 'D', REP: 'R', IND: 'I' };
 const POSITIONS: Record<string, string> = { yes: 'Voted yes', no: 'Voted no', present: 'Voted present', not_voting: 'Did not vote' };
+const STATES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
+  DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+  TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia',
+  WI: 'Wisconsin', WY: 'Wyoming', DC: 'District of Columbia', PR: 'Puerto Rico', GU: 'Guam', VI: 'Virgin Islands',
+  AS: 'American Samoa', MP: 'Northern Mariana Islands',
+};
+// What a yes did, by the kind of roll call, until a reviewed plain-language line exists for each vote.
+const YES_MEANS: Record<string, string> = {
+  passage: 'pass the bill',
+  amendment: 'add the amendment',
+  concur: 'accept the other chamber\'s version',
+  conference_report: 'accept the final version',
+  veto_override: 'override the veto',
+};
+// Public-domain portraits by Bioguide ID (github.com/unitedstates/images).
+const PHOTO = 'https://unitedstates.github.io/images/congress';
+const SQUARES_SHOWN = 18;
 
 function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
@@ -52,8 +80,12 @@ function link(url: string | null, label: string): string {
     : escapeHtml(label);
 }
 
+function isSenate(screen: ProfileScreen): boolean {
+  return screen.candidate_id.startsWith('S');
+}
+
 function seat(screen: ProfileScreen): string {
-  if (screen.candidate_id.startsWith('S')) return `${screen.state} Senate`;
+  if (isSenate(screen)) return `${screen.state} Senate`;
   return screen.district === '00' ? `${screen.state} at large` : `${screen.state}-${screen.district ?? '??'}`;
 }
 
@@ -61,46 +93,85 @@ function party(code: string | null): string {
   return code === null ? 'Party not filed' : PARTIES[code] ?? code;
 }
 
-function memberHead(screen: ProfileScreen): string {
-  return `<div><p class="pf-name">${partyDot(screen.party)}${escapeHtml(screen.display_name ?? 'Name not filed')}</p>` +
-    `<p class="xs mut">${escapeHtml(party(screen.party))} · ${escapeHtml(seat(screen))}${screen.is_incumbent ? ' · incumbent' : ''}</p></div>`;
+function partyClass(code: string | null): string {
+  return code === 'DEM' ? 'pc-d' : code === 'REP' ? 'pc-r' : 'pc-i';
 }
 
-function challengerHead(screen: ProfileScreen): string {
-  const challenger = screen.challenger;
-  if (challenger === null) return '';
-  const others = screen.other_challengers > 0 ? ` · ${plural(screen.other_challengers, 'other has', 'others have')} filed` : '';
-  return `<div><p class="pf-name">${partyDot(challenger.party)}${escapeHtml(challenger.display_name ?? 'Name not filed')}</p>` +
-    `<p class="xs mut">${escapeHtml(party(challenger.party))} · challenger · raised ${escapeHtml(challenger.raised_cents === null ? DASH : money(challenger.raised_cents))}${escapeHtml(others)}</p></div>`;
+// A few words behind a ⓘ, opened by the same listener as the summary's claims (wireClaims).
+function info(id: string, text: string, label = 'What this means'): { button: string; panel: string } {
+  return {
+    button: `<button type="button" class="pf-i" data-claim aria-expanded="false" aria-controls="${id}" aria-label="${escapeHtml(label)}">ⓘ</button>`,
+    panel: `<p class="figs" id="${id}" hidden>${escapeHtml(text)}</p>`,
+  };
 }
 
-function header(screen: ProfileScreen, view: ProfileView): string {
-  if (screen.challenger === null) {
-    return memberHead(screen) + '<p class="sm mut">No challenger has filed for this seat\'s next election yet.</p>';
-  }
-  return view === 'compare'
-    ? `<div class="pf-row pf-head">${memberHead(screen)}${challengerHead(screen)}</div>`
-    : memberHead(screen);
+// ---- The receipt card: who they are ----
+
+// A missing portrait leaves the empty frame: profile.astro hides an image that fails to load.
+function photo(screen: ProfileScreen): string {
+  if (screen.bioguide_id === null) return '<span class="pf-pic" aria-hidden="true"></span>';
+  const id = encodeURIComponent(screen.bioguide_id);
+  return `<span class="pf-pic"><img src="${PHOTO}/225x275/${id}.jpg" srcset="${PHOTO}/450x550/${id}.jpg 2x" ` +
+    `width="64" height="78" alt="Portrait of ${escapeHtml(screen.display_name ?? 'the member')}" decoding="async"></span>`;
 }
 
-// Two tabs, shown only once a challenger has filed: a compare tab with no one to compare leads nowhere.
-function toggle(screen: ProfileScreen, view: ProfileView): string {
-  if (screen.challenger === null) return '';
-  const tab = (value: ProfileView, label: string): string =>
-    `<button type="button" role="tab" data-view="${value}" aria-selected="${view === value}">${label}</button>`;
-  return `<div class="tabs" role="tablist" aria-label="Profile view">${tab('profile', 'Profile')}${tab('compare', 'Compare with challenger')}</div>`;
+function metaLine(screen: ProfileScreen): string {
+  const where = STATES[screen.state] ?? screen.state;
+  const who = screen.party === null ? `${where}, party not filed` : `${where} ${party(screen.party)}`;
+  const role = isSenate(screen) ? 'Senator' : 'Representative';
+  const since = screen.chamber_since === null ? role : `${role} since ${screen.chamber_since}`;
+  const district = isSenate(screen) ? '' : ` · ${seat(screen)}`;
+  return `${who}${district} · ${since}`;
 }
 
-// Itemized gifts from people plus committee gifts, as Explore counts a seat's money. Null when neither is filed.
-export function raisedCents(member: MemberScreen | null): number | null {
-  if (member === null) return null;
-  const parts = member.figures.filter((figure) =>
-    (figure.key === 'individual_itemized_cents' || figure.key === 'committee_contributions_cents') && figure.value !== null);
-  return parts.length === 0 ? null : parts.reduce((sum, figure) => sum + (figure.value ?? 0), 0);
+function cardHead(screen: ProfileScreen): string {
+  return `<div class="pf-hd">${photo(screen)}<div><h1 class="pf-nm">${partyDot(screen.party)}` +
+    `${escapeHtml(screen.display_name ?? 'Name not filed')}</h1><p class="pf-meta">${escapeHtml(metaLine(screen))}</p></div></div>`;
 }
 
-function tile(value: string, label: string): string {
-  return `<div class="pf-num"><b>${escapeHtml(value)}</b><span class="xs mut">${escapeHtml(label)}</span></div>`;
+function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
+// -1..+1 on Voteview's scale to a percent across the ruler.
+function across(score: number): number {
+  return ((Math.max(-1, Math.min(1, score)) + 1) / 2) * 100;
+}
+
+function pct(value: number): string {
+  return `${value.toFixed(1)}%`;
+}
+
+// Where their votes sit (Craig, Dec 17, 2026: "Band and party middle"). The band spans the middle 80% of their party in
+// their chamber, the tick marks the party's middle, the dot is the member. Same wording rule for every party.
+function ruler(leftRight: ProfileLeftRight | null): string {
+  if (leftRight === null) return '';
+  const letter = PARTY_LETTER[leftRight.party];
+  const group = `${leftRight.chamber} ${PARTY_PLURAL[letter ?? ''] ?? 'members of their party'}`;
+  const middle = leftRight.party === 'OTHER' ? null : leftRight.party_middle ?? null;
+  const band = middle !== null && leftRight.party_low !== null && leftRight.party_high !== null
+    ? `<span class="pf-band ${partyClass(leftRight.party)}" style="left:${pct(across(leftRight.party_low))};` +
+      `width:${pct(across(leftRight.party_high) - across(leftRight.party_low))}"></span>`
+    : '';
+  const tick = middle === null ? '' : `<span class="pf-tick ${partyClass(leftRight.party)}" style="left:${pct(across(middle))}"></span>`;
+  const score = leftRight.score.toFixed(2);
+  const side = middle === null ? null : leftRight.score > middle ? 'Right' : leftRight.score < middle ? 'Left' : 'At';
+  const where = `the ${ordinal(leftRight.congress)} Congress ${leftRight.chamber}`;
+  const spoken = side === null
+    ? `Voteview places their votes in ${where} at ${score}, from -1, the left of Congress, to +1, the right.`
+    : `Voteview places their votes in ${where} at ${score}, ${side === 'At' ? 'at' : `${side.toLowerCase()} of`} the middle of ${group}, ${middle?.toFixed(2)}.`;
+  const detail = `Voteview scores every member's roll call votes in ${escapeHtml(where)} from -1, the left of Congress, to +1, ` +
+    `the right. This member: ${escapeHtml(score)}.` +
+    (middle === null ? '' : ` The shaded band holds the middle 80% of ${escapeHtml(group)}; the tick marks their middle, ${escapeHtml(middle.toFixed(2))}.`) +
+    ' Scores: <a class="lnk" href="https://voteview.com/">Voteview</a>, UCLA.';
+  const say = side === null ? 'Where their votes sit' : side === 'At' ? 'At their party\'s middle' : `${side} of party middle`;
+  return `<div class="pf-rl" role="img" aria-label="${escapeHtml(spoken)}"><span class="pf-tr"></span><span class="pf-mid"></span>` +
+    `${band}${tick}<i class="pf-dot" style="left:${pct(across(leftRight.score))}"></i></div>` +
+    '<div class="pf-rlab" aria-hidden="true"><span>Left</span><span>Right</span></div>' +
+    `<button type="button" class="pf-say" data-claim aria-expanded="false" aria-controls="pf-rl-more">${say} ›</button>` +
+    `<p class="figs" id="pf-rl-more" hidden>${detail}</p>`;
 }
 
 // A claim's records: a page on this site, a section of this profile, or nothing.
@@ -111,7 +182,8 @@ function claimLink(url: string | null): string {
 
 const CLAIM = /\[([^\]]+)\]\(([a-z_]+)\)/g;
 
-// A sentence is written with its claims as [chip text](fact_id); each claim becomes a chip that unfolds its record.
+// A sentence is written with its claims as [text](fact_id); each claim is a solid mono underline that unfolds its
+// record (a dotted line would mean forecast).
 function sentence(line: ProfileSentence, index: number): string {
   const claims: ProfileClaim[] = [...line.claims];
   const panels: string[] = [];
@@ -122,89 +194,145 @@ function sentence(line: ProfileSentence, index: number): string {
     const claim = claims[place];
     const panel = `pf-claim-${index}-${place}`;
     html += escapeHtml(line.text.slice(last, match.index));
-    html += `<button type="button" class="claim" data-claim aria-expanded="false" aria-controls="${panel}">` +
-      `${escapeHtml(match[1])}<span class="arr" aria-hidden="true">›</span></button>`;
+    html += `<button type="button" class="pf-us" data-claim aria-expanded="false" aria-controls="${panel}">${escapeHtml(match[1])}</button>`;
     panels.push(`<div class="figs" id="${panel}" hidden><p>${escapeHtml(claim?.detail ?? '')}${claimLink(claim?.link ?? null)}</p></div>`);
     last = (match.index ?? 0) + match[0].length;
     place += 1;
   }
-  return `<p class="pf-line">${html}${escapeHtml(line.text.slice(last))}</p>${panels.join('')}`;
+  return `<p class="pf-s">${html}${escapeHtml(line.text.slice(last))}</p>${panels.join('')}`;
 }
 
 // The written summary: only sentences whose every claim matched tonight's facts reach the file.
 function summaryBlock(summary: ProfileSummary | null): string {
   if (summary === null || summary.sentences.length === 0) return '';
-  return '<p class="kick">Who they are, from the record</p>' +
-    `<p class="xs mut">AI-written, ${escapeHtml(summary.basis)} · written ${escapeHtml(shortDate(summary.written_on))}. ` +
-    'Tap a claim for its record.</p>' +
-    `<div class="why pf-sum">${summary.sentences.map(sentence).join('')}</div>`;
+  const note = info('pf-sum-i', `AI-written, ${summary.basis}. Tap an underlined figure for its record.`, 'How this was written');
+  return `<p class="pf-cap"><span class="pf-stp">AI-written · ${escapeHtml(shortDate(summary.written_on))}</span>${note.button}</p>${note.panel}` +
+    `<div class="pf-sum">${summary.sentences.map(sentence).join('')}</div>`;
 }
 
-// Where their roll call votes place them (summaries v2, part 2; Craig picked "Two axes", Dec 16, 2026). Left to right
-// is Voteview's DW-NOMINATE score, -1 to +1. Up and down is the democracy test (part 3), dashed and empty until it ships,
-// so the dot sits on the middle line and claims nothing about that axis.
-const BOX = { x: 10, y: 8, width: 320, height: 96 };
-
-function leftRightBlock(leftRight: ProfileLeftRight | null): string {
-  if (leftRight === null) return '';
-  const score = Math.max(-1, Math.min(1, leftRight.score));
-  const middleX = BOX.x + BOX.width / 2;
-  const middleY = BOX.y + BOX.height / 2;
-  const dotX = (middleX + score * (BOX.width / 2)).toFixed(1);
-  const shown = leftRight.score.toFixed(2);
-  const where = `the ${ordinal(leftRight.congress)} Congress ${leftRight.chamber}`;
-  const label = `Voteview places their votes in ${where} at ${shown}, on a scale from -1, the left of Congress, to +1, the right.`;
-  return '<p class="kick">Where their votes place them</p>' +
-    `<svg class="pf-axes" viewBox="0 0 340 130" width="100%" role="img" aria-label="${escapeHtml(label)}">` +
-    `<rect x="${BOX.x}" y="${BOX.y}" width="${BOX.width}" height="${BOX.height}" fill="none" class="pf-ax-box"/>` +
-    `<line x1="${middleX}" y1="${BOX.y}" x2="${middleX}" y2="${BOX.y + BOX.height}" class="pf-ax-mid"/>` +
-    `<line x1="${BOX.x}" y1="${middleY}" x2="${BOX.x + BOX.width}" y2="${middleY}" class="pf-ax-mid"/>` +
-    `<circle cx="${dotX}" cy="${middleY}" r="6" class="pf-ax-dot"/>` +
-    `<text x="${BOX.x}" y="122" class="pf-ax-txt">Left</text>` +
-    `<text x="${BOX.x + BOX.width}" y="122" text-anchor="end" class="pf-ax-txt">Right</text>` +
-    `<text x="${BOX.x + 4}" y="${BOX.y + 14}" class="pf-ax-txt">Democratic</text>` +
-    `<text x="${BOX.x + 4}" y="${BOX.y + BOX.height - 6}" class="pf-ax-txt">Authoritarian</text>` +
-    '</svg>' +
-    `<p class="xs mut">${escapeHtml(label)} Up and down, democratic to authoritarian, stays dashed until our democracy test ships. ` +
-    'Scores: <a class="lnk" href="https://voteview.com/">Voteview</a>, UCLA.</p>';
+function backLink(screen: ProfileScreen): string {
+  return `<a class="pf-back" href="/receipts/app/explore">‹ ${isSenate(screen) ? 'Senate' : 'House'}</a>`;
 }
 
-function ordinal(n: number): string {
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${suffix}`;
+function card(screen: ProfileScreen): string {
+  const compare = screen.challenger === null
+    ? ''
+    : '<p class="pf-cmp"><button type="button" class="lnk" data-view="compare">Compare with challenger ›</button></p>';
+  return `<div class="slip pf-slip"><div class="rcpt pf-card"><p class="rh">MEMBER RECEIPT</p>${cardHead(screen)}` +
+    `${ruler(screen.left_right ?? null)}${summaryBlock(screen.summary ?? null)}${compare}</div></div>`;
 }
 
-// Key numbers with real data behind them. Promises kept and breaks with party wait for their data (docs/decisions.md).
-function overview(extras: ProfileExtras): string {
-  const tiles: string[] = [];
-  const raised = raisedCents(extras.member);
-  if (raised !== null) tiles.push(tile(money(raised), 'Raised from people and committees'));
-  const votes = extras.votes?.votes ?? [];
-  if (votes.length > 0) {
-    const cast = votes.filter((vote) => vote.position !== 'not_voting').length;
-    tiles.push(tile(`${cast} of ${votes.length}`, 'Key votes cast'));
+// ---- Who funds them? ----
+
+// Itemized gifts from people plus committee gifts, as Explore counts a seat's money. Null when neither is filed.
+export function raisedCents(member: MemberScreen | null): number | null {
+  if (member === null) return null;
+  const parts = member.figures.filter((figure) =>
+    (figure.key === 'individual_itemized_cents' || figure.key === 'committee_contributions_cents') && figure.value !== null);
+  return parts.length === 0 ? null : parts.reduce((sum, figure) => sum + (figure.value ?? 0), 0);
+}
+
+// The switch shows only when the member has money on file from some race.
+function moneySwitch(allCycles: ProfileAllCycles | null, view: MoneyView): string {
+  if (allCycles === null) return '';
+  const tab = (value: MoneyView, label: string): string =>
+    `<button type="button" role="tab" data-money="${value}" aria-selected="${view === value}">${label}</button>`;
+  return `<div class="pf-pill" role="tablist" aria-label="Money shown">${tab('campaign', 'This term')}${tab('all', 'Lifetime')}</div>`;
+}
+
+// FEC's two-year cycle, named by both years: 2024 reads 2023–24.
+function cycleName(cycle: number): string {
+  return `${cycle - 1}–${String(cycle).slice(2)}`;
+}
+
+// This term's races: the last cycle for the House, the last three (six years) for the Senate.
+function termRaces(screen: ProfileScreen, allCycles: ProfileAllCycles): ProfileRace[] {
+  if (allCycles.last_cycle === null) return [];
+  const first = allCycles.last_cycle - (isSenate(screen) ? 6 : 2);
+  return allCycles.races.filter((race) => race.cycle > first);
+}
+
+function span(races: ProfileRace[]): string {
+  const first = Math.min(...races.map((race) => race.cycle));
+  const last = Math.max(...races.map((race) => race.cycle));
+  return first === last ? cycleName(first) : `${first - 1}–${String(last).slice(2)}`;
+}
+
+// A figure per $1 from people: 25¢, $1.10. A dash when nothing came from people.
+export function perDollar(cents: number, people: number): string {
+  if (people <= 0) return DASH;
+  const ratio = cents / people;
+  if (ratio >= 0.995) return `$${ratio.toFixed(2)}`;
+  if (cents > 0 && ratio < 0.005) return '<1¢';
+  return `${Math.round(ratio * 100)}¢`;
+}
+
+function fecCandidateLink(campaign: ProfileCampaign, cycle: number): string {
+  return link(`https://www.fec.gov/data/candidate/${encodeURIComponent(campaign.fec_id)}/?cycle=${cycle}`,
+    `${campaign.office ?? 'Office not filed'} ${cycleName(cycle)}`);
+}
+
+interface Bar {
+  label: string;
+  parts: { cents: number; cls: string }[];
+  detail: string;
+}
+
+function barTotal(bar: Bar): number {
+  return bar.parts.reduce((sum, part) => sum + part.cents, 0);
+}
+
+function barRow(bar: Bar, people: number, biggest: number): string {
+  const total = barTotal(bar);
+  const figure = perDollar(total, people);
+  const fills = bar.parts.filter((part) => part.cents > 0).map((part) =>
+    `<i class="${part.cls}" style="width:${pct(biggest > 0 ? (part.cents / biggest) * 100 : 0)}"></i>`).join('');
+  const spoken = `${bar.label}: ${money(total)}${people > 0 ? `, ${figure} per $1 from people` : ''}`;
+  return `<details class="pf-mb"><summary aria-label="${escapeHtml(spoken)}"><span class="pf-mb-l">${escapeHtml(bar.label)}</span>` +
+    `<span class="pf-bb">${fills}</span><span class="pf-mb-v">${escapeHtml(figure)}</span></summary>` +
+    `<div class="figs">${bar.detail}</div></details>`;
+}
+
+// Four bars on one scale where money from people is the $1 baseline (Craig, Dec 17, 2026, F1). Outside money was never
+// given to them, so it stays its own bar: solid for spending for them, lighter for spending against their strongest rival.
+function fundingBars(screen: ProfileScreen, view: MoneyView): string {
+  const allCycles = screen.all_cycles ?? null;
+  if (allCycles === null) return '';
+  const races = view === 'all' ? allCycles.races : termRaces(screen, allCycles);
+  if (races.length === 0) return '';
+  const campaigns = races.flatMap((race) => race.campaigns.map((campaign) => ({ campaign, cycle: race.cycle })));
+  const sum = (pick: (campaign: ProfileCampaign) => number): number => campaigns.reduce((total, { campaign }) => total + pick(campaign), 0);
+  const people = sum((c) => c.individual_cents);
+  const outside: ProfileOutside | null = screen.outside ?? null;
+  const years = span(races);
+  const filings = `<p class="fid">FEC: ${campaigns.map(({ campaign, cycle }) => fecCandidateLink(campaign, cycle)).join(' · ')}</p>`;
+  const given = (cents: number, what: string): string => `<p>${escapeHtml(money(cents))} ${escapeHtml(what)}, ${escapeHtml(years)}.</p>${filings}`;
+  const pacs = sum((c) => c.committee_cents);
+  const partyMoney = sum((c) => c.party_cents);
+  const bars: Bar[] = [
+    { label: 'People', parts: [{ cents: people, cls: 'k' }], detail: given(people, 'from people, as each campaign reported it') },
+    { label: 'PACs', parts: [{ cents: pacs, cls: 'g' }], detail: given(pacs, 'from PACs and other committees') },
+    { label: 'Party', parts: [{ cents: partyMoney, cls: partyClass(screen.party) }], detail: given(partyMoney, 'from party committees') },
+  ];
+  if (outside !== null) {
+    const spentFor = view === 'all' ? outside.all_for_cents : outside.campaign_for_cents;
+    const spentAgainst = view === 'all' ? outside.all_against_cents : outside.campaign_against_cents;
+    bars.push({
+      label: 'Outside groups',
+      parts: [{ cents: spentFor, cls: 'k' }, { cents: spentAgainst, cls: 'h' }],
+      detail: `<p>${escapeHtml(money(spentFor))} spent for them and ${escapeHtml(money(spentAgainst))} spent against their strongest rival, ` +
+        `${escapeHtml(years)}. Outside groups spend on their own; this money was never given to the member.</p>`,
+    });
   }
-  if (tiles.length === 0) return '';
-  return `<p class="kick">Overview</p><div class="pf-nums">${tiles.join('')}</div>`;
-}
-
-// Pro-Israel PACs (Craig, Dec 16, 2026): each PAC that calls itself pro-Israel and gave or spent in the window the
-// Clean mark reads, one row each and never added together, with AIPAC's PAC always shown, even at $0.
-function pacRow(pac: ProfilePacMoney): string {
-  const helped = pac.helped_cents > 0
-    ? `<span class="xs mut">${escapeHtml(money(pac.helped_cents))} spent to help them win</span>`
-    : '';
-  return `<div class="pf-pac"><span class="sm">${link(pac.source_url, pac.name)}</span>` +
-    `<span class="pf-pac-money"><b>${escapeHtml(money(pac.kept_cents))}</b>${helped}</span></div>`;
-}
-
-function proIsraelBlock(proIsrael: ProfileProIsrael | null): string {
-  if (proIsrael === null || proIsrael.pacs.length === 0) return '';
-  return `<p class="kick">Pro-Israel PACs, ${escapeHtml(proIsrael.years)}</p>` +
-    `<div class="pf-pacs">${proIsrael.pacs.map(pacRow).join('')}</div>` +
-    '<p class="xs mut">Money each PAC gave that the member kept, earmarks included. ' +
-    'A PAC is listed when its own words call it pro-Israel; tap a name to read them. Each PAC counts on its own.</p>';
+  const biggest = Math.max(...bars.map(barTotal));
+  const key = info('pf-fund-i', 'Each bar is measured against money from people: PACs at 25¢ means a quarter as much as people gave.' +
+    (outside === null ? '' : ' Outside groups is money others spent, not money given to the member. ' +
+      'The lighter part was spent against their strongest rival.'));
+  const own = sum((c) => c.own_cents);
+  const ownLine = own === 0 ? '' : `<p class="pf-lg">Their own money, ${escapeHtml(money(own))}, is left out.</p>`;
+  return `<div class="pf-bars">${bars.map((bar) => barRow(bar, people, biggest)).join('')}</div>` +
+    `<p class="pf-lg">${people > 0 ? 'Per $1 from people.' : 'No money from people on file, so no per-dollar figures.'}` +
+    `${outside === null ? '' : ' Lighter: spent against their rival'}${key.button}</p>${key.panel}${ownLine}`;
 }
 
 // A donor's gift the committee passed on, as the member's committee filed it.
@@ -243,6 +371,22 @@ function votes(funder: ProfileFunder): string {
   return `<div class="pf-votes"><p class="xs">${escapeHtml(count)}</p>${funder.bills.map(billBlock).join('')}</div>`;
 }
 
+// One square per bill the funder lobbied on: filled when the member voted on it, hollow when they missed every vote on
+// it, a dash when it never came to a vote they could cast. Lobbying shows a bill, not a side.
+export function billSquares(funder: ProfileFunder): string {
+  if (funder.lobbied_bill_count === 0) return '<span class="pf-sq"><span class="pf-sq-n">No lobbying found ›</span></span>';
+  const voted = funder.bills.filter((bill) => bill.votes.some((vote) => vote.position !== 'not_voting')).length;
+  const missed = funder.bills.length - voted;
+  const never = Math.max(0, funder.lobbied_bill_count - funder.bills.length);
+  const marks = [...Array<string>(voted).fill('on'), ...Array<string>(missed).fill('ms'), ...Array<string>(never).fill('nv')];
+  const shown = marks.slice(0, SQUARES_SHOWN).map((mark) => `<i class="${mark}"></i>`).join('');
+  const more = marks.length > SQUARES_SHOWN ? `<span class="pf-sq-more">+${marks.length - SQUARES_SHOWN}</span>` : '';
+  const spoken = `Voted on ${voted} of the ${plural(funder.lobbied_bill_count, 'bill')} it lobbied on` +
+    (missed > 0 ? `, missed every vote on ${missed}` : '');
+  return `<span class="pf-sq" role="img" aria-label="${escapeHtml(spoken)}">${shown}${more}` +
+    `<span class="pf-sq-n" aria-hidden="true">${voted} of ${funder.lobbied_bill_count} ›</span></span>`;
+}
+
 // Each donor bloc keeps one color class; names come from rules/seeds/donor_bloc_anchors.csv plus the three fixed groups.
 const BLOC_CLASS: Record<string, string> = {
   'AIPAC and business PACs': 'b-aipac',
@@ -278,10 +422,204 @@ export function donorBlocs(funder: ProfileFunder): string {
   const legend = blocs.map((bloc) =>
     `<li><span class="pf-swatch ${blocClass(bloc.name)}"></span><span>${escapeHtml(bloc.name)}</span>` +
     `<b>${escapeHtml(blocShare(bloc.amount_cents, total))}</b></li>`).join('');
-  return `<div class="pf-blocs"><p class="xs">Passes on gifts${escapeHtml(donors)}. Who they also give to:</p>` +
+  return `<div class="pf-blocs"><p class="pf-lg">Passes on gifts${escapeHtml(donors)}. Who they also give to:</p>` +
     `<div class="pf-blocbar" role="img" aria-label="${escapeHtml(blocs.map((b) => `${b.name} ${blocShare(b.amount_cents, total)}`).join(', '))}">${bar}</div>` +
     `<ul class="pf-legend">${legend}</ul>` +
-    '<p class="xs"><a class="lnk" href="/receipts/app/method#donor-blocs">How donor blocs are found</a></p></div>';
+    '<p class="xs"><a class="lnk" href="/receipts/app/method#donor-blocs">How donor blocs are found ›</a></p></div>';
+}
+
+function funderTop(name: string, cents: number, tag = ''): string {
+  return `<span class="pf-fr-top"><span class="pf-fr-n">${escapeHtml(name)}${tag}</span><b>${escapeHtml(money(cents))}</b></span>`;
+}
+
+function giftsList(gifts: string[], count: number): string {
+  return `<p class="xs mut">${plural(count, 'filed gift')}</p>${gifts.join('')}`;
+}
+
+// A conduit row keeps its donor-bloc bar in view and has no squares: it lobbies on nothing itself.
+function funderRow(funder: ProfileFunder): string {
+  if (funder.donor_count !== null) {
+    return `<section class="pf-fr">${funderTop(funder.name, funder.amount_cents, '<span class="pf-tag">Conduit</span>')}` +
+      `${donorBlocs(funder)}<details class="pf-more"><summary class="xs">${plural(funder.gift_count, 'filed gift')} ›</summary>` +
+      `${funder.gifts.map(giftLine).join('')}</details></section>`;
+  }
+  return `<details class="pf-fr"><summary>${funderTop(funder.name, funder.amount_cents)}${billSquares(funder)}</summary>` +
+    `<div class="pf-fr-in">${votes(funder)}${giftsList(funder.gifts.map(giftLine), funder.gift_count)}</div></details>`;
+}
+
+function allButton(count: number, shown: number): string {
+  return count > shown ? `<button type="button" class="pf-t" id="funders-all">All ${count} funders ›</button>` : '';
+}
+
+const NO_RECEIPTS = '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member yet.</p>';
+
+function funderList(screen: ProfileScreen, shown: number): string {
+  if (screen.funders.length === 0) return NO_RECEIPTS;
+  const rows = screen.funders.slice(0, shown);
+  const key = info('pf-sq-i', 'A lobbying filing says a funder lobbied on a bill, not which side it took. ' +
+    'Filled: they voted on it. Hollow: they missed every vote on it. Dash: it never came to a vote they could cast.',
+  'What the squares mean');
+  const keyLine = rows.some((funder) => funder.donor_count === null && funder.lobbied_bill_count > 0)
+    ? '<p class="pf-lg"><span aria-hidden="true">■</span> voted · <span aria-hidden="true">□</span> missed · ' +
+      `<span aria-hidden="true">▬</span> not voted · Bills, not sides${key.button}</p>${key.panel}`
+    : '';
+  return rows.map(funderRow).join('') + keyLine + allButton(screen.funders.length, shown);
+}
+
+function careerGiftLine(gift: ProfileCareerGift): string {
+  const image = gift.image_number === null
+    ? 'image not filed'
+    : link(filingLink(gift.image_number), `image ${gift.image_number}`);
+  return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
+    `${escapeHtml(cycleName(gift.cycle))} · ${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+}
+
+function careerFunderRow(funder: ProfileCareerFunder): string {
+  const years = funder.first_cycle === funder.last_cycle
+    ? cycleName(funder.first_cycle)
+    : `${funder.first_cycle - 1}–${String(funder.last_cycle).slice(2)}`;
+  return `<details class="pf-fr"><summary>${funderTop(funder.name, funder.amount_cents)}` +
+    `<span class="pf-sq"><span class="pf-sq-n">${plural(funder.gift_count, 'gift')}, ${escapeHtml(years)} ›</span></span></summary>` +
+    `<div class="pf-fr-in">${funder.gifts.map(careerGiftLine).join('')}</div></details>`;
+}
+
+function careerFunderList(allCycles: ProfileAllCycles, shown: number): string {
+  if (allCycles.funders.length === 0) {
+    return '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member in any race.</p>';
+  }
+  const cut = allCycles.funder_count > allCycles.funders.length && allCycles.funders.length <= shown
+    ? `<p class="pf-lg">The ${allCycles.funders.length} biggest of ${allCycles.funder_count} committees that gave.</p>`
+    : '';
+  return allCycles.funders.slice(0, shown).map(careerFunderRow).join('') +
+    '<p class="pf-lg">Lobbying and votes beside each funder are on This term.</p>' +
+    allButton(allCycles.funders.length, shown) + cut;
+}
+
+function fundSection(screen: ProfileScreen, view: MoneyView, shown: number): string {
+  const allCycles = screen.all_cycles ?? null;
+  const list = view === 'all' && allCycles !== null ? careerFunderList(allCycles, shown) : funderList(screen, shown);
+  return `<h2 class="pf-q" id="pf-funders">Who funds them?</h2>${moneySwitch(allCycles, view)}${fundingBars(screen, view)}${list}`;
+}
+
+// ---- Do pro-Israel PACs back them? ----
+
+function figureCell(cents: number): string {
+  return cents > 0 ? `<b class="pf-a">${escapeHtml(money(cents))}</b>` : `<b class="pf-z"><span aria-hidden="true">${DASH}</span><span class="sr-only">none</span></b>`;
+}
+
+// One row per PAC that calls itself pro-Israel, For and Against, never added together (Craig, Dec 17, 2026: "Show
+// against too"). AIPAC's PAC always shows, even with nothing on either side.
+function pacRow(pac: ProfilePacMoney): string {
+  return `<span class="pf-pi-n">${link(pac.source_url, pac.name)}</span>${figureCell(pac.kept_cents + pac.helped_cents)}${figureCell(pac.against_cents ?? 0)}`;
+}
+
+function proIsraelSection(proIsrael: ProfileProIsrael | null): string {
+  if (proIsrael === null || proIsrael.pacs.length === 0) return '';
+  const note = info('pf-pi-i', 'A PAC is listed when its own words call it pro-Israel; tap a name to read them. Each PAC counts on its own. ' +
+    'For: money the member kept, donors\' gifts it passed on included, plus outside spending for them or against their strongest rival. ' +
+    'Against: outside spending against them, plus gifts to their strongest rival. AIPAC\'s own issue ads mostly never reach FEC filings, so Against can read low.');
+  return '<h2 class="pf-q">Do pro-Israel PACs back them?</h2>' +
+    '<div class="pf-pi"><span></span><span class="pf-pi-h">For</span><span class="pf-pi-h">Against</span>' +
+    `${proIsrael.pacs.map(pacRow).join('')}</div>` +
+    '<p class="pf-lg">For: gifts, and spending for them or against their rival. Against: spending against them, and gifts to their rival. ' +
+    `${escapeHtml(proIsrael.years)}${note.button}</p>${note.panel}`;
+}
+
+// ---- Do they vote with their party? ----
+
+interface CastVote {
+  position: string;
+  roll: CountedRollCall;
+  against: boolean;
+}
+
+function tallyFor(roll: CountedRollCall, letter: string | undefined) {
+  return letter === undefined ? undefined : (roll.by_party ?? []).find((side) => side.party === letter);
+}
+
+// Against their party: they voted yes or no, and most of their party voted the other way.
+function againstParty(position: string, roll: CountedRollCall, letter: string | undefined): boolean {
+  const tally = tallyFor(roll, letter);
+  if (tally === undefined || tally.yea === tally.nay || (position !== 'yes' && position !== 'no')) return false;
+  return (tally.yea > tally.nay ? 'yes' : 'no') !== position;
+}
+
+function rollLabel(roll: CountedRollCall): string {
+  if (roll.swipe_kind === 'amendment') return `Amendment: ${roll.amendment_purpose ?? roll.title ?? roll.question}`;
+  return roll.title ?? roll.document ?? roll.question;
+}
+
+const CHIPS: Record<string, string> = { yes: 'Yes', no: 'No', present: 'Present', not_voting: 'Missed' };
+
+// The member's party on this roll call: the yes share in party color, the no side grey, a tick where the member stood.
+function splitBar(position: string, roll: CountedRollCall, letter: string | undefined, partyCode: string | null): string {
+  const tally = tallyFor(roll, letter);
+  if (tally === undefined || tally.yea + tally.nay === 0) return '';
+  const yes = (tally.yea / (tally.yea + tally.nay)) * 100;
+  const mark = position === 'yes' ? yes / 2 : position === 'no' ? yes + (100 - yes) / 2 : null;
+  const tick = mark === null ? '' : `<em style="left:${pct(mark)}"></em>`;
+  const who = PARTY_PLURAL[letter ?? ''] ?? 'their party';
+  return `<span class="pf-srow"><span class="pf-split" role="img" aria-label="${tally.yea} ${escapeHtml(who)} yes, ${tally.nay} no">` +
+    `<span class="${partyClass(partyCode)}" style="width:${pct(yes)}"></span><span class="n"></span>${tick}</span>` +
+    `<b class="pf-dn" aria-hidden="true">${tally.yea}–${tally.nay}</b></span>`;
+}
+
+function voteRow(cast: CastVote, letter: string | undefined, partyCode: string | null): string {
+  const { position, roll } = cast;
+  const chamber = roll.chamber === 'H' ? 'House' : 'Senate';
+  const document = roll.document === null ? '' : `${roll.document} · `;
+  const means = YES_MEANS[roll.swipe_kind];
+  return `<details class="pf-vr"><summary><span class="pf-vr-top"><span>${escapeHtml(rollLabel(roll))}</span>` +
+    `<b class="pf-vc ${escapeHtml(position)}">${escapeHtml(CHIPS[position] ?? position)}</b></span>` +
+    `${splitBar(position, roll, letter, partyCode)}${means === undefined ? '' : `<span class="pf-lg">Yes = ${escapeHtml(means)}</span>`}</summary>` +
+    `<div class="fid">${escapeHtml(POSITIONS[position] ?? position)} · ${escapeHtml(shortDate(roll.vote_date))} · ` +
+    `${escapeHtml(document)}${escapeHtml(roll.question)} · ${link(roll.source_url, `${chamber} roll call ${roll.roll_number}`)}</div></details>`;
+}
+
+// Passage, amendments, conference reports and veto overrides, in this Congress and the last, newest first. Left out
+// when either file is missing or the member has no counted vote.
+function voteSection(screen: ProfileScreen, extras: ProfileExtras, shown: number, requested: VotesView | undefined): string {
+  if (extras.votes === null || extras.rolls === null) return '';
+  const rolls = new Map(extras.rolls.roll_calls.map((roll) => [roll.roll, roll]));
+  const letter = PARTY_LETTER[screen.party ?? ''];
+  const cast: CastVote[] = extras.votes.votes.flatMap((vote) => {
+    const roll = rolls.get(vote.roll);
+    return roll === undefined ? [] : [{ position: vote.position, roll, against: againstParty(vote.position, roll, letter) }];
+  });
+  if (cast.length === 0) return '';
+  const hasTallies = cast.some(({ roll }) => tallyFor(roll, letter) !== undefined);
+  const against = cast.filter((vote) => vote.against);
+  const who = PARTY_PLURAL[letter ?? ''] ?? 'their party';
+  const view: VotesView = !hasTallies || against.length === 0 ? 'all' : requested ?? 'against';
+  const strip = hasTallies
+    ? `<div class="pf-ticks" role="img" aria-label="${against.length} of ${cast.length} votes against most ${escapeHtml(who)}">` +
+      `${[...cast].reverse().map((vote) => `<i${vote.against ? ' class="on"' : ''}></i>`).join('')}</div>` +
+      `<p class="pf-lg" aria-hidden="true">${against.length} of ${cast.length} votes against most ${escapeHtml(who)}, oldest first</p>`
+    : '';
+  const tab = (value: VotesView, label: string): string =>
+    `<button type="button" role="tab" data-votes="${value}" aria-selected="${view === value}">${label}</button>`;
+  const pill = hasTallies && against.length > 0
+    ? `<div class="pf-pill" role="tablist" aria-label="Votes shown">${tab('against', `Against party ${against.length}`)}${tab('all', `All ${cast.length}`)}</div>`
+    : '';
+  const list = view === 'against' ? against : cast;
+  const more = list.length > shown ? `<button type="button" class="pf-t" id="votes-all">${list.length - shown} more ›</button>` : '';
+  return '<h2 class="pf-q" id="pf-votes">Do they vote with their party?</h2>' + strip + pill +
+    list.slice(0, shown).map((vote) => voteRow(vote, letter, screen.party)).join('') + more;
+}
+
+// ---- The compare view (slice 1): funder by funder, member beside challenger ----
+
+function memberHead(screen: ProfileScreen): string {
+  return `<div><p class="pf-name">${partyDot(screen.party)}${escapeHtml(screen.display_name ?? 'Name not filed')}</p>` +
+    `<p class="xs mut">${escapeHtml(party(screen.party))} · ${escapeHtml(seat(screen))}${screen.is_incumbent ? ' · incumbent' : ''}</p></div>`;
+}
+
+function challengerHead(screen: ProfileScreen): string {
+  const challenger = screen.challenger;
+  if (challenger === null) return '';
+  const others = screen.other_challengers > 0 ? ` · ${plural(screen.other_challengers, 'other has', 'others have')} filed` : '';
+  return `<div><p class="pf-name">${partyDot(challenger.party)}${escapeHtml(challenger.display_name ?? 'Name not filed')}</p>` +
+    `<p class="xs mut">${escapeHtml(party(challenger.party))} · challenger · raised ${escapeHtml(challenger.raised_cents === null ? DASH : money(challenger.raised_cents))}${escapeHtml(others)}</p></div>`;
 }
 
 function memberCell(funder: ProfileFunder): string {
@@ -295,158 +633,21 @@ function challengerCell(funder: ProfileFunder): string {
   return `<div class="pf-cell"><div class="pf-money">${escapeHtml(amount)}</div><p class="xs mut">No votes yet.</p></div>`;
 }
 
-function funderRow(funder: ProfileFunder, place: number, withChallenger: boolean): string {
-  const cells = withChallenger
-    ? `<div class="pf-row">${memberCell(funder)}${challengerCell(funder)}</div>`
-    : memberCell(funder);
-  const conduit = funder.donor_count === null ? '' : ' <span class="pf-tag">conduit</span>';
-  return `<section class="pf-fund"><p class="kick">Funder ${place}: ${escapeHtml(funder.name)}${conduit}</p>${cells}</section>`;
+function compareRow(funder: ProfileFunder, place: number): string {
+  const conduit = funder.donor_count === null ? '' : ' <span class="pf-tag">Conduit</span>';
+  return `<section class="pf-fund"><p class="kick">Funder ${place}: ${escapeHtml(funder.name)}${conduit}</p>` +
+    `<div class="pf-row">${memberCell(funder)}${challengerCell(funder)}</div></section>`;
 }
 
-function funderRows(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
-  if (screen.funders.length === 0) {
-    return '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member yet.</p>';
-  }
-  const rows = screen.funders.slice(0, shown).map((funder, i) => funderRow(funder, i + 1, withChallenger));
-  const more = screen.funders.length > shown
-    ? `<button type="button" class="rate" id="funders-all">Show all ${screen.funders.length} funders</button>`
-    : '';
-  return rows.join('') + more;
-}
-
-function rollLabel(roll: CountedRollCall): string {
-  if (roll.swipe_kind === 'amendment') return `Amendment: ${roll.amendment_purpose ?? roll.title ?? roll.question}`;
-  return roll.title ?? roll.document ?? roll.question;
-}
-
-function countedVoteLine(position: string, roll: CountedRollCall): string {
-  const chamber = roll.chamber === 'H' ? 'House' : 'Senate';
-  const document = roll.document === null ? '' : `${roll.document} · `;
-  return `<div class="pf-cast ${escapeHtml(position)}"><div class="sm">${escapeHtml(rollLabel(roll))}</div>` +
-    `<div class="xs"><strong>${escapeHtml(POSITIONS[position] ?? position)}</strong> · ${escapeHtml(shortDate(roll.vote_date))}</div>` +
-    `<div class="fid">${escapeHtml(document)}${escapeHtml(roll.question)} · ${link(roll.source_url, `${chamber} roll call ${roll.roll_number}`)}</div></div>`;
-}
-
-// The member's positions on the counted roll calls (passage, amendments, conference reports, veto overrides), newest
-// first. Left out when either file is missing or the member has no counted vote.
-function voteSection(extras: ProfileExtras, shown: number): string {
-  if (extras.votes === null || extras.rolls === null) return '';
-  const rolls = new Map(extras.rolls.roll_calls.map((roll) => [roll.roll, roll]));
-  const lines = extras.votes.votes.flatMap((vote) => {
-    const roll = rolls.get(vote.roll);
-    return roll === undefined ? [] : [countedVoteLine(vote.position, roll)];
-  });
-  if (lines.length === 0) return '';
-  const more = lines.length > shown
-    ? `<button type="button" class="rate" id="votes-all">Show all ${lines.length} votes</button>`
-    : '';
-  return '<p class="kick" id="pf-votes">How they voted, newest first</p>' +
-    '<p class="xs mut">Votes to pass bills, change them by amendment, accept conference reports or override vetoes, ' +
-    'in this Congress and the last.</p>' + lines.slice(0, shown).join('') + more;
-}
-
-// The switch shows only on the profile view and only when the member has money on file from some race.
-function moneySwitch(allCycles: ProfileAllCycles | null, money: MoneyView): string {
-  if (allCycles === null) return '';
-  const tab = (value: MoneyView, label: string): string =>
-    `<button type="button" role="tab" data-money="${value}" aria-selected="${money === value}">${label}</button>`;
-  return `<div class="tabs pf-switch" role="tablist" aria-label="Money shown">${tab('campaign', 'This campaign')}${tab('all', 'All cycles')}</div>`;
-}
-
-// FEC's two-year cycle, named by both years: 2024 reads 2023–24.
-function cycleName(cycle: number): string {
-  return `${cycle - 1}–${String(cycle).slice(2)}`;
-}
-
-function fecCandidateLink(campaign: ProfileCampaign, cycle: number): string {
-  return link(`https://www.fec.gov/data/candidate/${encodeURIComponent(campaign.fec_id)}/?cycle=${cycle}`,
-    `${campaign.office ?? 'Office not filed'} · ${campaign.fec_id}`);
-}
-
-function campaignLines(campaign: ProfileCampaign, cycle: number): string {
-  const parts = [
-    `From people ${money(campaign.individual_cents)}`,
-    `from committees ${money(campaign.committee_cents)}`,
-    `from parties ${money(campaign.party_cents)}`,
-  ].join(' · ');
-  // Their own money gets its own line and stays out of the total (Craig, Dec 17, 2026: "Add it as its own line").
-  const own = campaign.own_cents === 0
-    ? ''
-    : `<div class="xs">Their own money ${escapeHtml(money(campaign.own_cents))}, not counted in the total</div>`;
-  const total = campaign.total_receipts_cents === null
-    ? ''
-    : `<div class="fid">All receipts ${escapeHtml(money(campaign.total_receipts_cents))}, loans, transfers and their own money included</div>`;
-  const through = campaign.coverage_end_date === null ? 'Report date not filed' : `Reported through ${shortDate(campaign.coverage_end_date)}`;
-  return `<div class="pf-camp"><div class="sm">${fecCandidateLink(campaign, cycle)} · <b>${escapeHtml(money(campaign.contributions_cents))}</b></div>` +
-    `<div class="xs">${escapeHtml(parts)}</div>${own}${total}<div class="fid">${escapeHtml(through)}</div></div>`;
-}
-
-// One bar per cycle, newest on top, each as wide as its share of the biggest; a tap opens that cycle's campaigns.
-function raceBar(race: ProfileRace, biggest: number): string {
-  const width = biggest > 0 ? Math.max(1, Math.round((race.contributions_cents / biggest) * 100)) : 0;
-  return `<details class="pf-race"><summary><span class="pf-race-yr">${escapeHtml(cycleName(race.cycle))}</span>` +
-    `<span class="pf-race-bar"><i style="width:${width}%"></i></span>` +
-    `<span class="pf-race-amt">${escapeHtml(money(race.contributions_cents))}</span></summary>` +
-    `${race.campaigns.map((campaign) => campaignLines(campaign, race.cycle)).join('')}</details>`;
-}
-
-function allCyclesOverview(allCycles: ProfileAllCycles): string {
-  const tiles: string[] = [];
-  if (allCycles.contributions_cents !== null) {
-    tiles.push(tile(money(allCycles.contributions_cents), 'Raised from people, committees and parties, every race'));
-  }
-  if (allCycles.races.length > 0 && allCycles.first_cycle !== null && allCycles.last_cycle !== null) {
-    tiles.push(tile(String(allCycles.races.length),
-      `${allCycles.races.length === 1 ? 'Cycle' : 'Cycles'} with a campaign, ${allCycles.first_cycle - 1}–${allCycles.last_cycle}`));
-  }
-  if (tiles.length === 0) return '';
-  const biggest = Math.max(0, ...allCycles.races.map((race) => race.contributions_cents));
-  const bars = [...allCycles.races].reverse().map((race) => raceBar(race, biggest)).join('');
-  return `<p class="kick">Overview, every race</p><div class="pf-nums">${tiles.join('')}</div>` +
-    (bars === '' ? '' : `<div class="pf-races">${bars}</div>`) +
-    '<p class="xs mut">As each campaign reported it to the FEC, House, Senate and President alike. ' +
-    'This campaign\'s figure counts itemized gifts from people, so the two measure differently.</p>';
-}
-
-function careerGiftLine(gift: ProfileCareerGift): string {
-  const image = gift.image_number === null
-    ? 'image not filed'
-    : link(filingLink(gift.image_number), `image ${gift.image_number}`);
-  return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
-    `${escapeHtml(cycleName(gift.cycle))} · ${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
-}
-
-function careerFunderRow(funder: ProfileCareerFunder, place: number): string {
-  const years = funder.first_cycle === funder.last_cycle
-    ? cycleName(funder.first_cycle)
-    : `${funder.first_cycle - 1}–${funder.last_cycle}`;
-  return `<section class="pf-fund"><p class="kick">Funder ${place}: ${escapeHtml(funder.name)}</p>` +
-    `<div class="pf-cell"><div class="pf-money">${escapeHtml(money(funder.amount_cents))}</div>` +
-    `<details class="pf-gifts"><summary class="xs mut">${plural(funder.gift_count, 'filed gift')}, ${escapeHtml(years)}</summary>` +
-    `${funder.gifts.map(careerGiftLine).join('')}</details></div></section>`;
-}
-
-function careerFunderSection(allCycles: ProfileAllCycles, shown: number): string {
-  const head = '<p class="kick" id="pf-funders">Who funded them across every race, biggest first</p>' +
-    '<p class="xs mut">Committees that gave in any race, donors\' gifts they passed on included, refunds netted. Lobbying and votes beside each funder are on This campaign.</p>';
-  if (allCycles.funders.length === 0) {
-    return head + '<p class="stamp grey">No receipts yet</p><p class="sm mut">No committee has a filed gift to this member in any race.</p>';
-  }
-  const rows = allCycles.funders.slice(0, shown).map((funder, i) => careerFunderRow(funder, i + 1));
-  const more = allCycles.funders.length > shown
-    ? `<button type="button" class="rate" id="funders-all">Show all ${allCycles.funders.length} funders</button>`
-    : '';
-  const cut = allCycles.funder_count > allCycles.funders.length && allCycles.funders.length <= shown
-    ? `<p class="xs mut">The ${allCycles.funders.length} biggest of ${allCycles.funder_count} committees that gave.</p>`
-    : '';
-  return head + rows.join('') + more + cut;
-}
-
-function funderSection(screen: ProfileScreen, shown: number, withChallenger: boolean): string {
-  return '<p class="kick" id="pf-funders">Who funds them, biggest first</p>' +
-    '<p class="xs mut">Committees that gave, donors\' gifts they passed on included, refunds netted. Under each: the member\'s votes on the bills it lobbied on. ' +
-    'A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
-    funderRows(screen, shown, withChallenger);
+function compareView(screen: ProfileScreen, shown: number): string {
+  const rows = screen.funders.length === 0
+    ? NO_RECEIPTS
+    : screen.funders.slice(0, shown).map((funder, i) => compareRow(funder, i + 1)).join('') + allButton(screen.funders.length, shown);
+  return '<p><button type="button" class="lnk" data-view="profile">‹ Back to profile</button></p>' +
+    `<div class="pf-row pf-head">${memberHead(screen)}${challengerHead(screen)}</div>` +
+    '<h2 class="pf-q" id="pf-funders">Who funds each of them?</h2>' +
+    '<p class="pf-lg">Committees that gave, donors\' gifts they passed on included, refunds netted. A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
+    rows;
 }
 
 export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOptions> = {}): string {
@@ -454,20 +655,19 @@ export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOpt
   const extras = options.extras ?? NO_EXTRAS;
   const funders = options.funders ?? FUNDERS_SHOWN;
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
-  const allCycles = screen.all_cycles ?? null;
-  const moneyView = allCycles === null ? 'campaign' : options.money ?? 'campaign';
-  const moneyBlocks = moneyView === 'all' && allCycles !== null
-    ? [allCyclesOverview(allCycles), careerFunderSection(allCycles, funders)]
-    : [overview(extras), proIsraelBlock(screen.pro_israel ?? null), funderSection(screen, funders, false)];
+  const moneyView = (screen.all_cycles ?? null) === null ? 'campaign' : options.money ?? 'campaign';
   const body = view === 'compare'
-    ? [funderSection(screen, funders, true)]
-    : [summaryBlock(screen.summary ?? null), leftRightBlock(screen.left_right ?? null), moneySwitch(allCycles, moneyView), ...moneyBlocks, voteSection(extras, options.votes ?? VOTES_SHOWN)];
+    ? [compareView(screen, funders)]
+    : [
+      card(screen),
+      fundSection(screen, moneyView, funders),
+      proIsraelSection(screen.pro_israel ?? null),
+      voteSection(screen, extras, options.votes ?? VOTES_SHOWN, options.voteView),
+    ];
   return [
-    '<p class="kick">Profile</p>',
-    header(screen, view),
-    toggle(screen, view),
+    backLink(screen),
     ...body,
-    `<p class="sm"><a class="lnk" href="/receipts/app/member?id=${escapeHtml(screen.candidate_id)}">Every gift, people included ›</a></p>`,
-    `<p class="xs mut">Filed thru ${escapeHtml(shortDate(screen.filed_thru))} · Lobbying filings from lda.gov${escapeHtml(retrieved)}</p>`,
+    `<p class="sm pf-foot"><a class="lnk" href="/receipts/app/member?id=${escapeHtml(screen.candidate_id)}">Every gift, people included ›</a></p>`,
+    `<p class="pf-lg">Filed thru ${escapeHtml(shortDate(screen.filed_thru))} · Lobbying filings from lda.gov${escapeHtml(retrieved)}</p>`,
   ].join('');
 }

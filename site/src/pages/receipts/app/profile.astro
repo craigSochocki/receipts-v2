@@ -1,6 +1,6 @@
 ---
-// A member's profile (docs/superpowers/specs/2026-12-15-member-profile-design.md): an overview, who funds them and how
-// they voted, with a toggle to compare them, funder by funder, with the challenger who filed for the seat.
+// A member's profile, layout E19 (docs/decisions.md): a receipt card on who they are, then who funds them, whether
+// pro-Israel PACs back them and whether they vote with their party, with a toggle to compare them with the challenger.
 import AppLayout from '../../../layouts/AppLayout.astro';
 ---
 
@@ -14,7 +14,7 @@ import AppLayout from '../../../layouts/AppLayout.astro';
 
 <script>
   import { showFiledThru } from '../../../lib/app';
-  import { FUNDERS_SHOWN, type MoneyView, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN } from '../../../lib/app-profile';
+  import { FUNDERS_SHOWN, type MoneyView, type ProfileExtras, type ProfileView, renderProfile, VOTES_SHOWN, type VotesView } from '../../../lib/app-profile';
   import { latestSnapshot, loadScreen, pinnedSnapshot } from '../../../lib/data';
   import { escapeHtml } from '../../../lib/member-receipt';
   import { wireClaims } from '../../../lib/verdict-why';
@@ -33,11 +33,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
   }
 
   function start(screen: ProfileScreen, extras: ProfileExtras): void {
-    const state = { view: 'profile' as ProfileView, money: 'campaign' as MoneyView, funders: FUNDERS_SHOWN, votes: VOTES_SHOWN };
+    const state = { view: 'profile' as ProfileView, money: 'campaign' as MoneyView, voteView: undefined as VotesView | undefined, funders: FUNDERS_SHOWN, votes: VOTES_SHOWN };
     const draw = (): void => {
       target.innerHTML = renderProfile(screen, { ...state, extras });
     };
     wireClaims(target);
+    // A portrait that fails to load leaves its empty frame, never a broken image.
+    target.addEventListener('error', (event) => {
+      if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+    }, true);
     target.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (button === null) return;
@@ -47,10 +51,14 @@ import AppLayout from '../../../layouts/AppLayout.astro';
       else if (button.dataset.money === 'campaign' || button.dataset.money === 'all') {
         state.money = button.dataset.money;
         state.funders = FUNDERS_SHOWN;
+      } else if (button.dataset.votes === 'against' || button.dataset.votes === 'all') {
+        state.voteView = button.dataset.votes;
+        state.votes = VOTES_SHOWN;
       } else return;
       draw();
       if (button.dataset.view !== undefined) target.querySelector<HTMLElement>(`[data-view="${state.view}"]`)?.focus();
       if (button.dataset.money !== undefined) target.querySelector<HTMLElement>(`[data-money="${state.money}"]`)?.focus();
+      if (button.dataset.votes !== undefined) target.querySelector<HTMLElement>(`[data-votes="${state.voteView}"]`)?.focus();
     });
     draw();
   }
