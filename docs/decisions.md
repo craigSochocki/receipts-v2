@@ -22,6 +22,11 @@ all cycles", and picked "Switch plus race bars" from the sketch.
    screen carries the 25 biggest and the count of all.
 5. **weball is a closed-cycle family:** the monthly closed-cycles fetch stores it with the rest. Until a
    monthly run has stored it, the nightly restore fetches any missing family straight from FEC.
+6. **The candidate's own money gets its own line (Dec 17):** a check of Chris Murphy against FEC matched
+   to the cent except his own gifts ($100 in 2006, $2 in 2013–18), which FEC's total contributions
+   counts. Craig picked "Add it as its own line": each campaign shows `CAND_CONTRIB` as "Their own money",
+   only when it isn't zero, and the all-cycles total stays people + committees + parties, so a
+   self-funder's money never reads as raised. Candidate loans stay out, since a loan can be paid back.
 
 ## Review queue: calls saved from a locked page — 2026-12-15
 

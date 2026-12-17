@@ -272,7 +272,7 @@ career_races as (
             list({
                 'fec_id': fec_id, 'office': office, 'contributions_cents': contributions_cents,
                 'individual_cents': individual_cents, 'committee_cents': committee_cents, 'party_cents': party_cents,
-                'total_receipts_cents': total_receipts_cents, 'coverage_end_date': coverage_end_date
+                'own_cents': own_cents, 'total_receipts_cents': total_receipts_cents, 'coverage_end_date': coverage_end_date
             } order by fec_id) as campaigns
         from {{ ref('career_money') }}
         group by candidate_id, cycle

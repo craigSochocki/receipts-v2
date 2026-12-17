@@ -8,6 +8,7 @@ with all_offices as (
         {{ to_cents('TTL_INDIV_CONTRIB') }} as individual_contributions_cents,
         {{ to_cents('OTHER_POL_CMTE_CONTRIB') }} as committee_contributions_cents,
         {{ to_cents('POL_PTY_CONTRIB') }} as party_contributions_cents,
+        {{ to_cents('CAND_CONTRIB') }} as candidate_contributions_cents,
         {{ to_date('CVG_END_DT', '%m/%d/%Y') }} as coverage_end_date,
         {{ file_cycle() }} as cycle,
         'weball' as source_file
@@ -30,6 +31,7 @@ select
     {{ to_cents('TTL_INDIV_CONTRIB') }},
     {{ to_cents('OTHER_POL_CMTE_CONTRIB') }},
     {{ to_cents('POL_PTY_CONTRIB') }},
+    {{ to_cents('CAND_CONTRIB') }},
     {{ to_date('CVG_END_DT', '%m/%d/%Y') }},
     {{ file_cycle() }},
     'webl'
