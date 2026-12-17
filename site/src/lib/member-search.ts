@@ -1,5 +1,6 @@
 // Member search in the header (Dec 17, Craig picked "Header search"): a search button on every app page opens the
-// bottom sheet, where a visitor finds any member by name, state or seat. ZIP and location lookups come next.
+// bottom sheet, where a visitor finds any member by name, state or seat, or their own House member and senators by
+// ZIP code or location. A ZIP split between districts shows each House member to pick from (Dec 6 verdict design).
 
 import { loadScreen } from './data';
 import { escapeHtml } from './member-receipt';
@@ -57,45 +58,158 @@ function partyLetter(party: string | null): string {
   return party === null ? '' : 'I';
 }
 
+function memberRow(seat: ExploreSeat): string {
+  const party = partyLetter(seat.party);
+  const inner = `<span class="ms-name">${escapeHtml(seat.name ?? '')}${party ? ` <span class="mut">(${party})</span>` : ''}</span>` +
+    `<span class="xs mut">${escapeHtml(seatLabel(seat))}</span>`;
+  return seat.candidate_id === null
+    ? `<li><div class="ms-row">${inner}</div></li>`
+    : `<li><a class="ms-row" href="/receipts/app/profile?id=${encodeURIComponent(seat.candidate_id)}">${inner}</a></li>`;
+}
+
 export function renderResults(found: ExploreSeat[], query: string): string {
   if (fold(query).length < 2) return '';
   if (found.length === 0) return `<p class="sm mut">No member matches “${escapeHtml(query.trim())}”. Try a last name or a state.</p>`;
-  const rows = found.slice(0, MAX_RESULTS).map((seat) => {
-    const party = partyLetter(seat.party);
-    const inner = `<span class="ms-name">${escapeHtml(seat.name ?? '')}${party ? ` <span class="mut">(${party})</span>` : ''}</span>` +
-      `<span class="xs mut">${escapeHtml(seatLabel(seat))}</span>`;
-    return seat.candidate_id === null
-      ? `<li><div class="ms-row">${inner}</div></li>`
-      : `<li><a class="ms-row" href="/receipts/app/profile?id=${encodeURIComponent(seat.candidate_id)}">${inner}</a></li>`;
-  });
+  const rows = found.slice(0, MAX_RESULTS).map(memberRow);
   const more = found.length > MAX_RESULTS ? `<p class="xs mut">${found.length - MAX_RESULTS} more. Add a word to narrow it.</p>` : '';
   return `<ul class="ms-results">${rows.join('')}</ul>${more}`;
 }
 
-const SHEET_BODY = '<label class="ms-label" for="ms-query">Name, state or district</label>' +
-  '<input id="ms-query" class="ms-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="Tlaib, Michigan or MI-12" />' +
+export const isZip = (query: string) => /^\d{5}$/.test(query.trim());
+
+export interface Representatives {
+  house: ExploreSeat[]; // one, or each district a split ZIP touches, largest share first
+  senators: ExploreSeat[];
+}
+
+// The House member for each district, then the state's two senators.
+export function representatives(seats: ExploreSeat[], districts: string[]): Representatives {
+  const house = districts
+    .map((district) => seats.find((seat) => seat.chamber === 'H' && seat.seat === district && seat.name !== null))
+    .filter((seat): seat is ExploreSeat => seat !== undefined);
+  const states = new Set(districts.map((district) => district.slice(0, 2)));
+  const senators = seats.filter((seat) => seat.chamber === 'S' && states.has(stateOf(seat)) && seat.name !== null).sort(bySeat);
+  return { house, senators };
+}
+
+export function renderRepresentatives(found: Representatives, where: string): string {
+  if (found.house.length === 0 && found.senators.length === 0) {
+    return `<p class="sm mut">No members found for ${escapeHtml(where)}. Try a name or a state.</p>`;
+  }
+  const split = found.house.length > 1;
+  const house = split
+    ? `<p class="ms-head">Your House member</p><p class="sm mut ms-note">${escapeHtml(where)} spans ${found.house.length} House districts. Pick the one you live in.</p>` +
+      `<ul class="ms-results ms-pick">${found.house.map(memberRow).join('')}</ul>`
+    : found.house.length === 1
+      ? `<p class="ms-head">Your House member</p><ul class="ms-results">${memberRow(found.house[0])}</ul>`
+      : '';
+  const senate = found.senators.length > 0
+    ? `<p class="ms-head">Your senators</p><ul class="ms-results">${found.senators.map(memberRow).join('')}</ul>`
+    : '';
+  return `<p class="xs mut">For ${escapeHtml(where)}</p>${house}${senate}`;
+}
+
+type ZipFile = Record<string, string[]>;
+
+export async function zipDistricts(congress: number, zip: string, fetcher: typeof fetch = fetch): Promise<string[] | null> {
+  const response = await fetcher(`/zip-districts/${congress}/${zip.slice(0, 3)}.json`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`ZIP file ${zip.slice(0, 3)}: ${response.status}`);
+  return ((await response.json()) as ZipFile)[zip] ?? null;
+}
+
+interface Located {
+  districts: Record<string, string>;
+  zip: string | null;
+}
+
+// The district the Census geocoder names for this Congress, else the ZIP code it names, looked up in our files.
+export async function locatedDistricts(
+  congress: number,
+  found: Located,
+  fetcher: typeof fetch = fetch,
+): Promise<{ districts: string[]; where: string } | null> {
+  const district = found.districts[String(congress)];
+  if (district !== undefined) return { districts: [district], where: 'your location' };
+  if (found.zip === null) return null;
+  const districts = await zipDistricts(congress, found.zip, fetcher);
+  return districts === null ? null : { districts, where: `ZIP ${found.zip}, where you are` };
+}
+
+const SHEET_BODY = '<button type="button" class="ms-locate" id="ms-locate">' +
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>' +
+  'Use my location</button>' +
+  '<label class="ms-label" for="ms-query">Or a ZIP code, name, state or district</label>' +
+  '<input id="ms-query" class="ms-input" type="search" autocomplete="postal-code" enterkeyhint="search" placeholder="48220, Tlaib or MI-12" />' +
   '<div id="ms-results" aria-live="polite"></div>';
 
+const NO_LOAD = '<p class="sm mut">The member list didn’t load. Check your connection and try again.</p>';
+const NOT_FOUND = '<p class="sm mut">We couldn’t place you in a district. Enter your ZIP code instead.</p>';
+
+function position(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+    enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000,
+  }));
+}
+
 export function initMemberSearch(button: HTMLElement, doc: Document = document): void {
-  let seats: Promise<ExploreSeat[]> | null = null;
-  const load = () => (seats ??= loadScreen<ExploreScreen>('explore.json').then(
-    ({ screen }) => screen.seats,
-    (error) => { seats = null; throw error; },
+  let explore: Promise<ExploreScreen> | null = null;
+  const load = () => (explore ??= loadScreen<ExploreScreen>('explore.json').then(
+    ({ screen }) => screen,
+    (error) => { explore = null; throw error; },
   ));
 
   button.addEventListener('click', () => {
     load().catch(() => {});
     openSheet('Find a member', SHEET_BODY, doc);
     const input = doc.getElementById('ms-query') as HTMLInputElement;
+    const locate = doc.getElementById('ms-locate') as HTMLButtonElement;
     const results = doc.getElementById('ms-results') as HTMLElement;
     input.focus();
+
+    const show = async (districts: string[] | null, where: string) => {
+      const { seats } = await load();
+      return districts === null
+        ? `<p class="sm mut">We don’t have ZIP code ${escapeHtml(where.replace('ZIP ', ''))}. Check it, or search by state.</p>`
+        : renderRepresentatives(representatives(seats, districts), where);
+    };
+
     input.addEventListener('input', async () => {
       const query = input.value;
       try {
-        const found = findMembers(await load(), query);
-        if (input.value === query) results.innerHTML = renderResults(found, query);
+        const screen = await load();
+        const html = isZip(query)
+          ? await show(await zipDistricts(screen.congress, query.trim()), `ZIP ${query.trim()}`)
+          : renderResults(findMembers(screen.seats, query), query);
+        if (input.value === query) results.innerHTML = html;
       } catch {
-        results.innerHTML = '<p class="sm mut">The member list didn’t load. Check your connection and try again.</p>';
+        if (input.value === query) results.innerHTML = NO_LOAD;
+      }
+    });
+
+    locate.addEventListener('click', async () => {
+      if (!('geolocation' in navigator)) {
+        results.innerHTML = NOT_FOUND;
+        return;
+      }
+      locate.disabled = true;
+      results.innerHTML = '<p class="sm mut">Finding your district…</p>';
+      try {
+        const { coords } = await position();
+        const response = await fetch(`/api/district?lat=${coords.latitude}&lon=${coords.longitude}`);
+        if (!response.ok) throw new Error(`district: ${response.status}`);
+        const { congress } = await load();
+        const found = await locatedDistricts(congress, (await response.json()) as Located);
+        results.innerHTML = found === null ? NOT_FOUND : await show(found.districts, found.where);
+      } catch (error) {
+        const denied = typeof GeolocationPositionError !== 'undefined' && error instanceof GeolocationPositionError &&
+          error.code === error.PERMISSION_DENIED;
+        results.innerHTML = denied
+          ? '<p class="sm mut">Location is off for this site. Enter your ZIP code instead.</p>'
+          : NOT_FOUND;
+        input.focus();
+      } finally {
+        locate.disabled = false;
       }
     });
   });
