@@ -689,3 +689,18 @@ From the design interview with Craig; full plan in
   test checks the box's AIPAC figure equals `clean_marks.aipac_kept_cents`.
 - Every profile with money shows AIPAC PAC, even at $0, so its absence reads as a fact. Other PACs show only when
   they gave or spent. The box states amounts beside each name and no motive.
+
+### Member profile: funder lists count earmarks (Dec 16, 2026)
+
+Craig, on why JStreetPAC showed $19,969 in the funder list and $284,089 in the pro-Israel box: "Count earmarks".
+Both funder lists on the profile (This campaign and All cycles) now count a donor's gift earmarked through a
+committee (FEC 15E, as the member's committee filed it) as that committee's, the way the clean rule counts AIPAC's.
+
+- ActBlue and WinRed (named_committees) are left out: they only process donors' payments, so counting them would
+  put a payment platform at the top of nearly every member's list.
+- A committee's own pas2 filing whose memo says earmark is left out, so a gift both sides filed counts once.
+- Each passed-on gift reads "passed on from a donor" in the gift list.
+- Not changed: profile_facts (the summary's funder count and top funder) still counts direct gifts only, so
+  summary sentences written against it keep holding. Rewriting those sentences on the new count is a follow-up.
+- Open: Democracy Engine passes on many earmarks and is now counted as their funder; Craig asked (Dec 7) to explore
+  it later.

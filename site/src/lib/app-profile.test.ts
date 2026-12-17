@@ -6,7 +6,7 @@ import type { CountedRollCall, MemberScreen, ProfileFunder, ProfileScreen, Profi
 function funder(n: number, extra: Partial<ProfileFunder> = {}): ProfileFunder {
   return {
     committee_id: `C0000000${n}`, name: `PLACEHOLDER PAC ${n}`, amount_cents: 500000 - n, gift_count: 1,
-    gifts: [{ source_id: `41000${n}`, contribution_date: '2026-03-21', amount_cents: 500000 - n, image_number: '202604159000000102' }],
+    gifts: [{ source_id: `41000${n}`, contribution_date: '2026-03-21', amount_cents: 500000 - n, image_number: '202604159000000102', earmarked: false }],
     challenger_amount_cents: null, lobbied_bill_count: 0, bills: [], ...extra,
   };
 }
@@ -269,7 +269,7 @@ describe('the money switch, all cycles', () => {
     ],
     funders: [{
       committee_id: 'C00000009', name: 'PLACEHOLDER <PAC>', amount_cents: 1500000, gift_count: 2, first_cycle: 2016, last_cycle: 2020,
-      gifts: [{ source_id: '4100', cycle: 2016, contribution_date: '2016-03-01', amount_cents: 500000, image_number: '201603019000000001' }],
+      gifts: [{ source_id: '4100', cycle: 2016, contribution_date: '2016-03-01', amount_cents: 500000, image_number: '201603019000000001', earmarked: false }],
     }],
   };
 

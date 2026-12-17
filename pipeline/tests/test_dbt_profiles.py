@@ -28,6 +28,19 @@ SUMMARIES = [
 
 CHALLENGER = "H8XX01009|PLACEHOLDER, FRANKIE|REP|2028|MI|H|01|C|C|C90000009|||PLACEHOLDER CITY|MI|48220\n"
 
+# Donors' gifts earmarked through the union PAC and through ActBlue, as the member's committee filed them.
+EARMARKS_2026 = (
+    "C90000001|N|Q1|P2026|202604159000000901|15E|IND|PLACEHOLDER, RILEY|PLACEHOLDER CITY|MI|48220|PLACEHOLDER EMPLOYER|"
+    "PLACEHOLDER OCCUPATION|03252026|300|C90000102|SA11AI.9|9000001||EARMARKED THROUGH UNION PAC|4000000000000000901\n"
+    "C90000001|N|Q1|P2026|202604159000000902|15E|IND|PLACEHOLDER, QUINN|PLACEHOLDER CITY|MI|48220|PLACEHOLDER EMPLOYER|"
+    "PLACEHOLDER OCCUPATION|03262026|40|C00401224|SA11AI.9|9000001||EARMARKED THROUGH ACTBLUE|4000000000000000902\n"
+)
+# AIPAC's own filing of the 2024 earmark it passed on, which the member's committee also filed as a 15E.
+AIPAC_FILES_ITS_EARMARK_2024 = (
+    "C00797670|N|Q3|P2024|202410159000002404|24K|CCM|PLACEHOLDER ALEX FOR CONGRESS|PLACEHOLDER CITY|MI|48220|||"
+    "09152024|2500|C90000001|H6XX01001|SB23.9|9002404||EARMARKED CONTRIBUTION|4100000000000002404\n"
+)
+
 
 @pytest.fixture(scope="module")
 def world(tmp_path_factory):
@@ -42,6 +55,10 @@ def world(tmp_path_factory):
     (bills / "hr" / "BILLSTATUS-119hr9999.xml").write_text(house_bill)
     with (raw / "2026" / "cn" / "cn.txt").open("a") as candidates:
         candidates.write(CHALLENGER)
+    with (raw / "2026" / "indiv" / "itcont.txt").open("a") as gifts:
+        gifts.write(EARMARKS_2026)
+    with (raw / "2024" / "pas2" / "itpas2.txt").open("a") as gifts:
+        gifts.write(AIPAC_FILES_ITS_EARMARK_2024)
     rules = copy_rules(work)
     with (rules / "seeds" / "profile_summaries.csv").open("w", newline="") as seed:
         writer = csv.DictWriter(seed, fieldnames=list(SUMMARIES[0]))
@@ -66,7 +83,7 @@ def funder(file: dict, committee_id: str) -> dict:
 
 def test_funders_are_committees_biggest_first_with_each_filed_gift(world):
     file = profile(world, "H6XX01001")
-    assert [line["committee_id"] for line in file["funders"]] == ["C00797670", "C90000101"]
+    assert [line["committee_id"] for line in file["funders"]] == ["C00797670", "C90000101", "C90000102"]
     pac = funder(file, "C90000101")
     assert (pac["amount_cents"], pac["gift_count"]) == (100000, 1)
     assert pac["gifts"] == [
@@ -75,8 +92,30 @@ def test_funders_are_committees_biggest_first_with_each_filed_gift(world):
             "contribution_date": "2026-03-21",
             "amount_cents": 100000,
             "image_number": "202604159000000102",
+            "earmarked": False,
         }
     ]
+
+
+def test_gifts_donors_earmarked_through_a_committee_count_as_that_committees(world):
+    union = funder(profile(world, "H6XX01001"), "C90000102")
+    assert (union["name"], union["amount_cents"], union["gift_count"]) == ("PLACEHOLDER UNION PAC", 30000, 1)
+    [gift] = union["gifts"]
+    assert (gift["source_id"], gift["earmarked"]) == ("4000000000000000901", True)
+
+
+def test_actblue_and_winred_only_process_payments_so_are_never_funders(world):
+    file = profile(world, "H6XX01001")
+    listed = [line["committee_id"] for line in file["funders"] + file["all_cycles"]["funders"]]
+    assert "C00401224" not in listed and "C00694323" not in listed
+
+
+def test_an_earmark_the_committee_also_filed_counts_once_across_every_race(world):
+    [aipac] = [line for line in profile(world, "H6XX01001")["all_cycles"]["funders"] if line["committee_id"] == "C00797670"]
+    assert aipac["amount_cents"] == 500000 + 250000
+    assert {(gift["source_id"], gift["earmarked"]) for gift in aipac["gifts"]} == {
+        ("4100000000000000001", False), ("4100000000000002402", True),
+    }
 
 
 def test_a_funders_row_holds_the_members_votes_on_the_bill_it_lobbied_on_with_the_filing(world):
