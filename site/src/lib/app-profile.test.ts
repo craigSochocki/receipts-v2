@@ -23,8 +23,8 @@ const LOBBIED: ProfileFunder = funder(1, {
 function screen(extra: Partial<ProfileScreen> = {}): ProfileScreen {
   return {
     schema: 'profile/1', candidate_id: 'H6XX01001', display_name: 'Alex Placeholder', party: 'DEM', state: 'MI',
-    district: '01', is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
-    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null, pro_israel: null, all_cycles: null,
+    district: '01', bioguide_id: 'P000001', chamber_since: 2021, is_incumbent: true, filed_thru: '2026-09-30', lobbying_retrieved_on: '2026-12-15',
+    challenger: null, other_challengers: 0, funders: [LOBBIED], summary: null, left_right: null, pro_israel: null, outside: null, all_cycles: null,
     ...extra,
   };
 }
@@ -42,14 +42,14 @@ const SUMMARY: ProfileSummary = {
 
 describe('where their votes place them', () => {
   test('puts the Voteview score on the left-to-right axis, the democracy axis left dashed and empty', () => {
-    const html = renderProfile(screen({ left_right: { score: -0.5, congress: 119, chamber: 'House' } }));
+    const html = renderProfile(screen({ left_right: { score: -0.5, congress: 119, chamber: 'House', party: 'DEM', party_middle: null, party_low: null, party_high: null } }));
     expect(html).toContain('<circle cx="90.0" cy="56" r="6" class="pf-ax-dot"/>');
     expect(html).toContain('Voteview places their votes in the 119th Congress House at -0.50');
     expect(html).toContain('stays dashed until our democracy test ships');
   });
 
   test('keeps a score past the edge inside the box', () => {
-    const html = renderProfile(screen({ left_right: { score: 1.2, congress: 118, chamber: 'Senate' } }));
+    const html = renderProfile(screen({ left_right: { score: 1.2, congress: 118, chamber: 'Senate', party: 'REP', party_middle: null, party_low: null, party_high: null } }));
     expect(html).toContain('<circle cx="330.0"');
     expect(html).toContain('118th Congress Senate at 1.20');
   });
@@ -63,9 +63,9 @@ describe('the pro-Israel PACs box', () => {
   const PACS = {
     years: '2025-2026',
     pacs: [
-      { key: 'jstreetpac', name: 'JStreetPAC', source_url: 'https://jstreetpac.org/criteria', kept_cents: 1996900, helped_cents: 0 },
-      { key: 'aipac_pac', name: 'AIPAC PAC', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 0 },
-      { key: 'udp', name: 'United Democracy Project', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 50000000 },
+      { key: 'jstreetpac', name: 'JStreetPAC', source_url: 'https://jstreetpac.org/criteria', kept_cents: 1996900, helped_cents: 0, against_cents: 0 },
+      { key: 'aipac_pac', name: 'AIPAC PAC', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 0, against_cents: 0 },
+      { key: 'udp', name: 'United Democracy Project', source_url: 'https://aipac.org/politics', kept_cents: 0, helped_cents: 50000000, against_cents: 0 },
     ],
   };
 
@@ -191,7 +191,7 @@ function roll(n: number, extra: Partial<CountedRollCall> = {}): CountedRollCall 
     roll: `119-2-H-${n}`, congress: 119, session: 2, chamber: 'H', roll_number: n, vote_date: '2026-03-05',
     question: 'On Passage', result: 'Passed', swipe_kind: 'passage', bill_key: '119-hr-9999', document: 'H R 9999',
     title: `Placeholder Act ${n}`, amendment_purpose: null, yea: 220, nay: 210, present: 0, not_voting: 5,
-    source_url: `https://clerk.house.gov/evs/2026/roll${n}.xml`, ...extra,
+    source_url: `https://clerk.house.gov/evs/2026/roll${n}.xml`, by_party: [], ...extra,
   };
 }
 

@@ -745,3 +745,24 @@ committee (FEC 15E, as the member's committee filed it) as that committee's, the
 - Conservative movement groups move from pale pink to plum, because pink and doctors' teal looked almost the same to
   readers with red-green color blindness. Checked with a palette validator: every pair of bloc hues clears the
   color-blind separation target in light and dark mode. Violet and plum are the closest pair for full color vision.
+
+## Member profile E19: the data behind the new layout (Dec 17)
+
+Craig approved profile option E19 ("Send E19 to a build", Dec 17, 3:29 PM). The layout needs facts the profile files
+did not carry, so they come first, in their own pipeline PR with a real-data dry run.
+
+- **Pro-Israel PACs, For and Against** (Craig, 11:35 AM: "Show against too"). For is unchanged. Against mirrors it:
+  outside spending against the member or for their strongest opponent, plus gifts that opponent kept from the PAC this
+  cycle, earmarks included, net of refunds (`pro_israel_money.against_cents`). A row shows when either side is above
+  $0; AIPAC's PAC always shows. Rows sort by the larger side. PACs still never add up. Known limit: AIPAC's own issue
+  ads are mostly not FEC-reported, so Against can read low.
+- **Outside spending per member** (`outside_money`, new): every spender, for (for the member or against their
+  strongest opponent) and against (against them or for that opponent), in the Clean window and over every cycle. The
+  opponent credit uses this cycle's general-election results, as the Clean rule does. It is never money they received:
+  the funding bars show it apart from what they took.
+- **Party middle and spread on the left-right line**: the median DW-NOMINATE score of the member's party in the same
+  chamber and Congress, and its 10th to 90th percentile. Independents get no band. Same rule for every party.
+- **Portrait and "since" year**: `bioguide_id` (names the public-domain portrait in unitedstates/images) and
+  `chamber_since`, the year the member's first term in their current chamber began.
+- **Party split per counted roll call**: `roll-calls.json` rows carry `by_party`, each party's yea, nay, present and
+  not-voting count from the vote files, so a vote row can show how the member's own party voted.

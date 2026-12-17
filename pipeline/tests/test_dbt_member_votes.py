@@ -70,6 +70,12 @@ def test_roll_calls_come_newest_first_and_carry_the_files_totals_and_link(world)
     assert house_passage["source_url"] == "https://clerk.house.gov/evs/2026/roll002.xml"
 
 
+def test_each_roll_call_splits_the_members_positions_by_party(world):
+    for line in screen(world, "roll-calls.json")["roll_calls"]:
+        assert line["by_party"], line["roll"]
+        assert all(party["yea"] + party["nay"] + party["present"] + party["not_voting"] > 0 for party in line["by_party"])
+
+
 def test_a_representatives_file_lists_their_positions_newest_first(world):
     file = screen(world, "member-votes/H6XX01001.json")
     assert file["bioguide_id"] == "P000001"

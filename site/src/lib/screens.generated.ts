@@ -308,6 +308,7 @@ export interface CountedRollCall {
   present: number | null;
   not_voting: number | null;
   source_url: string;
+  by_party: PartyTally[];
 }
 
 export interface RollCallsScreen {
@@ -448,6 +449,10 @@ export interface ProfileLeftRight {
   score: number;
   congress: number;
   chamber: "House" | "Senate";
+  party: "DEM" | "REP" | "OTHER";
+  party_middle: number | null;
+  party_low: number | null;
+  party_high: number | null;
 }
 
 export interface ProfilePacMoney {
@@ -456,11 +461,19 @@ export interface ProfilePacMoney {
   source_url: string;
   kept_cents: number;
   helped_cents: number;
+  against_cents: number;
 }
 
 export interface ProfileProIsrael {
   years: string;
   pacs: ProfilePacMoney[];
+}
+
+export interface ProfileOutside {
+  campaign_for_cents: number;
+  campaign_against_cents: number;
+  all_for_cents: number;
+  all_against_cents: number;
 }
 
 export interface ProfileCampaign {
@@ -516,6 +529,8 @@ export interface ProfileScreen {
   party: string | null;
   state: string;
   district: string | null;
+  bioguide_id: string | null;
+  chamber_since: number | null;
   is_incumbent: boolean;
   filed_thru: string | null;
   lobbying_retrieved_on: string | null;
@@ -525,5 +540,6 @@ export interface ProfileScreen {
   summary: ProfileSummary | null;
   left_right: ProfileLeftRight | null;
   pro_israel: ProfileProIsrael | null;
+  outside: ProfileOutside | null;
   all_cycles: ProfileAllCycles | null;
 }
