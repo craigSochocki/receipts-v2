@@ -8,7 +8,8 @@ land area). A ZIP's districts are listed by their share of its land, largest fir
 Writes site/public/zip-districts/<congress>/<first 3 digits>.json, each {"48220": ["MI-11"], ...}, so a
 lookup downloads one small file.
 
-Run: python -m districts.zip_districts --out site/public/zip-districts
+Run once per Congress, from the repo root:
+PYTHONPATH=pipeline python -m districts.zip_districts --out site/public/zip-districts
 """
 
 import argparse

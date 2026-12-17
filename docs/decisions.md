@@ -11,8 +11,9 @@ shown as House members to pick from, from the Dec 6 verdict design).
 1. **ZIP lookup uses the 120th Congress maps**, because the member list already shows the 120th (seats.sql) and nine
    states redrew. Census has no ZIP file for them yet, so `pipeline/districts/zip_districts.py` joins the 120th
    block equivalency file to the 2020 ZCTA-to-block file and lists each ZIP's districts by share of its land. Output:
-   `site/public/zip-districts/120/<first 3 digits>.json`, so a lookup downloads one small file. Built by
-   `.github/workflows/zip-districts.yml` (by hand or when the script changes), files committed from its artifact.
+   `site/public/zip-districts/120/<first 3 digits>.json`, so a lookup downloads one small file. Run by hand
+   (`PYTHONPATH=pipeline python -m districts.zip_districts --out site/public/zip-districts`) once per Congress
+   and the files committed; Craig chose to allow www2.census.gov over a workflow (Dec 17).
 2. **Location** goes from the browser to `functions/api/district.ts`, which asks the Census geocoder (coordinates
    rounded to 5 decimals, nothing stored, `no-store`). It answers every Congress district layer the geocoder has
    plus the ZIP code tabulation area. The page uses the district for the Congress the member list shows, and when
