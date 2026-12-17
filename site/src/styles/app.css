@@ -266,9 +266,9 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .b-aipac { background: light-dark(#c2873a, #e0a85a); }
 .b-grass { background: light-dark(#7fa7d9, #9cc0ec); }
-.b-estab { background: var(--blue); }
-.b-cons { background: light-dark(#d98a8a, #ef9f9f); }
-.b-trump { background: var(--red); }
+.b-estab { background: light-dark(#6a4ca8, #9a82d6); }
+.b-cons { background: light-dark(#9a3f6f, #c070a0); }
+.b-trump { background: light-dark(#7a4a2a, #b07a52); }
 .b-docs { background: light-dark(#4f9a8b, #6fc0ae); }
 .b-other { background: var(--ind); }
 .b-none { background: light-dark(#cfcac0, #4a4a4a); }
