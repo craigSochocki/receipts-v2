@@ -12,11 +12,12 @@ import AppLayout from '../layouts/AppLayout.astro';
   <div class="row-sp" style="align-items: flex-start">
     <div>
       <div class="kick">Congress · 2025–26 cycle</div>
-      <div class="count" id="home-total" aria-live="polite"></div>
+      <div class="count" id="home-total" aria-hidden="true">Loading…</div>
+      <p class="sr-only" id="home-total-live" aria-live="polite"></p>
     </div>
     <svg class="badge" viewBox="0 0 64 64" role="img" aria-label="The Receipts stamp"><g transform="rotate(-8 32 32)" fill="none" stroke="var(--red)"><circle cx="32" cy="32" r="28" stroke-width="5"/><circle cx="32" cy="32" r="21" stroke-width="2"/></g><text x="32" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="27" fill="var(--red)">R.</text></svg>
   </div>
-  <p class="sm mut" id="home-total-note" hidden>raised by the people in Congress's seats, from FEC filings.</p>
+  <p class="sm mut" id="home-total-note" hidden>raised by the people in Congress's seats, from FEC filings. The 2025–26 cycle is still running, so this total is partial.</p>
   <h1>Every dollar leaves a receipt. So does every vote.</h1>
   <p>We line them up, so you can decide if your politician deserves another term.</p>
 
@@ -67,25 +68,36 @@ import AppLayout from '../layouts/AppLayout.astro';
     // A browser that blocks storage keeps the first-visit text.
   }
 
-  // The total counts up once from zero, unless the visitor asks for less motion. It shows nothing until explore.json loads.
+  // The total counts up once from zero, unless the visitor asks for less motion. The animated figure is
+  // aria-hidden: screen readers hear only the final total, once, from the live region. A load failure
+  // says so on the page instead of leaving a blank slot (critique, Dec 17, 2026).
   async function showTotal(): Promise<void> {
-    const snapshot = await latestSnapshot();
-    const total = totalRaised((await loadScreen<ExploreScreen>('explore.json', snapshot)).screen.figures);
-    if (total === null) return;
     const target = document.getElementById('home-total') as HTMLElement;
-    (document.getElementById('home-total-note') as HTMLElement).hidden = false;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      target.textContent = money(total);
-      return;
+    const note = document.getElementById('home-total-note') as HTMLElement;
+    try {
+      const snapshot = await latestSnapshot();
+      const total = totalRaised((await loadScreen<ExploreScreen>('explore.json', snapshot)).screen.figures);
+      if (total === null) throw new Error('no chamber figures filed');
+      note.hidden = false;
+      (document.getElementById('home-total-live') as HTMLElement).textContent =
+        `${money(total)} ${note.textContent ?? ''}`;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        target.textContent = money(total);
+        return;
+      }
+      const started = performance.now();
+      const tick = (now: number): void => {
+        const done = Math.min(1, (now - started) / 1400);
+        target.textContent = done < 1 ? money(Math.round((total * (1 - (1 - done) ** 3)) / 100) * 100) : money(total);
+        if (done < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    } catch {
+      target.textContent = '—';
+      note.textContent = 'The total didn’t load. The doors below still work.';
+      note.hidden = false;
     }
-    const started = performance.now();
-    const tick = (now: number): void => {
-      const done = Math.min(1, (now - started) / 1400);
-      target.textContent = done < 1 ? money(Math.round((total * (1 - (1 - done) ** 3)) / 100) * 100) : money(total);
-      if (done < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
   }
 
-  showTotal().catch(() => undefined);
+  showTotal();
 </script>
