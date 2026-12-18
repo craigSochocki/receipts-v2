@@ -56,11 +56,16 @@ import AppLayout from '../../../layouts/AppLayout.astro';
         state.votes = VOTES_SHOWN;
       } else return;
       draw();
+      // The expand buttons are gone after the redraw, so focus lands on their section heading instead of the page top.
+      if (button.id === 'funders-all') target.querySelector<HTMLElement>('#pf-funders')?.focus();
+      if (button.id === 'votes-all') target.querySelector<HTMLElement>('#pf-votes')?.focus();
       if (button.dataset.view !== undefined) target.querySelector<HTMLElement>(`[data-view="${state.view}"]`)?.focus();
       if (button.dataset.money !== undefined) target.querySelector<HTMLElement>(`[data-money="${state.money}"]`)?.focus();
       if (button.dataset.votes !== undefined) target.querySelector<HTMLElement>(`[data-votes="${state.voteView}"]`)?.focus();
     });
     draw();
+    // The live region announces the first load; later redraws from the visitor's own taps stay quiet.
+    target.removeAttribute('aria-live');
   }
 
   async function show(): Promise<void> {
