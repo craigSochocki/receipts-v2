@@ -48,6 +48,7 @@ button.door:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; 
 .door .k { font: 12px/1.4 var(--mono); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mut); }
 .door .h { display: block; font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 6px; }
 .door.waiting { border-style: dashed; }
+.door .door-sub { display: block; margin-top: 6px; }
 .app-foot { border-top: 2px dashed var(--strong); margin-top: 24px; padding-top: 10px; text-align: center; font: 11px/1.6 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--mut); }
 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* the funding story */
