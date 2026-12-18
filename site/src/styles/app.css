@@ -338,8 +338,9 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pf-fr { border-top: 1px solid var(--line); padding: 14px 0; }
 .pf-fr > summary { cursor: pointer; list-style: none; }
 .pf-fr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.pf-fr-n { font: 500 15px/1.4 var(--sans); }
-.pf-fr-top b { font: 600 15px/1.4 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-fr-n { font: 500 15px/1.4 var(--sans); min-width: 0; overflow-wrap: anywhere; }
+.pf-fr-top b { font: 600 15px/1.4 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.pf-q:focus { outline: none; }
 .pf-fr-in { padding-top: 8px; }
 .pf-sq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 28px; margin-top: 4px; }
 .pf-sq i { width: 12px; height: 12px; border: 1.5px solid var(--ink); }
