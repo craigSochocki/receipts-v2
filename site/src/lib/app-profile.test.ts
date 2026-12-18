@@ -159,7 +159,8 @@ describe('funder rows', () => {
     expect(html).toContain('<span class="pf-fr-n">PLACEHOLDER PAC 1</span><b>$4,999.99</b>');
     expect(html).toContain('aria-label="Voted on 1 of the 3 bills it lobbied on"><i class="on"></i><i class="nv"></i><i class="nv"></i>');
     expect(html).toContain('1 of 3 ›');
-    expect(html).toContain('FEC row 410001 · image 202604159000000102');
+    expect(html).toContain('<span class="pf-fid-s">FEC row 410001 ·</span>');
+    expect(html).toContain('<span class="pf-fid-s">image 202604159000000102</span>');
     expect(html).toContain('<strong>Voted no</strong>');
     expect(html).toContain('<a href="https://clerk.house.gov/evs/2026/roll002.xml" rel="noopener">House roll call 2</a>');
     expect(html).toContain('<a href="https://lda.gov/filings/public/filing/abc/print/" rel="noopener">filing 1</a>');
@@ -182,6 +183,19 @@ describe('funder rows', () => {
     expect(html).not.toContain('PLACEHOLDER PAC 6<');
     expect(html).toContain('id="funders-all">All 7 funders ›</button>');
     expect(renderProfile(screen({ funders }), { funders: 7 })).toContain('PLACEHOLDER PAC 7<');
+  });
+
+  test('a funder with more gifts than a screenful shows the first ten, with the rest behind a toggle', () => {
+    const gifts = Array.from({ length: 25 }, (_, i) => ({
+      source_id: `4100${String(i).padStart(2, '0')}`, contribution_date: '2026-03-21', amount_cents: 100, image_number: '202604159000000102', earmarked: false,
+    }));
+    const html = renderProfile(screen({ funders: [funder(1, { gift_count: 25, gifts })] }));
+    expect(html).toContain('data-gifts aria-expanded="false" aria-controls="pf-gifts-C00000001"');
+    expect(html).toContain('>Show all 25 gifts</button>');
+    expect(html).toContain('<div id="pf-gifts-C00000001" hidden>');
+    expect(html.indexOf('FEC row 410009')).toBeLessThan(html.indexOf('id="pf-gifts-C00000001"'));
+    expect(html.indexOf('FEC row 410010')).toBeGreaterThan(html.indexOf('id="pf-gifts-C00000001"'));
+    expect(renderProfile(screen({ funders: [funder(1)] }))).not.toContain('data-gifts');
   });
 
   test('a member no committee gave to shows no receipts yet, not $0', () => {
@@ -266,7 +280,8 @@ describe('the funding bars', () => {
     expect(html).not.toContain('Outside groups');
     expect(html).toContain('PLACEHOLDER &#60;PAC&#62;');
     expect(html).toContain('2 gifts, 2015–20 ›');
-    expect(html).toContain('2015–16 · FEC row 4100');
+    expect(html).toContain('2015–16 · </span>');
+    expect(html).toContain('<span class="pf-fid-s">FEC row 4100');
     expect(html).toContain('The 1 biggest of 40 committees that gave.');
   });
 
