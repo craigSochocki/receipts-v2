@@ -9,6 +9,7 @@ import AppLayout from '../layouts/AppLayout.astro';
   description="Who funds Congress, and does your politician deserve another term?"
   path="/"
 >
+ <div class="home">
   <div class="row-sp" style="align-items: flex-start">
     <div>
       <div class="kick">Congress · 2025–26 cycle</div>
@@ -21,7 +22,8 @@ import AppLayout from '../layouts/AppLayout.astro';
   <h1>Every dollar leaves a receipt. So does every vote.</h1>
   <p>We line them up, so you can decide if your politician deserves another term.</p>
 
-  <button type="button" class="door" id="find-member-home">
+  <div class="home-doors">
+  <button type="button" class="door find-door" id="find-member-home">
     <span class="k">Start with your member</span>
     <span class="h">Find your member</span>
     <span class="sm mut">Search by name, state or district, or find yours by ZIP code or location.</span>
@@ -39,6 +41,7 @@ import AppLayout from '../layouts/AppLayout.astro';
     <span class="sm mut" id="door-two-text">Rate 5 real bills, then see how your member voted.</span>
     <span class="sm mut door-sub">Your answers stay in your browser. No sign-up, and no party picks your verdict.</span>
   </a>
+  </div>
 
   <div class="trust">
     <div><b>$</b><span>Every dollar comes from FEC filings, to the cent.</span></div>
@@ -49,6 +52,7 @@ import AppLayout from '../layouts/AppLayout.astro';
   <p class="sm">
     <a class="lnk" href="/receipts/app/method">How we know</a>
   </p>
+ </div>
 </AppLayout>
 
 <script>
