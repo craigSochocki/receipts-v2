@@ -53,6 +53,14 @@ describe('the receipt card', () => {
     expect(html).toContain('<a class="pf-back" href="/receipts/app/explore">‹ House</a>');
   });
 
+  test('a snapshot that omits the fields reads the same as one that files them null', () => {
+    const omitted = screen({ bioguide_id: undefined as unknown as null, chamber_since: undefined as unknown as null });
+    const html = renderProfile(omitted);
+    expect(html).toContain('<p class="pf-meta">Michigan Democrat · MI-01 · Representative</p>');
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('<img');
+  });
+
   test('a senator reads as one, and a missing portrait leaves an empty frame', () => {
     const html = renderProfile(screen({ candidate_id: 'S6GA00001', state: 'GA', district: null, bioguide_id: null, chamber_since: null }));
     expect(html).toContain('<p class="pf-meta">Georgia Democrat · Senator</p>');
@@ -115,6 +123,11 @@ describe('the challenger toggle', () => {
   test('shows no compare link until a challenger files', () => {
     expect(renderProfile(screen())).not.toContain('data-view');
     expect(renderProfile(screen(), { view: 'compare' })).not.toContain('Frankie');
+  });
+
+  test('says no challenger has filed when none has, and drops the line once one does', () => {
+    expect(renderProfile(screen())).toContain('No challenger has filed for this seat\'s next election yet.');
+    expect(renderProfile(screen({ challenger: CHALLENGER }))).not.toContain('No challenger has filed');
   });
 
   test('lands on the member alone once a challenger files, with a link to compare', () => {

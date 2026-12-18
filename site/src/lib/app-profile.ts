@@ -107,9 +107,10 @@ function info(id: string, text: string, label = 'What this means'): { button: st
 
 // ---- The receipt card: who they are ----
 
-// A missing portrait leaves the empty frame: profile.astro hides an image that fails to load.
+// A missing portrait leaves the empty frame: profile.astro hides an image that fails to load. A published
+// snapshot can omit a field entirely, so every check here treats a missing field the same as a null one.
 function photo(screen: ProfileScreen): string {
-  if (screen.bioguide_id === null) return '<span class="pf-pic" aria-hidden="true"></span>';
+  if (screen.bioguide_id == null) return '<span class="pf-pic" aria-hidden="true"></span>';
   const id = encodeURIComponent(screen.bioguide_id);
   return `<span class="pf-pic"><img src="${PHOTO}/225x275/${id}.jpg" srcset="${PHOTO}/450x550/${id}.jpg 2x" ` +
     `width="64" height="78" alt="Portrait of ${escapeHtml(screen.display_name ?? 'the member')}" decoding="async"></span>`;
@@ -119,7 +120,7 @@ function metaLine(screen: ProfileScreen): string {
   const where = STATES[screen.state] ?? screen.state;
   const who = screen.party === null ? `${where}, party not filed` : `${where} ${party(screen.party)}`;
   const role = isSenate(screen) ? 'Senator' : 'Representative';
-  const since = screen.chamber_since === null ? role : `${role} since ${screen.chamber_since}`;
+  const since = screen.chamber_since == null ? role : `${role} since ${screen.chamber_since}`;
   const district = isSenate(screen) ? '' : ` · ${seat(screen)}`;
   return `${who}${district} · ${since}`;
 }
@@ -215,8 +216,8 @@ function backLink(screen: ProfileScreen): string {
 }
 
 function card(screen: ProfileScreen): string {
-  const compare = screen.challenger === null
-    ? ''
+  const compare = screen.challenger == null
+    ? '<p class="pf-cmp mut">No challenger has filed for this seat\'s next election yet.</p>'
     : '<p class="pf-cmp"><button type="button" class="lnk" data-view="compare">Compare with challenger ›</button></p>';
   return `<div class="slip pf-slip"><div class="rcpt pf-card"><p class="rh">MEMBER RECEIPT</p>${cardHead(screen)}` +
     `${ruler(screen.left_right ?? null)}${summaryBlock(screen.summary ?? null)}${compare}</div></div>`;
@@ -498,7 +499,7 @@ function careerFunderList(allCycles: ProfileAllCycles, shown: number): string {
 function fundSection(screen: ProfileScreen, view: MoneyView, shown: number): string {
   const allCycles = screen.all_cycles ?? null;
   const list = view === 'all' && allCycles !== null ? careerFunderList(allCycles, shown) : funderList(screen, shown);
-  return `<h2 class="pf-q" id="pf-funders">Who funds them?</h2>${moneySwitch(allCycles, view)}${fundingBars(screen, view)}${list}`;
+  return `<h2 class="pf-q" id="pf-funders" tabindex="-1">Who funds them?</h2>${moneySwitch(allCycles, view)}${fundingBars(screen, view)}${list}`;
 }
 
 // ---- Do pro-Israel PACs back them? ----
@@ -603,7 +604,7 @@ function voteSection(screen: ProfileScreen, extras: ProfileExtras, shown: number
     : '';
   const list = view === 'against' ? against : cast;
   const more = list.length > shown ? `<button type="button" class="pf-t" id="votes-all">${list.length - shown} more ›</button>` : '';
-  return '<h2 class="pf-q" id="pf-votes">Do they vote with their party?</h2>' + strip + pill +
+  return '<h2 class="pf-q" id="pf-votes" tabindex="-1">Do they vote with their party?</h2>' + strip + pill +
     list.slice(0, shown).map((vote) => voteRow(vote, letter, screen.party)).join('') + more;
 }
 
@@ -616,7 +617,7 @@ function memberHead(screen: ProfileScreen): string {
 
 function challengerHead(screen: ProfileScreen): string {
   const challenger = screen.challenger;
-  if (challenger === null) return '';
+  if (challenger == null) return '';
   const others = screen.other_challengers > 0 ? ` · ${plural(screen.other_challengers, 'other has', 'others have')} filed` : '';
   return `<div><p class="pf-name">${partyDot(challenger.party)}${escapeHtml(challenger.display_name ?? 'Name not filed')}</p>` +
     `<p class="xs mut">${escapeHtml(party(challenger.party))} · challenger · raised ${escapeHtml(challenger.raised_cents === null ? DASH : money(challenger.raised_cents))}${escapeHtml(others)}</p></div>`;
@@ -645,13 +646,13 @@ function compareView(screen: ProfileScreen, shown: number): string {
     : screen.funders.slice(0, shown).map((funder, i) => compareRow(funder, i + 1)).join('') + allButton(screen.funders.length, shown);
   return '<p><button type="button" class="lnk" data-view="profile">‹ Back to profile</button></p>' +
     `<div class="pf-row pf-head">${memberHead(screen)}${challengerHead(screen)}</div>` +
-    '<h2 class="pf-q" id="pf-funders">Who funds each of them?</h2>' +
+    '<h2 class="pf-q" id="pf-funders" tabindex="-1">Who funds each of them?</h2>' +
     '<p class="pf-lg">Committees that gave, donors\' gifts they passed on included, refunds netted. A lobbying filing says a funder lobbied on a bill, not which side it took.</p>' +
     rows;
 }
 
 export function renderProfile(screen: ProfileScreen, options: Partial<ProfileOptions> = {}): string {
-  const view = screen.challenger === null ? 'profile' : options.view ?? 'profile';
+  const view = screen.challenger == null ? 'profile' : options.view ?? 'profile';
   const extras = options.extras ?? NO_EXTRAS;
   const funders = options.funders ?? FUNDERS_SHOWN;
   const retrieved = screen.lobbying_retrieved_on === null ? '' : `, retrieved ${shortDate(screen.lobbying_retrieved_on)}`;
