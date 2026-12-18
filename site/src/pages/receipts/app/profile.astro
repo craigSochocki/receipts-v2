@@ -45,6 +45,15 @@ import AppLayout from '../../../layouts/AppLayout.astro';
     target.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (button === null) return;
+      // A funder's full gift list flips in place, without a redraw, so the row the visitor is reading stays open.
+      if (button.dataset.gifts !== undefined) {
+        const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+        if (panel === null) return;
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+        button.textContent = panel.hidden ? button.dataset.show ?? button.textContent : button.dataset.hide ?? button.textContent;
+        return;
+      }
       if (button.id === 'funders-all') state.funders = Infinity;
       else if (button.id === 'votes-all') state.votes = Infinity;
       else if (button.dataset.view === 'profile' || button.dataset.view === 'compare') state.view = button.dataset.view;

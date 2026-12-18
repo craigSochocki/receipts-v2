@@ -16,6 +16,7 @@ import type {
 
 export const FUNDERS_SHOWN = 5;
 export const VOTES_SHOWN = 3;
+export const GIFTS_SHOWN = 10;
 
 export type ProfileView = 'profile' | 'compare';
 // The money switch: this term, or every race on record.
@@ -341,12 +342,25 @@ function earmarkNote(gift: { earmarked: boolean }): string {
   return gift.earmarked ? 'passed on from a donor · ' : '';
 }
 
+// A gift line wraps only between its parts, never through the middle of an FEC row or image number:
+// each part is a nowrap span (the .pf-fid-s rule in app.css), so the eye keeps every number whole.
 function giftLine(gift: ProfileGift): string {
   const image = gift.image_number === null
     ? 'image not filed'
     : link(filingLink(gift.image_number), `image ${gift.image_number}`);
-  return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
-    `${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+  return `<div class="fid"><span class="pf-fid-s">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ${earmarkNote(gift)}</span> ` +
+    `<span class="pf-fid-s">FEC row ${escapeHtml(gift.source_id)} ·</span> <span class="pf-fid-s">${image}</span></div>`;
+}
+
+// A funder's gifts past the first screenful wait behind a toggle that profile.astro flips in place,
+// so opening it never redraws the page or closes the funder row the visitor is reading.
+function giftLines(lines: string[], id: string): string {
+  if (lines.length <= GIFTS_SHOWN) return lines.join('');
+  const panel = `pf-gifts-${id.replace(/[^A-Za-z0-9-]/g, '-')}`;
+  return lines.slice(0, GIFTS_SHOWN).join('') +
+    `<div id="${panel}" hidden>${lines.slice(GIFTS_SHOWN).join('')}</div>` +
+    `<button type="button" class="pf-t" data-gifts aria-expanded="false" aria-controls="${panel}" ` +
+    `data-show="Show all ${lines.length} gifts" data-hide="Show the first ${GIFTS_SHOWN} gifts">Show all ${lines.length} gifts</button>`;
 }
 
 function voteLine(vote: ProfileVote): string {
@@ -433,8 +447,8 @@ function funderTop(name: string, cents: number, tag = ''): string {
   return `<span class="pf-fr-top"><span class="pf-fr-n">${escapeHtml(name)}${tag}</span><b>${escapeHtml(money(cents))}</b></span>`;
 }
 
-function giftsList(gifts: string[], count: number): string {
-  return `<p class="xs mut">${plural(count, 'filed gift')}</p>${gifts.join('')}`;
+function giftsList(gifts: string, count: number): string {
+  return `<p class="xs mut">${plural(count, 'filed gift')}</p>${gifts}`;
 }
 
 // A conduit row keeps its donor-bloc bar in view and has no squares: it lobbies on nothing itself.
@@ -442,10 +456,10 @@ function funderRow(funder: ProfileFunder): string {
   if (funder.donor_count !== null) {
     return `<section class="pf-fr">${funderTop(funder.name, funder.amount_cents, '<span class="pf-tag">Conduit</span>')}` +
       `${donorBlocs(funder)}<details class="pf-more"><summary class="xs">${plural(funder.gift_count, 'filed gift')} ›</summary>` +
-      `${funder.gifts.map(giftLine).join('')}</details></section>`;
+      `${giftLines(funder.gifts.map(giftLine), funder.committee_id)}</details></section>`;
   }
   return `<details class="pf-fr"><summary>${funderTop(funder.name, funder.amount_cents)}${billSquares(funder)}</summary>` +
-    `<div class="pf-fr-in">${votes(funder)}${giftsList(funder.gifts.map(giftLine), funder.gift_count)}</div></details>`;
+    `<div class="pf-fr-in">${votes(funder)}${giftsList(giftLines(funder.gifts.map(giftLine), funder.committee_id), funder.gift_count)}</div></details>`;
 }
 
 function allButton(count: number, shown: number): string {
@@ -471,8 +485,8 @@ function careerGiftLine(gift: ProfileCareerGift): string {
   const image = gift.image_number === null
     ? 'image not filed'
     : link(filingLink(gift.image_number), `image ${gift.image_number}`);
-  return `<div class="fid">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ` +
-    `${escapeHtml(cycleName(gift.cycle))} · ${earmarkNote(gift)}FEC row ${escapeHtml(gift.source_id)} · ${image}</div>`;
+  return `<div class="fid"><span class="pf-fid-s">${escapeHtml(shortDate(gift.contribution_date))} · ${escapeHtml(money(gift.amount_cents))} · ${escapeHtml(cycleName(gift.cycle))} · ${earmarkNote(gift)}</span> ` +
+    `<span class="pf-fid-s">FEC row ${escapeHtml(gift.source_id)} ·</span> <span class="pf-fid-s">${image}</span></div>`;
 }
 
 function careerFunderRow(funder: ProfileCareerFunder): string {
@@ -481,7 +495,7 @@ function careerFunderRow(funder: ProfileCareerFunder): string {
     : `${funder.first_cycle - 1}–${String(funder.last_cycle).slice(2)}`;
   return `<details class="pf-fr"><summary>${funderTop(funder.name, funder.amount_cents)}` +
     `<span class="pf-sq"><span class="pf-sq-n">${plural(funder.gift_count, 'gift')}, ${escapeHtml(years)} ›</span></span></summary>` +
-    `<div class="pf-fr-in">${funder.gifts.map(careerGiftLine).join('')}</div></details>`;
+    `<div class="pf-fr-in">${giftLines(funder.gifts.map(careerGiftLine), funder.committee_id)}</div></details>`;
 }
 
 function careerFunderList(allCycles: ProfileAllCycles, shown: number): string {
@@ -625,7 +639,7 @@ function challengerHead(screen: ProfileScreen): string {
 
 function memberCell(funder: ProfileFunder): string {
   return `<div class="pf-cell"><div class="pf-money">${escapeHtml(money(funder.amount_cents))}</div>${donorBlocs(funder)}` +
-    `<details class="pf-gifts"><summary class="xs mut">${plural(funder.gift_count, 'filed gift')}</summary>${funder.gifts.map(giftLine).join('')}</details>` +
+    `<details class="pf-gifts"><summary class="xs mut">${plural(funder.gift_count, 'filed gift')}</summary>${giftLines(funder.gifts.map(giftLine), funder.committee_id)}</details>` +
     `${votes(funder)}</div>`;
 }
 
