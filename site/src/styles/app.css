@@ -43,6 +43,8 @@ p { margin: 6px 0 10px; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .door { display: block; text-align: start; border: 1.5px solid var(--strong); border-radius: 6px; padding: 16px; background: var(--paper); color: var(--ink); text-decoration: none; margin: 12px 0; }
 .door.main { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+button.door { width: 100%; font: inherit; cursor: pointer; }
+button.door:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .door .k { font: 12px/1.4 var(--mono); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mut); }
 .door .h { display: block; font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 6px; }
 .door.waiting { border-style: dashed; }

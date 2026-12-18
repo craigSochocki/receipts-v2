@@ -20,6 +20,12 @@ import AppLayout from '../layouts/AppLayout.astro';
   <h1>Every dollar leaves a receipt. So does every vote.</h1>
   <p>We line them up, so you can decide if your politician deserves another term.</p>
 
+  <button type="button" class="door" id="find-member-home">
+    <span class="k">Start with your member</span>
+    <span class="h">Find your member</span>
+    <span class="sm mut">Search by name, state or district, or find yours by ZIP code or location.</span>
+  </button>
+
   <a class="door main" href="/receipts/app/story">
     <span class="k">Door 1 · no input needed</span>
     <span class="h">Who funds Congress?</span>
@@ -46,12 +52,14 @@ import AppLayout from '../layouts/AppLayout.astro';
 <script>
   import { showFiledThru } from '../lib/app';
   import { doorTwoText, totalRaised } from '../lib/app-home';
+  import { initMemberSearch } from '../lib/member-search';
   import { STORAGE_KEY } from '../lib/app-swipe';
   import { latestSnapshot, loadScreen } from '../lib/data';
   import { money } from '../lib/format';
   import type { ExploreScreen } from '../lib/screens.generated';
 
   showFiledThru(document.getElementById('filed-thru') as HTMLElement);
+  initMemberSearch(document.getElementById('find-member-home') as HTMLElement);
 
   try {
     (document.getElementById('door-two-text') as HTMLElement).textContent = doorTwoText(localStorage.getItem(STORAGE_KEY));
