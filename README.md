@@ -136,6 +136,12 @@ VERDICT.md: the score blends a votes factor (passage, plus
 procedural votes under gates, tiers and caps) with a funding
 factor, weighted by dials the visitor sets. Not yet built;
 its first build step is whole votes (step 3 above).
+A plain-English layer for the swipe and verdict bills is
+designed and written up in PLAIN_ENGLISH.md: a labeled
+rendering under the official title, generated at pipeline
+time from official sources only, with a main-pieces list
+for massive bills and a President-and-blocs statements
+section for massive, closely contested ones. Not yet built.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions
