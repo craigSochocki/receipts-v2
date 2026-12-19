@@ -1,0 +1,146 @@
+"""Generation end to end, dry and collected, with a fake Batch API opener."""
+
+import io
+import json
+from pathlib import Path
+
+import pytest
+
+from explainers import batch, generate
+from explainers.prompt import Bill
+
+FIXTURES = Path(__file__).parent / "fixtures" / "explainers"
+S2_SOURCE = (FIXTURES / "s2_source.txt").read_text()
+S2_RENDERING = (FIXTURES / "s2_rendering.json").read_text()
+
+
+def s2(**overrides) -> Bill:
+    values = {
+        "bill_key": "119-s-2",
+        "title": "Secure America Act",
+        "short_title": "Secure America Act",
+        "source_text": S2_SOURCE,
+    }
+    return Bill(**{**values, **overrides})
+
+
+def bills_file(tmp_path: Path, records: list[dict]) -> Path:
+    path = tmp_path / "bills.json"
+    path.write_text(json.dumps(records))
+    return path
+
+
+def s2_record() -> dict:
+    return {
+        "bill_key": "119-s-2",
+        "title": "Secure America Act",
+        "short_title": "Secure America Act",
+        "summary_text": S2_SOURCE,
+    }
+
+
+def test_plan_skips_cached_other_treatments_and_missing_summaries() -> None:
+    cache = {"119-s-2": {"source_hash": generate.source_hash(S2_SOURCE)}}
+    todo, notes = generate.plan([s2()], cache)
+    assert todo == [] and any("cached" in note for note in notes)
+    todo, notes = generate.plan([s2(treatment="massive")], {})
+    assert todo == [] and any("later slice" in note for note in notes)
+    todo, notes = generate.plan([s2(source_text="  ")], {})
+    assert todo == [] and any("no CRS summary" in note for note in notes)
+    todo, _ = generate.plan([s2()], {})
+    assert todo == [s2()]
+
+
+def test_dry_run_writes_the_batch_file_and_sends_nothing(tmp_path: Path) -> None:
+    class NoNetwork:
+        def open(self, request, timeout=None):  # pragma: no cover - must never run
+            raise AssertionError("a dry run touched the network")
+
+    out = tmp_path / "out"
+    call = [str(bills_file(tmp_path, [s2_record()])), "--out", str(out)]
+    assert generate.main(call, opener=NoNetwork()) == 0
+    lines = (out / "batch.jsonl").read_text().splitlines()
+    assert len(lines) == 1 and json.loads(lines[0])["custom_id"] == "119-s-2"
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["to_generate"] == ["119-s-2"]
+    assert manifest["estimated_cost_microdollars"] > 0
+
+
+class FakeBatch:
+    """The Batch API for one completed batch whose only answer is S. 2's."""
+
+    def __init__(self, answer_text: str) -> None:
+        self.answer_text = answer_text
+        self.requests: list[str] = []
+
+    def open(self, request, timeout=None):
+        url = request.full_url
+        self.requests.append(url)
+        if url.endswith("/files"):
+            body: dict = {"id": "file-1"}
+        elif url.endswith("/batches"):
+            body = {"id": "batch-1", "status": "validating"}
+        elif "/batches/" in url:
+            body = {"id": "batch-1", "status": "completed", "output_file_id": "file-out"}
+        elif url.endswith("/files/file-out/content"):
+            row = {
+                "custom_id": "119-s-2",
+                "response": {
+                    "status_code": 200,
+                    "body": {
+                        "output_text": self.answer_text,
+                        "usage": {"input_tokens": 900, "output_tokens": 200},
+                    },
+                },
+                "error": None,
+            }
+            return io.BytesIO((json.dumps(row) + "\n").encode())
+        else:  # pragma: no cover
+            raise AssertionError(url)
+        return io.BytesIO(json.dumps(body).encode())
+
+
+def run_submit_and_collect(tmp_path: Path, answer_text: str, monkeypatch) -> Path:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [s2_record()])
+    fake = FakeBatch(answer_text)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    assert generate.main([str(path), "--out", str(out), "--collect"], opener=fake) == 0
+    return out
+
+
+def test_a_passing_rendering_publishes_and_is_cached(tmp_path: Path, monkeypatch) -> None:
+    out = run_submit_and_collect(tmp_path, S2_RENDERING, monkeypatch)
+    explainers = json.loads((out / "explainers.json").read_text())
+    assert explainers["119-s-2"]["plain_english"].startswith("The bill provides $70 billion")
+    assert json.loads((out / "held.json").read_text()) == []
+    ledger = json.loads((out / "ledger.json").read_text())
+    assert sum(ledger["months"].values()) == generate.cost_microdollars(900, 200)
+    # A second run finds the bill cached and sends nothing.
+    call = [str(bills_file(tmp_path, [s2_record()])), "--out", str(out)]
+    assert generate.main(call, opener=FakeBatch("")) == 0
+    assert json.loads((out / "manifest.json").read_text())["to_generate"] == []
+
+
+def test_a_failing_rendering_is_held_as_a_review_proposal(tmp_path: Path, monkeypatch) -> None:
+    bad = json.loads(S2_RENDERING)
+    bad["plain_english"] = "This act rescinds unobligated funds."
+    out = run_submit_and_collect(tmp_path, json.dumps(bad), monkeypatch)
+    assert json.loads((out / "explainers.json").read_text()) == {}
+    held = json.loads((out / "held.json").read_text())
+    assert len(held) == 1
+    assert held[0]["item_kind"] == "plain_english"
+    assert held[0]["bill_key"] == "119-s-2"
+    assert "rescinds" in held[0]["reasoning"]
+
+
+def test_the_cap_stops_a_submission(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    monkeypatch.setattr(generate, "CAP_MICRODOLLARS", 1)
+    with pytest.raises(SystemExit, match="cap"):
+        generate.main(
+            [str(bills_file(tmp_path, [s2_record()])), "--out", str(out), "--submit"],
+            opener=FakeBatch(S2_RENDERING),
+        )
