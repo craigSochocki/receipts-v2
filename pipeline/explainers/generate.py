@@ -1,0 +1,266 @@
+"""Make the plain-English explainers: plan, batch, gate, publish or hold.
+
+Run by hand for now (the nightly wiring is a later PR):
+
+    python3 -m explainers.generate bills.json --out DIR
+
+reads the bills to explain (bill_key, title, short_title, summary_text — the
+shape bill_details publishes), and writes the batch file a run would send,
+without sending it. Live spend needs both --submit and the OPENAI_API_KEY
+variable, and a second run with --collect once the batch finishes:
+
+    python3 -m explainers.generate bills.json --out DIR --submit
+    python3 -m explainers.generate bills.json --out DIR --collect
+
+Craig's calls, Dec 19, 2026: a rendering is cached under its bill key plus a
+hash of the exact source text and regenerates only when that text changes;
+spend is capped at $10 a month, hard stop, read from a ledger the collect
+step keeps; a rendering that fails the gates is held unpublished and written
+as a review-queue proposal row (held.json) — the queue's own wiring for the
+new item kind is the next PR. Only normal-treatment bills are explained;
+another treatment in the input is skipped and said so, never rendered as if
+it were normal.
+"""
+
+import argparse
+import json
+import logging
+import os
+import sys
+import urllib.request
+from dataclasses import dataclass
+from datetime import date
+from hashlib import sha256
+from pathlib import Path
+
+from explainers import batch, gates
+from explainers.prompt import Bill, build_prompt
+
+CAP_MICRODOLLARS = 10 * 1_000_000  # $10 a month, hard stop
+# Batch prices are half the model's list price ($8 in / $40 out per million
+# tokens, Dec 2026): $4 in / $20 out. Costs are kept in microdollars so the
+# ledger's arithmetic stays in integers.
+INPUT_MICRO_PER_TOKEN = 4 / 1000
+OUTPUT_MICRO_PER_TOKEN = 20 / 1000
+ESTIMATED_OUTPUT_TOKENS = 2000  # per request, for the pre-submit estimate only
+
+
+def source_hash(source_text: str) -> str:
+    return sha256(source_text.encode()).hexdigest()
+
+
+def cost_microdollars(input_tokens: int, output_tokens: int) -> int:
+    return int(input_tokens * INPUT_MICRO_PER_TOKEN + output_tokens * OUTPUT_MICRO_PER_TOKEN)
+
+
+def estimate_microdollars(prompts: dict[str, str]) -> int:
+    """A batch's estimated cost: input tokens at the bake-off's 4 chars per
+    token, plus a fixed output allowance per request."""
+    input_tokens = sum(len(prompt) // 4 for prompt in prompts.values())
+    return cost_microdollars(input_tokens, ESTIMATED_OUTPUT_TOKENS * len(prompts))
+
+
+@dataclass(frozen=True)
+class Held:
+    """A rendering that may not publish, shaped as a review_proposals row."""
+
+    row: dict
+
+
+def read_bills(path: Path) -> list[Bill]:
+    records = json.loads(path.read_text())
+    bills = {}
+    for record in records:
+        bill = Bill(
+            bill_key=record["bill_key"],
+            title=record["title"],
+            short_title=record.get("short_title"),
+            source_text=record["summary_text"],
+            treatment=record.get("treatment", "normal"),
+        )
+        bills[bill.bill_key] = bill
+    return list(bills.values())
+
+
+def plan(bills: list[Bill], cache: dict) -> tuple[list[Bill], list[str]]:
+    """Split the input into bills to generate and notes on the rest."""
+    todo, notes = [], []
+    for bill in bills:
+        if bill.treatment != "normal":
+            notes.append(f"{bill.bill_key}: treatment {bill.treatment} is a later slice, skipped")
+        elif not bill.source_text.strip():
+            notes.append(f"{bill.bill_key}: no CRS summary; the fallback is a later slice, skipped")
+        elif cache.get(bill.bill_key, {}).get("source_hash") == source_hash(bill.source_text):
+            notes.append(f"{bill.bill_key}: cached, source unchanged")
+        else:
+            todo.append(bill)
+    return todo, notes
+
+
+def route(
+    bill: Bill, answer: batch.Answer, today: date
+) -> tuple[dict | None, Held | None, str | None]:
+    """One answer's fate: (published, held, note) — exactly one is not None."""
+    if answer.error is not None:
+        return None, _held(bill, answer.error, "", today), None
+    try:
+        rendering = json.loads(answer.text or "")
+    except ValueError:
+        return None, _held(bill, "output was not valid JSON", answer.text or "", today), None
+    if isinstance(rendering, dict) and rendering.get("plain_english") == gates.NOT_AVAILABLE:
+        return None, None, f"{bill.bill_key}: the model found too little to explain; no rendering"
+    failures = gates.check(rendering, bill.source_text)
+    if failures:
+        return None, _held(bill, "; ".join(failures), answer.text or "", today), None
+    published = {
+        "plain_english": rendering["plain_english"],
+        "if_it_passes": rendering["if_it_passes"],
+        "short_line": rendering["short_line"],
+        "source": bill.source_label,
+        "source_hash": source_hash(bill.source_text),
+    }
+    return published, None, None
+
+
+def _held(bill: Bill, reason: str, raw_text: str, today: date) -> Held:
+    row = {
+        "item_id": f"plain_english:{bill.bill_key}:{source_hash(bill.source_text)[:8]}",
+        "item_kind": "plain_english",
+        "source_name": f"{batch.MODEL} (pipeline)",
+        "said_on": None,
+        "exact_text": raw_text,
+        "source_url": None,
+        "bill_key": bill.bill_key,
+        "bill_title": bill.title,
+        "bill_summary": gates.sentences(bill.source_text)[0] if bill.source_text.strip() else "",
+        "proposed_side": None,
+        "match_type": None,
+        "statement_kind": None,
+        "reasoning": f"Held unpublished at generation: {reason}",
+        "redact": "",
+        "proposed_on": today.isoformat(),
+    }
+    return Held(row)
+
+
+def _read_json(path: Path, default):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def _write_json(path: Path, value) -> None:
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def month_spent(ledger: dict, today: date) -> int:
+    return int(ledger.get("months", {}).get(today.strftime("%Y-%m"), 0))
+
+
+def main(argv: list[str] | None = None, opener=None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(prog="explainers.generate")
+    parser.add_argument("bills", type=Path, help="JSON list of bills to explain")
+    parser.add_argument("--out", type=Path, required=True, help="folder for the run's files")
+    parser.add_argument("--submit", action="store_true", help="send the batch (needs the API key)")
+    parser.add_argument("--collect", action="store_true", help="collect a submitted batch")
+    args = parser.parse_args(argv)
+    opener = opener or urllib.request.build_opener()
+    args.out.mkdir(parents=True, exist_ok=True)
+    cache_path, ledger_path = args.out / "cache.json", args.out / "ledger.json"
+    cache = _read_json(cache_path, {})
+    ledger = _read_json(ledger_path, {"months": {}})
+    bills = read_bills(args.bills)
+    today = date.today()
+
+    if args.collect:
+        return _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
+
+    todo, notes = plan(bills, cache)
+    for note in notes:
+        logging.info(note)
+    prompts = {bill.bill_key: build_prompt(bill) for bill in todo}
+    (args.out / "batch.jsonl").write_bytes(batch.batch_jsonl(prompts))
+    estimate = estimate_microdollars(prompts)
+    spent = month_spent(ledger, today)
+    manifest = {
+        "model": batch.MODEL,
+        "to_generate": [bill.bill_key for bill in todo],
+        "notes": notes,
+        "estimated_cost_microdollars": estimate,
+        "month_spent_microdollars": spent,
+        "cap_microdollars": CAP_MICRODOLLARS,
+    }
+    _write_json(args.out / "manifest.json", manifest)
+    logging.info("%d bills to generate, estimated $%.2f", len(todo), estimate / 1_000_000)
+    if not args.submit:
+        logging.info("dry run: nothing sent. --submit sends the batch.")
+        return 0
+    if not todo:
+        logging.info("nothing to generate; nothing submitted.")
+        return 0
+    if spent + estimate > CAP_MICRODOLLARS:
+        raise SystemExit(
+            f"the month's cap is ${CAP_MICRODOLLARS / 1_000_000:.0f}: "
+            f"${spent / 1_000_000:.2f} spent, "
+            f"this batch estimated at ${estimate / 1_000_000:.2f}. Nothing submitted."
+        )
+    api_key = os.environ.get(batch.API_KEY_VARIABLE)
+    if not api_key:
+        raise SystemExit(f"{batch.API_KEY_VARIABLE} is not set; nothing submitted.")
+    file_id = batch.upload(opener, api_key, (args.out / "batch.jsonl").read_bytes())
+    record = batch.create_batch(opener, api_key, file_id)
+    state = {"batch_id": record["id"], "month": today.strftime("%Y-%m"), "bills": list(prompts)}
+    _write_json(args.out / "batch-state.json", state)
+    logging.info("batch %s submitted for %d bills", record["id"], len(prompts))
+    return 0
+
+
+def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today) -> int:
+    state = _read_json(args.out / "batch-state.json", None)
+    if state is None:
+        raise SystemExit("no batch-state.json in the out folder; nothing was submitted from here.")
+    api_key = os.environ.get(batch.API_KEY_VARIABLE)
+    if not api_key:
+        raise SystemExit(f"{batch.API_KEY_VARIABLE} is not set; cannot collect.")
+    record = batch.get_batch(opener, api_key, state["batch_id"])
+    if record["status"] != "completed":
+        logging.info("batch %s is %s; nothing to collect yet.", state["batch_id"], record["status"])
+        return 0
+    answers = batch.parse_results(batch.download(opener, api_key, record["output_file_id"]))
+    if record.get("error_file_id"):
+        error_file = batch.download(opener, api_key, record["error_file_id"])
+        answers.update(batch.parse_results(error_file))
+    by_key = {bill.bill_key: bill for bill in bills}
+    held_path = args.out / "held.json"
+    held = _read_json(held_path, [])
+    spent = 0
+    for bill_key in state["bills"]:
+        bill = by_key[bill_key]
+        answer = answers.get(bill_key) or batch.Answer(None, "no answer in the batch output", 0, 0)
+        spent += cost_microdollars(answer.input_tokens, answer.output_tokens)
+        published, held_item, note = route(bill, answer, today)
+        if published is not None:
+            cache[bill_key] = {"source_hash": published["source_hash"], "rendering": published}
+            logging.info("%s: published", bill_key)
+        elif held_item is not None:
+            held.append(held_item.row)
+            logging.info("%s: held for review (%s)", bill_key, held_item.row["reasoning"])
+        else:
+            logging.info(note)
+    months = ledger.setdefault("months", {})
+    month = state["month"]
+    months[month] = int(months.get(month, 0)) + spent
+    _write_json(cache_path, cache)
+    _write_json(ledger_path, ledger)
+    _write_json(held_path, held)
+    explainers = {
+        bill.bill_key: cache[bill.bill_key]["rendering"] for bill in bills if bill.bill_key in cache
+    }
+    _write_json(args.out / "explainers.json", explainers)
+    logging.info(
+        "batch collected: $%.2f this batch, $%.2f in %s", spent / 1e6, months[month] / 1e6, month
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
