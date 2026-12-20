@@ -9,6 +9,10 @@ from publish.check import check_screen
 
 pytestmark = pytest.mark.dbt
 
+# explainers_screen is in SCREENS but is not a dbt model: explainers.publish_screen builds
+# it after the nightly's collect step. Its files are checked in test_explainers_publish_screen.
+NOT_DBT = {"explainers_screen"}
+
 
 def test_every_house_candidate_has_a_member_file(built):
     candidates = {row[0] for row in query(built, "select candidate_id from candidates")}
@@ -17,6 +21,8 @@ def test_every_house_candidate_has_a_member_file(built):
 
 def test_every_screen_file_passes_the_publish_check(built):
     for model, screen in SCREENS.items():
+        if model in NOT_DBT:
+            continue
         for path, body in query(built, f"select path, body from {model}"):
             check_screen(screen, path, body)
 
@@ -152,6 +158,8 @@ def test_blanks_fec_filed_stay_null_and_reach_the_screens_as_null(tmp_path):
     )
     assert row == [(None, None, None, "MI", None)]
     for model, screen in SCREENS.items():
+        if model in NOT_DBT:
+            continue
         for path, body in query(tmp_path, f"select path, body from {model}"):
             check_screen(screen, path, body)
     member = screen_file(tmp_path, "member_screens", "members/H6XX04004.json")

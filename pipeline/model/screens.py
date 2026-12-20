@@ -544,6 +544,58 @@ class VerdictScreen:
 
 
 @dataclass(frozen=True)
+class PublishedExplainer:
+    """One bill's plain-English rendering, published: the plain sentences, what happens if it
+    passes, and the one line for the ratings list. source names the text it was made from and
+    source_hash is that text's SHA-256, so a rendering is never read as one of another text."""
+
+    status: Literal["published"]
+    plain_english: str
+    if_it_passes: str
+    short_line: str
+    source: str
+    source_hash: str
+
+
+@dataclass(frozen=True)
+class HeldExplainer:
+    """A rendering the generation gates held back. Status and source hash only: the failed
+    text itself never publishes (PLAIN_ENGLISH.md)."""
+
+    status: Literal["held"]
+    source_hash: str
+
+
+@dataclass(frozen=True)
+class UnavailableExplainer:
+    """The model found too little in the bill's text to explain. Status and source hash only."""
+
+    status: Literal["not_available"]
+    source_hash: str
+
+
+ExplainerEntry = PublishedExplainer | HeldExplainer | UnavailableExplainer
+
+
+@dataclass(frozen=True)
+class ExplainersScreen:
+    """The plain-English explainers for tonight's swipe bills, keyed by bill_key so the site
+    joins each entry to its verdict card (PLAIN_ENGLISH.md). A reading aid, never a fact
+    source: this file is a screen, so it never enters D1 or the ask box.
+
+    Bills the cycle doesn't generate yet (massive, fallback, amendment) have no entry, and
+    neither does a bill not yet generated: an absent key already means "no rendering".
+    filed_thru is always None — a rendering has no filing date; every screen carries the
+    field, so this one carries it empty. model is the model that made the renderings.
+    """
+
+    schema: Literal["explainers/1"]
+    filed_thru: date | None
+    model: str
+    entries: dict[str, ExplainerEntry]
+
+
+@dataclass(frozen=True)
 class ProfileGift:
     """One filed gift from a funder: FEC's ID for the row and the filing image it sits on. earmarked marks a donor's
     gift the funder passed on, as the member's committee filed it."""
@@ -801,4 +853,7 @@ SCREENS: dict[str, type] = {
     "member_votes_screens": MemberVotesScreen,
     "verdict_screen": VerdictScreen,
     "profile_screens": ProfileScreen,
+    # Not a dbt model: explainers.publish_screen writes its Parquet after the nightly's
+    # collect step, because the dbt build runs before any rendering exists to publish.
+    "explainers_screen": ExplainersScreen,
 }
