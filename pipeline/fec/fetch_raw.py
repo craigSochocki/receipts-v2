@@ -588,10 +588,21 @@ def others_in_manifest(raw_dir: Path, keys: list[str]) -> list[dict]:
 def write_manifest(
     raw_dir: Path, cycle: int, raw_files: list[RawFile], kept: list[dict] | None = None
 ) -> None:
+    fresh = {raw_file.path for raw_file in raw_files} | {
+        raw_file.zip_path for raw_file in raw_files if raw_file.zip_path
+    }
+    # A kept entry for a file fetched again tonight would check tonight's
+    # bytes against last night's checksum: the callthemap_manifest key is
+    # never itself fetched, so its stale entry survives the key filter.
+    kept = [
+        entry
+        for entry in kept or []
+        if entry["path"] not in fresh and entry.get("zip_path") not in fresh
+    ]
     manifest = {
         "cycle": cycle,
         "fetched_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "files": [*(kept or []), *(asdict(raw_file) for raw_file in raw_files)],
+        "files": [*kept, *(asdict(raw_file) for raw_file in raw_files)],
     }
     (raw_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
