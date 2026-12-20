@@ -24,6 +24,7 @@ const SINGLE_FILES: Record<string, string> = {
   'roll-calls.json': 'roll-calls',
   'verdict.json': 'verdict',
   'review.json': 'review',
+  'explainers.json': 'explainers',
 };
 
 // Shard keys for a path, broadest first; null when the path isn't a screen file.

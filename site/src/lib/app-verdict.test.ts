@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { findPicks, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
+import type { ExplainerEntries } from './app-swipe';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -59,6 +60,28 @@ describe('the match', () => {
   test("links the member's full record to their profile", () => {
     const html = renderResult(pick, reasonsFor(cards, {}, votes, 'H'));
     expect(html).toContain(`href="/receipts/app/profile?id=${pick.candidate_id}"`);
+  });
+});
+
+describe('the plain-English line in the reasons', () => {
+  const entries: ExplainerEntries = {
+    a: {
+      status: 'published', plain_english: 'In plain words.', if_it_passes: 'If it passes: it takes effect.',
+      short_line: 'Act a, in plain words.', source: 'CRS summary', source_hash: 'a'.repeat(64),
+    },
+    b: { status: 'held', source_hash: 'b'.repeat(64) },
+  };
+
+  test('a reason row carries the short line above the rating line, published only', () => {
+    const html = renderResult(pick, reasonsFor(cards, { a: 'support', b: 'oppose' }, votes, 'H'), entries);
+    expect(html).toContain('Act a, in plain words.');
+    expect(html.indexOf('Act a, in plain words.')).toBeLessThan(html.indexOf('You supported'));
+    expect(html.split('in plain words.')).toHaveLength(2);
+  });
+
+  test('without the screen the result is unchanged', () => {
+    const reasons = reasonsFor(cards, { a: 'support' }, votes, 'H');
+    expect(renderResult(pick, reasons, null)).toBe(renderResult(pick, reasons));
   });
 });
 

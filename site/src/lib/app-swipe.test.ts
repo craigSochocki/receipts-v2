@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { nextCard, ratedCount, readRatings, renderCard, renderRound } from './app-swipe';
+import { nextCard, ratedCount, readRatings, renderCard, renderRound, type ExplainerEntries } from './app-swipe';
 import type { SwipeCard } from './screens.generated';
 
 // Placeholder cards, not real bills.
@@ -49,6 +49,66 @@ describe('the rating cards', () => {
     const html = renderCard(card(1, { congressgov_url: 'javascript:alert(1)', short_title: '<b>x</b>' }), 1, 5);
     expect(html).not.toContain('javascript:');
     expect(html).toContain('&#60;b&#62;x&#60;/b&#62;');
+  });
+});
+
+describe('the plain-English block', () => {
+  const published = {
+    status: 'published' as const,
+    plain_english: 'In plain words, this bill changes a placeholder.',
+    if_it_passes: 'If it passes: the placeholder takes effect.',
+    short_line: 'Changes a placeholder, in plain words.',
+    source: 'CRS summary',
+    source_hash: 'a'.repeat(64),
+  };
+  const entries: ExplainerEntries = {
+    '119-hr-1': published,
+    '119-hr-2': { status: 'held', source_hash: 'b'.repeat(64) },
+    '119-hr-4': { status: 'not_available', source_hash: 'c'.repeat(64) },
+  };
+
+  test('a published rendering sits plain-first, verbatim, with the short disclosure', () => {
+    const html = renderCard(card(1), 1, 5, entries);
+    expect(html).toContain('In plain English');
+    expect(html).toContain('In plain words, this bill changes a placeholder.');
+    expect(html).toContain('If it passes: the placeholder takes effect.');
+    expect(html.split('If it passes:')).toHaveLength(2);
+    expect(html).toContain('Plain-English rendering of the official summary.');
+    expect(html.indexOf('In plain English')).toBeLessThan(html.indexOf('Summary by the Congressional Research Service.'));
+  });
+
+  test('a disclosure names a source that is not the CRS summary', () => {
+    const other: ExplainerEntries = { '119-hr-1': { ...published, source: 'bill text' } };
+    expect(renderCard(card(1), 1, 5, other)).toContain('Plain-English rendering of the bill text.');
+  });
+
+  test('markup in a rendering is escaped', () => {
+    const marked: ExplainerEntries = { '119-hr-1': { ...published, plain_english: '<b>not bold</b>' } };
+    const html = renderCard(card(1), 1, 5, marked);
+    expect(html).not.toContain('<b>not bold</b>');
+    expect(html).toContain('&#60;b&#62;not bold&#60;/b&#62;');
+  });
+
+  test('a held rendering shows the note and never a block', () => {
+    const html = renderCard(card(2), 2, 5, entries);
+    expect(html).toContain('held for review, so it isn’t shown');
+    expect(html).toContain('The official summary below is the record.');
+    expect(html).not.toContain('class="plain"');
+  });
+
+  test('no entry, not_available, and a screen that did not load all render the card as today', () => {
+    expect(renderCard(card(3), 3, 5, entries)).toBe(renderCard(card(3), 3, 5));
+    expect(renderCard(card(4), 4, 5, entries)).toBe(renderCard(card(4), 4, 5));
+    expect(renderCard(card(1), 1, 5, null)).toBe(renderCard(card(1), 1, 5));
+  });
+
+  test('a ratings row carries the short line only for a published rendering', () => {
+    const cards = [card(1), card(2)];
+    const ratings = { '119-hr-1': 'support' as const, '119-hr-2': 'oppose' as const };
+    const html = renderRound(cards, ratings, entries);
+    expect(html).toContain('Changes a placeholder, in plain words.');
+    expect(html.split('xs mut')).toHaveLength(2);
+    expect(renderRound(cards, ratings)).not.toContain('Changes a placeholder');
   });
 });
 
