@@ -9,6 +9,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from explainers.publish_screen import main as build_screen
 from model.published import PUBLISHED
 from publish.__main__ import main, publish_archive
 from publish.canonical import digest, file_digest
@@ -61,6 +62,14 @@ def raw_dir(tmp_path: Path) -> Path:
 def run(capsys, *argv: str) -> str:
     main(list(argv))
     return capsys.readouterr().out.strip()
+
+
+def build_explainers_screen(tmp_path: Path, published: str) -> None:
+    """The nightly's post-collect step, on no bills: explainers_screen.parquet is the one
+    screen Parquet dbt doesn't write, so a screens publish needs it built first."""
+    bills = tmp_path / "bills.json"
+    bills.write_text("[]")
+    build_screen([str(bills), "--run", str(tmp_path / "run"), "--out", published])
 
 
 def test_raw_picks_todays_snapshot_id_and_stores_each_download(capsys, tmp_path, raw_dir):
@@ -170,6 +179,7 @@ def test_archive_stores_an_empty_table_without_its_placeholder_row(tmp_path):
 @pytest.mark.dbt
 def test_screens_publish_a_snapshot_a_reader_can_follow(capsys, tmp_path, built):
     bucket, published = f"local:{tmp_path / 'bucket'}", str(built / "published")
+    build_explainers_screen(tmp_path, published)
     archive = tmp_path / "archive.json"
     archive.write_text(
         run(
@@ -203,6 +213,7 @@ def test_screens_publish_a_snapshot_a_reader_can_follow(capsys, tmp_path, built)
 def test_an_unchanged_night_uploads_only_a_new_root(capsys, caplog, tmp_path, built):
     caplog.set_level(logging.INFO)
     bucket, published = f"local:{tmp_path / 'bucket'}", str(built / "published")
+    build_explainers_screen(tmp_path, published)
     archive = tmp_path / "archive.json"
     for snapshot in ("2026-12-07", "2026-12-08"):
         archive.write_text(
@@ -235,6 +246,7 @@ def test_an_unchanged_night_uploads_only_a_new_root(capsys, caplog, tmp_path, bu
 def test_a_dry_run_reads_the_real_bucket_and_never_writes_to_it(capsys, caplog, tmp_path, built):
     caplog.set_level(logging.INFO)
     published = str(built / "published")
+    build_explainers_screen(tmp_path, published)
     real, dry = tmp_path / "real", tmp_path / "dry"
     archive = tmp_path / "archive.json"
 

@@ -279,8 +279,21 @@ jobs:
       # EXPLAINERS_SUBMIT=true and the OPENAI_API_KEY secret, both Craig's to set, and even then the
       # $10-a-month cap in generate.py can stop it. Collect runs first, so a batch sent on an earlier
       # run is gathered before tonight's plan; with no batch state saved it is a notice, not a failure.
-      # The run folder starts empty each night, so until the explainers' cache is stored with the
-      # published data (a later PR) the plan counts every normal bill as new.
+      # The run folder's state (cache, ledger, held rows, batch state) is the explainers' own record
+      # in the bucket, put back before the produce step and stored again after the plan, so a batch
+      # submitted one night is collected the next and the cap reads a ledger that survives. A dry run
+      # restores the real record read-only and stores only into its own local bucket.
+      - name: Restore the explainer state
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          store="$PUBLISH_STORE"
+          if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
+          python3 -m publish restore-explainers --store "$store"
       - name: Produce the explainer inputs
         run: python3 -m explainers.produce pipeline/.build/receipts.duckdb --out pipeline/.build/explainers/bills.json
       - name: Collect the last explainer batch
@@ -301,6 +314,22 @@ jobs:
           if [ "${{ vars.EXPLAINERS_SUBMIT }}" = "true" ]; then submit=(--submit); fi
           python3 -m explainers.generate pipeline/.build/explainers/bills.json \
             --out pipeline/.build/explainers/run "${submit[@]}"
+      # Not forgiving, unlike the restore: a night whose state can't be stored has lost the
+      # batch state and the ledger, which orphans a paid batch and resets the cap, so it fails.
+      - name: Store the explainer state
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: python3 -m publish explainers --store "$PUBLISH_STORE" --snapshot "$SNAPSHOT"
+      # The one screen dbt doesn't build: the build ran before produce and collect, so tonight's
+      # renderings are written as a screen Parquet here, in time for the publish steps below.
+      - name: Build the explainers screen
+        run: |
+          python3 -m explainers.publish_screen pipeline/.build/explainers/bills.json \
+            --run pipeline/.build/explainers/run --out pipeline/.build/published
       # The warn test only counts winners whose money isn't matched yet; this names them so they can be matched.
       - name: Show winners whose money isn't matched yet
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from race_results_unmatched_winners order by race_id').show(max_rows=100, max_width=100000)"

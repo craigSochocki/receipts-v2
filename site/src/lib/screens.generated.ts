@@ -543,3 +543,29 @@ export interface ProfileScreen {
   outside: ProfileOutside | null;
   all_cycles: ProfileAllCycles | null;
 }
+
+export interface PublishedExplainer {
+  status: "published";
+  plain_english: string;
+  if_it_passes: string;
+  short_line: string;
+  source: string;
+  source_hash: string;
+}
+
+export interface HeldExplainer {
+  status: "held";
+  source_hash: string;
+}
+
+export interface UnavailableExplainer {
+  status: "not_available";
+  source_hash: string;
+}
+
+export interface ExplainersScreen {
+  schema: "explainers/1";
+  filed_thru: string | null;
+  model: string;
+  entries: Record<string, PublishedExplainer | HeldExplainer | UnavailableExplainer>;
+}
