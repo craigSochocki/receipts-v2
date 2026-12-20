@@ -15,6 +15,11 @@ FEC's closed cycles are stored once a month and restored every night:
     python3 -m publish closed --store r2                    # after fec.closed_cycles
     python3 -m publish restore-closed --store r2 2026       # before the build
 
+The plain-English explainers keep their generation state the same way, under explainers/:
+
+    python3 -m publish explainers --store r2 --snapshot ID  # after the explainer plan step
+    python3 -m publish restore-explainers --store r2        # before the explainer produce step
+
 --store r2 reads R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET;
 --store local:<dir> writes the same layout to a folder for a dry run.
 """
@@ -39,6 +44,7 @@ from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
 from publish.crawls import restore_crawls, store_crawls
 from publish.d1 import DAILY_WRITE_BUDGET, load_from_store, open_d1
+from publish.explainers import restore_explainers, store_explainers
 from publish.reuse import restore_night, store_downloads
 from publish.snapshot import (
     SNAPSHOT_ID,
@@ -232,6 +238,19 @@ def main(argv: list[str] | None = None) -> None:
             "--raw-dir", type=Path, default=Path(os.environ.get("RECEIPTS_RAW_DIR", "pipeline/.raw"))
         )
     commands.choices["restore-closed"].add_argument("current_cycle", type=int)
+    for name in ("explainers", "restore-explainers"):
+        command = commands.add_parser(name)
+        command.add_argument("--store", required=True, help="r2 or local:<dir>")
+        command.add_argument(
+            "--run-dir",
+            type=Path,
+            default=Path(
+                os.environ.get("RECEIPTS_EXPLAINERS_DIR", "pipeline/.build/explainers/run")
+            ),
+        )
+    commands.choices["explainers"].add_argument(
+        "--snapshot", type=snapshot_arg, required=True
+    )
     args = parser.parse_args(argv)
     store = open_store(args.store)
     if args.command == "closed":
@@ -244,6 +263,10 @@ def main(argv: list[str] | None = None) -> None:
         print(store_crawls(store, args.raw_dir))
     elif args.command == "restore-crawls":
         print(restore_crawls(store, args.raw_dir))
+    elif args.command == "explainers":
+        print(store_explainers(store, args.run_dir, args.snapshot))
+    elif args.command == "restore-explainers":
+        print(restore_explainers(store, args.run_dir))
     elif args.command == "d1":
         load_from_store(store, open_d1(args.d1), args.snapshot, args.budget, datetime.now(UTC).date())
     elif args.command == "raw":
