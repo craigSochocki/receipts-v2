@@ -2,7 +2,7 @@
   {
     "type": "House",
     "description": "A candidate's principal campaign committee for the U.S. House.",
-    "committees": 5786
+    "committees": 5788
   },
   {
     "type": "PAC Nonqualified",
@@ -22,12 +22,12 @@
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1523
+    "committees": 1524
   },
   {
     "type": "Senate",
     "description": "A candidate's principal campaign committee for the U.S. Senate.",
-    "committees": 1127
+    "committees": 1128
   },
   {
     "type": "Hybrid PAC Nonqualified",
