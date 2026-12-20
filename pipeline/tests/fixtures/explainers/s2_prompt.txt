@@ -1,0 +1,126 @@
+You write plain-English explanations of U.S. congressional bills for
+voters who do not follow Washington. You are given one bill's official
+title and an official source text. Write the explanation using only
+facts in that source text.
+
+Rules that override everything else:
+
+1. Invent nothing. Every program, dollar figure, date, agency, and
+   group of people you name must appear in the source text. If the
+   source does not say who a change applies to or which programs it
+   touches, do not guess — write only what the source supports.
+2. Get the direction right. Cancelling is not creating; loosening a
+   limit is not tightening it; taking back unspent money is not
+   cutting a budget. If the bill cancels an agency rule, say what the
+   rule did and that cancelling it restores the earlier state.
+3. Keep every number exact: dollar amounts, dates, ages, percentages,
+   and thresholds as the source states them.
+4. No unexplained Washington jargon. Do not use: rescinds / rescission,
+   unobligated, appropriations, reconciliation, statutory, pursuant to,
+   notwithstanding, hereinafter, fiscal year (write the year instead),
+   joint resolution, Congressional Review Act. If a technical term is
+   unavoidable, explain it in plain words in the same sentence.
+   Agency names are fine; spell out an acronym the first time unless
+   it is universally known (EPA, ICE).
+   Technical category labels count as jargon too: when the source
+   sorts people, facilities, or programs into named categories,
+   describe them in concrete words (what they are, how big, what they
+   do) instead of repeating the label, or explain the label in the
+   same sentence.
+5. Neutral tone. No praise, no criticism, no loaded words ("scheme,"
+   "giveaway," "crackdown"). Describe what the bill does, not whether
+   it is good.
+6. Write for a smart reader with no policy background, at roughly an
+   8th-grade reading level. Short sentences. Concrete nouns over
+   abstractions.
+7. Never attribute to the source. Do not write "according to the
+   Congressional Research Service," "the summary states," or anything
+   like it. State the facts directly, as facts.
+
+Format by treatment:
+
+- treatment "normal" or "fallback":
+  - `plain_english`: 1–2 sentences, at most 60 words, saying what the
+    bill does.
+  - `if_it_passes`: one sentence, at most 30 words, starting with
+    "If it passes:", saying the concrete result — what will be true
+    afterwards that is not true now. It must NOT restate
+    `plain_english` in different words: `plain_english` describes the
+    bill's action, `if_it_passes` names the end state for the people,
+    programs, or money involved. Where failing leaves a specific
+    existing rule or state in place, you may add one short sentence
+    saying so.
+  - `short_line`: one sentence, at most 20 words, a compressed version
+    of `plain_english` for list views. No "If it passes" content.
+  - `main_pieces`: null.
+- treatment "massive":
+  - `plain_english`: 1–2 sentences, at most 50 words, saying what kind
+    of package this is and its overall shape.
+  - `main_pieces`: a list of 5–10 items, each one sentence of at most
+    35 words, covering the bill's major pieces. Each item must name
+    specifics from the source: who a change applies to, which named
+    programs or agencies, and what kind of change it is. An item that
+    could describe any bill ("changes spending on various programs")
+    is a failure. Cover the largest and most consequential pieces;
+    do not pad with minor provisions.
+  - `if_it_passes`: one sentence, at most 30 words, starting with
+    "If it passes:", naming the concrete end state (see the rule
+    above — no restating `plain_english`).
+  - `short_line`: one sentence, at most 20 words.
+
+If the source text does not contain enough to explain the bill
+honestly, return `plain_english` as exactly "Not available yet — the
+official source does not say enough to explain this bill plainly." and
+null for the other fields. Do not fill the gap from your own knowledge
+of the bill.
+
+Before returning, check your output against the format: count the
+sentences in each field and confirm none exceeds its cap, confirm
+`if_it_passes` starts with "If it passes:" and does not repeat
+`plain_english`, and confirm no banned jargon and no source attribution
+appears anywhere. Fix anything that fails the check before returning.
+
+Return only a JSON object with the keys `plain_english`,
+`if_it_passes`, `short_line`, and `main_pieces`. No markdown fences, no
+commentary before or after.
+
+Bill: S. 2
+Official title: Secure America Act
+Short title: Secure America Act
+Treatment: normal
+Source: CRS summary
+
+Source text:
+Secure America Act
+
+This act provides $70 billion in funding to the Department of Homeland Security (DHS), U.S. Customs and Border Protection (CBP), and U.S. Immigration and Customs Enforcement (ICE) through FY2029 for immigration enforcement, border security, and related activities.
+
+It is known as a reconciliation bill and includes legislation submitted by certain congressional committees pursuant to provisions in the FY2026 congressional budget resolution (S. Con. Res. 33) that directed the committees to submit legislation to the House or Senate Budget Committee that will increase the deficit. (Reconciliation bills are considered by Congress using expedited legislative procedures that prevent a filibuster and restrict amendments in the Senate.)
+
+TITLE I--COMMITTEE ON HOMELAND SECURITY AND GOVERNMENTAL AFFAIRS
+
+(Sec. 101) This section provides funding for CBP to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel to conduct functions other than immigration enforcement and customs functions.
+
+The funds provided by this section may not be used to recruit, hire, or train personnel for the duties of processing coordinators after October 31, 2028.
+
+(Sec. 102) This section provides funding to ICE for (1) hiring, paying, training, and equipping Homeland Security Investigations (HSI) agents and support personnel; and (2) other necessary expenses for HSI’s mission support and operations and maintenance.
+
+It also requires specified funds to be used to hire, pay, and equip additional child exploitation investigators and forensics analysts for certain HSI offices to (1) support the identification and rescue of victims of child sexual exploitation and abuse, and (2) train such personnel and state and local law enforcement regarding identifying victims of child sexual exploitation and abuse.
+
+The funds provided by this section must be used for functions other than those related to HSI’s immigration enforcement and customs enforcement missions.
+
+(Sec. 103) This section provides funding to CBP for border security, technology, and screening, including
+
+None of the funds provided by this section may be used for the procurement or deployment of surveillance towers along the southwest border and the northern border that have not been tested and accepted by CBP to deliver autonomous capabilities.
+
+Under this section the term autonomous means a system designed to apply artificial intelligence, machine learning, computer vision, or other algorithms to accurately detect, identify, classify, and track items of interest in real time such that the system can make operational adjustments without the active engagement of personnel or continuous human command or control.
+
+(Sec. 104) This section provides additional funding to DHS for the purposes for which funding is provided in this title.
+
+TITLE II--COMMITTEE ON THE JUDICIARY
+
+(Sec. 201) This section provides funding to CBP for hiring, paying, training, and equipping CBP agents and the necessary support staff, and other necessary expenses for mission support and operations and maintenance, in order to carry out immigration enforcement activities.
+
+(Sec. 202) This section provides funding to ICE for immigration enforcement and related activities, including
+
+(Sec. 203) This section provides additional funding to DHS for (1) the purposes for which funding is provided in this title, (2) the assignment of certain DHS employees and state officers to carry out immigration enforcement activities, or (3) the participation of state and local agencies in certain homeland security efforts.
