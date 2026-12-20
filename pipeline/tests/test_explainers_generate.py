@@ -39,6 +39,20 @@ def s2_record() -> dict:
     }
 
 
+def test_cost_is_the_batch_price_in_absolute_terms() -> None:
+    # $4 in / $20 out per million tokens is 4 and 20 microdollars a token.
+    assert generate.cost_microdollars(1_000_000, 0) == 4_000_000
+    assert generate.cost_microdollars(0, 1_000_000) == 20_000_000
+    assert generate.cost_microdollars(1_000_000, 1_000_000) == 24_000_000
+
+
+def test_the_estimate_counts_the_output_allowance_per_bill() -> None:
+    # An empty prompt costs only its output allowance: 2,000 tokens at $20
+    # per million is $0.04 a bill, so 214 bills come to $8.56, not $0.01.
+    assert generate.estimate_microdollars({"bill": ""}) == 40_000
+    assert generate.estimate_microdollars({str(n): "" for n in range(214)}) == 8_560_000
+
+
 def test_plan_skips_cached_other_treatments_and_missing_summaries() -> None:
     cache = {"119-s-2": {"source_hash": generate.source_hash(S2_SOURCE)}}
     todo, notes = generate.plan([s2()], cache)

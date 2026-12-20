@@ -40,8 +40,8 @@ CAP_MICRODOLLARS = 10 * 1_000_000  # $10 a month, hard stop
 # Batch prices are half the model's list price ($8 in / $40 out per million
 # tokens, Dec 2026): $4 in / $20 out. Costs are kept in microdollars so the
 # ledger's arithmetic stays in integers.
-INPUT_MICRO_PER_TOKEN = 4 / 1000
-OUTPUT_MICRO_PER_TOKEN = 20 / 1000
+INPUT_MICRO_PER_TOKEN = 4
+OUTPUT_MICRO_PER_TOKEN = 20
 ESTIMATED_OUTPUT_TOKENS = 2000  # per request, for the pre-submit estimate only
 
 
