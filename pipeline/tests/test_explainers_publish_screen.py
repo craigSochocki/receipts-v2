@@ -1,0 +1,111 @@
+"""The explainers screen builder: tonight's bills plus the run folder's cache and held rows."""
+
+import json
+from pathlib import Path
+
+import duckdb
+
+from explainers.generate import source_hash
+from explainers.publish_screen import build_screen, main
+from model.screens import SCREENS, ExplainersScreen
+from publish.canonical import ScreenFile, canonical, read_screens
+from publish.check import check_screen
+from publish.snapshot import shard_keys
+
+FIXTURES = Path(__file__).parent / "fixtures" / "explainers"
+S2_SOURCE = (FIXTURES / "s2_source.txt").read_text()
+S2_ANSWER = json.loads((FIXTURES / "s2_rendering.json").read_text())
+S2_HASH = source_hash(S2_SOURCE)
+
+
+def bill(**overrides) -> dict:
+    record = {
+        "bill_key": "119-s-2",
+        "title": "Secure America Act",
+        "short_title": "Secure America Act",
+        "summary_text": S2_SOURCE,
+        "treatment": "normal",
+    }
+    return {**record, **overrides}
+
+
+def rendering() -> dict:
+    return {
+        "plain_english": S2_ANSWER["plain_english"],
+        "if_it_passes": S2_ANSWER["if_it_passes"],
+        "short_line": S2_ANSWER["short_line"],
+        "source": "CRS summary",
+        "source_hash": S2_HASH,
+    }
+
+
+def held_row(bill_key: str, hash_: str) -> dict:
+    return {"bill_key": bill_key, "item_id": f"plain_english:{bill_key}:{hash_[:8]}"}
+
+
+def test_a_cached_rendering_publishes_with_its_text_and_source():
+    cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
+    screen = build_screen([bill()], cache, [])
+    assert screen["schema"] == "explainers/1" and screen["filed_thru"] is None
+    assert screen["entries"] == {"119-s-2": {"status": "published", **rendering()}}
+
+
+def test_a_rendering_of_an_older_source_does_not_publish():
+    stale = {"source_hash": source_hash("yesterday's text"), "rendering": rendering()}
+    assert build_screen([bill()], {"119-s-2": stale}, [])["entries"] == {}
+
+
+def test_a_held_bill_is_a_status_only_entry_and_never_carries_the_failed_text():
+    screen = build_screen([bill()], {}, [held_row("119-s-2", S2_HASH)])
+    assert screen["entries"] == {"119-s-2": {"status": "held", "source_hash": S2_HASH}}
+
+
+def test_a_hold_on_an_older_source_does_not_mark_the_bill_held():
+    held = [held_row("119-s-2", source_hash("yesterday's text"))]
+    assert build_screen([bill()], {}, held)["entries"] == {}
+
+
+def test_other_treatments_and_ungenerated_bills_get_no_entry():
+    cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
+    for treatment in ("massive", "fallback", "amendment"):
+        assert build_screen([bill(treatment=treatment)], cache, [])["entries"] == {}
+    assert build_screen([bill()], {}, [])["entries"] == {}
+    # A bill in the cache but not among tonight's bills gets no entry either.
+    assert build_screen([], cache, [])["entries"] == {}
+
+
+def test_the_screen_passes_the_publish_check_including_a_not_available_entry():
+    cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
+    screen = build_screen([bill(), bill(bill_key="119-hr-7")], cache, [])
+    screen["entries"]["119-hr-7"] = {"status": "not_available", "source_hash": S2_HASH}
+    check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
+
+
+def test_the_explainers_file_has_a_shard_of_its_own():
+    assert shard_keys("explainers.json") == ["explainers"]
+
+
+def test_the_built_parquet_reads_back_through_the_publish_machinery(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "cache.json").write_text(
+        json.dumps({"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}})
+    )
+    (run / "held.json").write_text("[]")
+    bills = tmp_path / "bills.json"
+    bills.write_text(json.dumps([bill()]))
+    out = tmp_path / "published"
+    assert main([str(bills), "--run", str(run), "--out", str(out)]) == 0
+
+    # Every other screen's Parquet exists but is empty, as a build with nothing
+    # for them would leave it; read_screens must find the explainers file among them.
+    for model in SCREENS:
+        if model == "explainers_screen":
+            continue
+        connection = duckdb.connect()
+        connection.execute("create table t (path varchar, body varchar)")
+        connection.execute(f"copy t to '{out / f'{model}.parquet'}' (format parquet)")
+        connection.close()
+    cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
+    screen = build_screen([bill()], cache, [])
+    assert read_screens(out) == [ScreenFile("explainers.json", canonical(screen))]

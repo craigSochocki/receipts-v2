@@ -1,0 +1,81 @@
+"""Build the explainers screen file from tonight's bills and the generation run folder.
+
+    python3 -m explainers.publish_screen bills.json --run RUN_DIR --out OUT_DIR
+
+writes explainers_screen.parquet (one path/body row, explainers.json) into OUT_DIR, where
+publish reads it with the dbt-built screens. This is the one screen dbt doesn't build: the
+build runs before produce and collect, so tonight's renderings can't be in a dbt model
+tonight (Craig's call, Dec 20, 2026: same-night explainers over the one-night lag).
+
+An entry is published only when the cache holds a rendering of the bill's current source
+text — the source hash must match, or the rendering is of a text the bill no longer has.
+A bill the gates held gets a status-only entry; its failed text never reaches the file.
+Bills of another treatment (massive, fallback, amendment) and bills not yet generated get
+no entry: an absent key already means "no rendering".
+"""
+
+import argparse
+import json
+import logging
+from pathlib import Path
+
+from explainers import batch
+from explainers.generate import source_hash
+
+
+def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
+    """The explainers.json body for tonight's bills, from the run folder's cache and held rows."""
+    held_hashes: dict[str, set[str]] = {}
+    for row in held:
+        held_hashes.setdefault(row["bill_key"], set()).add(row["item_id"].rsplit(":", 1)[-1])
+    entries = {}
+    for bill in bills:
+        if bill.get("treatment", "normal") != "normal":
+            continue
+        key, current = bill["bill_key"], source_hash(bill["summary_text"])
+        cached = cache.get(key, {})
+        if cached.get("source_hash") == current:
+            entries[key] = {"status": "published", **cached["rendering"]}
+        elif current[:8] in held_hashes.get(key, set()):
+            entries[key] = {"status": "held", "source_hash": current}
+    return {"schema": "explainers/1", "filed_thru": None, "model": batch.MODEL, "entries": entries}
+
+
+def _read_json(path: Path, default):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(prog="explainers.publish_screen")
+    parser.add_argument("bills", type=Path, help="the producer's bills.json for tonight")
+    parser.add_argument("--run", type=Path, required=True, help="the generation run folder")
+    parser.add_argument(
+        "--out", type=Path, required=True, help="the folder the screen Parquet goes in"
+    )
+    args = parser.parse_args(argv)
+    import duckdb  # the pipeline's build dependency; tests use build_screen() only
+
+    screen = build_screen(
+        _read_json(args.bills, []),
+        _read_json(args.run / "cache.json", {}),
+        _read_json(args.run / "held.json", []),
+    )
+    args.out.mkdir(parents=True, exist_ok=True)
+    parquet = args.out / "explainers_screen.parquet"
+    connection = duckdb.connect()
+    connection.execute("create table screen (path varchar, body varchar)")
+    connection.execute(
+        "insert into screen values ('explainers.json', ?)", [json.dumps(screen, indent=2)]
+    )
+    connection.execute(f"copy screen to '{parquet}' (format parquet)")
+    counts: dict[str, int] = {}
+    for entry in screen["entries"].values():
+        counts[entry["status"]] = counts.get(entry["status"], 0) + 1
+    summary = ", ".join(f"{kind} {counts[kind]}" for kind in sorted(counts)) or "no entries"
+    logging.info("explainers screen: %s", summary)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
