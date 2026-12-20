@@ -273,6 +273,34 @@ jobs:
           key: master-build-${{ steps.raw.outputs.snapshot }}
       - name: Preview the published tables
         run: python3 -m publish.preview pipeline/.build/receipts.duckdb
+      # Plain-English explainers (PLAIN_ENGLISH.md): the producer reads tonight's swipe bills from the
+      # built data, and generate plans them — what is new, cached, held and skipped, and the estimate —
+      # in the run log. A run only plans: sending the batch takes the repository variable
+      # EXPLAINERS_SUBMIT=true and the OPENAI_API_KEY secret, both Craig's to set, and even then the
+      # $10-a-month cap in generate.py can stop it. Collect runs first, so a batch sent on an earlier
+      # run is gathered before tonight's plan; with no batch state saved it is a notice, not a failure.
+      # The run folder starts empty each night, so until the explainers' cache is stored with the
+      # published data (a later PR) the plan counts every normal bill as new.
+      - name: Produce the explainer inputs
+        run: python3 -m explainers.produce pipeline/.build/receipts.duckdb --out pipeline/.build/explainers/bills.json
+      - name: Collect the last explainer batch
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -f pipeline/.build/explainers/run/batch-state.json ]; then
+            python3 -m explainers.generate pipeline/.build/explainers/bills.json \
+              --out pipeline/.build/explainers/run --collect
+          else
+            echo "::notice::No explainer batch to collect."
+          fi
+      - name: Plan the plain-English explainers
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          submit=()
+          if [ "${{ vars.EXPLAINERS_SUBMIT }}" = "true" ]; then submit=(--submit); fi
+          python3 -m explainers.generate pipeline/.build/explainers/bills.json \
+            --out pipeline/.build/explainers/run "${submit[@]}"
       # The warn test only counts winners whose money isn't matched yet; this names them so they can be matched.
       - name: Show winners whose money isn't matched yet
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from race_results_unmatched_winners order by race_id').show(max_rows=100, max_width=100000)"
