@@ -25,7 +25,8 @@ import TermMarking from '../../../components/TermMarking.astro';
   import { showFiledThru } from '../../../lib/app';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import {
-    EMPTY, FIRST_ROUND, nextCard, ratedCount, readRatings, renderCard, renderRound, STORAGE_KEY, type Rating, type Ratings,
+    EMPTY, FIRST_ROUND, nextCard, ratedCount, readRatings, renderCard, renderRound, STORAGE_KEY,
+    type ExplainerEntries, type Rating, type Ratings,
   } from '../../../lib/app-swipe';
   import { attachSwipe } from '../../../lib/swipe-gesture';
   import {
@@ -34,7 +35,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   import { escapeHtml } from '../../../lib/member-receipt';
   import { openSheet } from '../../../lib/sheet';
   import { SHARE_URL, shareSheet, shareText } from '../../../lib/share-card';
-  import type { ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
+  import type { ExplainersScreen, ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { storyDots } from '../../../lib/story';
   import { wireClaims } from '../../../lib/verdict-why';
 
@@ -78,7 +79,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   }
 
   // The picker, or the result for the member the visitor picked before. Shown once a round of ratings is done.
-  async function showResult(cards: VerdictScreen['cards'], ratings: Ratings): Promise<void> {
+  async function showResult(cards: VerdictScreen['cards'], ratings: Ratings, entries: ExplainerEntries | null): Promise<void> {
     const snapshot = await latestSnapshot();
     const [{ screen }, explore] = await Promise.all([
       loadScreen<StoryScreen>('story.json', snapshot),
@@ -92,7 +93,7 @@ import TermMarking from '../../../components/TermMarking.astro';
       try {
         const { screen: votes } = await loadScreen<MemberVotesScreen>(`member-votes/${pick.candidate_id}.json`, snapshot);
         const reasons = reasonsFor(cards, ratings, votes, pick.chamber);
-        resultBox.innerHTML = renderResult(pick, reasons);
+        resultBox.innerHTML = renderResult(pick, reasons, entries);
         const score = scoreOf(reasons);
         resultBox.querySelector('#share-receipt')?.addEventListener('click', () => {
           if (score.percent === null) return;
@@ -139,7 +140,7 @@ import TermMarking from '../../../components/TermMarking.astro';
     else await result(chosen);
   }
 
-  function start(screen: VerdictScreen): void {
+  function start(screen: VerdictScreen, entries: ExplainerEntries | null): void {
     const cards = [...screen.cards].sort((a, b) => a.rank - b.rank);
     if (cards.length === 0) {
       box.innerHTML = `<p class="mut">${escapeHtml(EMPTY)}</p>`;
@@ -165,12 +166,12 @@ import TermMarking from '../../../components/TermMarking.astro';
       const rated = ratedCount(cards, ratings);
       const card = nextCard(cards, ratings);
       if (card === null || rated >= roundEnds) {
-        box.innerHTML = renderRound(cards, ratings);
-        if (rated > 0) void showResult(cards, ratings).catch(() => { resultBox.innerHTML = ''; });
+        box.innerHTML = renderRound(cards, ratings, entries);
+        if (rated > 0) void showResult(cards, ratings, entries).catch(() => { resultBox.innerHTML = ''; });
         return;
       }
       resultBox.innerHTML = '';
-      box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length));
+      box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length), entries);
       const swipeCard = box.querySelector<HTMLElement>('.swipe-card');
       if (swipeCard) {
         attachSwipe(swipeCard, (rating) => swipeCard.querySelector<HTMLElement>(`[data-rate="${rating}"]`)?.click(),
@@ -198,7 +199,13 @@ import TermMarking from '../../../components/TermMarking.astro';
   async function load(): Promise<void> {
     try {
       const snapshot = await latestSnapshot();
-      start((await loadScreen<VerdictScreen>('verdict.json', snapshot)).screen);
+      // The plain-English screen is optional, like explore.json in showResult: if it does not load,
+      // every surface renders exactly as it did before it existed.
+      const [{ screen }, explainers] = await Promise.all([
+        loadScreen<VerdictScreen>('verdict.json', snapshot),
+        loadScreen<ExplainersScreen>('explainers.json', snapshot).then(({ screen: file }) => file, () => null),
+      ]);
+      start(screen, explainers === null ? null : explainers.entries);
     } catch {
       box.innerHTML = '<p class="mut">The bills are not available right now. <button type="button" class="rate" id="swipe-retry">Try again</button></p>';
       document.getElementById('swipe-retry')?.addEventListener('click', () => void load(), { once: true });

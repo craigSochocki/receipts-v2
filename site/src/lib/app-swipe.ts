@@ -4,7 +4,9 @@
 
 import { cardTitle } from './bill-title';
 import { escapeHtml } from './member-receipt';
-import type { SwipeCard, SwipeFunder } from './screens.generated';
+import type { ExplainersScreen, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
+
+export type ExplainerEntries = ExplainersScreen['entries'];
 
 export const FIRST_ROUND = 5;
 export const STORAGE_KEY = 'receipts.ratings.v1';
@@ -63,13 +65,46 @@ function billLink(card: SwipeCard): string {
     : '';
 }
 
-export function renderCard(card: SwipeCard, position: number, total: number): string {
+// The disclosure names what the rendering was made from (PLAIN_ENGLISH.md: the card labels its source);
+// the CRS case reads as the locked short form (Craig, Dec 20, 2026).
+function disclosure(entry: PublishedExplainer): string {
+  return entry.source === 'CRS summary'
+    ? 'Plain-English rendering of the official summary.'
+    : `Plain-English rendering of the ${escapeHtml(entry.source)}.`;
+}
+
+// The plain-English block for a card, plain-first above the official summary (Craig, Dec 20, 2026): the
+// rendering when one is published, a note when the gate held it back, and nothing when the bill has no
+// entry — an absent key already means "no rendering". The stored if_it_passes carries its own prefix.
+function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): string {
+  if (entries === null) return '';
+  const entry = entries[card.bill_key];
+  if (entry === undefined || entry.status === 'not_available') return '';
+  if (entry.status === 'held') {
+    return '<p class="sm mut">In plain English: a plain-English version of this bill was held for review, ' +
+      'so it isn’t shown. The official summary below is the record.</p>';
+  }
+  return '<div class="plain"><div class="kick">In plain English</div>' +
+    `<p>${escapeHtml(entry.plain_english)}</p><p>${escapeHtml(entry.if_it_passes)}</p>` +
+    `<p class="xs mut disc">${disclosure(entry)}</p></div>`;
+}
+
+// The short plain line for the list rows: published renderings only, nothing for held or absent bills.
+export function explainerShortLine(card: SwipeCard, entries: ExplainerEntries | null): string {
+  if (entries === null) return '';
+  const entry = entries[card.bill_key];
+  return entry !== undefined && entry.status === 'published'
+    ? `<div class="xs mut">${escapeHtml(entry.short_line)}</div>`
+    : '';
+}
+
+export function renderCard(card: SwipeCard, position: number, total: number, entries: ExplainerEntries | null = null): string {
   const buttons = CHOICES.map(
     (choice) => `<button type="button" class="rate ${choice.rating}" data-rate="${choice.rating}">${choice.label}</button>`,
   ).join('');
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
     `<div class="kick">Bill ${position} of ${total}</div>` +
-    `<h2>${escapeHtml(cardTitle(card))}</h2><p>${whatItDoes(card)}</p>` +
+    `<h2>${escapeHtml(cardTitle(card))}</h2>${explainerBlock(card, entries)}<p>${whatItDoes(card)}</p>` +
     `<p class="sm mut">${escapeHtml(card.reason)}. Funders who lobbied on it: ${funderNames(card.funders)}. ` +
     'A filing shows who lobbied, not which side they took.</p>' +
     `<p class="sm">${billLink(card)}</p><div class="rates">${buttons}</div>` +
@@ -79,12 +114,12 @@ export function renderCard(card: SwipeCard, position: number, total: number): st
 }
 
 // After a round: what the visitor chose, and "Keep swiping" while the list has more.
-export function renderRound(cards: SwipeCard[], ratings: Ratings): string {
+export function renderRound(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null = null): string {
   const rows = cards
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
       (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card))}</span>` +
-        `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div></div>`,
+        `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div>${explainerShortLine(card, entries)}</div>`,
     )
     .join('');
   const more = nextCard(cards, ratings) === null

@@ -139,6 +139,10 @@ a.lr { text-decoration: none; }
 .inkst.against { right: 14px; transform: rotate(12deg); }
 .inkst.skip { left: 50%; top: auto; bottom: 70px; transform: translateX(-50%); font-size: 20px; border-style: dashed; }
 .swipe-card h2 { font-size: 21px; font-weight: 850; line-height: 1.15; margin: 4px 0 8px; }
+.plain { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 10px 0; }
+.plain .kick { color: var(--ink); }
+.plain p { margin: 4px 0; }
+.plain .disc { margin-top: 6px; }
 .rates { display: flex; gap: 8px; margin-top: 12px; }
 .rate { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: 700 15px/1 var(--sans, inherit); cursor: pointer; }
 .rates .rate { flex: 1; }
