@@ -138,6 +138,45 @@ def test_a_races_file_that_disagrees_with_its_manifest_fails_naming_both_checksu
     assert requested.count(f"{CALL_THE_MAP}/races.csv") == 2  # one refetch, in case it published between downloads
 
 
+def manifest_entry(key: str, path: str, sha256: str) -> dict:
+    return {
+        "key": key,
+        "url": "https://example.invalid/" + path,
+        "path": path,
+        "sha256": sha256,
+        "rows": 1,
+        "bytes": 1,
+        "zip_path": None,
+        "zip_sha256": None,
+        "zip_bytes": None,
+        "source": None,
+    }
+
+
+def test_a_kept_entry_for_a_file_fetched_again_tonight_is_dropped(tmp_path, monkeypatch):
+    # Last night's manifest, restored by a dry run: a stale entry for Call the
+    # Map's manifest (its key is never in the fetch set) and one untouched source.
+    stale = manifest_entry("callthemap_manifest", "2026/callthemap/manifest.json", "0" * 64)
+    untouched = manifest_entry("cn", "2026/cn/cn.txt", "1" * 64)
+    last_night = {
+        "cycle": 2026,
+        "fetched_at": "2026-12-19T00:00:00-05:00",
+        "files": [stale, untouched],
+    }
+    (tmp_path / "manifest.json").write_text(json.dumps(last_night))
+    manifest = publisher_manifest(hashlib.sha256(RACES_TEXT.encode()).hexdigest())
+    serve_call_the_map(monkeypatch, manifest)
+
+    fetch_raw(["callthemap"], 2026, tmp_path, keep_others=True)
+
+    files = json.loads((tmp_path / "manifest.json").read_text())["files"]
+    manifests = [entry for entry in files if entry["path"] == "2026/callthemap/manifest.json"]
+    assert len(manifests) == 1
+    downloaded = (tmp_path / "2026/callthemap/manifest.json").read_bytes()
+    assert manifests[0]["sha256"] == hashlib.sha256(downloaded).hexdigest()
+    assert [entry for entry in files if entry["key"] == "cn"] == [untouched]
+
+
 def test_the_legislators_roster_lands_under_its_key_with_the_members_who_left(tmp_path, monkeypatch):
     base = "https://unitedstates.github.io/congress-legislators"
     served = {
