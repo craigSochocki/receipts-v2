@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { handle, type Env } from './[[path]]';
 import { resolve, shardKeys } from './resolve';
@@ -66,28 +67,16 @@ describe('resolve', () => {
   });
 
   test('shard keys match the pipeline', () => {
-    expect(shardKeys('members/H6TX07123.json')?.[0]).toBe('members-TX');
-    expect(shardKeys('ledger/H6TX07123/C00123456-1234567-1.json')?.[0]).toBe('ledger-TX');
-    expect(shardKeys('members/S4VT00033.json')).toEqual(['members-VT', 'members-VT-00', 'members-VT-00-S4VT00033']);
-    expect(shardKeys('ledger/S4VT00033/C00411330-1234567-1.json')?.[0]).toBe('ledger-VT');
-    expect(shardKeys('donors/C00123456.json')?.[0]).toBe('donors-56');
-    expect(shardKeys('story.json')).toEqual(['story']);
-    expect(shardKeys('member-votes/S4VT00033.json')).toEqual([
-      'member-votes-VT',
-      'member-votes-VT-00',
-      'member-votes-VT-00-S4VT00033',
-    ]);
-    expect(shardKeys('profiles/H6TX07123.json')).toEqual(['profiles-TX', 'profiles-TX-07', 'profiles-TX-07-H6TX07123']);
-    expect(shardKeys('roll-calls.json')).toEqual(['roll-calls']);
-    expect(shardKeys('verdict.json')).toEqual(['verdict']);
-    expect(shardKeys('review.json')).toEqual(['review']);
-    expect(shardKeys('explainers.json')).toEqual(['explainers']);
-    expect(shardKeys('preview.json')).toEqual(['preview']);
-    expect(shardKeys('votes.json')).toEqual(['votes']);
-    expect(shardKeys('explore.json')).toEqual(['explore']);
-    expect(shardKeys('donors.json')).toEqual(['donor-index']);
-    expect(shardKeys('ask-samples.json')).toEqual(['ask-samples']);
-    expect(shardKeys('blobs/abc.json')).toBeNull();
+    // The shared contract examples: the pipeline suite reads the same fixture.
+    const fixture = JSON.parse(
+      readFileSync(new URL('../../../pipeline/tests/fixtures/shard_keys.json', import.meta.url), 'utf8'),
+    ) as { cases: { path: string; keys: string[] }[]; refused: string[] };
+    for (const { path, keys } of fixture.cases) {
+      expect(shardKeys(path), path).toEqual(keys);
+    }
+    for (const path of fixture.refused) {
+      expect(shardKeys(path), path).toBeNull();
+    }
   });
 });
 
