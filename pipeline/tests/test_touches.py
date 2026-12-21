@@ -46,6 +46,7 @@ def touches(repo: Path, check: str, path: str) -> str:
 
 
 PYTHON_TRUE = [
+    "site/public/zip-districts/120/482.json",
     "pipeline/tests/fixtures/shard_keys.json",
     "pipeline/tests/fixtures/review_decision.json",
     "pipeline/fec/fetch_raw.py",
@@ -66,6 +67,7 @@ PYTHON_FALSE = [
 ]
 
 SITE_TRUE = [
+    "site/public/zip-districts/120/482.json",
     "pipeline/tests/fixtures/shard_keys.json",
     "pipeline/tests/fixtures/review_decision.json",
     "site/src/pages/index.astro",
