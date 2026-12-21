@@ -3,6 +3,8 @@ name: "02 Nightly: copy review calls"
 # Copies the calls Craig saved on the locked review page (D1's review_calls table) into
 # rules/seeds/review_decisions.csv, so the record of every call stays in the repo. Runs half an hour
 # before 03 Nightly: build and publish data (07:00 UTC), so that night's build moves the decided items out of the queue.
+# The same run copies the explainer queue's event log (D1's explainer_queue_events) into
+# rules/queue/record.csv — one commit carries both records.
 # A pull request that changes this copy gets a dry run on the real D1 table: it lists the calls and writes nothing.
 on:
   schedule:
@@ -11,6 +13,8 @@ on:
   pull_request:
     paths:
       - "pipeline/exporters/review_calls.py"
+      - "pipeline/exporters/explainer_queue.py"
+      - "rules/queue/**"
       - ".github/workflows/review-calls.yml"
 
 permissions:
@@ -40,27 +44,36 @@ jobs:
       - name: List the saved calls (dry run)
         if: ${{ github.event_name == 'pull_request' }}
         run: python3 -m exporters.review_calls copy --d1 cloudflare --dry-run
+      - name: List the queue events (dry run)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 -m exporters.explainer_queue copy --d1 cloudflare --dry-run
       - name: Copy the saved calls into the seed
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 -m exporters.review_calls copy --d1 cloudflare
-      - name: Commit and push the seed if it changed
+      - name: Copy the queue events into the record
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 -m exporters.explainer_queue copy --d1 cloudflare
+      - name: Commit and push the records if they changed
         id: push
         if: ${{ github.event_name != 'pull_request' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/seeds/review_decisions.csv
+          git add rules/seeds/review_decisions.csv rules/queue/record.csv
           if git diff --cached --quiet; then
-            echo "No new calls."
+            echo "No new calls or events."
             exit 0
           fi
-          git commit -m "rules: copy the review page's saved calls into review_decisions.csv"
+          git commit -m "rules: copy the review page's saved calls and the explainer queue's record"
           for attempt in 1 2 3; do
             git pull --rebase origin master && git push origin HEAD:master && exit 0
             sleep $((attempt * 10))
           done
           exit 1
-      # Only after the push: a failed push leaves the calls uncopied, and the next run copies them again.
+      # Only after the push: a failed push leaves the calls and events uncopied, and the next run copies them again.
       - name: Mark the copied calls in D1
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 -m exporters.review_calls mark --d1 cloudflare
+      - name: Mark the copied events in D1
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python3 -m exporters.explainer_queue mark --d1 cloudflare
