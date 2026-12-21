@@ -23,8 +23,9 @@ import '../../styles/review.css';
   import { loadScreen } from '../../lib/data';
   import { escapeHtml } from '../../lib/member-receipt';
   import {
-    isWaiting, mergeQueue, renderCard, renderDone, renderQueueCard, renderQueueDecided, renderSaved,
-    UNDO_SECONDS, type Call, type Decision, type MergedEntry, type QueueItemView,
+    batchTargets, entryGroup, isWaiting, mergeQueue, renderBatchBar, renderBatchConfirm, renderCard,
+    renderChips, renderDone, renderQueueCard, renderQueueDecided, renderSaved,
+    UNDO_SECONDS, type Call, type Decision, type MergedEntry, type QueueGroup, type QueueItemView,
   } from '../../lib/review';
   import type { ExplainersScreen, ReviewScreen } from '../../lib/screens.generated';
 
@@ -78,45 +79,72 @@ import '../../styles/review.css';
     }
     let queue: MergedEntry[] = mergeQueue(screen, calls, queueItems, entries);
 
+    // The filter chip picked at the top: 'all', or one group's key. The card flow
+    // shows only that group's entries; the batch bar follows the same pick.
+    let filter = 'all';
+    // A batch call waiting on its confirm step: the group, how many, which way.
+    let batchPending: { group: QueueGroup; count: number; decision: Decision } | null = null;
+
     // After a save the card holds the SAVED stamp; savedId (a call) or savedQueueId (a queue
     // item) is the decision Undo would take back.
     let savedId: number | null = null;
     let savedQueueId: string | null = null;
+    let savedEntry: MergedEntry | null = null;
     let timer: number | undefined;
 
     const status = (text: string) => {
       const line = target.querySelector('.review-status');
       if (line) line.textContent = text;
     };
+    const batchStatus = (text: string) => {
+      const line = target.querySelector('.review-batch-status');
+      if (line) line.textContent = text;
+    };
     const buttons = (disabled: boolean) =>
       target.querySelectorAll<HTMLButtonElement>('.review-card button').forEach((button) => (button.disabled = disabled));
+
+    const visible = (): MergedEntry[] =>
+      filter === 'all' ? queue : queue.filter((entry) => entryGroup(entry).key === filter);
+
+    const head = () =>
+      renderChips(queue, filter) +
+      (batchPending
+        ? renderBatchConfirm(batchPending.group, batchPending.count, batchPending.decision)
+        : renderBatchBar(queue, filter));
 
     function show() {
       window.clearInterval(timer);
       savedId = null;
       savedQueueId = null;
+      savedEntry = null;
       if (!queue.length) {
         target.innerHTML = renderDone(screen);
         return;
       }
-      const entry = queue[0];
+      const entry = visible()[0];
+      if (!entry) {
+        target.innerHTML = head() + message('Nothing is waiting in this group.');
+        return;
+      }
       const left = queue.filter(isWaiting).length;
-      target.innerHTML =
+      const card =
         entry.source === 'dbt'
           ? renderCard(entry.item, left, screen.filed_thru)
           : entry.item.status === 'decided'
             ? renderQueueDecided(entry, left, screen.filed_thru)
             : renderQueueCard(entry, left, screen.filed_thru);
+      target.innerHTML = head() + card;
     }
 
     function next() {
-      queue = queue.slice(1);
+      const entry = visible()[0];
+      if (entry) queue = queue.filter((e) => e !== entry);
       show();
       window.scrollTo({ top: 0 });
     }
 
     async function decide(decision: Decision) {
-      const entry = queue[0];
+      const entry = visible()[0];
       const reason = target.querySelector<HTMLTextAreaElement>('textarea[name="reason"]')?.value ?? '';
       buttons(true);
       status('Saving…');
@@ -134,6 +162,7 @@ import '../../styles/review.css';
           entry.item.decision = decision;
           entry.item.decision_reason = reason.trim();
         }
+        savedEntry = entry;
       } catch (error) {
         status(`Not saved. ${(error as Error).message}`);
         buttons(false);
@@ -165,12 +194,11 @@ import '../../styles/review.css';
         target.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
         return;
       }
-      const entry = queue[0];
-      if (entry?.source === 'queue') {
-        entry.item.status = 'waiting';
-        entry.item.decision = null;
-        entry.item.decision_reason = null;
-        entry.item.decided_at = null;
+      if (savedEntry?.source === 'queue') {
+        savedEntry.item.status = 'waiting';
+        savedEntry.item.decision = null;
+        savedEntry.item.decision_reason = null;
+        savedEntry.item.decided_at = null;
       }
       show();
       status('Undone. The item is waiting again.');
@@ -179,7 +207,7 @@ import '../../styles/review.css';
     // Undo on a decided queue item from an earlier sitting: the call stands until the
     // nightly absorbs it, and can be taken back until then.
     async function undoDecided() {
-      const entry = queue[0];
+      const entry = visible()[0];
       if (entry.source !== 'queue') return;
       buttons(true);
       try {
@@ -197,6 +225,50 @@ import '../../styles/review.css';
       status('Undone. The item is waiting again.');
     }
 
+    // A batch call: the same posts the one-at-a-time buttons make, one after another
+    // through the same endpoints, with no reason. Each item counts as decided only
+    // when its own post lands; the first failure stops the run and says how far
+    // it got — the rest are still waiting, exactly as they were.
+    async function runBatch() {
+      const pending = batchPending;
+      if (!pending) return;
+      batchPending = null;
+      const targets = batchTargets(queue, pending.group.key);
+      const total = targets.length;
+      let done = 0;
+      show();
+      target
+        .querySelectorAll<HTMLButtonElement>('.review-batch button, .review-chip')
+        .forEach((button) => (button.disabled = true));
+      for (const entry of targets) {
+        batchStatus(`Saving ${done + 1} of ${total}…`);
+        try {
+          if (entry.source === 'dbt') {
+            await api('', {
+              method: 'POST',
+              body: JSON.stringify({ item: entry.item, decision: pending.decision, reason: '' }),
+            });
+            queue = queue.filter((e) => e !== entry);
+          } else {
+            await queueApi('', {
+              method: 'POST',
+              body: JSON.stringify({ item_id: entry.item.item_id, decision: pending.decision, reason: '' }),
+            });
+            entry.item.status = 'decided';
+            entry.item.decision = pending.decision;
+            entry.item.decision_reason = '';
+          }
+          done += 1;
+        } catch (error) {
+          show();
+          batchStatus(`Saved ${done} of ${total}. The rest are still waiting. ${(error as Error).message}`);
+          return;
+        }
+      }
+      show();
+      batchStatus(`Saved ${done} of ${total}.`);
+    }
+
     target.addEventListener('click', (event) => {
       const pressed = (event.target as HTMLElement).closest('button');
       if (!pressed || !queue.length) return;
@@ -204,6 +276,25 @@ import '../../styles/review.css';
       else if (pressed.hasAttribute('data-undo')) void undo();
       else if (pressed.hasAttribute('data-queue-undo')) void undoDecided();
       else if (pressed.hasAttribute('data-next')) next();
+      else if (pressed.dataset.filter) {
+        filter = pressed.dataset.filter;
+        batchPending = null;
+        show();
+        window.scrollTo({ top: 0 });
+      } else if (pressed.dataset.batch) {
+        const targets = batchTargets(queue, pressed.dataset.group as string);
+        if (!targets.length) return;
+        batchPending = {
+          group: entryGroup(targets[0]),
+          count: targets.length,
+          decision: pressed.dataset.batch as Decision,
+        };
+        show();
+      } else if (pressed.hasAttribute('data-batch-confirm')) void runBatch();
+      else if (pressed.hasAttribute('data-batch-cancel')) {
+        batchPending = null;
+        show();
+      }
     });
 
     show();

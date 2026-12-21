@@ -51,31 +51,35 @@ function source(item: ReviewItem): string {
   return `${link} · said ${shortDate(item.said_on)}`;
 }
 
-function bill(item: ReviewItem): string {
-  const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
-  const key = item.bill_key ? ` (${escapeHtml(item.bill_key)})` : '';
-  const summary = item.bill_summary ? `<br />${escapeHtml(item.bill_summary)}` : '';
-  return `<p class="review-bill">${title}${key}${summary}</p>`;
-}
-
 function proposal(item: ReviewItem): string {
   const side = item.proposed_side ? escapeHtml(item.proposed_side.toUpperCase()) : DASH;
   const matchType = MATCH_TYPES[item.match_type] ?? escapeHtml(item.match_type);
   return `<p class="review-proposal">Proposed: <b>${side}</b> · ${matchType}</p>`;
 }
 
+// The long read, folded away behind one tap: nothing leaves the card, it just
+// stops standing between Craig and the call.
+function details(parts: string[]): string {
+  const body = parts.filter(Boolean).join('\n');
+  return body ? `<details class="review-details"><summary>Details</summary>\n${body}\n</details>` : '';
+}
+
 export function renderCard(item: ReviewItem, left: number, filedThru: string | null): string {
   const kind = KINDS[item.item_kind] ?? escapeHtml(item.item_kind);
+  const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
+  const key = item.bill_key ? ` (${escapeHtml(item.bill_key)})` : '';
   return [
     `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
     '<div class="receipt-rule"></div>',
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">${kind} · proposed ${shortDate(item.proposed_on)}</p>`,
-    `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`,
-    `<p class="receipt-about">${source(item)}</p>`,
-    bill(item),
+    `<p class="receipt-about">${kind} · ${title}${key} · proposed ${shortDate(item.proposed_on)}</p>`,
     proposal(item),
-    `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,
+    details([
+      `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`,
+      `<p class="receipt-about">${source(item)}</p>`,
+      item.bill_summary ? `<p class="review-bill">${escapeHtml(item.bill_summary)}</p>` : '',
+      `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,
+    ]),
     '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
     '<div class="review-actions">',
     '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
@@ -145,8 +149,49 @@ function flagRendering(item: QueueItemView, entries: ExplainersScreen['entries']
   });
 }
 
-// One waiting list over both sources, ordered by filed date; each source keeps its own
-// order, and the dbt items — pushed first, and the sort is stable — win a tie.
+// The merged list's groups, in the order the work is done: reader flags first (the
+// rendering is live and readers are complaining), then corrections (a regeneration
+// Craig already sent back once), then held items, then the dbt proposals.
+export interface QueueGroup {
+  key: string;
+  label: string;
+  tier: number;
+}
+
+const QUEUE_GROUPS: Record<QueueItemView['kind'], QueueGroup> = {
+  flag: { key: 'queue:flag', label: 'Flags', tier: 1 },
+  correction: { key: 'queue:correction', label: 'Corrections', tier: 2 },
+  held: { key: 'queue:held', label: 'Held items', tier: 3 },
+};
+
+export function entryGroup(entry: MergedEntry): QueueGroup {
+  if (entry.source === 'queue') return QUEUE_GROUPS[entry.item.kind];
+  return {
+    key: `dbt:${entry.item.item_kind}`,
+    label: KINDS[entry.item.item_kind] ?? entry.item.item_kind,
+    tier: 4,
+  };
+}
+
+// The groups present in the list, in tier order (the dbt kinds in the order they
+// first appear), each with its count still waiting for a call.
+export function groupCounts(entries: MergedEntry[]): { group: QueueGroup; waiting: number }[] {
+  const groups = new Map<string, { group: QueueGroup; waiting: number; first: number }>();
+  entries.forEach((entry, index) => {
+    const group = entryGroup(entry);
+    const found = groups.get(group.key) ?? { group, waiting: 0, first: index };
+    if (isWaiting(entry)) found.waiting += 1;
+    groups.set(group.key, found);
+  });
+  return [...groups.values()]
+    .sort((a, b) => a.group.tier - b.group.tier || a.first - b.first)
+    .map(({ group, waiting }) => ({ group, waiting }));
+}
+
+// One list over both sources, waiting work first in priority tiers: flags by flag
+// count (then filed date), corrections and held by filed date, dbt proposals by
+// filed date. Decided queue items stay on the list after the waiting work, in
+// filed order, so their undo is still there when Craig reaches the end of it.
 export function mergeQueue(
   screen: ReviewScreen,
   calls: Call[],
@@ -162,14 +207,91 @@ export function mergeQueue(
     if (item.kind === 'flag' && rendering === null) continue;
     merged.push({ filed: Date.parse(item.first_filed_at) || 0, entry: { source: 'queue', item, rendering } });
   }
-  merged.sort((a, b) => a.filed - b.filed);
-  return merged.map(({ entry }) => entry);
+  const waitingList = merged.filter(({ entry }) => isWaiting(entry));
+  const decidedList = merged.filter(({ entry }) => !isWaiting(entry));
+  waitingList.sort((a, b) => {
+    const ga = entryGroup(a.entry);
+    const gb = entryGroup(b.entry);
+    if (ga.tier !== gb.tier) return ga.tier - gb.tier;
+    if (ga.key === QUEUE_GROUPS.flag.key && a.entry.source === 'queue' && b.entry.source === 'queue') {
+      const byFlags = b.entry.item.flag_count - a.entry.item.flag_count;
+      if (byFlags !== 0) return byFlags;
+    }
+    return a.filed - b.filed;
+  });
+  decidedList.sort((a, b) => a.filed - b.filed);
+  return [...waitingList, ...decidedList].map(({ entry }) => entry);
 }
 
-// The rendering as its three fields when the stored text parses as one; the raw words
-// in a blockquote when it doesn't (a gate failure's answer, kept exactly as it came back).
-function renderingBlock(rendering: string | null): string {
-  if (rendering === null) return '';
+// Only the dbt proposals can be approved in a batch: the call there is on a match
+// the AI proposed. A queue item's rendering is itself the thing being judged, so
+// queue items can only be batch-retired (a bare reject), never batch-approved.
+export function canBatchApprove(group: QueueGroup): boolean {
+  return group.key.startsWith('dbt:');
+}
+
+// The waiting items of one group, in list order: what a batch call would decide.
+export function batchTargets(entries: MergedEntry[], groupKey: string): MergedEntry[] {
+  return entries.filter((entry) => isWaiting(entry) && entryGroup(entry).key === groupKey);
+}
+
+export function renderChips(entries: MergedEntry[], active: string): string {
+  const chip = (key: string, label: string, count: number) =>
+    `<button type="button" class="review-chip" data-filter="${escapeHtml(key)}" aria-pressed="${active === key}">${escapeHtml(label)} · ${number(count)}</button>`;
+  const chips = [chip('all', 'All', entries.filter(isWaiting).length)];
+  for (const { group, waiting: count } of groupCounts(entries)) chips.push(chip(group.key, group.label, count));
+  return `<div class="review-chips">${chips.join('')}</div>`;
+}
+
+function batchButtons(group: QueueGroup): string {
+  return [
+    canBatchApprove(group)
+      ? `<button type="button" data-batch="approved" data-group="${escapeHtml(group.key)}">Approve all</button>`
+      : '',
+    `<button type="button" data-batch="rejected" data-group="${escapeHtml(group.key)}">Retire all</button>`,
+  ]
+    .filter(Boolean)
+    .join('');
+}
+
+// The batch bar: one row per group with work waiting (just the filtered group when
+// a chip is picked), plus the status line the batch run reports into. The row says
+// the count only — the card header already says "N waiting", and the page speaks
+// with one voice per number.
+export function renderBatchBar(entries: MergedEntry[], active: string): string {
+  const rows = groupCounts(entries)
+    .filter(({ group, waiting: count }) => count > 0 && (active === 'all' || active === group.key))
+    .map(
+      ({ group, waiting: count }) =>
+        `<p class="review-batch-row"><span>${escapeHtml(group.label)} · ${number(count)}</span>` +
+        `<span class="review-batch-actions">${batchButtons(group)}</span></p>`,
+    );
+  return `<div class="review-batch">${rows.join('')}<p class="review-batch-status" role="status"></p></div>`;
+}
+
+// The confirm step before a batch runs: it names the count and the group.
+export function renderBatchConfirm(group: QueueGroup, count: number, decision: Decision): string {
+  const verb = decision === 'approved' ? 'Approve' : 'Retire';
+  const noun = group.key.startsWith('dbt:') ? `${group.label} items` : group.label;
+  return (
+    `<div class="review-batch"><p class="review-batch-row"><span>${verb} all ${number(count)} ${escapeHtml(noun)}?</span>` +
+    '<span class="review-batch-actions">' +
+    '<button type="button" data-batch-confirm>Confirm</button>' +
+    '<button type="button" data-batch-cancel>Cancel</button>' +
+    '</span></p><p class="review-batch-status" role="status"></p></div>'
+  );
+}
+
+interface Rendering {
+  plain_english: string;
+  if_it_passes: string;
+  short_line: string;
+}
+
+// The rendering as its three fields when the stored text parses as one; null when
+// it doesn't (a gate failure's answer, kept exactly as it came back).
+function parseRendering(rendering: string | null): Rendering | null {
+  if (rendering === null) return null;
   try {
     const parsed = JSON.parse(rendering) as Record<string, unknown>;
     if (
@@ -177,40 +299,68 @@ function renderingBlock(rendering: string | null): string {
       typeof parsed.if_it_passes === 'string' &&
       typeof parsed.short_line === 'string'
     ) {
-      return (
-        `<div class="review-rendering"><p>${escapeHtml(parsed.plain_english)}</p>` +
-        `<p>${escapeHtml(parsed.if_it_passes)}</p>` +
-        `<p class="receipt-about">${escapeHtml(parsed.short_line)}</p></div>`
-      );
+      return parsed as unknown as Rendering;
     }
   } catch {
-    // not JSON: the raw words below
+    // not JSON: the raw words are the whole rendering
   }
-  return `<blockquote>${escapeHtml(rendering)}</blockquote>`;
+  return null;
 }
 
-function queueBill(item: QueueItemView): string {
+// The short form the call is made on: the one-line verdict, then the plain words.
+// An answer that does not parse shows raw, in a blockquote, escaped.
+function renderingShort(rendering: string | null): string {
+  if (rendering === null) return '';
+  const parsed = parseRendering(rendering);
+  if (!parsed) return `<blockquote>${escapeHtml(rendering)}</blockquote>`;
+  return (
+    `<div class="review-rendering"><p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
+    `<p>${escapeHtml(parsed.plain_english)}</p></div>`
+  );
+}
+
+// What the short form leaves out — the if-it-passes line — folded into Details.
+function renderingRest(rendering: string | null): string {
+  const parsed = parseRendering(rendering);
+  return parsed ? `<p>${escapeHtml(parsed.if_it_passes)}</p>` : '';
+}
+
+// The card's one identity line: the bill, named by title and key.
+function queueIdentity(item: QueueItemView): string {
   const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
-  const summary = item.bill_summary ? `<br />${escapeHtml(item.bill_summary)}` : '';
-  return `<p class="review-bill">${title} (${escapeHtml(item.bill_key)})${summary}</p>`;
+  return `${title} (${escapeHtml(item.bill_key)})`;
 }
 
-function queueWhy(entry: Extract<MergedEntry, { source: 'queue' }>): string {
-  const { item } = entry;
-  if (item.kind === 'flag') {
-    return (
-      `<p class="receipt-about">Flagged by readers · ${number(item.flag_count)} ` +
-      `${item.flag_count === 1 ? 'flag' : 'flags'} — the rendering above is the published one they saw.</p>`
-    );
-  }
+function queueSummary(item: QueueItemView): string {
+  return item.bill_summary ? `<p class="review-bill">${escapeHtml(item.bill_summary)}</p>` : '';
+}
+
+// A flag's count is the reason it sits at the top of the list, so it stays on the
+// card's face; the held and correction reasoning prose folds into Details instead.
+function queueFlagLine(item: QueueItemView): string {
+  return (
+    `<p class="receipt-about">Flagged by readers · ${number(item.flag_count)} ` +
+    `${item.flag_count === 1 ? 'flag' : 'flags'} — the rendering above is the published one they saw.</p>`
+  );
+}
+
+function queueReasoning(item: QueueItemView): string {
+  if (item.kind === 'flag') return '';
   return item.reasoning ? `<p class="receipt-about">${escapeHtml(item.reasoning)}</p>` : '';
 }
 
-// What the two buttons do to a queue item, said on the card (design rule R2).
+// What the two buttons do to a queue item, said on the card in as few words as
+// they allow (design rule R2).
 const QUEUE_HINTS: Record<QueueItemView['kind'], string> = {
-  held: 'Add a reason to send it back for regeneration. Reject with no reason retires it for this source text.',
-  correction: 'Add a reason to send it back for another regeneration. Reject with no reason retires it for this source text.',
-  flag: 'Approve, or reject with a reason, sends it back for regeneration. Reject with no reason dismisses the flag.',
+  held: 'Reject + reason = regenerate · Reject alone = retire',
+  correction: 'Reject + reason = regenerate again · Reject alone = retire',
+  flag: 'Approve or reject + reason = regenerate · Reject alone = dismiss',
+};
+
+const QUEUE_KIND_WORDS: Record<QueueItemView['kind'], string> = {
+  held: 'Held',
+  correction: 'Correction',
+  flag: 'Flag',
 };
 
 export function renderQueueCard(entry: Extract<MergedEntry, { source: 'queue' }>, left: number, filedThru: string | null): string {
@@ -219,10 +369,10 @@ export function renderQueueCard(entry: Extract<MergedEntry, { source: 'queue' }>
     `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
     '<div class="receipt-rule"></div>',
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">Plain-English rendering · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
-    renderingBlock(entry.rendering),
-    queueWhy(entry),
-    queueBill(item),
+    `<p class="receipt-about">Plain-English rendering · ${QUEUE_KIND_WORDS[item.kind]} · ${queueIdentity(item)} · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
+    renderingShort(entry.rendering),
+    item.kind === 'flag' ? queueFlagLine(item) : '',
+    details([renderingRest(entry.rendering), queueSummary(item), queueReasoning(item)]),
     `<p class="receipt-about">${QUEUE_HINTS[item.kind]}</p>`,
     '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
     '<div class="review-actions">',
@@ -246,10 +396,10 @@ export function renderQueueDecided(entry: Extract<MergedEntry, { source: 'queue'
     `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
     '<div class="receipt-rule"></div>',
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">Plain-English rendering · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
-    renderingBlock(entry.rendering),
-    queueWhy(entry),
-    queueBill(item),
+    `<p class="receipt-about">Plain-English rendering · ${QUEUE_KIND_WORDS[item.kind]} · ${queueIdentity(item)} · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
+    renderingShort(entry.rendering),
+    item.kind === 'flag' ? queueFlagLine(item) : '',
+    details([renderingRest(entry.rendering), queueSummary(item), queueReasoning(item)]),
     `<p class="receipt-about">${word}${reason}. It applies with tonight's nightly run; undo takes the call back any time before then.</p>`,
     '<div class="review-actions">',
     '<button type="button" data-queue-undo>Undo the call</button>',
