@@ -118,18 +118,17 @@ def test_a_snapshot_with_no_filed_thru_says_null():
     assert json.loads(plan("2026-12-07", FILES, None, {}, NONE).root)["filed_thru"] is None
 
 
-def test_shard_keys():
-    assert shard_key("members/H6TX07123.json") == "members-TX"
-    assert shard_key("ledger/H6TX07123/C00123456-1234567-1.json") == "ledger-TX"
-    assert shard_keys("members/S4VT00033.json") == ["members-VT", "members-VT-00", "members-VT-00-S4VT00033"]
-    assert shard_key("ledger/S4VT00033/C00411330-1234567-1.json") == "ledger-VT"
-    assert shard_key("donors/C00123456.json") == "donors-56"
-    assert shard_key("story.json") == "story"
+SHARD_KEYS = json.loads((Path(__file__).parent / "fixtures" / "shard_keys.json").read_text())
 
 
-@pytest.mark.parametrize(
-    "path", ["members/../x.json", "ledger/H6TX07123/x.json", "other/a.json", "/story.json"]
-)
+@pytest.mark.parametrize("case", SHARD_KEYS["cases"], ids=lambda case: case["path"])
+def test_shard_keys(case):
+    """The shared contract examples: the site resolver reads the same fixture."""
+    assert shard_keys(case["path"]) == case["keys"]
+    assert shard_key(case["path"]) == case["keys"][0]
+
+
+@pytest.mark.parametrize("path", SHARD_KEYS["refused"])
 def test_unknown_paths_are_refused(path):
     with pytest.raises(ValueError, match="not a screen path"):
         shard_key(path)
