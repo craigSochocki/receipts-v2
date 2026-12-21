@@ -34,7 +34,8 @@ namespaces = false
 exclude = ["dbt", "dbt.*", "tests", "tests.*"]
 
 [tool.mypy]
-files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish,pipeline/polls,pipeline/votes,pipeline/districts"
+files = ["pipeline"]
+exclude = ["^pipeline/(dbt|tests)/"]
 mypy_path = "pipeline"
 
 [[tool.mypy.overrides]]

@@ -37,7 +37,7 @@ def classify(card_kind: str, title: str, short_title: str | None, summary_text: 
     """A bill's treatment and, when it is not normal, why not."""
     if card_kind == "amendment":
         return "amendment", "an amendment card; amendments are a later slice"
-    if not (summary_text or "").strip():
+    if summary_text is None or not summary_text.strip():
         return "fallback", "no CRS summary; the fallback is a later slice"
     names = f"{title} {short_title or ''}".lower()
     for marker in TITLE_MARKERS:
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(json.dumps(records, indent=2) + "\n")
     for note in notes:
         logging.info(note)
-    counts = {}
+    counts: dict[str, int] = {}
     for record in records:
         counts[record["treatment"]] = counts.get(record["treatment"], 0) + 1
     summary = ", ".join(f"{kind} {counts[kind]}" for kind in sorted(counts))

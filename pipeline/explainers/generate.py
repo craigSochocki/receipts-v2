@@ -280,15 +280,15 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
             # The summary changed while the batch ran, so the rendering was
             # made from the earlier text: hold it, never publish or cache it
             # under tonight's hash. Tonight's plan sends the bill again.
-            held_item = _held(
+            changed_source = _held(
                 bill,
                 "the CRS summary changed after the batch was submitted; "
                 "the rendering was made from the earlier summary",
                 answer.text or "",
                 today,
             )
-            held.append(held_item.row)
-            logging.info("%s: held for review (%s)", bill_key, held_item.row["reasoning"])
+            held.append(changed_source.row)
+            logging.info("%s: held for review (%s)", bill_key, changed_source.row["reasoning"])
             continue
         published, held_item, note = route(bill, answer, today)
         if published is not None:

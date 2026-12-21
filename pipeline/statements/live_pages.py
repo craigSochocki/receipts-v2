@@ -38,6 +38,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import cast
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 from statements.fec_websites import SHARED_HOSTS, USER_AGENT
@@ -92,7 +93,7 @@ def issue_links(html: bytes, page_url: str, site: str) -> list[str]:
     """Links on the page to the same site whose address names an issue, in page order, once each."""
     parser = Links()
     parser.feed(html.decode("utf-8", errors="replace"))
-    found = {}
+    found: dict[str, None] = {}
     for href in parser.hrefs:
         url = cleaned(urljoin(page_url, href.strip()))
         path = urlsplit(url).path.lower()
@@ -311,8 +312,9 @@ def save_sites(
 
 def read_saved(raw_dir: Path) -> list[tuple[str, str, SavedPage]]:
     """Each saved page with the candidate and site it was saved for."""
+    # name() writes candidate_site. A site can itself contain underscores.
     return [
-        (*index.stem.split("_", 1), SavedPage(**page))
+        (*cast(tuple[str, str], tuple(index.stem.split("_", 1))), SavedPage(**page))
         for index in sorted(raw_dir.glob(f"*/{KEY}/*/*.json"))
         for page in json.loads(index.read_text())
     ]
