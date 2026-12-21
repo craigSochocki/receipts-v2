@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `codex/phase-a-closeout` after PR 279. Older workstreams still
+Last updated on `codex/s4-types` after PR 280. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -24,12 +24,13 @@ the rules in `AGENTS.md`.
   normal-treatment cards; H.R. 7744 is held (its short line fails the one-sentence gate) and retries
   nightly. Still to build, in order: the review-queue `plain_english` item kind, then the massive,
   fallback and statements treatments (21 cards have no rendering yet: 6 massive, 11 amendment, 4 fallback).
-- **Repo hygiene, Phase A** (28 findings across all phases). PRs 268–271 updated status,
+- **Repo hygiene** (28 findings across all phases). PRs 268–271 updated status,
   pinned PyYAML and added `CHANGE_MAP.md`. PR 272 added shared shard examples (S1/T2),
   273 tested CI path selection, 274 shortened the README and 275–279 split the profile renderer.
-  `codex/phase-a-closeout` completes the local changes with shared profile helpers, both CI
+  PR 280 closed Phase A with shared profile helpers, both CI
   gates for the shard fixture, repaired diagram links and the validation fingerprint warning.
-  Phase B remains open. Start with package coverage (S4) and fetch ownership (S3).
+  Phase B starts with S4. PR 281 discovers the pipeline packages and checks installed
+  metadata. PR 282 expands mypy to all 14 packages. Next is fetch ownership (S3).
   Protect the checker fingerprint before splitting screen models (S2). Reuse PR 272's
   fixture for routing work. Review decision examples (S5/T2), explainer state paths (S6)
   and caller verification before deleting any reader wrappers (B1) remain separate tasks.
