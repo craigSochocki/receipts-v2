@@ -1,7 +1,4 @@
-// The challenger comparison of the member profile (app-profile.ts): funder by funder,
-// member beside challenger. Extracted from app-profile.ts (hygiene finding D1) with
-// its rendering unchanged.
-
+import { party, plural, seat } from './app-profile-shared';
 import { donorBlocs } from './app-profile-blocs';
 import { allButton, NO_RECEIPTS, votes } from './app-profile-funders';
 import { giftLine, giftLines } from './app-profile-gifts';
@@ -11,24 +8,6 @@ import { escapeHtml } from './member-receipt';
 import type { ProfileFunder, ProfileScreen } from './screens.generated';
 
 const DASH = '—';
-const PARTIES: Record<string, string> = { DEM: 'Democrat', REP: 'Republican', IND: 'Independent' };
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-function isSenate(screen: ProfileScreen): boolean {
-  return screen.candidate_id.startsWith('S');
-}
-
-function seat(screen: ProfileScreen): string {
-  if (isSenate(screen)) return `${screen.state} Senate`;
-  return screen.district === '00' ? `${screen.state} at large` : `${screen.state}-${screen.district ?? '??'}`;
-}
-
-function party(code: string | null): string {
-  return code === null ? 'Party not filed' : PARTIES[code] ?? code;
-}
 
 // ---- The compare view (slice 1): funder by funder, member beside challenger ----
 

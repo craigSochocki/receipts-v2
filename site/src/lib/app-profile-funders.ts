@@ -1,8 +1,4 @@
-// The funder rows of the member profile (app-profile.ts): who gave, what they lobbied on,
-// and how the member voted on it — this term and across all cycles. Extracted from
-// app-profile.ts (hygiene finding D1) with its rendering unchanged. fundSection, the
-// section shell, stays in app-profile.ts and calls funderList / careerFunderList here.
-
+import { POSITIONS, cycleName, info, link, plural } from './app-profile-shared';
 import { donorBlocs } from './app-profile-blocs';
 import { earmarkNote, giftLine, giftLines } from './app-profile-gifts';
 import { filingLink } from './filing-link';
@@ -13,32 +9,7 @@ import type {
   ProfileScreen, ProfileVote,
 } from './screens.generated';
 
-const POSITIONS: Record<string, string> = { yes: 'Voted yes', no: 'Voted no', present: 'Voted present', not_voting: 'Did not vote' };
 const SQUARES_SHOWN = 18;
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-// Only https links leave the page; anything else shows as text.
-function link(url: string | null, label: string): string {
-  return url !== null && url.startsWith('https://')
-    ? `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>`
-    : escapeHtml(label);
-}
-
-// FEC's two-year cycle, named by both years: 2024 reads 2023–24.
-function cycleName(cycle: number): string {
-  return `${cycle - 1}–${String(cycle).slice(2)}`;
-}
-
-// A few words behind a ⓘ, opened by the same listener as the summary's claims (wireClaims).
-function info(id: string, text: string, label = 'What this means'): { button: string; panel: string } {
-  return {
-    button: `<button type="button" class="pf-i" data-claim aria-expanded="false" aria-controls="${id}" aria-label="${escapeHtml(label)}">ⓘ</button>`,
-    panel: `<p class="figs" id="${id}" hidden>${escapeHtml(text)}</p>`,
-  };
-}
 
 function voteLine(vote: ProfileVote): string {
   const [, , chamber, number] = vote.roll.split('-');
