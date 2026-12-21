@@ -27,7 +27,11 @@ pipeline = [
 
 [tool.setuptools]
 package-dir = {"" = "pipeline"}
-packages = ["fec", "results", "exporters", "model", "publish", "polls", "schedule", "votes", "ideology", "districts"]
+
+[tool.setuptools.packages.find]
+where = ["pipeline"]
+namespaces = false
+exclude = ["dbt", "dbt.*", "tests", "tests.*"]
 
 [tool.mypy]
 files = "pipeline/fec,pipeline/results,pipeline/exporters,pipeline/model,pipeline/publish,pipeline/polls,pipeline/votes,pipeline/districts"
