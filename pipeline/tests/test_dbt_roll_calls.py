@@ -101,3 +101,18 @@ def test_a_position_that_is_none_of_the_four_words_blocks_the_build(tmp_path):
     result = build(raw, tmp_path / "work")
     assert result.returncode != 0
     assert "not_null_votes_position" in result.stdout
+
+
+def test_roll_calls_publish_the_precise_kind_beside_the_swipe_kind(built):
+    rows = query(
+        built,
+        "select chamber, roll_number, roll_call_kind from roll_calls order by chamber, roll_number",
+    )
+    assert rows == [
+        ("H", 1, "other"),  # Call of the House
+        ("H", 2, "passage"),
+        ("H", 3, "amendment"),
+        ("S", 1, "passage"),
+        ("S", 2, "other"),  # a nomination
+        ("S", 3, "amendment"),
+    ]

@@ -4,7 +4,8 @@ models:
   - name: roll_call_kinds
     description: >
       Every roll call, with swipe_kind set when the swipe rule can count it (passage, concur, conference_report,
-      veto_override or amendment) and the bill it was on.
+      veto_override or amendment), roll_call_kind naming every roll call for the verdict's procedural tier table
+      (the swipe kind, else a procedural kind, else other), and the bill it was on.
     data_tests:
       - unique:
           arguments:
@@ -15,6 +16,13 @@ models:
           - accepted_values:
               arguments:
                 values: [passage, concur, conference_report, veto_override, amendment]
+      - name: roll_call_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [passage, concur, conference_report, veto_override, amendment, cloture_passage,
+                  table_bill, table_amendment, recommit, rule, previous_question, cloture_proceed, other]
 
   - name: swipe_bills
     description: >

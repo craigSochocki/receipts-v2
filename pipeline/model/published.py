@@ -251,7 +251,9 @@ class RollCall:
     """Every House and Senate roll call from the 115th Congress on, with the kind of vote the swipe rule counts.
 
     swipe_kind is passage, concur, conference_report, veto_override or amendment when the rule counts the vote
-    (votes plan choice 2), else null. bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, null when the file
+    (votes plan choice 2), else null. roll_call_kind is the swipe_kind when the rule counts the vote, else the
+    procedural kind the verdict's tier table names (cloture_passage, table_bill, table_amendment, recommit, rule,
+    previous_question or cloture_proceed), else other. bill_key is "<congress>-<type>-<number>", e.g. 119-hr-9999, null when the file
     names no bill. document and title are as the Clerk (legis-num, vote-desc) or the Senate (document name, vote
     title) print them; amendment_key names the amendment in amendments when the vote was on one, else null. The
     counts are the file's own totals (null where it prints none, as in a Speaker election), the Senate's absent
@@ -266,6 +268,7 @@ class RollCall:
     question: str
     result: str | None
     swipe_kind: str | None
+    roll_call_kind: str
     bill_key: str | None
     amendment_key: str | None
     document: str | None

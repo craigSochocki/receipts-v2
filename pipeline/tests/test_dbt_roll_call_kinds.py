@@ -14,7 +14,7 @@ HOUSE = """<?xml version="1.0" encoding="UTF-8"?>
 <chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num><legis-num>{document}</legis-num>
 <vote-question>{question}</vote-question><vote-type>YEA-AND-NAY</vote-type><vote-result>Passed</vote-result>
 <action-date>7-Jan-2026</action-date><action-time time-etz="15:40">3:40 PM</action-time>
-<vote-desc>Placeholder</vote-desc><vote-totals><totals-by-vote><total-stub>Totals</total-stub><yea-total>0</yea-total>
+<vote-desc>{desc}</vote-desc><vote-totals><totals-by-vote><total-stub>Totals</total-stub><yea-total>0</yea-total>
 <nay-total>0</nay-total><present-total>0</present-total><not-voting-total>0</not-voting-total></totals-by-vote>
 </vote-totals></vote-metadata><vote-data></vote-data></rollcall-vote>
 """
@@ -131,6 +131,32 @@ SENATE_CASES = [
 ]
 
 
+# roll_call_kind cases (bills remodel step 3, PR 1): (chamber, question, Senate title or House vote-desc,
+# document, expected roll_call_kind). Wordings are the ones the files print; the House rule case is told from
+# any other resolution only by its vote-desc, and a House motion to table names what it tables only in prose
+# the patterns do not read, so it stays other.
+HOUSE_KIND_CASES = [
+    (H, "On Ordering the Previous Question", "Placeholder", "H RES 1679", "previous_question"),
+    (H, "On Motion to Recommit", "Placeholder", "H R 9436", "recommit"),
+    (H, "On Motion to Recommit with Instructions", "Placeholder", "H R 1", "recommit"),
+    (H, "On Agreeing to the Resolution", "Providing for consideration of the bill (H.R. 9999)", "H RES 123", "rule"),
+    (H, "On Agreeing to the Resolution", "Placeholder", "H RES 124", "other"),
+    (H, "On Motion to Table", "Placeholder", "H R 9999", "other"),
+    (H, "Election of the Speaker", "Placeholder", "", "other"),
+]
+SENATE_KIND_CASES = [
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture on H.R. 9999", "H.R. 9999", "cloture_passage"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture on the Motion to Proceed to H.R. 9999", "H.R. 9999", "cloture_proceed"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture on Amendment No. 2360 to H.R. 9999", "H.R. 9999", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture on the Nomination of Placeholder", "PN999", "other"),
+    (S, "On the Motion to Table", "Motion to Table Amendment No. 2360", "H.R. 9999", "table_amendment"),
+    (S, "On the Motion to Table", "Motion to Table H.R. 9999", "H.R. 9999", "table_bill"),
+    (S, "On the Motion to Table", "Motion to Table the Motion to Proceed to H.R. 9999", "H.R. 9999", "other"),
+    (S, "On the Motion", "Motion to Recommit H.R. 9999 to the Committee on Finance", "H.R. 9999", "recommit"),
+    (S, "On the Motion", "Motion to Commit H.R. 9 to the Committee on Finance", "H.R. 9", "other"),
+    (S, "On the Nomination", "A nomination", "PN1272-11", "other"),
+]
+
 # The tables these tests read; their builds make only these and what feeds them.
 READS = ("+roll_call_kinds",)
 
@@ -141,9 +167,17 @@ def kinds(tmp_path_factory):
     raw = copy_fixtures(tmp_path)
     for roll, (_, question, document, _) in enumerate(HOUSE_CASES, start=100):
         (raw / "2026" / "house_votes" / "2026" / f"roll{roll}.xml").write_text(
-            HOUSE.format(roll=roll, question=question, document=document)
+            HOUSE.format(roll=roll, question=question, document=document, desc="Placeholder")
         )
     for roll, (_, question, title, document, _) in enumerate(SENATE_CASES, start=100):
+        (raw / "2026" / "senate_votes" / "119_2" / f"vote_119_2_{roll:05d}.xml").write_text(
+            SENATE.format(roll=roll, question=question, title=title, document=document, amends="")
+        )
+    for roll, (_, question, desc, document, _) in enumerate(HOUSE_KIND_CASES, start=300):
+        (raw / "2026" / "house_votes" / "2026" / f"roll{roll}.xml").write_text(
+            HOUSE.format(roll=roll, question=question, document=document, desc=desc)
+        )
+    for roll, (_, question, title, document, _) in enumerate(SENATE_KIND_CASES, start=400):
         (raw / "2026" / "senate_votes" / "119_2" / f"vote_119_2_{roll:05d}.xml").write_text(
             SENATE.format(roll=roll, question=question, title=title, document=document, amends="")
         )
@@ -158,9 +192,9 @@ def kinds(tmp_path_factory):
     assert result.returncode == 0, result.stdout
     rows = query(
         work,
-        "select chamber, roll_number, swipe_kind, bill_key from roll_call_kinds where roll_number >= 100",
+        "select chamber, roll_number, swipe_kind, bill_key, roll_call_kind from roll_call_kinds where roll_number >= 100",
     )
-    return {(chamber, roll): (kind, key) for chamber, roll, kind, key in rows}
+    return {(chamber, roll): (kind, key, roll_kind) for chamber, roll, kind, key, roll_kind in rows}
 
 
 @pytest.mark.parametrize("roll, case", list(enumerate(HOUSE_CASES, start=100)))
@@ -176,13 +210,27 @@ def test_a_senate_wording_is_in_or_out_as_decided(kinds, roll, case):
 
 
 def test_a_roll_call_on_a_bill_carries_the_bill_key(kinds):
-    assert kinds[("H", 100)] == ("passage", "119-hr-9999")
-    assert kinds[("S", 101)] == ("passage", "119-sjres-210")
+    assert kinds[("H", 100)] == ("passage", "119-hr-9999", "passage")
+    assert kinds[("S", 101)] == ("passage", "119-sjres-210", "passage")
 
 
 def test_an_amendment_vote_whose_bill_the_file_does_not_name_stays_in_without_a_key(kinds):
-    assert kinds[("S", 113)] == ("amendment", None)
+    assert kinds[("S", 113)] == ("amendment", None, "amendment")
 
 
 def test_a_senate_amendment_vote_keys_to_the_bill_it_amends(kinds):
-    assert kinds[("S", 200)] == ("amendment", "119-hr-9999")
+    assert kinds[("S", 200)] == ("amendment", "119-hr-9999", "amendment")
+
+
+@pytest.mark.parametrize("roll, case", list(enumerate(HOUSE_KIND_CASES, start=300)))
+def test_a_house_procedural_wording_gets_its_roll_call_kind(kinds, roll, case):
+    _, question, _, _, expected = case
+    assert kinds[("H", roll)][2] == expected, question
+    assert kinds[("H", roll)][0] is None, question
+
+
+@pytest.mark.parametrize("roll, case", list(enumerate(SENATE_KIND_CASES, start=400)))
+def test_a_senate_procedural_wording_gets_its_roll_call_kind(kinds, roll, case):
+    _, question, title, _, expected = case
+    assert kinds[("S", roll)][2] == expected, f"{question}: {title}"
+    assert kinds[("S", roll)][0] is None, f"{question}: {title}"

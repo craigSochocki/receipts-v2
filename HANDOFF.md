@@ -169,10 +169,13 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   the verdict screen.
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
-  bill_details; publish votes whole and move the swipe filter into the screen models. Step 1 (amendments)
-  is built on claude/bills-model-amendments, awaiting Craig's merge. Step 2 (the bills split, with bills,
-  bill_details and roll_calls now loading into D1) is built on claude/bills-model-bills-split, stacked on
-  step 1, also awaiting merge. Step 3 follows.
+  bill_details; publish votes whole and move the swipe filter into the screen models. Steps 1 (amendments)
+  and 2 (the bills split, with bills, bill_details and roll_calls loading into D1) are merged (#146, #147).
+  Step 3 is building as a stack (Craig's go, Dec 21, 2026): PR 1 adds roll_calls.roll_call_kind, the precise
+  kind the verdict's procedural tier table needs (the swipe kind, else a procedural kind, else other), beside
+  the unchanged swipe_kind; PR 2 moves the counted-only filter into the screen and profile models that lack
+  one; PR 3 publishes votes whole; PR 4 enrolls votes in D1 (Craig's Dec 21 call, superseding the Dec 9
+  free-tier call below).
   Related call, also
   Dec 9: bills and roll_calls load into D1 for the ask box; votes stays out. Per Craig's sequencing call the
   loader change (D1 table entries, regenerated schema and views, ask views) is folded into the remodel: it
