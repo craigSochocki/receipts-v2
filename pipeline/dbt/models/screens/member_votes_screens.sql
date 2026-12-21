@@ -1,6 +1,8 @@
 -- One file per member of the House or Senate in the seats table: member-votes/<candidate_id>.json, shaped like
 -- model.screens.MemberVotesScreen. The member's position on each roll call in roll-calls.json, newest first, by
 -- roll key; a member with no vote in the window gets an empty list. Joined by Bioguide ID, never by name.
+-- Only the roll calls the swipe rule counts appear here (the counted-only rule lives at read time since
+-- votes published whole, bills remodel step 3): roll-calls.json lists the same set.
 with newest as (
     select max(congress) as congress from {{ ref('roll_calls') }}
 ),
@@ -23,6 +25,7 @@ lines as (
     inner join {{ ref('votes') }} as votes using (bioguide_id)
     inner join {{ ref('roll_calls') }} as roll_calls using (chamber, congress, session, roll_number)
     inner join newest on votes.congress >= newest.congress - 1
+    where roll_calls.swipe_kind is not null
     group by members.candidate_id
 )
 
