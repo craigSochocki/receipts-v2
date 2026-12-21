@@ -277,14 +277,17 @@ jobs:
       # built data, and generate plans them — what is new, cached, held and skipped, and the estimate —
       # in the run log. A run only plans: sending the batch takes the repository variable
       # EXPLAINERS_SUBMIT=true and the OPENAI_API_KEY secret, both Craig's to set, and even then the
-      # $10-a-month cap in generate.py can stop it. Collect runs first, so a batch sent on an earlier
+      # $10-a-month cap in generate.py can stop it. Sending never happens on a pull request or a
+      # dry run, however the variable is set — a dry run that could spend would not be a dry run.
+      # Collect runs first, so a batch sent on an earlier
       # run is gathered before tonight's plan; with no batch state saved it is a notice, not a failure.
       # The run folder's state (cache, ledger, held rows, batch state) is the explainers' own record
       # in the bucket, put back before the produce step and stored again after the plan, so a batch
       # submitted one night is collected the next and the cap reads a ledger that survives. A dry run
-      # restores the real record read-only and stores only into its own local bucket.
+      # restores the real record read-only and stores only into its own local bucket. The restore is
+      # not forgiving once a record exists: a run that can't put its state back fails here rather
+      # than starting empty, which would reset the cache and the ledger and send the corpus again.
       - name: Restore the explainer state
-        continue-on-error: true
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -311,10 +314,12 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           submit=()
-          if [ "${{ vars.EXPLAINERS_SUBMIT }}" = "true" ]; then submit=(--submit); fi
+          if [ "${{ vars.EXPLAINERS_SUBMIT }}" = "true" ] \
+            && [ "${{ github.event_name }}" != "pull_request" ] \
+            && [ "${{ inputs.dry_run }}" != "true" ]; then submit=(--submit); fi
           python3 -m explainers.generate pipeline/.build/explainers/bills.json \
             --out pipeline/.build/explainers/run "${submit[@]}"
-      # Not forgiving, unlike the restore: a night whose state can't be stored has lost the
+      # Not forgiving, like the restore: a night whose state can't be stored has lost the
       # batch state and the ledger, which orphans a paid batch and resets the cap, so it fails.
       - name: Store the explainer state
         env:
