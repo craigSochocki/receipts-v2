@@ -32,6 +32,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   import {
     findPicks, MEMBER_KEY, pickable, reasonsFor, renderChoices, renderPicker, renderResult, scoreOf, type Pick,
   } from '../../../lib/app-verdict';
+  import { fetchFlagSiteKey, flagRendering } from '../../../lib/flag';
   import { escapeHtml } from '../../../lib/member-receipt';
   import { openSheet } from '../../../lib/sheet';
   import { SHARE_URL, shareSheet, shareText } from '../../../lib/share-card';
@@ -162,6 +163,21 @@ import TermMarking from '../../../components/TermMarking.astro';
     // A round ends after the first five ratings, and after each "Keep swiping" card the visitor rates.
     let roundEnds = Math.max(FIRST_ROUND, ratedCount(cards, ratings) > FIRST_ROUND ? ratedCount(cards, ratings) : FIRST_ROUND);
 
+    // Flagging a rendering needs Turnstile's site key, which the flag endpoint hands out only
+    // once it is configured; until the key is known the buttons wait, and without one they go.
+    let flagKey: string | null = null;
+    let flagKeyKnown = false;
+    function applyFlagButtons(): void {
+      if (flagKeyKnown && flagKey === null) {
+        for (const button of box.querySelectorAll('[data-flag]')) button.remove();
+      }
+    }
+    void fetchFlagSiteKey().then((key) => {
+      flagKey = key;
+      flagKeyKnown = true;
+      applyFlagButtons();
+    });
+
     function show(): void {
       const rated = ratedCount(cards, ratings);
       const card = nextCard(cards, ratings);
@@ -172,6 +188,7 @@ import TermMarking from '../../../components/TermMarking.astro';
       }
       resultBox.innerHTML = '';
       box.innerHTML = renderCard(card, rated + 1, Math.min(roundEnds, cards.length), entries);
+      applyFlagButtons();
       const swipeCard = box.querySelector<HTMLElement>('.swipe-card');
       if (swipeCard) {
         attachSwipe(swipeCard, (rating) => swipeCard.querySelector<HTMLElement>(`[data-rate="${rating}"]`)?.click(),
@@ -181,6 +198,11 @@ import TermMarking from '../../../components/TermMarking.astro';
 
     box.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
+      const flagButton = target.closest<HTMLButtonElement>('[data-flag]');
+      if (flagButton) {
+        if (flagKey !== null) void flagRendering(flagButton, flagKey);
+        return;
+      }
       const rate = target.closest<HTMLElement>('[data-rate]')?.dataset.rate as Rating | undefined;
       const key = target.closest<HTMLElement>('[data-card]')?.dataset.card;
       if (rate !== undefined && key !== undefined) {
