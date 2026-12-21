@@ -34,11 +34,13 @@ test('the review queue shows one item, saves a call with SAVED, and undoes it', 
   const sent = await fakeServer(page);
   await page.goto('/receipts/review.html');
   await expect(page.getByText('2 waiting')).toBeVisible();
+  await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeHidden();
+  await page.getByText('Details', { exact: true }).click();
   await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeVisible();
   await expect(page.getByText('We back H.R. 9998.')).toHaveCount(0);
 
   await page.getByLabel('Your reason (optional)').fill('Names the bill.');
-  await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   const post = sent.find((call) => call.method === 'POST');
   expect(post?.body).toMatchObject({ decision: 'approved', reason: 'Names the bill.', item: { item_id: item.item_id } });
@@ -46,6 +48,7 @@ test('the review queue shows one item, saves a call with SAVED, and undoes it', 
   await page.getByRole('button', { name: /^Undo/ }).click();
   await expect(page.getByText('Undone. The item is waiting again.')).toBeVisible();
   expect(sent.some((call) => call.method === 'DELETE' && call.url.endsWith('?id=7'))).toBe(true);
+  await page.getByText('Details', { exact: true }).click();
   await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
@@ -53,8 +56,9 @@ test('the review queue shows one item, saves a call with SAVED, and undoes it', 
 test('Next moves on to the following item after a save', async ({ page }) => {
   await fakeServer(page);
   await page.goto('/receipts/review.html');
-  await page.getByRole('button', { name: 'Reject' }).click();
+  await page.getByRole('button', { name: 'Reject', exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByText('Details', { exact: true }).click();
   await expect(page.getByText('We back H.R. 9998.')).toBeVisible();
   await expect(page.getByText('1 waiting')).toBeVisible();
 });

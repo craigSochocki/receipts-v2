@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
-  isWaiting, mergeQueue, renderCard, renderDone, renderQueueCard, renderQueueDecided, renderSaved, waiting,
+  batchTargets, canBatchApprove, entryGroup, groupCounts, isWaiting, mergeQueue, renderBatchBar,
+  renderBatchConfirm, renderCard, renderChips, renderDone, renderQueueCard, renderQueueDecided,
+  renderSaved, waiting,
   type MergedEntry, type QueueItemView,
 } from './review';
 import type { ExplainersScreen, ReviewItem, ReviewScreen } from './screens.generated';
@@ -48,6 +50,16 @@ describe('renderCard', () => {
   test('labels a promise only one AI read', () => {
     expect(renderCard({ ...statement, match_type: 'no_bill_one_read' }, 1, null)).toContain('One AI read only');
   });
+
+  test('the face is the identity and the proposal; the long read folds into Details, nothing dropped', () => {
+    const html = renderCard(letter, 3, '2026-12-02');
+    expect(html).toContain('Funder letter · <b>Placeholder Act of 2026</b> (119-hr-9999) · proposed 12/02/2026');
+    expect(html.indexOf('Proposed: <b>AGAINST</b>')).toBeLessThan(html.indexOf('<details'));
+    expect(html).toContain('<summary>Details</summary>');
+    expect(html.indexOf('We urge you to oppose H.R. 9999')).toBeGreaterThan(html.indexOf('<details'));
+    expect(html.indexOf('Placeholder summary.')).toBeGreaterThan(html.indexOf('<details'));
+    expect(html.indexOf('Why the AI matched it: Names H.R. 9999 and asks for a No.')).toBeGreaterThan(html.indexOf('<details'));
+  });
 });
 
 describe('waiting', () => {
@@ -89,6 +101,14 @@ const flagItem: QueueItemView = {
   flag_count: 3,
   first_filed_at: '2026-12-04T07:05:00Z',
 };
+const correctionItem: QueueItemView = {
+  ...heldItem,
+  item_id: `plain_english_fix:119-hr-9999:${HASH.slice(0, 8)}:1`,
+  kind: 'correction',
+  attempt: 1,
+  reasoning: 'The first try failed a gate; this is the guided regeneration.',
+  first_filed_at: '2026-12-05T07:05:00Z',
+};
 const publishedEntries: ExplainersScreen['entries'] = {
   '119-hr-9999': {
     status: 'published',
@@ -103,14 +123,45 @@ const asEntry = (entry: MergedEntry): Extract<MergedEntry, { source: 'queue' }> 
   entry as Extract<MergedEntry, { source: 'queue' }>;
 
 describe('mergeQueue', () => {
-  test('merges both sources by filed date, each keeping its order, dbt first on a tie', () => {
+  const ids = (merged: MergedEntry[]) => merged.map((entry) => entry.item.item_id);
+
+  test('merges both sources into the priority order, each tier keeping its filed order', () => {
     const later = { ...letter, item_id: 'poll:placeholder-3', item_kind: 'poll', proposed_on: '2026-12-03' };
     const merged = mergeQueue(screen([later, letter]), [], [heldItem], null);
-    expect(merged.map((entry) => (entry.source === 'dbt' ? entry.item.item_id : entry.item.item_id))).toEqual([
-      letter.item_id,
-      later.item_id,
-      heldItem.item_id,
-    ]);
+    expect(ids(merged)).toEqual([heldItem.item_id, letter.item_id, later.item_id]);
+  });
+
+  test('waiting work runs flags, corrections, held, then the dbt proposals — filed dates do not cross tiers', () => {
+    const merged = mergeQueue(screen([letter]), [], [heldItem, correctionItem, flagItem], publishedEntries);
+    expect(ids(merged)).toEqual([flagItem.item_id, correctionItem.item_id, heldItem.item_id, letter.item_id]);
+  });
+
+  test('flags order by flag count first, then filed date', () => {
+    const louder: QueueItemView = {
+      ...flagItem, item_id: 'plain_english_flag:119-hr-9998:aaaaaaaa', bill_key: '119-hr-9998',
+      flag_count: 7, first_filed_at: '2026-12-06T07:05:00Z',
+    };
+    const earlier: QueueItemView = {
+      ...flagItem, item_id: 'plain_english_flag:119-hr-9997:aaaaaaaa', bill_key: '119-hr-9997',
+      first_filed_at: '2026-12-03T07:05:00Z',
+    };
+    const entries: ExplainersScreen['entries'] = {
+      ...publishedEntries,
+      '119-hr-9998': { ...publishedEntries['119-hr-9999'] },
+      '119-hr-9997': { ...publishedEntries['119-hr-9999'] },
+    };
+    expect(ids(mergeQueue(screen([]), [], [flagItem, louder], entries))).toEqual([louder.item_id, flagItem.item_id]);
+    expect(ids(mergeQueue(screen([]), [], [flagItem, earlier], entries))).toEqual([earlier.item_id, flagItem.item_id]);
+  });
+
+  test('a decided queue item lists after the waiting work, however early it was filed', () => {
+    const decided = {
+      ...heldItem, item_id: 'plain_english:119-hr-9996:aaaaaaaa', bill_key: '119-hr-9996',
+      status: 'decided' as const, decision: 'approved' as const, first_filed_at: '2026-12-01T07:05:00Z',
+    };
+    const merged = mergeQueue(screen([letter]), [], [decided], null);
+    expect(ids(merged)).toEqual([letter.item_id, decided.item_id]);
+    expect(isWaiting(merged[1])).toBe(false);
   });
 
   test('a dbt item already called drops out, as waiting() has always done', () => {
@@ -174,12 +225,22 @@ describe('renderQueueCard', () => {
     const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [flagItem], publishedEntries)[0]), 1, null);
     expect(html).toContain('Flagged by readers · 3 flags');
     expect(html).toContain('The published words.');
-    expect(html).toContain('dismisses the flag');
+    expect(html).toContain('Reject alone = dismiss');
     expect(html).not.toContain('(119-hr-9999)<br');
   });
 
   test('a held card says a bare reject retires it', () => {
-    expect(renderQueueCard(entry, 1, null)).toContain('Reject with no reason retires it');
+    expect(renderQueueCard(entry, 1, null)).toContain('Reject alone = retire');
+  });
+
+  test('the face is the short line and the plain words; the rest folds into Details, nothing dropped', () => {
+    const html = renderQueueCard(entry, 4, '2026-12-02');
+    expect(html).toContain('Held · <b>Placeholder Act of 2026</b> (119-hr-9999)');
+    expect(html.indexOf('A very long short line.')).toBeLessThan(html.indexOf('<details'));
+    expect(html.indexOf('In plain words.')).toBeLessThan(html.indexOf('<details'));
+    expect(html.indexOf('If it passes: things.')).toBeGreaterThan(html.indexOf('<details'));
+    expect(html.indexOf('Held unpublished at generation')).toBeGreaterThan(html.indexOf('<details'));
+    expect(html.indexOf('It does placeholder things.')).toBeGreaterThan(html.indexOf('<details'));
   });
 });
 
@@ -195,6 +256,76 @@ describe('renderQueueDecided', () => {
     expect(html).toContain('data-queue-undo');
     expect(html).toContain('data-next');
     expect(html).not.toContain('data-decision');
+  });
+});
+
+describe('groups, chips and batch calls', () => {
+  const merged = () =>
+    mergeQueue(screen([letter, statement]), [], [heldItem, correctionItem, flagItem], publishedEntries);
+  const byKey = (list: MergedEntry[], key: string) => list.find((entry) => entryGroup(entry).key === key) as MergedEntry;
+
+  test('counts the waiting items of each group, in tier order, dbt kinds in list order', () => {
+    expect(groupCounts(merged()).map(({ group, waiting: count }) => [group.key, count])).toEqual([
+      ['queue:flag', 1],
+      ['queue:correction', 1],
+      ['queue:held', 1],
+      ['dbt:funder_letter', 1],
+      ['dbt:statement', 1],
+    ]);
+  });
+
+  test('a decided queue item is present in its group but not counted as waiting', () => {
+    const decided = { ...heldItem, status: 'decided' as const, decision: 'approved' as const };
+    const counts = groupCounts(mergeQueue(screen([]), [], [decided], null));
+    expect(counts).toEqual([{ group: { key: 'queue:held', label: 'Held items', tier: 3 }, waiting: 0 }]);
+  });
+
+  test('chips carry the live counts and mark the picked one', () => {
+    const list = merged();
+    const all = renderChips(list, 'all');
+    expect(all).toContain('data-filter="all" aria-pressed="true">All · 5</button>');
+    expect(all).toContain('data-filter="queue:flag" aria-pressed="false">Flags · 1</button>');
+    expect(all).toContain('data-filter="dbt:funder_letter" aria-pressed="false">Funder letter · 1</button>');
+    const picked = renderChips(list, 'queue:held');
+    expect(picked).toContain('data-filter="queue:held" aria-pressed="true">Held items · 1</button>');
+    expect(picked).toContain('data-filter="all" aria-pressed="false"');
+  });
+
+  test('the batch bar offers Approve all only to dbt groups; every group can retire', () => {
+    const html = renderBatchBar(merged(), 'all');
+    expect(html).toContain('data-batch="approved" data-group="dbt:funder_letter"');
+    expect(html).toContain('data-batch="approved" data-group="dbt:statement"');
+    expect(html).toContain('data-batch="rejected" data-group="queue:flag"');
+    expect(html).toContain('data-batch="rejected" data-group="queue:held"');
+    expect(html).not.toContain('data-batch="approved" data-group="queue:');
+    expect(html).toContain('review-batch-status');
+  });
+
+  test('a picked chip narrows the batch bar to that group alone', () => {
+    const html = renderBatchBar(merged(), 'queue:held');
+    expect(html).toContain('Held items · 1');
+    expect(html).not.toContain('Funder letter');
+    expect(html).not.toContain('data-batch="approved"');
+  });
+
+  test('batch targets are the waiting items of the group, and only dbt groups may approve in batch', () => {
+    const list = merged();
+    expect(batchTargets(list, 'dbt:funder_letter').map((entry) => entry.item.item_id)).toEqual([letter.item_id]);
+    expect(batchTargets(list, 'queue:flag').map((entry) => entry.item.item_id)).toEqual([flagItem.item_id]);
+    expect(canBatchApprove(entryGroup(byKey(list, 'dbt:funder_letter')))).toBe(true);
+    expect(canBatchApprove(entryGroup(byKey(list, 'queue:held')))).toBe(false);
+    expect(canBatchApprove(entryGroup(byKey(list, 'queue:flag')))).toBe(false);
+  });
+
+  test('the confirm step names the count and the group', () => {
+    const list = merged();
+    expect(renderBatchConfirm(entryGroup(byKey(list, 'dbt:funder_letter')), 12, 'approved')).toContain(
+      'Approve all 12 Funder letter items?',
+    );
+    expect(renderBatchConfirm(entryGroup(byKey(list, 'queue:held')), 3, 'rejected')).toContain(
+      'Retire all 3 Held items?',
+    );
+    expect(renderBatchConfirm(entryGroup(byKey(list, 'queue:flag')), 2, 'rejected')).toContain('Retire all 2 Flags?');
   });
 });
 
