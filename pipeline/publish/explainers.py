@@ -11,8 +11,11 @@ record per night, and latest.json naming the newest.
     python3 -m publish restore-explainers --store r2          # before the produce step
 
 Storing is not forgiving: a night whose state can't be stored fails, because a silently lost
-batch-state.json orphans a paid batch and a lost ledger resets the cap. Restoring is: before
-the first stored night there is nothing to put back, and the run starts empty.
+batch-state.json orphans a paid batch and a lost ledger resets the cap. Restoring is not
+either, beyond the first night: before the first stored night there is nothing to put back
+and the run starts empty, but once a record exists a restore that fails fails the run —
+starting empty would reset the cache, wipe the ledger the cap reads, orphan any batch in
+flight and send the whole corpus again.
 """
 
 import json
