@@ -4,6 +4,10 @@ Read `VISION.md` first. It is the whole brief: what this is, the
 principles, and how it gets built. These are the working rules.
 
 Then read `HANDOFF.md`: where the work stands and what is next.
+`CHANGE_MAP.md` maps each surface (screens, fetches, decisions,
+explainers, exports) to its owner files, generated files, checks
+and workflows — read it before changing anything that spans two
+places.
 
 - **One change per commit**, named for what it does. A pull request
   is small enough to review in minutes. If it grows, split it.
