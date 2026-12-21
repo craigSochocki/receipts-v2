@@ -4,7 +4,8 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated: Dec 15, 2026, on branch `claude/member-profile-slice1-3tidzq-links`.
+Last updated: Dec 20, 2026, on master after PR 267 merged. Entries below the
+plain-English one carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
 
@@ -14,10 +15,24 @@ the rules in `AGENTS.md`.
 
 ## Working now
 
+- **Plain-English bills, Cycle 1** (spec `PLAIN_ENGLISH.md`, design PR 260): shipped Dec 19–20, 2026.
+  PRs 261 (generation module), 262 (nightly wiring and producer), 263 (callthemap manifest fix),
+  264 (explainers.json publish slice), 265 (cost-estimator fix), 266 (site rendering, live) and 267
+  (five explainer-lifecycle defects found by the Dec 20 launch review: repeat settlement, pending-batch
+  overwrite, fail-open state restore, wrong-source hash, paid submission reachable from dry runs).
+  The nightly runs live (`EXPLAINERS_SUBMIT=true`): first production collect published 213 of 214
+  normal-treatment cards; H.R. 7744 is held (its short line fails the one-sentence gate) and retries
+  nightly. Still to build, in order: the review-queue `plain_english` item kind, then the massive,
+  fallback and statements treatments (21 cards have no rendering yet: 6 massive, 11 amendment, 4 fallback).
+- **Repo hygiene, Phase A** (plan from the Dec 20 organization review, all 27 findings verified):
+  small PRs in sequence — status truth (this PR), PyYAML pin, change-map docs, shared contract
+  examples, touches.sh tests, docs index and README trim, profile-renderer extractions. Phase B
+  (S1 mirrored-routing fixture first) is not started.
 - **Member profile, slice 1** (spec `docs/superpowers/specs/2026-12-15-member-profile-design.md`, plan
   `docs/superpowers/plans/2026-12-15-member-profile-slice-1.md`): PR 237 (`claude/member-profile-slice1-3tidzq`,
-  `profiles/<id>.json`), PR 238 (`-page`, `/receipts/app/profile`, stacked on 237), PR 239 (`-links`, names link to
-  the profile, stacked on 238). 238 and 239 wait for Craig's OK on the preview. Not in slice 1: the "voted their way"
+  `profiles/<id>.json`), PR 238 (`-page`, `/receipts/app/profile`, merge `68928dc`) and PR 239 (`-links`,
+  names link to the profile, merge `a1e3413`) are all merged. Follow-on polish merged as PRs 257–259.
+  Not in slice 1: the "voted their way"
   tally (no source for funders' sides), promises in funder rows (none publish), portrait (slice 2), badges (slice 3).
 - **Learn at /learn** (docs/decisions.md, Dec 14): the prototype ported as a stack of PRs, stacked by base
   branch. PR 1 (`claude/nice-lovelace-7g14uj`) is the shell: steps, pinned picture, scroll, jump links, saved
