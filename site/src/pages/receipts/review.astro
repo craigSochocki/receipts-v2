@@ -1,7 +1,9 @@
 ---
 // @dev Review | Review queue | Proposed matches of letters, polls and statements waiting for a call.
 // The blind review queue, one item at a time. Behind Cloudflare Access; each call saves to D1 through
-// /api/review/calls and the nightly copies it into rules/seeds/review_decisions.csv.
+// /api/review/calls and the nightly copies it into rules/seeds/review_decisions.csv. Plain-English
+// explainer items live in D1 only (the speed layer) and merge into the same list through
+// /api/review/queue; the nightly's absorb steps apply their calls.
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/review.css';
 ---
@@ -20,14 +22,25 @@ import '../../styles/review.css';
 <script>
   import { loadScreen } from '../../lib/data';
   import { escapeHtml } from '../../lib/member-receipt';
-  import { renderCard, renderDone, renderSaved, UNDO_SECONDS, waiting, type Call, type Decision } from '../../lib/review';
-  import type { ReviewItem, ReviewScreen } from '../../lib/screens.generated';
+  import {
+    isWaiting, mergeQueue, renderCard, renderDone, renderQueueCard, renderQueueDecided, renderSaved,
+    UNDO_SECONDS, type Call, type Decision, type MergedEntry, type QueueItemView,
+  } from '../../lib/review';
+  import type { ExplainersScreen, ReviewScreen } from '../../lib/screens.generated';
 
   const target = document.getElementById('review') as HTMLElement;
   const API = '/api/review/calls';
+  const QUEUE_API = '/api/review/queue';
 
   async function api(path = '', init?: RequestInit): Promise<Record<string, unknown>> {
     const response = await fetch(API + path, { credentials: 'same-origin', ...init });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(String(body.error ?? `The server answered ${response.status}.`));
+    return body;
+  }
+
+  async function queueApi(path = '', init?: RequestInit): Promise<Record<string, unknown>> {
+    const response = await fetch(QUEUE_API + path, { credentials: 'same-origin', ...init });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(String(body.error ?? `The server answered ${response.status}.`));
     return body;
@@ -51,10 +64,24 @@ import '../../styles/review.css';
     } catch (error) {
       notice = `Saving is off here. ${(error as Error).message}`;
     }
-    let queue: ReviewItem[] = waiting(screen, calls);
+    // The plain-English items are a second source for the same list. Their failure — D1 down,
+    // Access unconfigured — never blanks the dbt queue: it shows with a notice instead.
+    // Flag items read their rendering from the explainers screen, hash-checked in mergeQueue.
+    const entries = await loadScreen<ExplainersScreen>('explainers.json')
+      .then(({ screen: file }) => file.entries, () => null);
+    let queueItems: QueueItemView[] = [];
+    let queueNotice = '';
+    try {
+      queueItems = (await queueApi()).items as QueueItemView[];
+    } catch (error) {
+      queueNotice = `The plain-English queue is off here. ${(error as Error).message}`;
+    }
+    let queue: MergedEntry[] = mergeQueue(screen, calls, queueItems, entries);
 
-    // After a save the card holds the SAVED stamp; savedId is the call Undo would take back.
+    // After a save the card holds the SAVED stamp; savedId (a call) or savedQueueId (a queue
+    // item) is the decision Undo would take back.
     let savedId: number | null = null;
+    let savedQueueId: string | null = null;
     let timer: number | undefined;
 
     const status = (text: string) => {
@@ -67,7 +94,19 @@ import '../../styles/review.css';
     function show() {
       window.clearInterval(timer);
       savedId = null;
-      target.innerHTML = queue.length ? renderCard(queue[0], queue.length, screen.filed_thru) : renderDone(screen);
+      savedQueueId = null;
+      if (!queue.length) {
+        target.innerHTML = renderDone(screen);
+        return;
+      }
+      const entry = queue[0];
+      const left = queue.filter(isWaiting).length;
+      target.innerHTML =
+        entry.source === 'dbt'
+          ? renderCard(entry.item, left, screen.filed_thru)
+          : entry.item.status === 'decided'
+            ? renderQueueDecided(entry, left, screen.filed_thru)
+            : renderQueueCard(entry, left, screen.filed_thru);
     }
 
     function next() {
@@ -77,12 +116,24 @@ import '../../styles/review.css';
     }
 
     async function decide(decision: Decision) {
+      const entry = queue[0];
       const reason = target.querySelector<HTMLTextAreaElement>('textarea[name="reason"]')?.value ?? '';
       buttons(true);
       status('Saving…');
       try {
-        const { saved } = await api('', { method: 'POST', body: JSON.stringify({ item: queue[0], decision, reason }) });
-        savedId = (saved as { id: number }).id;
+        if (entry.source === 'dbt') {
+          const { saved } = await api('', { method: 'POST', body: JSON.stringify({ item: entry.item, decision, reason }) });
+          savedId = (saved as { id: number }).id;
+        } else {
+          await queueApi('', {
+            method: 'POST',
+            body: JSON.stringify({ item_id: entry.item.item_id, decision, reason }),
+          });
+          savedQueueId = entry.item.item_id;
+          entry.item.status = 'decided';
+          entry.item.decision = decision;
+          entry.item.decision_reason = reason.trim();
+        }
       } catch (error) {
         status(`Not saved. ${(error as Error).message}`);
         buttons(false);
@@ -102,17 +153,46 @@ import '../../styles/review.css';
     }
 
     async function undo() {
-      if (savedId === null) return;
+      if (savedId === null && savedQueueId === null) return;
       window.clearInterval(timer);
       buttons(true);
       try {
-        await api(`?id=${savedId}`, { method: 'DELETE' });
+        if (savedId !== null) await api(`?id=${savedId}`, { method: 'DELETE' });
+        else await queueApi(`?item_id=${encodeURIComponent(savedQueueId as string)}`, { method: 'DELETE' });
       } catch (error) {
         status(`Not undone. ${(error as Error).message}`);
         target.querySelector('[data-undo]')?.remove();
         target.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
         return;
       }
+      const entry = queue[0];
+      if (entry?.source === 'queue') {
+        entry.item.status = 'waiting';
+        entry.item.decision = null;
+        entry.item.decision_reason = null;
+        entry.item.decided_at = null;
+      }
+      show();
+      status('Undone. The item is waiting again.');
+    }
+
+    // Undo on a decided queue item from an earlier sitting: the call stands until the
+    // nightly absorbs it, and can be taken back until then.
+    async function undoDecided() {
+      const entry = queue[0];
+      if (entry.source !== 'queue') return;
+      buttons(true);
+      try {
+        await queueApi(`?item_id=${encodeURIComponent(entry.item.item_id)}`, { method: 'DELETE' });
+      } catch (error) {
+        status(`Not undone. ${(error as Error).message}`);
+        buttons(false);
+        return;
+      }
+      entry.item.status = 'waiting';
+      entry.item.decision = null;
+      entry.item.decision_reason = null;
+      entry.item.decided_at = null;
       show();
       status('Undone. The item is waiting again.');
     }
@@ -122,11 +202,13 @@ import '../../styles/review.css';
       if (!pressed || !queue.length) return;
       if (pressed.dataset.decision) void decide(pressed.dataset.decision as Decision);
       else if (pressed.hasAttribute('data-undo')) void undo();
+      else if (pressed.hasAttribute('data-queue-undo')) void undoDecided();
       else if (pressed.hasAttribute('data-next')) next();
     });
 
     show();
-    if (notice) status(notice);
+    const notes = [notice, queueNotice].filter(Boolean).join(' ');
+    if (notes) status(notes);
   }
 
   void start();
