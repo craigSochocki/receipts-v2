@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `codex/s4-types` after PR 280. Older workstreams still
+Last updated on `codex/s6-explainer-state` after PR 284. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -30,10 +30,11 @@ the rules in `AGENTS.md`.
   PR 280 closed Phase A with shared profile helpers, both CI
   gates for the shard fixture, repaired diagram links and the validation fingerprint warning.
   Phase B starts with S4. PR 281 discovers the pipeline packages and checks installed
-  metadata. PR 282 expands mypy to all 14 packages. Next is fetch ownership (S3).
-  Protect the checker fingerprint before splitting screen models (S2). Reuse PR 272's
-  fixture for routing work. Review decision examples (S5/T2), explainer state paths (S6)
-  and caller verification before deleting any reader wrappers (B1) remain separate tasks.
+  metadata. PR 282 expands mypy to all 14 packages. PR 283 checks fetch ownership
+  (S3) and PR 284 shares an example decision across the API, exporter and dbt (S5/T2).
+  `codex/s6-explainer-state` centralizes durable explainer filenames (S6). Next are the
+  exporter recipes (C1). Protect the checker fingerprint before splitting screen models
+  (S2) and verify external callers before deleting any reader wrappers (B1).
 - **Member profile, slice 1** (spec `docs/superpowers/specs/2026-12-15-member-profile-design.md`, plan
   `docs/superpowers/plans/2026-12-15-member-profile-slice-1.md`): PR 237 (`claude/member-profile-slice1-3tidzq`,
   `profiles/<id>.json`), PR 238 (`-page`, `/receipts/app/profile`, merge `68928dc`) and PR 239 (`-links`,

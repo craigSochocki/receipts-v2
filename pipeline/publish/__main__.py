@@ -39,6 +39,7 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
+from explainers.state import DEFAULT_RUN_DIR
 from model.published import PUBLISHED
 from publish.canonical import checker_fingerprint, file_digest, read_screens
 from publish.closed import restore_closed, store_closed
@@ -244,9 +245,7 @@ def main(argv: list[str] | None = None) -> None:
         command.add_argument(
             "--run-dir",
             type=Path,
-            default=Path(
-                os.environ.get("RECEIPTS_EXPLAINERS_DIR", "pipeline/.build/explainers/run")
-            ),
+            default=Path(os.environ.get("RECEIPTS_EXPLAINERS_DIR", DEFAULT_RUN_DIR)),
         )
     commands.choices["explainers"].add_argument(
         "--snapshot", type=snapshot_arg, required=True

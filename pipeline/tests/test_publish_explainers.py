@@ -44,6 +44,24 @@ def test_store_then_restore_is_byte_identical(tmp_path):
     }
 
 
+def test_pending_batch_keeps_the_exact_nightly_record(tmp_path):
+    store = LocalStore(tmp_path / "bucket")
+    run = tmp_path / "run"
+    run.mkdir()
+    files = {
+        "cache.json": {},
+        "ledger.json": {"months": {"2026-12": 42}},
+        "held.json": [],
+        "batch-state.json": {"batch_id": "batch-1"},
+    }
+    for name, value in files.items():
+        (run / name).write_text(json.dumps(value))
+    (run / "manifest.json").write_text("{}")
+    store_explainers(store, run, "2026-12-20")
+    expected = json.dumps({"snapshot": "2026-12-20", "files": files}, indent=2) + "\n"
+    assert store.get("explainers/nights/2026-12-20.json") == expected.encode()
+
+
 def test_restore_reads_the_newest_night_and_every_night_is_kept(tmp_path):
     store = LocalStore(tmp_path / "bucket")
     store_explainers(store, run_folder(tmp_path, "one"), "2026-12-20")

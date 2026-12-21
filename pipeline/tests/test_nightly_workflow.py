@@ -4,6 +4,7 @@ from pathlib import Path
 
 from yaml import safe_load
 
+from explainers.state import BATCH_STATE, DEFAULT_RUN_DIR
 from fec.fetch_plan import OWN, SHARED, sources_for
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,15 @@ def test_dry_run_paths_cover_fetch_owners() -> None:
 def steps() -> dict:
     doc = safe_load(WORKFLOW.read_text())
     return {step["name"]: step for step in doc["jobs"]["build"]["steps"] if "name" in step}
+
+
+def test_explainer_steps_use_the_restored_run_folder() -> None:
+    nightly = steps()
+    collect = nightly["Collect the last explainer batch"]["run"]
+    assert f"[ -f {DEFAULT_RUN_DIR}/{BATCH_STATE} ]" in collect
+    assert f"--out {DEFAULT_RUN_DIR} --collect" in collect
+    assert f"--out {DEFAULT_RUN_DIR} " in nightly["Plan the plain-English explainers"]["run"]
+    assert f"--run {DEFAULT_RUN_DIR} " in nightly["Build the explainers screen"]["run"]
 
 
 def test_a_failed_explainer_restore_fails_the_run() -> None:
