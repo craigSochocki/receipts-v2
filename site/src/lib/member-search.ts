@@ -2,6 +2,8 @@
 // bottom sheet, where a visitor finds any member by name, state or seat, or their own House member and senators by
 // ZIP code or location. A ZIP split between districts shows each House member to pick from (Dec 6 verdict design).
 
+import { districtChoices, districtId, isZip, zipDistricts } from './zip-lookup';
+export { isZip, zipDistricts } from './zip-lookup';
 import { loadScreen } from './data';
 import { escapeHtml } from './member-receipt';
 import { openSheet } from './sheet';
@@ -27,7 +29,7 @@ const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,
 export function seatLabel(seat: ExploreSeat): string {
   const state = STATE_NAMES[stateOf(seat)] ?? stateOf(seat);
   if (seat.chamber === 'S') return `Senate · ${state}`;
-  const district = seat.seat.slice(3);
+  const district = districtId(seat.seat).slice(3);
   return `House · ${state} ${district === 'AL' ? 'at large' : Number(district)}`;
 }
 
@@ -46,7 +48,7 @@ export function findMembers(seats: ExploreSeat[], query: string): ExploreSeat[] 
   const seated = seats.filter((seat) => seat.name !== null);
   if (stateCode) return seated.filter((seat) => stateOf(seat) === stateCode).sort(bySeat);
   const seatId = upper.replace(/\s+/g, '').replace(/^([A-Z]{2})-?(\d)$/, '$1-0$2').replace(/^([A-Z]{2})(\d)/, '$1-$2');
-  const bySeatId = seated.filter((seat) => seat.chamber === 'H' && seat.seat === seatId);
+  const bySeatId = seated.filter((seat) => seat.chamber === 'H' && districtId(seat.seat) === districtId(seatId));
   if (bySeatId.length > 0) return bySeatId;
   const words = wanted.split(/\s+/);
   return seated.filter((seat) => words.every((word) => fold(seat.name ?? '').includes(word))).sort(bySeat);
@@ -75,8 +77,6 @@ export function renderResults(found: ExploreSeat[], query: string): string {
   return `<ul class="ms-results">${rows.join('')}</ul>${more}`;
 }
 
-export const isZip = (query: string) => /^\d{5}$/.test(query.trim());
-
 export interface Representatives {
   house: ExploreSeat[]; // one, or each district a split ZIP touches, largest share first
   senators: ExploreSeat[];
@@ -85,7 +85,7 @@ export interface Representatives {
 // The House member for each district, then the state's two senators.
 export function representatives(seats: ExploreSeat[], districts: string[]): Representatives {
   const house = districts
-    .map((district) => seats.find((seat) => seat.chamber === 'H' && seat.seat === district && seat.name !== null))
+    .map((district) => seats.find((seat) => seat.chamber === 'H' && districtId(seat.seat) === districtId(district) && seat.name !== null))
     .filter((seat): seat is ExploreSeat => seat !== undefined);
   const states = new Set(districts.map((district) => district.slice(0, 2)));
   const senators = seats.filter((seat) => seat.chamber === 'S' && states.has(stateOf(seat)) && seat.name !== null).sort(bySeat);
@@ -107,15 +107,6 @@ export function renderRepresentatives(found: Representatives, where: string): st
     ? `<p class="ms-head">Your senators</p><ul class="ms-results">${found.senators.map(memberRow).join('')}</ul>`
     : '';
   return `<p class="xs mut">For ${escapeHtml(where)}</p>${house}${senate}`;
-}
-
-type ZipFile = Record<string, string[]>;
-
-export async function zipDistricts(congress: number, zip: string, fetcher: typeof fetch = fetch): Promise<string[] | null> {
-  const response = await fetcher(`/zip-districts/${congress}/${zip.slice(0, 3)}.json`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`ZIP file ${zip.slice(0, 3)}: ${response.status}`);
-  return ((await response.json()) as ZipFile)[zip] ?? null;
 }
 
 interface Located {
@@ -169,10 +160,21 @@ export function initMemberSearch(button: HTMLElement, doc: Document = document):
 
     const show = async (districts: string[] | null, where: string) => {
       const { seats } = await load();
-      return districts === null
-        ? `<p class="sm mut">We don’t have ZIP code ${escapeHtml(where.replace('ZIP ', ''))}. Check it, or search by state.</p>`
-        : renderRepresentatives(representatives(seats, districts), where);
+      if (!districts?.length) {
+        return `<p class="sm mut">No district found for ${escapeHtml(where)}. Try a name or state.</p>`;
+      }
+      const found = representatives(seats, districts);
+      const crossesStates = districts.some((id) => id.slice(0, 2) !== districts[0].slice(0, 2));
+      if (districts.length > 1 && (crossesStates || found.house.length !== districts.length)) {
+        return districtChoices(seats, districts, where);
+      }
+      return renderRepresentatives(found, where);
     };
+
+    results.addEventListener('click', async (event) => {
+      const district = (event.target as HTMLElement).closest<HTMLElement>('[data-district]')?.dataset.district;
+      if (district) results.innerHTML = await show([district], district);
+    });
 
     input.addEventListener('input', async () => {
       const query = input.value;
