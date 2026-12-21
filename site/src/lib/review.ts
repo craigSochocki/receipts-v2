@@ -52,8 +52,10 @@ function source(item: ReviewItem): string {
 }
 
 function proposal(item: ReviewItem): string {
-  const side = item.proposed_side ? escapeHtml(item.proposed_side.toUpperCase()) : DASH;
   const matchType = MATCH_TYPES[item.match_type] ?? escapeHtml(item.match_type);
+  // No bill named: there is no side to propose, only the kind of promise it is.
+  if (!item.bill_key) return `<p class="review-proposal">Proposed: ${matchType}</p>`;
+  const side = item.proposed_side ? escapeHtml(item.proposed_side.toUpperCase()) : DASH;
   return `<p class="review-proposal">Proposed: <b>${side}</b> · ${matchType}</p>`;
 }
 
@@ -66,16 +68,24 @@ function details(parts: string[]): string {
 
 export function renderCard(item: ReviewItem, left: number, filedThru: string | null): string {
   const kind = KINDS[item.item_kind] ?? escapeHtml(item.item_kind);
+  // A promise that names no bill has nothing on the card but the words themselves:
+  // they go on the face, and the identity line drops the empty bill slots.
+  const noBill = !item.bill_key;
   const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
   const key = item.bill_key ? ` (${escapeHtml(item.bill_key)})` : '';
+  const identity = noBill
+    ? `${kind} · proposed ${shortDate(item.proposed_on)}`
+    : `${kind} · ${title}${key} · proposed ${shortDate(item.proposed_on)}`;
+  const text = `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`;
   return [
     `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
     '<div class="receipt-rule"></div>',
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">${kind} · ${title}${key} · proposed ${shortDate(item.proposed_on)}</p>`,
+    `<p class="receipt-about">${identity}</p>`,
     proposal(item),
+    ...(noBill ? [text] : []),
     details([
-      `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`,
+      ...(noBill ? [] : [text]),
       `<p class="receipt-about">${source(item)}</p>`,
       item.bill_summary ? `<p class="review-bill">${escapeHtml(item.bill_summary)}</p>` : '',
       `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,

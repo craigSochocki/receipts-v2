@@ -26,6 +26,20 @@ const letter: ReviewItem = {
 
 const statement: ReviewItem = { ...letter, item_id: 'statement:placeholder-1', item_kind: 'statement', source_url: null };
 
+const noBill: ReviewItem = {
+  ...letter,
+  item_id: 'statement:placeholder-7',
+  item_kind: 'statement',
+  source_url: null,
+  exact_text: 'I will vote to protect the program, whatever it takes.',
+  bill_key: null,
+  bill_title: null,
+  bill_summary: null,
+  proposed_side: null,
+  match_type: 'no_bill_named',
+  reasoning: 'A promise, but it names no bill.',
+};
+
 const screen = (items: ReviewItem[]): ReviewScreen => ({ schema: 'review/1', filed_thru: '2026-12-02', items });
 
 describe('renderCard', () => {
@@ -59,6 +73,44 @@ describe('renderCard', () => {
     expect(html.indexOf('We urge you to oppose H.R. 9999')).toBeGreaterThan(html.indexOf('<details'));
     expect(html.indexOf('Placeholder summary.')).toBeGreaterThan(html.indexOf('<details'));
     expect(html.indexOf('Why the AI matched it: Names H.R. 9999 and asks for a No.')).toBeGreaterThan(html.indexOf('<details'));
+  });
+
+  test('a promise that names no bill puts its own words on the face, with no empty slots', () => {
+    const html = renderCard(noBill, 200, '2026-12-14');
+    expect(html).toContain('Candidate statement · proposed 12/02/2026');
+    expect(html).toContain('Proposed: A promise that names no bill yet');
+    expect(html).not.toContain('<b>—</b>');
+    expect(html.indexOf('I will vote to protect the program')).toBeLessThan(html.indexOf('<details'));
+    const folded = html.slice(html.indexOf('<details'));
+    expect(folded).not.toContain('I will vote to protect the program');
+    expect(folded).toContain('link hidden until the call');
+    expect(folded).toContain('Why the AI matched it: A promise, but it names no bill.');
+    expect(html).toContain('data-decision="approved">Approve</button>');
+  });
+
+  test('a card for an item with a bill renders exactly as before', () => {
+    expect(renderCard(letter, 275, '2026-12-02')).toBe([
+      '<p class="receipt-row"><span>Review queue</span><span>275 waiting</span></p>',
+      '<div class="receipt-rule"></div>',
+      '<article class="review-card" data-item="funder_letter:placeholder-2">',
+      '<p class="receipt-about">Funder letter · <b>Placeholder Act of 2026</b> (119-hr-9999) · proposed 12/02/2026</p>',
+      '<p class="review-proposal">Proposed: <b>AGAINST</b> · Named the bill</p>',
+      '<details class="review-details"><summary>Details</summary>',
+      '<blockquote>We urge you to oppose H.R. 9999 &#60;now&#62;.</blockquote>',
+      '<p class="receipt-about"><a href="https://placeholdertrade.example/letters/hr9999" rel="nofollow noopener">Placeholder Trade Group</a> · said 02/10/2026</p>',
+      '<p class="review-bill">Placeholder summary.</p>',
+      '<p class="receipt-about">Why the AI matched it: Names H.R. 9999 and asks for a No.</p>',
+      '</details>',
+      '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
+      '<div class="review-actions">',
+      '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
+      '<button type="button" class="review-reject" data-decision="rejected">Reject</button>',
+      '</div>',
+      '<p class="review-status" role="status"></p>',
+      '</article>',
+      '<div class="receipt-rule"></div>',
+      '<p class="receipt-row"><span>Names and parties hidden</span><span>Proposed thru 12/02/2026</span></p>',
+    ].join('\n'));
   });
 });
 
