@@ -4,32 +4,32 @@
     {
       "kind": "Contribution",
       "description": "A contribution made to a candidate's committee.",
-      "transactions": 224858,
-      "total_cents": 48306727000
+      "transactions": 228342,
+      "total_cents": 49153705700
     },
     {
       "kind": "Independent Expenditure For",
       "description": "An independent expenditure supporting a candidate.",
-      "transactions": 23037,
-      "total_cents": 78924366700
+      "transactions": 23280,
+      "total_cents": 81098380100
     },
     {
       "kind": "Independent Expenditure Against",
       "description": "An independent expenditure opposing a candidate.",
-      "transactions": 9142,
-      "total_cents": 117892124300
+      "transactions": 9374,
+      "total_cents": 122121198800
     },
     {
       "kind": "Coordinated Party Expenditure",
       "description": "A coordinated party expenditure: spent by a party committee in coordination with a candidate.",
-      "transactions": 3405,
-      "total_cents": 41410894300
+      "transactions": 3708,
+      "total_cents": 45031410900
     },
     {
       "kind": "In Kind Contribution",
       "description": "An in-kind contribution made to a registered filer.",
-      "transactions": 559,
-      "total_cents": 397073600
+      "transactions": 567,
+      "total_cents": 397395000
     },
     {
       "kind": "Communication Cost For",
