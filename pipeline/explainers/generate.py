@@ -197,6 +197,16 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     if not todo:
         logging.info("nothing to generate; nothing submitted.")
         return 0
+    state_path = args.out / "batch-state.json"
+    if state_path.exists():
+        # One batch at a time: a state file names a batch this folder sent and
+        # no collect has settled, so submitting would overwrite its only
+        # record and orphan a paid batch.
+        pending = _read_json(state_path, {})
+        raise SystemExit(
+            f"batch {pending.get('batch_id')} was submitted from here and is not collected yet; "
+            "run with --collect first. Nothing submitted."
+        )
     if spent + estimate > CAP_MICRODOLLARS:
         raise SystemExit(
             f"the month's cap is ${CAP_MICRODOLLARS / 1_000_000:.0f}: "
@@ -208,14 +218,27 @@ def main(argv: list[str] | None = None, opener=None) -> int:
         raise SystemExit(f"{batch.API_KEY_VARIABLE} is not set; nothing submitted.")
     file_id = batch.upload(opener, api_key, (args.out / "batch.jsonl").read_bytes())
     record = batch.create_batch(opener, api_key, file_id)
-    state = {"batch_id": record["id"], "month": today.strftime("%Y-%m"), "bills": list(prompts)}
-    _write_json(args.out / "batch-state.json", state)
+    # The source hashes ride along: at collect they are the proof of which
+    # text each rendering was made from, checked against that night's text.
+    state = {
+        "batch_id": record["id"],
+        "month": today.strftime("%Y-%m"),
+        "bills": list(prompts),
+        "source_hashes": {bill.bill_key: source_hash(bill.source_text) for bill in todo},
+    }
+    _write_json(state_path, state)
     logging.info("batch %s submitted for %d bills", record["id"], len(prompts))
     return 0
 
 
+# Batch statuses that end a batch without answers: it will never complete, so
+# it is not "still pending" — its state is retired and its bills planned again.
+ENDED_WITHOUT_ANSWERS = ("failed", "expired", "cancelled")
+
+
 def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today) -> int:
-    state = _read_json(args.out / "batch-state.json", None)
+    state_path = args.out / "batch-state.json"
+    state = _read_json(state_path, None)
     if state is None:
         raise SystemExit("no batch-state.json in the out folder; nothing was submitted from here.")
     api_key = os.environ.get(batch.API_KEY_VARIABLE)
@@ -223,20 +246,50 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
         raise SystemExit(f"{batch.API_KEY_VARIABLE} is not set; cannot collect.")
     record = batch.get_batch(opener, api_key, state["batch_id"])
     if record["status"] != "completed":
-        logging.info("batch %s is %s; nothing to collect yet.", state["batch_id"], record["status"])
+        if record["status"] in ENDED_WITHOUT_ANSWERS:
+            state_path.unlink()
+            logging.info(
+                "batch %s %s without answers; its state is retired and its bills "
+                "will be planned again.",
+                state["batch_id"],
+                record["status"],
+            )
+        else:
+            logging.info(
+                "batch %s is %s; nothing to collect yet.", state["batch_id"], record["status"]
+            )
         return 0
     answers = batch.parse_results(batch.download(opener, api_key, record["output_file_id"]))
     if record.get("error_file_id"):
         error_file = batch.download(opener, api_key, record["error_file_id"])
         answers.update(batch.parse_results(error_file))
     by_key = {bill.bill_key: bill for bill in bills}
+    submitted_hashes = state.get("source_hashes", {})
     held_path = args.out / "held.json"
     held = _read_json(held_path, [])
     spent = 0
     for bill_key in state["bills"]:
-        bill = by_key[bill_key]
         answer = answers.get(bill_key) or batch.Answer(None, "no answer in the batch output", 0, 0)
         spent += cost_microdollars(answer.input_tokens, answer.output_tokens)
+        bill = by_key.get(bill_key)
+        if bill is None:
+            logging.info("%s: not among tonight's bills; its answer is set aside.", bill_key)
+            continue
+        submitted_hash = submitted_hashes.get(bill_key)
+        if submitted_hash is not None and submitted_hash != source_hash(bill.source_text):
+            # The summary changed while the batch ran, so the rendering was
+            # made from the earlier text: hold it, never publish or cache it
+            # under tonight's hash. Tonight's plan sends the bill again.
+            held_item = _held(
+                bill,
+                "the CRS summary changed after the batch was submitted; "
+                "the rendering was made from the earlier summary",
+                answer.text or "",
+                today,
+            )
+            held.append(held_item.row)
+            logging.info("%s: held for review (%s)", bill_key, held_item.row["reasoning"])
+            continue
         published, held_item, note = route(bill, answer, today)
         if published is not None:
             cache[bill_key] = {"source_hash": published["source_hash"], "rendering": published}
@@ -256,6 +309,9 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
         bill.bill_key: cache[bill.bill_key]["rendering"] for bill in bills if bill.bill_key in cache
     }
     _write_json(args.out / "explainers.json", explainers)
+    # Settled: retire the batch state, so no later collect can charge the
+    # ledger or append the held rows a second time.
+    state_path.unlink()
     logging.info(
         "batch collected: $%.2f this batch, $%.2f in %s", spent / 1e6, months[month] / 1e6, month
     )

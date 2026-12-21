@@ -158,3 +158,94 @@ def test_the_cap_stops_a_submission(tmp_path: Path, monkeypatch) -> None:
             [str(bills_file(tmp_path, [s2_record()])), "--out", str(out), "--submit"],
             opener=FakeBatch(S2_RENDERING),
         )
+
+
+def test_collecting_a_settled_batch_again_charges_nothing(tmp_path: Path, monkeypatch) -> None:
+    out = run_submit_and_collect(tmp_path, S2_RENDERING, monkeypatch)
+    ledger = json.loads((out / "ledger.json").read_text())
+    held = json.loads((out / "held.json").read_text())
+    # Settlement retires the batch state, so a second collect has nothing to
+    # settle: it cannot charge the ledger or append the held rows again.
+    assert not (out / "batch-state.json").exists()
+    with pytest.raises(SystemExit, match="no batch-state"):
+        generate.main(
+            [str(bills_file(tmp_path, [s2_record()])), "--out", str(out), "--collect"],
+            opener=FakeBatch(S2_RENDERING),
+        )
+    assert json.loads((out / "ledger.json").read_text()) == ledger
+    assert json.loads((out / "held.json").read_text()) == held
+
+
+def test_a_second_submit_is_refused_while_a_batch_is_uncollected(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [s2_record()])
+    fake = FakeBatch(S2_RENDERING)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    with pytest.raises(SystemExit, match="not collected yet"):
+        generate.main([str(path), "--out", str(out), "--submit"], opener=fake)
+    creates = [url for url in fake.requests if url.endswith("/batches")]
+    assert len(creates) == 1
+
+
+class FakeDeadBatch(FakeBatch):
+    """A batch that ends without completing: the API reports it expired."""
+
+    def open(self, request, timeout=None):
+        if "/batches/" in request.full_url:
+            return io.BytesIO(json.dumps({"id": "batch-1", "status": "expired"}).encode())
+        return super().open(request, timeout=timeout)
+
+
+def test_an_expired_batch_is_retired_and_its_bill_planned_again(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [s2_record()])
+    fake = FakeDeadBatch(S2_RENDERING)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    assert generate.main([str(path), "--out", str(out), "--collect"], opener=fake) == 0
+    # The batch is over, not still pending: its state is retired, nothing was
+    # charged, and tonight's plan sends the bill again.
+    assert not (out / "batch-state.json").exists()
+    assert not (out / "ledger.json").exists()
+    assert generate.main([str(path), "--out", str(out)], opener=FakeBatch("")) == 0
+    assert json.loads((out / "manifest.json").read_text())["to_generate"] == ["119-s-2"]
+
+
+def test_a_summary_changed_while_the_batch_ran_holds_the_rendering(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [s2_record()])
+    fake = FakeBatch(S2_RENDERING)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    changed = s2_record()
+    changed["summary_text"] = S2_SOURCE + " The program is carried out over five years."
+    generate.main(
+        [str(bills_file(tmp_path, [changed])), "--out", str(out), "--collect"], opener=fake
+    )
+    # The rendering was made from the earlier summary: held, never published
+    # or cached under tonight's hash.
+    assert json.loads((out / "explainers.json").read_text()) == {}
+    assert "119-s-2" not in json.loads((out / "cache.json").read_text())
+    held = json.loads((out / "held.json").read_text())
+    assert len(held) == 1 and "changed" in held[0]["reasoning"]
+
+
+def test_a_bill_missing_from_tonights_input_does_not_crash_the_collect(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    fake = FakeBatch(S2_RENDERING)
+    path = bills_file(tmp_path, [s2_record()])
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    empty = tmp_path / "empty.json"
+    empty.write_text("[]")
+    assert generate.main([str(empty), "--out", str(out), "--collect"], opener=fake) == 0
+    assert json.loads((out / "explainers.json").read_text()) == {}
