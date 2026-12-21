@@ -96,7 +96,7 @@ def seat_id(block: str, district: str) -> str | None:
 
 
 def read_bef(rows: Iterable[list[str]]) -> dict[str, str]:
-    """Block GEOID -> seat id. Header lines and short rows are skipped, whatever the file calls its columns."""
+    """Block GEOID -> seat id. Input rows contain only GEOID and CDFP."""
     seats: dict[str, str] = {}
     for row in rows:
         if len(row) < 2 or len(row[0]) != 15 or not row[0].isdigit():
@@ -147,12 +147,12 @@ def _download(url: str) -> bytes:
 
 
 def _bef_rows(archive: bytes) -> Iterator[list[str]]:
-    with zipfile.ZipFile(io.BytesIO(archive)) as files:
-        for name in files.namelist():
-            if name.lower().endswith((".txt", ".csv")):
-                text = files.read(name).decode("utf-8-sig")
-                dialect = "|" if "|" in text.splitlines()[0] else ","
-                yield from csv.reader(io.StringIO(text), delimiter=dialect)
+    # The archive also contains overlapping state extracts. In the national
+    # file STATEFP is the second column. Only CDFP identifies the district.
+    with zipfile.ZipFile(io.BytesIO(archive)) as files, files.open(f"NationalCD{CONGRESS}.txt") as raw:
+        rows = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", newline=""))
+        for row in rows:
+            yield [row["GEOID"], row["CDFP"]]
 
 
 def main() -> None:
@@ -165,8 +165,9 @@ def main() -> None:
     blocks = read_bef(_bef_rows(_download(BEF_URL)))
     if len(blocks) < 1_000_000:
         raise SystemExit(f"cd120.zip gave only {len(blocks)} blocks; check its layout")
-    zcta_text = _download(ZCTA_BLOCK_URL).decode("utf-8-sig")
-    districts = zip_districts(blocks, csv.DictReader(io.StringIO(zcta_text), delimiter="|"))
+    with urllib.request.urlopen(ZCTA_BLOCK_URL, timeout=300) as response:
+        zcta_text = io.TextIOWrapper(response, encoding="utf-8-sig", newline="")
+        districts = zip_districts(blocks, csv.DictReader(zcta_text, delimiter="|"))
     if len(districts) < 30_000:
         raise SystemExit(f"only {len(districts)} ZIP codes matched a district; check the ZCTA file")
     split = sum(1 for seats in districts.values() if len(seats) > 1)

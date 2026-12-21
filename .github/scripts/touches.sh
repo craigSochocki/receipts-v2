@@ -12,6 +12,7 @@ fi
 covers() {
   case "$check:$1" in
     python:data/*SOURCE.md | python:data/results/*match-report.md | python:site/src/lib/screens.generated.ts) return 0 ;;
+    python:site/public/zip-districts/*) return 0 ;;
     python:site/* | python:*.md) return 1 ;;
     python:*) return 0 ;;
     site:pipeline/tests/fixtures/shard_keys.json | site:pipeline/tests/fixtures/review_decision.json) return 0 ;;

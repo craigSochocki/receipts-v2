@@ -120,3 +120,9 @@ describe('ZIP and location lookup', () => {
     expect(renderRepresentatives({ house: [], senators: [] }, 'ZIP 00601')).toContain('No members found for ZIP 00601');
   });
 });
+
+it('matches an at-large ZIP to an at-large seat in the published screen', () => {
+  const alaska = seat('H', 'AK-00', 'Alaska Placeholder');
+  expect(representatives([alaska], ['AK-AL']).house).toEqual([alaska]);
+  expect(seatLabel(alaska)).toBe('House · Alaska at large');
+});

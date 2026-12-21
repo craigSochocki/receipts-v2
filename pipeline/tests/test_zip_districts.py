@@ -1,6 +1,9 @@
+import io
 import json
+import zipfile
+from pathlib import Path
 
-from districts.zip_districts import by_prefix, read_bef, seat_id, write, zip_districts
+from districts.zip_districts import _bef_rows, by_prefix, read_bef, seat_id, write, zip_districts
 
 MI_BLOCK, MI_BLOCK_2, AK_BLOCK = "261635001001000", "261635001001001", "020200001001000"
 
@@ -45,3 +48,31 @@ def test_writes_one_file_per_prefix(tmp_path):
         "48221": ["MI-12"],
     }
     assert json.loads((tmp_path / "995.json").read_text()) == {"99501": ["AK-AL"]}
+
+
+def test_national_file_uses_the_district_not_the_state_code():
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as files:
+        files.writestr(
+            "NationalCD120.txt",
+            "GEOID,STATEFP,COUNTYFP,TRACTCE,BLOCKCE,CDFP\r\n010010201001000,01,001,020100,1000,06\r\n",
+        )
+        files.writestr("CD120_01.txt", "GEOID,CDFP\n010010201001000,01\n")
+    assert read_bef(_bef_rows(archive.getvalue())) == {"010010201001000": "AL-06"}
+
+
+def test_published_zip_map_covers_single_split_and_at_large_seats():
+    folder = Path(__file__).resolve().parents[2] / "site/public/zip-districts/120"
+    files = list(folder.glob("*.json"))
+    assert len(files) == 894
+    districts = {}
+    for file in files:
+        rows = json.loads(file.read_text())
+        assert all(len(code) == 5 and code.startswith(file.stem) for code in rows)
+        districts.update(rows)
+    assert len(districts) == 33_774
+    assert sum(len(seats) > 1 for seats in districts.values()) == 5_842
+    assert districts["48220"] == ["MI-11"]
+    assert districts["48221"] == ["MI-13", "MI-12"]
+    assert districts["03579"] == ["ME-02", "NH-02"]
+    assert districts["99501"] == ["AK-AL"]
