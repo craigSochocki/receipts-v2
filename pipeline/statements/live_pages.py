@@ -38,6 +38,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import cast
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 from statements.fec_websites import SHARED_HOSTS, USER_AGENT
@@ -311,9 +312,9 @@ def save_sites(
 
 def read_saved(raw_dir: Path) -> list[tuple[str, str, SavedPage]]:
     """Each saved page with the candidate and site it was saved for."""
-    pages = []
-    for index in sorted(raw_dir.glob(f"*/{KEY}/*/*.json")):
-        candidate_id, site = index.stem.split("_", 1)
-        for page in json.loads(index.read_text()):
-            pages.append((candidate_id, site, SavedPage(**page)))
-    return pages
+    # name() writes candidate_site. A site can itself contain underscores.
+    return [
+        (*cast(tuple[str, str], tuple(index.stem.split("_", 1))), SavedPage(**page))
+        for index in sorted(raw_dir.glob(f"*/{KEY}/*/*.json"))
+        for page in json.loads(index.read_text())
+    ]
