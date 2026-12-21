@@ -427,9 +427,9 @@ The model, drawn. Solid borders are built; dashed borders are
 designed above and not yet built; the Congress boxes are later
 layers.
 
-![The data model](assets/data-model.svg)
+![The data model](../assets/data-model.svg)
 
-The diagram is rendered from [assets/data-model.mmd](assets/data-model.mmd).
+The diagram is rendered from [assets/data-model.mmd](../assets/data-model.mmd).
 When the model changes, update that source and re-render:
 `mmdc -i assets/data-model.mmd -o assets/data-model.svg -b white`
 
