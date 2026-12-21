@@ -7,8 +7,12 @@ prompt's banned-jargon list, and every number in the rendering present in the
 source text. They cannot judge whether a fact was invented; that stays with the
 flag-and-fix path in the review queue (PLAIN_ENGLISH.md).
 
-Only the normal treatment is gated here; massive and fallback renderings get
-their gates with their slices.
+The massive treatment has its own gates below (check_massive): the same
+discipline fitted to the main-pieces shape the v2 prompt specifies for it.
+A piece's substance is checked by shape — one sentence, long enough to name
+who and what — plus the numbers rule; whether a piece names the right
+specifics is a faithfulness judgment, and stays with flag-and-fix like the
+rest. The fallback treatment gets its gates with its slice.
 """
 
 import re
@@ -55,10 +59,48 @@ def numbers(text: str) -> set[str]:
     return {match.replace(",", "") for match in NUMBER.findall(text)}
 
 
-def check(rendering: object, source_text: str) -> list[str]:
-    """Why this rendering may not publish, as plain reasons; empty means it passes."""
+def _language_failures(text: str, source_text: str) -> list[str]:
+    """The checks every treatment shares: no banned jargon, and no number the
+    source text does not state."""
+    failures: list[str] = []
+    for term in BANNED_JARGON:
+        if re.search(rf"\b{re.escape(term)}\b", text.lower()):
+            failures.append(f"banned jargon: {term}")
+    for number in sorted(numbers(text) - numbers(source_text)):
+        failures.append(f"number not in the source text: {number}")
+    return failures
+
+
+def _passes_failures(passes: str) -> list[str]:
+    failures: list[str] = []
+    if not passes.startswith("If it passes:"):
+        failures.append('if_it_passes must start with "If it passes:"')
+    if len(sentences(passes)) > 2 or words(sentences(passes)[0]) > 30:
+        failures.append(
+            "if_it_passes must be one sentence of at most 30 words, plus at most one more"
+        )
+    return failures
+
+
+def _short_failures(short: str) -> list[str]:
+    if len(sentences(short)) != 1 or words(short) > 20:
+        return ["short_line must be one sentence of at most 20 words"]
+    return []
+
+
+def _shape(rendering: object) -> str | None:
+    """Why this is not a rendering object at all, or None when it is one."""
     if not isinstance(rendering, dict) or set(rendering) != set(FIELDS):
-        return [f"not a JSON object with exactly the fields {', '.join(FIELDS)}"]
+        return f"not a JSON object with exactly the fields {', '.join(FIELDS)}"
+    return None
+
+
+def check(rendering: object, source_text: str) -> list[str]:
+    """Why this normal-treatment rendering may not publish; empty means it passes."""
+    shape = _shape(rendering)
+    if shape is not None:
+        return [shape]
+    assert isinstance(rendering, dict)
     failures: list[str] = []
     plain = rendering["plain_english"]
     passes, short = rendering["if_it_passes"], rendering["short_line"]
@@ -70,18 +112,54 @@ def check(rendering: object, source_text: str) -> list[str]:
         return failures
     if not 1 <= len(sentences(plain)) <= 2 or words(plain) > 60:
         failures.append("plain_english must be 1-2 sentences of at most 60 words")
-    if not passes.startswith("If it passes:"):
-        failures.append('if_it_passes must start with "If it passes:"')
-    if len(sentences(passes)) > 2 or words(sentences(passes)[0]) > 30:
-        failures.append(
-            "if_it_passes must be one sentence of at most 30 words, plus at most one more"
-        )
-    if len(sentences(short)) != 1 or words(short) > 20:
-        failures.append("short_line must be one sentence of at most 20 words")
-    text = f"{plain} {passes} {short}".lower()
-    for term in BANNED_JARGON:
-        if re.search(rf"\b{re.escape(term)}\b", text):
-            failures.append(f"banned jargon: {term}")
-    for number in sorted(numbers(text) - numbers(source_text)):
-        failures.append(f"number not in the source text: {number}")
+    failures += _passes_failures(passes)
+    failures += _short_failures(short)
+    failures += _language_failures(f"{plain} {passes} {short}", source_text)
+    return failures
+
+
+# The v2 prompt's massive shape: 5-10 pieces, one sentence of at most 35 words
+# each. A piece under 5 words cannot name who a change applies to, which
+# program, and what kind of change it is — the prompt's own bar for a piece —
+# so the floor stands in for substance the way the caps stand in for brevity.
+PIECES_MIN, PIECES_MAX = 5, 10
+PIECE_MAX_WORDS = 35
+PIECE_MIN_WORDS = 5
+
+
+def check_massive(rendering: object, source_text: str) -> list[str]:
+    """Why this massive-treatment rendering may not publish; empty means it passes."""
+    shape = _shape(rendering)
+    if shape is not None:
+        return [shape]
+    assert isinstance(rendering, dict)
+    failures: list[str] = []
+    plain = rendering["plain_english"]
+    passes, short = rendering["if_it_passes"], rendering["short_line"]
+    if not all(isinstance(field, str) and field.strip() for field in (plain, passes, short)):
+        failures.append("plain_english, if_it_passes and short_line must be non-empty text")
+    pieces = rendering["main_pieces"]
+    if not isinstance(pieces, list) or not pieces:
+        failures.append("main_pieces must be a list of the bill's main pieces for a massive bill")
+        return failures
+    if failures:
+        return failures
+    if not 1 <= len(sentences(plain)) <= 2 or words(plain) > 50:
+        failures.append("plain_english must be 1-2 sentences of at most 50 words")
+    failures += _passes_failures(passes)
+    failures += _short_failures(short)
+    if not PIECES_MIN <= len(pieces) <= PIECES_MAX:
+        failures.append(f"main_pieces must list {PIECES_MIN}-{PIECES_MAX} pieces")
+    for index, piece in enumerate(pieces, start=1):
+        if not isinstance(piece, str) or not piece.strip():
+            failures.append(f"main_pieces {index} must be non-empty text")
+            continue
+        if len(sentences(piece)) != 1 or words(piece) > PIECE_MAX_WORDS:
+            failures.append(f"main_pieces {index} must be one sentence of at most {PIECE_MAX_WORDS} words")
+        elif words(piece) < PIECE_MIN_WORDS:
+            failures.append(f"main_pieces {index} is too thin to name a specific piece")
+    if len(set(pieces)) != len(pieces):
+        failures.append("main_pieces must not repeat a piece")
+    text = " ".join([plain, passes, short, *(piece for piece in pieces if isinstance(piece, str))])
+    failures += _language_failures(text, source_text)
     return failures

@@ -176,6 +176,34 @@ def test_an_unparseable_approval_is_a_logged_no_op(tmp_path: Path) -> None:
     assert (item_id, event) == (HELD_ID, "approved") and "nothing published" in (reason or "")
 
 
+HR1_RENDERING = json.loads((FIXTURES / "hr1_rendering.json").read_text())
+
+
+def test_an_approved_massive_held_item_publishes_with_its_pieces(tmp_path: Path) -> None:
+    d1 = d1_with(tmp_path)
+    add_item(d1, rendering=json.dumps(HR1_RENDERING))
+    decide(d1, HELD_ID, "approved")
+    run = run_dir(tmp_path, held=[held_row(text=json.dumps(HR1_RENDERING))])
+
+    assert queue.apply_decisions(d1, run, SNAPSHOT, NOW, dry_run=False) == 1
+    rendering = read(run, "cache.json")[BILL]["rendering"]
+    assert rendering["main_pieces"] == HR1_RENDERING["main_pieces"]
+    assert rendering["source"] == "CRS summary" and rendering["source_hash"] == HASH
+
+
+def test_an_approved_item_with_broken_pieces_is_a_logged_no_op(tmp_path: Path) -> None:
+    broken = {**RENDERING, "main_pieces": "the pieces, as one string"}
+    d1 = d1_with(tmp_path)
+    add_item(d1, rendering=json.dumps(broken))
+    decide(d1, HELD_ID, "approved")
+    run = run_dir(tmp_path, held=[held_row(text=json.dumps(broken))])
+
+    assert queue.apply_decisions(d1, run, SNAPSHOT, NOW, dry_run=False) == 1
+    assert read(run, "cache.json") == {}
+    [(item_id, event, reason)] = events(d1)
+    assert (item_id, event) == (HELD_ID, "approved") and "nothing published" in (reason or "")
+
+
 def test_a_reject_with_a_reason_becomes_guidance(tmp_path: Path) -> None:
     d1 = d1_with(tmp_path)
     add_item(d1)

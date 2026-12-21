@@ -138,7 +138,9 @@ designed and written up in PLAIN_ENGLISH.md: a labeled
 rendering under the official title, generated at pipeline
 time from official sources only, with a main-pieces list
 for massive bills and a President-and-blocs statements
-section for massive, closely contested ones. Not yet built.
+section for massive, closely contested ones. Built for
+ordinary and massive bills; the statements section is not
+built — no source pipeline for it exists yet.
 Two screen files carry them to the app: roll-calls.json, the
 counted roll calls of the sitting Congress and the one before, and
 member-votes/<candidate id>.json, each seated member's positions

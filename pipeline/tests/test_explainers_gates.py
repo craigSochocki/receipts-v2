@@ -58,3 +58,59 @@ def test_the_shape_is_checked() -> None:
     changed = rendering("s2_rendering.json")
     changed["main_pieces"] = ["a piece"]
     assert any("main_pieces" in failure for failure in gates.check(changed, source))
+
+
+def massive() -> tuple[dict, str]:
+    return rendering("hr1_rendering.json"), (FIXTURES / "hr1_source.txt").read_text()
+
+
+def test_the_massive_rendering_passes_its_gates() -> None:
+    changed, source = massive()
+    assert gates.check_massive(changed, source) == []
+    # The normal gates refuse it: a massive rendering is not a normal one.
+    assert gates.check(changed, source) != []
+
+
+def test_massive_pieces_are_required_and_bounded() -> None:
+    changed, source = massive()
+    changed["main_pieces"] = None
+    assert any("main_pieces" in failure for failure in gates.check_massive(changed, source))
+    changed, source = massive()
+    changed["main_pieces"] = changed["main_pieces"][:4]
+    assert any("5-10" in failure for failure in gates.check_massive(changed, source))
+    changed, source = massive()
+    changed["main_pieces"] = changed["main_pieces"] + changed["main_pieces"][:2]
+    assert any("5-10" in failure for failure in gates.check_massive(changed, source))
+
+
+def test_a_piece_must_be_one_sentence_within_its_cap() -> None:
+    changed, source = massive()
+    changed["main_pieces"][0] = "Taxes change. Rates stay lower for everyone who pays them."
+    assert any("main_pieces 1" in failure for failure in gates.check_massive(changed, source))
+    changed, source = massive()
+    changed["main_pieces"][0] = " ".join(["word"] * 36) + "."
+    assert any("main_pieces 1" in failure for failure in gates.check_massive(changed, source))
+
+
+def test_a_thin_or_repeated_piece_fails() -> None:
+    changed, source = massive()
+    changed["main_pieces"][0] = "Taxes change."
+    assert any("too thin" in failure for failure in gates.check_massive(changed, source))
+    changed, source = massive()
+    changed["main_pieces"][1] = changed["main_pieces"][0]
+    assert any("repeat" in failure for failure in gates.check_massive(changed, source))
+
+
+def test_massive_language_rules_cover_the_pieces() -> None:
+    changed, source = massive()
+    changed["main_pieces"][0] = "The bill is a reconciliation measure that rewrites the tax code."
+    assert any("reconciliation" in failure for failure in gates.check_massive(changed, source))
+    changed, source = massive()
+    changed["main_pieces"][2] = "Medicaid loses $999 billion in federal money over 10 years."
+    assert any("999" in failure for failure in gates.check_massive(changed, source))
+
+
+def test_massive_plain_english_uses_the_tighter_cap() -> None:
+    changed, source = massive()
+    changed["plain_english"] = " ".join(["word"] * 54) + " ends."
+    assert any("50 words" in failure for failure in gates.check_massive(changed, source))

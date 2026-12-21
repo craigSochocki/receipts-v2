@@ -2,6 +2,7 @@
 
 import io
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,8 @@ from explainers.prompt import Bill
 FIXTURES = Path(__file__).parent / "fixtures" / "explainers"
 S2_SOURCE = (FIXTURES / "s2_source.txt").read_text()
 S2_RENDERING = (FIXTURES / "s2_rendering.json").read_text()
+HR1_SOURCE = (FIXTURES / "hr1_source.txt").read_text()
+HR1_RENDERING = (FIXTURES / "hr1_rendering.json").read_text()
 
 
 def s2(**overrides) -> Bill:
@@ -53,16 +56,59 @@ def test_the_estimate_counts_the_output_allowance_per_bill() -> None:
     assert generate.estimate_microdollars({str(n): "" for n in range(214)}) == 8_560_000
 
 
-def test_plan_skips_cached_other_treatments_and_missing_summaries() -> None:
+def hr1(**overrides) -> Bill:
+    values = {
+        "bill_key": "119-hr-1",
+        "title": "One Big Beautiful Bill Act",
+        "short_title": None,
+        "source_text": HR1_SOURCE,
+        "treatment": "massive",
+    }
+    return Bill(**{**values, **overrides})
+
+
+def hr1_record() -> dict:
+    return {
+        "bill_key": "119-hr-1",
+        "title": "One Big Beautiful Bill Act",
+        "short_title": None,
+        "summary_text": HR1_SOURCE,
+        "treatment": "massive",
+    }
+
+
+def test_plan_skips_cached_unbuilt_treatments_and_missing_summaries() -> None:
     cache = {"119-s-2": {"source_hash": generate.source_hash(S2_SOURCE)}}
     todo, notes = generate.plan([s2()], cache)
     assert todo == [] and any("cached" in note for note in notes)
-    todo, notes = generate.plan([s2(treatment="massive")], {})
+    todo, _ = generate.plan([s2(treatment="massive")], {})
+    assert [bill.bill_key for bill in todo] == ["119-s-2"]
+    todo, notes = generate.plan([s2(treatment="fallback")], {})
     assert todo == [] and any("later slice" in note for note in notes)
     todo, notes = generate.plan([s2(source_text="  ")], {})
     assert todo == [] and any("no CRS summary" in note for note in notes)
     todo, _ = generate.plan([s2()], {})
     assert todo == [s2()]
+
+
+def test_a_massive_rendering_publishes_with_its_pieces() -> None:
+    published, held_item, note = generate.route(
+        hr1(), batch.Answer(HR1_RENDERING, None, 0, 0), date(2026, 12, 21)
+    )
+    assert held_item is None and note is None
+    assert published is not None
+    assert published["main_pieces"] == json.loads(HR1_RENDERING)["main_pieces"]
+    assert published["source_hash"] == generate.source_hash(HR1_SOURCE)
+
+
+def test_a_massive_rendering_without_pieces_is_held() -> None:
+    answer = json.loads(HR1_RENDERING)
+    answer["main_pieces"] = None
+    published, held_item, _ = generate.route(
+        hr1(), batch.Answer(json.dumps(answer), None, 0, 0), date(2026, 12, 21)
+    )
+    assert published is None and held_item is not None
+    assert "main_pieces" in held_item.row["reasoning"]
 
 
 def test_dry_run_writes_the_batch_file_and_sends_nothing(tmp_path: Path) -> None:
@@ -135,6 +181,40 @@ def test_a_passing_rendering_publishes_and_is_cached(tmp_path: Path, monkeypatch
     call = [str(bills_file(tmp_path, [s2_record()])), "--out", str(out)]
     assert generate.main(call, opener=FakeBatch("")) == 0
     assert json.loads((out / "manifest.json").read_text())["to_generate"] == []
+
+
+class FakeMassiveBatch(FakeBatch):
+    """The Batch API for one completed batch whose only answer is H.R. 1's."""
+
+    def open(self, request, timeout=None):
+        if request.full_url.endswith("/files/file-out/content"):
+            row = {
+                "custom_id": "119-hr-1",
+                "response": {
+                    "status_code": 200,
+                    "body": {
+                        "output_text": self.answer_text,
+                        "usage": {"input_tokens": 5000, "output_tokens": 800},
+                    },
+                },
+                "error": None,
+            }
+            return io.BytesIO((json.dumps(row) + "\n").encode())
+        return super().open(request, timeout=timeout)
+
+
+def test_a_massive_bill_generates_and_publishes_its_pieces(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [hr1_record()])
+    fake = FakeMassiveBatch(HR1_RENDERING)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    assert generate.main([str(path), "--out", str(out), "--collect"], opener=fake) == 0
+    explainers = json.loads((out / "explainers.json").read_text())
+    assert explainers["119-hr-1"]["main_pieces"] == json.loads(HR1_RENDERING)["main_pieces"]
+    assert json.loads((out / "held.json").read_text()) == []
 
 
 def test_a_failing_rendering_is_held_as_a_review_proposal(tmp_path: Path, monkeypatch) -> None:

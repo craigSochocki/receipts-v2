@@ -4,7 +4,7 @@
 
 import { cardTitle } from './bill-title';
 import { escapeHtml } from './member-receipt';
-import type { ExplainersScreen, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
+import type { ExplainersScreen, MassiveExplainer, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
 
 export type ExplainerEntries = ExplainersScreen['entries'];
 
@@ -73,6 +73,14 @@ function disclosure(entry: PublishedExplainer): string {
     : `Plain-English rendering of the ${escapeHtml(entry.source)}.`;
 }
 
+// A massive bill's main pieces, as a list between the intro sentence and the
+// if-it-passes line (PLAIN_ENGLISH.md: one intro sentence, then the main pieces).
+// An ordinary rendering has no pieces and renders nothing here.
+function piecesList(entry: PublishedExplainer | MassiveExplainer): string {
+  if (!('main_pieces' in entry) || entry.main_pieces.length === 0) return '';
+  return `<ul>${entry.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`;
+}
+
 // The plain-English block for a card, plain-first above the official summary (Craig, Dec 20, 2026): the
 // rendering when one is published, a note when the gate held it back, and nothing when the bill has no
 // entry — an absent key already means "no rendering". The stored if_it_passes carries its own prefix.
@@ -89,7 +97,7 @@ function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): stri
   // themselves are never sent. lib/flag.ts runs Turnstile on tap and posts it. Held entries
   // get no button — there is nothing published to flag.
   return '<div class="plain"><div class="kick">In plain English</div>' +
-    `<p>${escapeHtml(entry.plain_english)}</p><p>${escapeHtml(entry.if_it_passes)}</p>` +
+    `<p>${escapeHtml(entry.plain_english)}</p>${piecesList(entry)}<p>${escapeHtml(entry.if_it_passes)}</p>` +
     `<p class="xs mut disc">${disclosure(entry)}</p>` +
     `<p class="xs"><button type="button" class="lnk" data-flag data-bill="${escapeHtml(card.bill_key)}" ` +
     `data-hash="${escapeHtml(entry.source_hash)}">This rendering looks wrong</button></p></div>`;

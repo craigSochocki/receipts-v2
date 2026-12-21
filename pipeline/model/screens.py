@@ -558,6 +558,22 @@ class PublishedExplainer:
 
 
 @dataclass(frozen=True)
+class MassiveExplainer:
+    """A massive bill's rendering, published: an intro sentence and the main pieces as a
+    list, each piece naming a specific the summary itself contains (PLAIN_ENGLISH.md).
+    A separate class, not a field on PublishedExplainer, so an ordinary bill's entry
+    keeps the exact shape it first published with; the pieces exist only here."""
+
+    status: Literal["published"]
+    plain_english: str
+    if_it_passes: str
+    short_line: str
+    main_pieces: tuple[str, ...]
+    source: str
+    source_hash: str
+
+
+@dataclass(frozen=True)
 class HeldExplainer:
     """A rendering the generation gates held back. Status and source hash only: the failed
     text itself never publishes (PLAIN_ENGLISH.md)."""
@@ -574,7 +590,7 @@ class UnavailableExplainer:
     source_hash: str
 
 
-ExplainerEntry = PublishedExplainer | HeldExplainer | UnavailableExplainer
+ExplainerEntry = MassiveExplainer | PublishedExplainer | HeldExplainer | UnavailableExplainer
 
 
 @dataclass(frozen=True)
@@ -583,7 +599,7 @@ class ExplainersScreen:
     joins each entry to its verdict card (PLAIN_ENGLISH.md). A reading aid, never a fact
     source: this file is a screen, so it never enters D1 or the ask box.
 
-    Bills the cycle doesn't generate yet (massive, fallback, amendment) have no entry, and
+    Bills the cycle doesn't generate yet (fallback, amendment) have no entry, and
     neither does a bill not yet generated: an absent key already means "no rendering".
     filed_thru is always None — a rendering has no filing date; every screen carries the
     field, so this one carries it empty. model is the model that made the renderings.

@@ -21,9 +21,10 @@ file into the review queue (explainers.queue). The queue talks back through
 queue.json in the same run folder: a bill Craig sent back is regenerated with
 his reason appended to its prompt (the prompt template itself never changes),
 a bill he retired is skipped until its source changes, and a bill with a held
-row is frozen — it waits for his call instead of being retried nightly. Only
-normal-treatment bills are explained; another treatment in the input is
-skipped and said so, never rendered as if it were normal.
+row is frozen — it waits for his call instead of being retried nightly. Normal
+and massive bills are explained (the massive shape is the main-pieces list in
+PLAIN_ENGLISH.md); another treatment in the input is skipped and said so,
+never rendered as if it were normal.
 """
 
 import argparse
@@ -114,7 +115,7 @@ def plan(
             frozen.add((parts[1], parts[2]))
     todo, notes = [], []
     for bill in bills:
-        if bill.treatment != "normal":
+        if bill.treatment not in ("normal", "massive"):
             notes.append(f"{bill.bill_key}: treatment {bill.treatment} is a later slice, skipped")
         elif not bill.source_text.strip():
             notes.append(f"{bill.bill_key}: no CRS summary; the fallback is a later slice, skipped")
@@ -146,7 +147,10 @@ def route(
         return None, _held(bill, "output was not valid JSON", answer.text or "", today), None
     if isinstance(rendering, dict) and rendering.get("plain_english") == gates.NOT_AVAILABLE:
         return None, None, f"{bill.bill_key}: the model found too little to explain; no rendering"
-    failures = gates.check(rendering, bill.source_text)
+    if bill.treatment == "massive":
+        failures = gates.check_massive(rendering, bill.source_text)
+    else:
+        failures = gates.check(rendering, bill.source_text)
     if failures:
         return None, _held(bill, "; ".join(failures), answer.text or "", today), None
     published = {
@@ -156,6 +160,10 @@ def route(
         "source": bill.source_label,
         "source_hash": source_hash(bill.source_text),
     }
+    if bill.treatment == "massive":
+        # The pieces ride along only on a massive rendering: a normal entry's
+        # shape is the one the first 213 published with, and it does not move.
+        published["main_pieces"] = rendering["main_pieces"]
     return published, None, None
 
 

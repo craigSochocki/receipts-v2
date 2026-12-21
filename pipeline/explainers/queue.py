@@ -129,6 +129,17 @@ def _rendering(item: dict, held: list[dict]) -> dict | None:
     if any(not isinstance(parsed.get(field), str) or not parsed[field].strip() for field in RENDERING_FIELDS):
         return None
     rendering = {field: parsed[field] for field in RENDERING_FIELDS}
+    # A massive rendering's pieces ride along when the stored text carries them
+    # (a normal rendering's text carries main_pieces as null, which is not a
+    # list and adds nothing). A pieces value that is not a list of real lines
+    # is not the rendering Craig approved: the approval can't publish.
+    pieces = parsed.get("main_pieces")
+    if pieces is not None:
+        if not isinstance(pieces, list) or any(
+            not isinstance(piece, str) or not piece.strip() for piece in pieces
+        ):
+            return None
+        rendering["main_pieces"] = pieces
     if item["kind"] == "correction":
         if parsed.get("source_hash") != item["source_hash"] or not parsed.get("source"):
             return None

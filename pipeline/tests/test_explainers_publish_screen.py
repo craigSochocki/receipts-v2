@@ -16,6 +16,9 @@ FIXTURES = Path(__file__).parent / "fixtures" / "explainers"
 S2_SOURCE = (FIXTURES / "s2_source.txt").read_text()
 S2_ANSWER = json.loads((FIXTURES / "s2_rendering.json").read_text())
 S2_HASH = source_hash(S2_SOURCE)
+HR1_SOURCE = (FIXTURES / "hr1_source.txt").read_text()
+HR1_ANSWER = json.loads((FIXTURES / "hr1_rendering.json").read_text())
+HR1_HASH = source_hash(HR1_SOURCE)
 
 
 def bill(**overrides) -> dict:
@@ -65,9 +68,39 @@ def test_a_hold_on_an_older_source_does_not_mark_the_bill_held():
     assert build_screen([bill()], {}, held)["entries"] == {}
 
 
+def massive_bill() -> dict:
+    return bill(
+        bill_key="119-hr-1",
+        title="One Big Beautiful Bill Act",
+        summary_text=HR1_SOURCE,
+        treatment="massive",
+    )
+
+
+def massive_rendering() -> dict:
+    fields = ("plain_english", "if_it_passes", "short_line", "main_pieces")
+    return {
+        **{name: HR1_ANSWER[name] for name in fields},
+        "source": "CRS summary",
+        "source_hash": HR1_HASH,
+    }
+
+
+def test_a_massive_rendering_publishes_with_its_pieces():
+    cache = {"119-hr-1": {"source_hash": HR1_HASH, "rendering": massive_rendering()}}
+    screen = build_screen([massive_bill()], cache, [])
+    assert screen["entries"] == {"119-hr-1": {"status": "published", **massive_rendering()}}
+    check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
+
+
+def test_a_held_massive_bill_is_a_status_only_entry():
+    screen = build_screen([massive_bill()], {}, [held_row("119-hr-1", HR1_HASH)])
+    assert screen["entries"] == {"119-hr-1": {"status": "held", "source_hash": HR1_HASH}}
+
+
 def test_other_treatments_and_ungenerated_bills_get_no_entry():
     cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
-    for treatment in ("massive", "fallback", "amendment"):
+    for treatment in ("fallback", "amendment"):
         assert build_screen([bill(treatment=treatment)], cache, [])["entries"] == {}
     assert build_screen([bill()], {}, [])["entries"] == {}
     # A bill in the cache but not among tonight's bills gets no entry either.
