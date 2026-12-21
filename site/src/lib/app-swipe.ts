@@ -84,9 +84,15 @@ function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): stri
     return '<p class="sm mut">In plain English: a plain-English version of this bill was held for review, ' +
       'so it isn’t shown. The official summary below is the record.</p>';
   }
+  // A published rendering can be flagged by a reader (the review-queue speed layer): the button
+  // carries only the bill and the hash of the source the rendering was made from; the words
+  // themselves are never sent. lib/flag.ts runs Turnstile on tap and posts it. Held entries
+  // get no button — there is nothing published to flag.
   return '<div class="plain"><div class="kick">In plain English</div>' +
     `<p>${escapeHtml(entry.plain_english)}</p><p>${escapeHtml(entry.if_it_passes)}</p>` +
-    `<p class="xs mut disc">${disclosure(entry)}</p></div>`;
+    `<p class="xs mut disc">${disclosure(entry)}</p>` +
+    `<p class="xs"><button type="button" class="lnk" data-flag data-bill="${escapeHtml(card.bill_key)}" ` +
+    `data-hash="${escapeHtml(entry.source_hash)}">This rendering looks wrong</button></p></div>`;
 }
 
 // The short plain line for the list rows: published renderings only, nothing for held or absent bills.

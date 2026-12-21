@@ -102,6 +102,21 @@ describe('the plain-English block', () => {
     expect(renderCard(card(1), 1, 5, null)).toBe(renderCard(card(1), 1, 5));
   });
 
+  test('a published rendering carries the flag button, with the bill and source hash only', () => {
+    const html = renderCard(card(1), 1, 5, entries);
+    expect(html).toContain('This rendering looks wrong');
+    expect(html).toContain('data-flag');
+    expect(html).toContain('data-bill="119-hr-1"');
+    expect(html).toContain(`data-hash="${'a'.repeat(64)}"`);
+  });
+
+  test('a held or absent rendering has no flag button, and neither do the ratings rows', () => {
+    expect(renderCard(card(2), 2, 5, entries)).not.toContain('data-flag');
+    expect(renderCard(card(3), 3, 5, entries)).not.toContain('data-flag');
+    const cards = [card(1)];
+    expect(renderRound(cards, { '119-hr-1': 'support' }, entries)).not.toContain('data-flag');
+  });
+
   test('a ratings row carries the short line only for a published rendering', () => {
     const cards = [card(1), card(2)];
     const ratings = { '119-hr-1': 'support' as const, '119-hr-2': 'oppose' as const };
