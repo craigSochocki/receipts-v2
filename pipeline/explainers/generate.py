@@ -16,10 +16,14 @@ Craig's calls, Dec 19, 2026: a rendering is cached under its bill key plus a
 hash of the exact source text and regenerates only when that text changes;
 spend is capped at $10 a month, hard stop, read from a ledger the collect
 step keeps; a rendering that fails the gates is held unpublished and written
-as a review-queue proposal row (held.json) — the queue's own wiring for the
-new item kind is the next PR. Only normal-treatment bills are explained;
-another treatment in the input is skipped and said so, never rendered as if
-it were normal.
+as a review-queue proposal row (held.json), which the nightly's absorb steps
+file into the review queue (explainers.queue). The queue talks back through
+queue.json in the same run folder: a bill Craig sent back is regenerated with
+his reason appended to its prompt (the prompt template itself never changes),
+a bill he retired is skipped until its source changes, and a bill with a held
+row is frozen — it waits for his call instead of being retried nightly. Only
+normal-treatment bills are explained; another treatment in the input is
+skipped and said so, never rendered as if it were normal.
 """
 
 import argparse
@@ -35,7 +39,7 @@ from pathlib import Path
 
 from explainers import batch, gates
 from explainers.prompt import Bill, build_prompt
-from explainers.state import BATCH_STATE, CACHE, HELD, LEDGER
+from explainers.state import BATCH_STATE, CACHE, HELD, LEDGER, QUEUE
 
 CAP_MICRODOLLARS = 10 * 1_000_000  # $10 a month, hard stop
 # Batch prices are half the model's list price ($8 in / $40 out per million
@@ -83,18 +87,50 @@ def read_bills(path: Path) -> list[Bill]:
     return list(bills.values())
 
 
-def plan(bills: list[Bill], cache: dict) -> tuple[list[Bill], list[str]]:
-    """Split the input into bills to generate and notes on the rest."""
+def empty_queue() -> dict:
+    """The queue state of a run the absorb steps have never written for."""
+    return {"guidance": [], "dropped": [], "attempts": {}, "applied_item_ids": []}
+
+
+def plan(
+    bills: list[Bill], cache: dict, queue: dict | None = None, held: list | None = None
+) -> tuple[list[Bill], list[str]]:
+    """Split the input into bills to generate and notes on the rest.
+
+    The review queue's word comes first, per (bill, source hash): a retired
+    pair is skipped until the source changes; a guided pair is sent again even
+    if cached or held, because Craig sent it back; a pair with a held row is
+    frozen — it waits in the queue instead of being retried nightly. The held
+    rows are the freeze (absorb files them into the queue the same night), so
+    plan needs no D1 read and a D1 outage cannot unfreeze the corpus.
+    """
+    queue = queue if queue is not None else empty_queue()
+    dropped = {(row["bill_key"], row["source_hash"]) for row in queue.get("dropped", [])}
+    guided = {(row["bill_key"], row["source_hash"]) for row in queue.get("guidance", [])}
+    frozen = set()
+    for row in held or []:
+        parts = row["item_id"].split(":")
+        if len(parts) >= 3:
+            frozen.add((parts[1], parts[2]))
     todo, notes = [], []
     for bill in bills:
         if bill.treatment != "normal":
             notes.append(f"{bill.bill_key}: treatment {bill.treatment} is a later slice, skipped")
         elif not bill.source_text.strip():
             notes.append(f"{bill.bill_key}: no CRS summary; the fallback is a later slice, skipped")
-        elif cache.get(bill.bill_key, {}).get("source_hash") == source_hash(bill.source_text):
-            notes.append(f"{bill.bill_key}: cached, source unchanged")
         else:
-            todo.append(bill)
+            digest = source_hash(bill.source_text)
+            if (bill.bill_key, digest) in dropped:
+                notes.append(f"{bill.bill_key}: retired in the review queue, skipped")
+            elif (bill.bill_key, digest) in guided:
+                todo.append(bill)
+                notes.append(f"{bill.bill_key}: sent back by the reviewer; regenerating with their guidance")
+            elif (bill.bill_key, digest[:8]) in frozen:
+                notes.append(f"{bill.bill_key}: waiting in the review queue, skipped")
+            elif cache.get(bill.bill_key, {}).get("source_hash") == digest:
+                notes.append(f"{bill.bill_key}: cached, source unchanged")
+            else:
+                todo.append(bill)
     return todo, notes
 
 
@@ -123,11 +159,20 @@ def route(
     return published, None, None
 
 
+# Craig's reason rides into a guided bill's prompt as this suffix, appended at
+# batch-build time only: prompt.py's template stays byte-identical, and the
+# suffix is never part of a later night's unguided prompt.
+GUIDANCE_SUFFIX = "\n\nCorrection guidance from the reviewer: {reason}\n"
+
+
 def _held(bill: Bill, reason: str, raw_text: str, today: date) -> Held:
     row = {
         "item_id": f"plain_english:{bill.bill_key}:{source_hash(bill.source_text)[:8]}",
         "item_kind": "plain_english",
         "source_name": f"{batch.MODEL} (pipeline)",
+        # The label rides along so the review queue's absorb can rebuild a
+        # complete cache entry from an approved held row on its own.
+        "source_label": bill.source_label,
         "said_on": None,
         "exact_text": raw_text,
         "source_url": None,
@@ -142,6 +187,27 @@ def _held(bill: Bill, reason: str, raw_text: str, today: date) -> Held:
         "proposed_on": today.isoformat(),
     }
     return Held(row)
+
+
+def _correction(bill: Bill, guided: dict, reasoning: str, text: str, today: date) -> Held:
+    """A guided bill's answer, held as a correction: it waits for Craig's
+    approval in the queue and never reaches the cache on its own."""
+    row = _held(bill, reasoning, text, today).row
+    row["item_id"] = (
+        f"plain_english_fix:{bill.bill_key}:{source_hash(bill.source_text)[:8]}:{guided['attempt']}"
+    )
+    row["reasoning"] = reasoning
+    return Held(row)
+
+
+def _append_held(held: list, row: dict) -> None:
+    """Append a held row, replacing a row of the same item: a bill held again
+    for the same source is one item in the queue, not a growing pile."""
+    for index, existing in enumerate(held):
+        if existing["item_id"] == row["item_id"]:
+            held[index] = row
+            return
+    held.append(row)
 
 
 def _read_json(path: Path, default):
@@ -169,16 +235,41 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     cache_path, ledger_path = args.out / CACHE, args.out / LEDGER
     cache = _read_json(cache_path, {})
     ledger = _read_json(ledger_path, {"months": {}})
+    queue = _read_json(args.out / QUEUE, empty_queue())
+    held_rows = _read_json(args.out / HELD, [])
     bills = read_bills(args.bills)
     today = date.today()
 
     if args.collect:
         return _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
 
-    todo, notes = plan(bills, cache)
+    todo, notes = plan(bills, cache, queue, held_rows)
     for note in notes:
         logging.info(note)
-    prompts = {bill.bill_key: build_prompt(bill) for bill in todo}
+    # A guided bill's prompt is the template plus Craig's reason as a suffix;
+    # the batch state records which bills were guided, and at what attempt, so
+    # collect can route their answers to the queue as corrections.
+    guidance = {
+        row["bill_key"]: row
+        for row in queue.get("guidance", [])
+        if any(
+            bill.bill_key == row["bill_key"] and source_hash(bill.source_text) == row["source_hash"]
+            for bill in todo
+        )
+    }
+    attempts = queue.get("attempts", {})
+    guided = {
+        bill_key: {
+            "attempt": int(attempts.get(f"{bill_key}:{row['source_hash']}", 0)) + 1,
+            "reason": row["reason"],
+        }
+        for bill_key, row in guidance.items()
+    }
+    prompts = {
+        bill.bill_key: build_prompt(bill)
+        + (GUIDANCE_SUFFIX.format(reason=guided[bill.bill_key]["reason"]) if bill.bill_key in guided else "")
+        for bill in todo
+    }
     (args.out / "batch.jsonl").write_bytes(batch.batch_jsonl(prompts))
     estimate = estimate_microdollars(prompts)
     spent = month_spent(ledger, today)
@@ -226,6 +317,7 @@ def main(argv: list[str] | None = None, opener=None) -> int:
         "month": today.strftime("%Y-%m"),
         "bills": list(prompts),
         "source_hashes": {bill.bill_key: source_hash(bill.source_text) for bill in todo},
+        "guided": guided,
     }
     _write_json(state_path, state)
     logging.info("batch %s submitted for %d bills", record["id"], len(prompts))
@@ -288,15 +380,39 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
                 answer.text or "",
                 today,
             )
-            held.append(changed_source.row)
+            _append_held(held, changed_source.row)
             logging.info("%s: held for review (%s)", bill_key, changed_source.row["reasoning"])
             continue
         published, held_item, note = route(bill, answer, today)
-        if published is not None:
+        guide = (state.get("guided") or {}).get(bill_key)
+        if guide is not None and published is not None:
+            # A guided answer never publishes unreviewed, however good it is:
+            # it waits in the queue as a correction for Craig's approval.
+            correction = _correction(
+                bill,
+                guide,
+                "Correction, awaiting approval: regenerated with the reviewer's "
+                f"guidance — {guide['reason']}",
+                json.dumps(published),
+                today,
+            )
+            _append_held(held, correction.row)
+            logging.info("%s: correction held for review", bill_key)
+        elif guide is not None and held_item is not None:
+            correction = _correction(
+                bill,
+                guide,
+                f"Correction, awaiting approval: {held_item.row['reasoning']}",
+                held_item.row["exact_text"],
+                today,
+            )
+            _append_held(held, correction.row)
+            logging.info("%s: correction held for review (%s)", bill_key, held_item.row["reasoning"])
+        elif published is not None:
             cache[bill_key] = {"source_hash": published["source_hash"], "rendering": published}
             logging.info("%s: published", bill_key)
         elif held_item is not None:
-            held.append(held_item.row)
+            _append_held(held, held_item.row)
             logging.info("%s: held for review (%s)", bill_key, held_item.row["reasoning"])
         else:
             logging.info(note)

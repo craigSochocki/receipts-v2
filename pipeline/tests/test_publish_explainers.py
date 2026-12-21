@@ -53,6 +53,9 @@ def test_pending_batch_keeps_the_exact_nightly_record(tmp_path):
         "ledger.json": {"months": {"2026-12": 42}},
         "held.json": [],
         "batch-state.json": {"batch_id": "batch-1"},
+        # queue.json joined the record with the review-queue build (Q4): the
+        # queue's instructions to the pipeline are state like any other.
+        "queue.json": {"guidance": [], "dropped": [], "attempts": {}, "applied_item_ids": []},
     }
     for name, value in files.items():
         (run / name).write_text(json.dumps(value))
