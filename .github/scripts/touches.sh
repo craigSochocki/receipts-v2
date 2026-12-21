@@ -14,7 +14,7 @@ covers() {
     python:data/*SOURCE.md | python:data/results/*match-report.md | python:site/src/lib/screens.generated.ts) return 0 ;;
     python:site/* | python:*.md) return 1 ;;
     python:*) return 0 ;;
-    site:pipeline/tests/fixtures/shard_keys.json) return 0 ;;
+    site:pipeline/tests/fixtures/shard_keys.json | site:pipeline/tests/fixtures/review_decision.json) return 0 ;;
     site:site/* | site:docs/* | site:.github/workflows/site.yml | site:.github/scripts/*) return 0 ;;
     *) return 1 ;;
   esac

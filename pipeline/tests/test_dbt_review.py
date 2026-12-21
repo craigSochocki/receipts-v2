@@ -26,16 +26,8 @@ PROPOSAL_COLUMNS = [
     "redact",
     "proposed_on",
 ]
-DECISION_COLUMNS = [
-    "item_id",
-    "item_kind",
-    "proposed_bill_key",
-    "proposed_side",
-    "match_type",
-    "decision",
-    "reason",
-    "decided_on",
-]
+APPROVED_LETTER = json.loads((FIXTURES.parent / "review_decision.json").read_text())
+DECISION_COLUMNS = list(APPROVED_LETTER)
 
 # Placeholder proposals: invented people, groups and bills, for the tests only.
 STATEMENT = {
@@ -145,9 +137,7 @@ def test_a_funder_keeps_its_name_and_link(tmp_path):
 
 
 def test_an_approved_call_publishes_with_its_reason_and_leaves_the_queue(tmp_path):
-    work = build_with(
-        tmp_path, [LETTER], [decision(LETTER, "approved", "Names the bill; asks for a No.")]
-    )
+    work = build_with(tmp_path, [LETTER], [APPROVED_LETTER])
     assert query(work, "select item_id, side, reason from reviewed_matches") == [
         (LETTER["item_id"], "against", "Names the bill; asks for a No.")
     ]

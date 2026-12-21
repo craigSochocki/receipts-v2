@@ -52,11 +52,14 @@ in `HANDOFF.md`; the architecture is in `ARCHITECTURE.md`.
 - **Path:** the site review page writes calls through
   `site/functions/api/review/calls.ts` to D1's `review_calls` table;
   workflow 02 (`review-calls.yml`, 06:30 UTC) copies them back into
-  `review_decisions.csv` via `pipeline/exporters/review_calls.py`;
-  the 07:00 build applies them. A decision applies only while its
-  proposal is unchanged.
-- **Checks:** `pipeline/tests/test_review_calls.py`,
-  `test_dbt_review.py`.
+  `review_decisions.csv` via `pipeline/exporters/review_calls.py`.
+  The page offers 10 seconds to undo. The API allows 30 seconds for
+  slow connections. The exporter waits 60 seconds, pushes any seed
+  changes, then marks calls copied. The 07:00 build applies decisions
+  only while the proposals are unchanged.
+- **Checks:** `site/functions/api/review/calls.test.ts`,
+  `pipeline/tests/test_review_calls.py` and `test_dbt_review.py` share
+  `pipeline/tests/fixtures/review_decision.json` in seed column order.
 
 ## Plain-English explainers
 
