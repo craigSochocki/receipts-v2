@@ -287,6 +287,10 @@ jobs:
       # restores the real record read-only and stores only into its own local bucket. The restore is
       # not forgiving once a record exists: a run that can't put its state back fails here rather
       # than starting empty, which would reset the cache and the ledger and send the corpus again.
+      # Two absorb steps (explainers.queue) drain the review queue's D1 speed layer into this
+      # state: decisions are applied right after the restore, and tonight's held rows and the
+      # readers' flags are filed right after the collect, before the plan reads the held rows
+      # as its freeze.
       - name: Restore the explainer state
         env:
           R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -297,6 +301,23 @@ jobs:
           store="$PUBLISH_STORE"
           if [ -n "$R2_ACCESS_KEY_ID" ]; then store=r2; fi
           python3 -m publish restore-explainers --store "$store"
+      # The review queue's absorb, first pass (explainers.queue): Craig's decisions on held and
+      # flagged explainers are applied to the restored state before anything is produced, so an
+      # approval publishes tonight and a send-back steers tonight's plan. Like the submit below,
+      # it only ever mutates on a real run: a pull request or a dry run reads the queue and
+      # lists what it would do, writing nothing.
+      - name: Absorb the review queue's decisions
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          absorb=(python3 -m explainers.queue apply --d1 cloudflare
+            --run pipeline/.build/explainers/run --snapshot "$SNAPSHOT")
+          if [ "${{ github.event_name }}" = "pull_request" ] \
+            || [ "${{ inputs.dry_run }}" = "true" ]; then absorb+=(--dry-run); fi
+          "${absorb[@]}"
       - name: Produce the explainer inputs
         run: python3 -m explainers.produce pipeline/.build/receipts.duckdb --out pipeline/.build/explainers/bills.json
       - name: Collect the last explainer batch
@@ -309,6 +330,22 @@ jobs:
           else
             echo "::notice::No explainer batch to collect."
           fi
+      # The absorb's second pass: tonight's held rows are filed into the review queue and the
+      # readers' flags aggregated, before the plan reads the held rows as its freeze. The same
+      # real-run gate as the first pass.
+      - name: File tonight's held explainers in the review queue
+        env:
+          SNAPSHOT: ${{ steps.raw.outputs.snapshot }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          absorb=(python3 -m explainers.queue file --d1 cloudflare
+            --run pipeline/.build/explainers/run --snapshot "$SNAPSHOT"
+            --bills pipeline/.build/explainers/bills.json)
+          if [ "${{ github.event_name }}" = "pull_request" ] \
+            || [ "${{ inputs.dry_run }}" = "true" ]; then absorb+=(--dry-run); fi
+          "${absorb[@]}"
       - name: Plan the plain-English explainers
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
