@@ -19,15 +19,15 @@ describe('fetchFlagSiteKey', () => {
 
 describe('postFlag', () => {
   test('posts the bill, the hash and the token — and nothing else — and trusts only a 202', async () => {
-    let sent: { url: string; init?: RequestInit } | null = null;
+    const sent: { url: string; init?: RequestInit }[] = [];
     const fetchFn = async (url: string, init?: RequestInit) => {
-      sent = { url, init };
+      sent.push({ url, init });
       return response(202, { ok: true });
     };
     const target = { bill_key: '119-hr-9999', source_hash: 'a'.repeat(64) };
     expect(await postFlag(target, 'placeholder-token', fetchFn)).toBe(true);
-    expect(sent?.url).toBe('/api/explainers/flag');
-    expect(JSON.parse(sent?.init?.body as string)).toEqual({
+    expect(sent[0]?.url).toBe('/api/explainers/flag');
+    expect(JSON.parse(sent[0]?.init?.body as string)).toEqual({
       bill_key: '119-hr-9999',
       source_hash: 'a'.repeat(64),
       turnstile_token: 'placeholder-token',
