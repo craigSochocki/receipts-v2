@@ -1,0 +1,10 @@
+{
+  "item_id": "funder_letter:placeholder-2",
+  "item_kind": "funder_letter",
+  "proposed_bill_key": "119-hr-9999",
+  "proposed_side": "against",
+  "match_type": "named_the_bill",
+  "decision": "approved",
+  "reason": "Names the bill; asks for a No.",
+  "decided_on": "2026-12-14"
+}

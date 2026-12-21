@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { checkAccess, teamHost } from './access';
@@ -47,6 +48,19 @@ describe('saveCall', () => {
       },
     });
     expect(calendarDay(now)).toBe('2026-12-14');
+  });
+
+  test('stores the decision the exporter and dbt expect', async () => {
+    const expected = JSON.parse(
+      readFileSync(new URL('../../../../pipeline/tests/fixtures/review_decision.json', import.meta.url), 'utf8'),
+    );
+    const letter = {
+      item_id: 'funder_letter:placeholder-2', item_kind: 'funder_letter', bill_key: '119-hr-9999',
+      proposed_side: 'against', match_type: 'named_the_bill',
+    };
+    await saveCall(db, { item: letter, decision: 'approved', reason: 'Names the bill; asks for a No.' }, now);
+    const { results } = await db.prepare('SELECT * FROM review_calls').all();
+    expect(results).toEqual([{ id: 1, ...expected, decided_at: now.toISOString(), copied_at: null }]);
   });
 
   test('a second press replaces the first', async () => {

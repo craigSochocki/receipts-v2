@@ -47,6 +47,7 @@ def touches(repo: Path, check: str, path: str) -> str:
 
 PYTHON_TRUE = [
     "pipeline/tests/fixtures/shard_keys.json",
+    "pipeline/tests/fixtures/review_decision.json",
     "pipeline/fec/fetch_raw.py",
     "rules/models/review/_review.yml",
     "pyproject.toml",
@@ -66,6 +67,7 @@ PYTHON_FALSE = [
 
 SITE_TRUE = [
     "pipeline/tests/fixtures/shard_keys.json",
+    "pipeline/tests/fixtures/review_decision.json",
     "site/src/pages/index.astro",
     "site/src/lib/screens.generated.ts",
     "docs/guide.md",  # the site builds from docs
