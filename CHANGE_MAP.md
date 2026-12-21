@@ -65,14 +65,16 @@ in `HANDOFF.md`; the architecture is in `ARCHITECTURE.md`.
 
 - **Owner:** `pipeline/explainers/` (`prompt.py`, `gates.py`,
   `batch.py`, `generate.py`, `produce.py`, `publish_screen.py`).
-- **State:** the versioned state record on R2 (cache, ledger,
-  held rows, batch state), restored and stored by
-  `pipeline/publish/explainers.py`; the screen is `explainers.json`,
-  built after dbt from that state.
+- **State:** `pipeline/explainers/state.py` owns the default run folder
+  and ordered filenames for the cache, ledger, held rows and pending
+  batch. Keep their order to preserve the bytes of each R2 record.
+  `pipeline/publish/explainers.py` stores and restores the record.
+  The nightly builds `explainers.json` from this state after dbt.
 - **Deliberately not:** a `PUBLISHED` table or a D1 table —
   explainers are a rendering, never a fact source (PLAIN_ENGLISH.md).
 - **Checks:** `pipeline/tests/test_explainers_*.py`,
-  `test_nightly_workflow.py` (restore and submit gates).
+  `test_publish_explainers.py` (record bytes and round trip),
+  `test_nightly_workflow.py` (paths, restore and submit gates).
 - **Runs in:** workflow 03, as steps after the dbt build; submission
   needs `EXPLAINERS_SUBMIT=true` and never happens on PRs or dry runs.
 

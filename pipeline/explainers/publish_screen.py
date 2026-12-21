@@ -21,6 +21,7 @@ from pathlib import Path
 
 from explainers import batch
 from explainers.generate import source_hash
+from explainers.state import CACHE, HELD
 
 
 def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
@@ -58,8 +59,8 @@ def main(argv: list[str] | None = None) -> int:
 
     screen = build_screen(
         _read_json(args.bills, []),
-        _read_json(args.run / "cache.json", {}),
-        _read_json(args.run / "held.json", []),
+        _read_json(args.run / CACHE, {}),
+        _read_json(args.run / HELD, []),
     )
     args.out.mkdir(parents=True, exist_ok=True)
     parquet = args.out / "explainers_screen.parquet"

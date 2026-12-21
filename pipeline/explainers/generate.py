@@ -1,6 +1,6 @@
 """Make the plain-English explainers: plan, batch, gate, publish or hold.
 
-Run by hand for now (the nightly wiring is a later PR):
+To plan a batch by hand:
 
     python3 -m explainers.generate bills.json --out DIR
 
@@ -35,6 +35,7 @@ from pathlib import Path
 
 from explainers import batch, gates
 from explainers.prompt import Bill, build_prompt
+from explainers.state import BATCH_STATE, CACHE, HELD, LEDGER
 
 CAP_MICRODOLLARS = 10 * 1_000_000  # $10 a month, hard stop
 # Batch prices are half the model's list price ($8 in / $40 out per million
@@ -165,7 +166,7 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     args = parser.parse_args(argv)
     opener = opener or urllib.request.build_opener()
     args.out.mkdir(parents=True, exist_ok=True)
-    cache_path, ledger_path = args.out / "cache.json", args.out / "ledger.json"
+    cache_path, ledger_path = args.out / CACHE, args.out / LEDGER
     cache = _read_json(cache_path, {})
     ledger = _read_json(ledger_path, {"months": {}})
     bills = read_bills(args.bills)
@@ -197,7 +198,7 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     if not todo:
         logging.info("nothing to generate; nothing submitted.")
         return 0
-    state_path = args.out / "batch-state.json"
+    state_path = args.out / BATCH_STATE
     if state_path.exists():
         # One batch at a time: a state file names a batch this folder sent and
         # no collect has settled, so submitting would overwrite its only
@@ -237,10 +238,10 @@ ENDED_WITHOUT_ANSWERS = ("failed", "expired", "cancelled")
 
 
 def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today) -> int:
-    state_path = args.out / "batch-state.json"
+    state_path = args.out / BATCH_STATE
     state = _read_json(state_path, None)
     if state is None:
-        raise SystemExit("no batch-state.json in the out folder; nothing was submitted from here.")
+        raise SystemExit(f"no {BATCH_STATE} in the out folder; nothing was submitted from here.")
     api_key = os.environ.get(batch.API_KEY_VARIABLE)
     if not api_key:
         raise SystemExit(f"{batch.API_KEY_VARIABLE} is not set; cannot collect.")
@@ -265,7 +266,7 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
         answers.update(batch.parse_results(error_file))
     by_key = {bill.bill_key: bill for bill in bills}
     submitted_hashes = state.get("source_hashes", {})
-    held_path = args.out / "held.json"
+    held_path = args.out / HELD
     held = _read_json(held_path, [])
     spent = 0
     for bill_key in state["bills"]:

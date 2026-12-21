@@ -22,11 +22,11 @@ import json
 import logging
 from pathlib import Path
 
+from explainers.state import STATE_FILES
 from publish.store import JSON, ObjectDiffers, ObjectStore
 
 EXPLAINERS = "explainers/"
 LATEST = f"{EXPLAINERS}latest.json"
-STATE_FILES = ("cache.json", "ledger.json", "held.json", "batch-state.json")
 
 
 def store_explainers(store: ObjectStore, run_dir: Path, snapshot_id: str) -> str:
