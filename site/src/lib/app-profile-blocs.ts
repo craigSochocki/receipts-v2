@@ -1,13 +1,6 @@
-// The donor-bloc bar of the member profile (app-profile.ts): a conduit funder's money split
-// by the PAC blocs its donors give to. Extracted from app-profile.ts (hygiene finding D1)
-// with its rendering unchanged.
-
+import { plural } from './app-profile-shared';
 import { escapeHtml } from './member-receipt';
 import type { ProfileFunder } from './screens.generated';
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
 
 // Each donor bloc keeps one color class; names come from rules/seeds/donor_bloc_anchors.csv plus the three fixed groups.
 const BLOC_CLASS: Record<string, string> = {

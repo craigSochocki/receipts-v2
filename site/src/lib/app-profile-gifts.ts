@@ -1,20 +1,10 @@
-// The gift lines of the member profile (app-profile.ts): one filed gift as a line, and the
-// toggle that hides the gifts past the first screenful. Extracted from app-profile.ts
-// (hygiene finding D1) with its rendering unchanged.
-
+import { link } from './app-profile-shared';
 import { filingLink } from './filing-link';
 import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { ProfileGift } from './screens.generated';
 
 export const GIFTS_SHOWN = 10;
-
-// Only https links leave the page; anything else shows as text.
-function link(url: string | null, label: string): string {
-  return url !== null && url.startsWith('https://')
-    ? `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>`
-    : escapeHtml(label);
-}
 
 // A donor's gift the committee passed on, as the member's committee filed it.
 export function earmarkNote(gift: { earmarked: boolean }): string {

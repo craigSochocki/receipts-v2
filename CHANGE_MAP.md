@@ -15,8 +15,15 @@ in `HANDOFF.md`; the architecture is in `ARCHITECTURE.md`.
 - **Mirror to keep in step:** `site/functions/data/resolve.ts`
   repeats snapshot.py's single-file map and shard families by hand;
   a screen the resolver does not know 404s even when published.
+- **Before splitting screen types**, check `checker_fingerprint()` in
+  `pipeline/publish/canonical.py`. It hashes the source of `model.screens`
+  and `publish.check` plus the Pydantic version. Imported files are
+  outside that hash. Include and test every extracted schema module
+  before moving classes so edits invalidate cached validation.
 - **Checks:** `pipeline/tests/test_screens.py`,
-  `test_publish_snapshot.py`; `site/functions/data/resolve.test.ts`.
+  `test_publish_snapshot.py` and `site/functions/data/resolve.test.ts`.
+  The last two read `pipeline/tests/fixtures/shard_keys.json`. Changing
+  that file triggers both PR checks (08 and 09).
 - **Runs in:** workflow 03 (`pipeline-nightly.yml`).
 
 ## Fetches (raw data in)

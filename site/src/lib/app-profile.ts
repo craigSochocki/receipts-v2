@@ -4,19 +4,17 @@
 // with evidence only: no line says why a member voted. A figure shows only when real data backs it. Pure builders, so
 // tests read the markup.
 
-import { donorBlocs } from './app-profile-blocs';
-import { allButton, careerFunderList, funderList, NO_RECEIPTS, votes } from './app-profile-funders';
+import { PARTY_LETTER, PARTY_PLURAL, cycleName, info, isSenate, link, party, partyClass, pct, seat } from './app-profile-shared';
+import { careerFunderList, funderList } from './app-profile-funders';
 import { compareView } from './app-profile-compare';
 import { voteSection } from './app-profile-votes';
-import { earmarkNote, giftLine, giftLines } from './app-profile-gifts';
-import { filingLink } from './filing-link';
 import { money } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import { partyDot } from './party-dot';
 import type {
-  CountedRollCall, MemberScreen, MemberVotesScreen, ProfileAllCycles, ProfileBill, ProfileCampaign, ProfileCareerFunder,
-  ProfileCareerGift, ProfileClaim, ProfileFunder, ProfileGift, ProfileLeftRight, ProfileOutside, ProfilePacMoney,
-  ProfileProIsrael, ProfileRace, ProfileScreen, ProfileSentence, ProfileSummary, ProfileVote, RollCallsScreen,
+  MemberScreen, MemberVotesScreen, ProfileAllCycles, ProfileCampaign,
+  ProfileClaim, ProfileLeftRight, ProfileOutside, ProfilePacMoney,
+  ProfileProIsrael, ProfileRace, ProfileScreen, ProfileSentence, ProfileSummary, RollCallsScreen,
 } from './screens.generated';
 
 export const FUNDERS_SHOWN = 5;
@@ -50,10 +48,6 @@ export interface ProfileOptions {
 const NO_EXTRAS: ProfileExtras = { member: null, votes: null, rolls: null };
 
 const DASH = '—';
-const PARTIES: Record<string, string> = { DEM: 'Democrat', REP: 'Republican', IND: 'Independent' };
-const PARTY_PLURAL: Record<string, string> = { D: 'Democrats', R: 'Republicans', I: 'independents' };
-const PARTY_LETTER: Record<string, string> = { DEM: 'D', REP: 'R', IND: 'I' };
-const POSITIONS: Record<string, string> = { yes: 'Voted yes', no: 'Voted no', present: 'Voted present', not_voting: 'Did not vote' };
 const STATES: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
   DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
@@ -65,52 +59,8 @@ const STATES: Record<string, string> = {
   WI: 'Wisconsin', WY: 'Wyoming', DC: 'District of Columbia', PR: 'Puerto Rico', GU: 'Guam', VI: 'Virgin Islands',
   AS: 'American Samoa', MP: 'Northern Mariana Islands',
 };
-// What a yes did, by the kind of roll call, until a reviewed plain-language line exists for each vote.
-const YES_MEANS: Record<string, string> = {
-  passage: 'pass the bill',
-  amendment: 'add the amendment',
-  concur: 'accept the other chamber\'s version',
-  conference_report: 'accept the final version',
-  veto_override: 'override the veto',
-};
 // Public-domain portraits by Bioguide ID (github.com/unitedstates/images).
 const PHOTO = 'https://unitedstates.github.io/images/congress';
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-// Only https links leave the page; anything else shows as text.
-function link(url: string | null, label: string): string {
-  return url !== null && url.startsWith('https://')
-    ? `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>`
-    : escapeHtml(label);
-}
-
-function isSenate(screen: ProfileScreen): boolean {
-  return screen.candidate_id.startsWith('S');
-}
-
-function seat(screen: ProfileScreen): string {
-  if (isSenate(screen)) return `${screen.state} Senate`;
-  return screen.district === '00' ? `${screen.state} at large` : `${screen.state}-${screen.district ?? '??'}`;
-}
-
-function party(code: string | null): string {
-  return code === null ? 'Party not filed' : PARTIES[code] ?? code;
-}
-
-function partyClass(code: string | null): string {
-  return code === 'DEM' ? 'pc-d' : code === 'REP' ? 'pc-r' : 'pc-i';
-}
-
-// A few words behind a ⓘ, opened by the same listener as the summary's claims (wireClaims).
-function info(id: string, text: string, label = 'What this means'): { button: string; panel: string } {
-  return {
-    button: `<button type="button" class="pf-i" data-claim aria-expanded="false" aria-controls="${id}" aria-label="${escapeHtml(label)}">ⓘ</button>`,
-    panel: `<p class="figs" id="${id}" hidden>${escapeHtml(text)}</p>`,
-  };
-}
 
 // ---- The receipt card: who they are ----
 
@@ -146,10 +96,6 @@ function ordinal(n: number): string {
 // -1..+1 on Voteview's scale to a percent across the ruler.
 function across(score: number): number {
   return ((Math.max(-1, Math.min(1, score)) + 1) / 2) * 100;
-}
-
-function pct(value: number): string {
-  return `${value.toFixed(1)}%`;
 }
 
 // Where their votes sit (Craig, Dec 17, 2026: "Band and party middle"). The band spans the middle 80% of their party in
@@ -246,11 +192,6 @@ function moneySwitch(allCycles: ProfileAllCycles | null, view: MoneyView): strin
   const tab = (value: MoneyView, label: string): string =>
     `<button type="button" role="tab" data-money="${value}" aria-selected="${view === value}">${label}</button>`;
   return `<div class="pf-pill" role="tablist" aria-label="Money shown">${tab('campaign', 'This term')}${tab('all', 'Lifetime')}</div>`;
-}
-
-// FEC's two-year cycle, named by both years: 2024 reads 2023–24.
-function cycleName(cycle: number): string {
-  return `${cycle - 1}–${String(cycle).slice(2)}`;
 }
 
 // This term's races: the last cycle for the House, the last three (six years) for the Senate.

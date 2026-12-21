@@ -1,13 +1,8 @@
-// The votes section of the member profile (app-profile.ts): do they vote with their
-// party? Extracted from app-profile.ts (hygiene finding D1) with its rendering unchanged.
-
+import { PARTY_LETTER, PARTY_PLURAL, POSITIONS, link, partyClass, pct } from './app-profile-shared';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { ProfileExtras, VotesView } from './app-profile';
 import type { CountedRollCall, ProfileScreen } from './screens.generated';
 
-const POSITIONS: Record<string, string> = { yes: 'Voted yes', no: 'Voted no', present: 'Voted present', not_voting: 'Did not vote' };
-const PARTY_PLURAL: Record<string, string> = { D: 'Democrats', R: 'Republicans', I: 'independents' };
-const PARTY_LETTER: Record<string, string> = { DEM: 'D', REP: 'R', IND: 'I' };
 const YES_MEANS: Record<string, string> = {
   passage: 'pass the bill',
   amendment: 'add the amendment',
@@ -15,21 +10,6 @@ const YES_MEANS: Record<string, string> = {
   conference_report: 'accept the final version',
   veto_override: 'override the veto',
 };
-
-function partyClass(code: string | null): string {
-  return code === 'DEM' ? 'pc-d' : code === 'REP' ? 'pc-r' : 'pc-i';
-}
-
-function pct(value: number): string {
-  return `${value.toFixed(1)}%`;
-}
-
-// Only https links leave the page; anything else shows as text.
-function link(url: string | null, label: string): string {
-  return url !== null && url.startsWith('https://')
-    ? `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>`
-    : escapeHtml(label);
-}
 
 // ---- Do they vote with their party? ----
 
