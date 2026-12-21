@@ -154,7 +154,7 @@ def read_captures(body: bytes) -> list[Capture]:
     if header != FIELDS:
         raise ValueError(f"capture index fields changed: {header}")
     # The index can list one capture (same time, same page) more than once; its archive address is one copy.
-    first_listed = {}
+    first_listed: dict[tuple[str, str], tuple[str, str]] = {}
     for timestamp, page_url, digest, _status, _mimetype, length in captures:
         first_listed.setdefault((timestamp, page_url), (digest, length))
     return [

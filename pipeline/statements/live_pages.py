@@ -92,7 +92,7 @@ def issue_links(html: bytes, page_url: str, site: str) -> list[str]:
     """Links on the page to the same site whose address names an issue, in page order, once each."""
     parser = Links()
     parser.feed(html.decode("utf-8", errors="replace"))
-    found = {}
+    found: dict[str, None] = {}
     for href in parser.hrefs:
         url = cleaned(urljoin(page_url, href.strip()))
         path = urlsplit(url).path.lower()
@@ -311,8 +311,9 @@ def save_sites(
 
 def read_saved(raw_dir: Path) -> list[tuple[str, str, SavedPage]]:
     """Each saved page with the candidate and site it was saved for."""
-    return [
-        (*index.stem.split("_", 1), SavedPage(**page))
-        for index in sorted(raw_dir.glob(f"*/{KEY}/*/*.json"))
-        for page in json.loads(index.read_text())
-    ]
+    pages = []
+    for index in sorted(raw_dir.glob(f"*/{KEY}/*/*.json")):
+        candidate_id, site = index.stem.split("_", 1)
+        for page in json.loads(index.read_text()):
+            pages.append((candidate_id, site, SavedPage(**page)))
+    return pages
