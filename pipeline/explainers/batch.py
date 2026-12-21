@@ -22,7 +22,7 @@ from hashlib import sha256
 
 API = "https://api.openai.com/v1"
 API_KEY_VARIABLE = "OPENAI_API_KEY"
-MODEL = "gpt-6.3-astra"  # the bake-off's winner (BAKEOFF-VERDICT.md, Dec 19, 2026)
+MODEL = "gpt-6.3-astra"  # the model bake-off winner (Craig's pick, Dec 19, 2026)
 MAX_OUTPUT_TOKENS = 8192  # the bake-off's setting; thinking tokens count against it
 ENDPOINT = "/v1/responses"
 TIMEOUT = 300  # seconds; the H.R. 1-class prompts are tens of thousands of tokens
