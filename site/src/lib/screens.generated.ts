@@ -544,6 +544,16 @@ export interface ProfileScreen {
   all_cycles: ProfileAllCycles | null;
 }
 
+export interface MassiveExplainer {
+  status: "published";
+  plain_english: string;
+  if_it_passes: string;
+  short_line: string;
+  main_pieces: string[];
+  source: string;
+  source_hash: string;
+}
+
 export interface PublishedExplainer {
   status: "published";
   plain_english: string;
@@ -567,5 +577,5 @@ export interface ExplainersScreen {
   schema: "explainers/1";
   filed_thru: string | null;
   model: string;
-  entries: Record<string, PublishedExplainer | HeldExplainer | UnavailableExplainer>;
+  entries: Record<string, MassiveExplainer | PublishedExplainer | HeldExplainer | UnavailableExplainer>;
 }

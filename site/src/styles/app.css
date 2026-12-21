@@ -142,6 +142,8 @@ a.lr { text-decoration: none; }
 .plain { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 10px 0; }
 .plain .kick { color: var(--ink); }
 .plain p { margin: 4px 0; }
+.plain ul { margin: 4px 0; padding-left: 18px; }
+.plain li { margin: 3px 0; }
 .plain .disc { margin-top: 6px; }
 .rates { display: flex; gap: 8px; margin-top: 12px; }
 .rate { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: 700 15px/1 var(--sans, inherit); cursor: pointer; }

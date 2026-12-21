@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `claude/rq-docs-followup`, the docs follow-up after PR 292. Older workstreams still
+Last updated on `claude/explainers-massive`, the massive-explainers slice after PR 295. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -29,9 +29,14 @@ the rules in `AGENTS.md`.
   retrying and a rejection reason guides the regeneration (290), the nightly absorb, which
   applies decisions and files held rows and flags (291), and the queue record exporter to
   `rules/queue/record.csv` (292). Still to verify: the loop end to end on a real nightly —
-  H.R. 7744's held row should file as a queue item Craig can decide on. Still to build: the
-  massive, fallback, amendment and statements treatments (21 cards have no rendering yet:
-  6 massive, 11 amendment, 4 fallback).
+  H.R. 7744's held row should file as a queue item Craig can decide on. The massive treatment
+  shipped Dec 21, 2026 (this branch): generation and its gates, the MassiveExplainer screen
+  entry (an ordinary entry's shape is unchanged), the card's pieces list, and the queue's
+  rendering paths carrying the pieces. Still to build: the
+  fallback and amendment treatments (15 cards have no rendering yet:
+  11 amendment, 4 fallback) and the statements section, which has no source pipeline —
+  PLAIN_ENGLISH.md names the voices, sources and selection rule, but no fetcher or dataset
+  for statements about a specific bill exists, and none was invented.
 - **Repo hygiene** (28 findings across all phases). PRs 268–271 updated status,
   pinned PyYAML and added `CHANGE_MAP.md`. PR 272 added shared shard examples (S1/T2),
   273 tested CI path selection, 274 shortened the README and 275–279 split the profile renderer.

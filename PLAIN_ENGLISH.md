@@ -3,16 +3,20 @@
 Design approved by Craig on Dec 18, 2026, in chat, worked through
 example by example (six real cards from the published verdict data,
 snapshot 2026-12-18: 262 cards, 234 bills and 28 amendments) with
-every decision recorded below. **Status (Dec 20, 2026): built and
-live for ordinary bills.** The model bake-off picked GPT-6.3 Astra
+every decision recorded below. **Status (Dec 21, 2026): built and
+live for ordinary bills, and built for massive bills** — the
+main-pieces treatment below, with its own gates; the review-queue
+item kind in "Flag and fix" shipped the same day. The model bake-off picked GPT-6.3 Astra
 with the v2 prompt; PRs 261–266 built generation (hash cache,
 Batch API, $10/month hard stop, auto-gates), the nightly wiring,
 the `explainers.json` publish slice and the site rendering, and
 PR 267 fixed five lifecycle defects found in review. The first
 production collect published 213 of 214 ordinary-bill cards (one
-held on a format gate). Not yet built: the massive, fallback and
-statements treatments below, and the review-queue item kind in
-"Flag and fix". The rest of this note is the design record as
+held on a format gate). Not yet built: the fallback treatment
+below, and the statements section — the design names the voices,
+the sources and the selection rule, but no source pipeline for
+statements about a specific bill exists in the project, and none
+was invented to build the massive slice. The rest of this note is the design record as
 approved; README.md describes the cards as they stood before the
 plain layer (official title, short title, and the Congressional
 Research Service's first summary sentence).

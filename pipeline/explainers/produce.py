@@ -4,8 +4,8 @@
 
 reads the swipe cards (rules' swipe_bills) joined to bill_details — the shape
 generate.read_bills takes — and labels each bill's treatment the way
-PLAIN_ENGLISH.md defines it. Only normal bills are generated in this slice;
-the rest are written with their treatment named, so generate's plan says why
+PLAIN_ENGLISH.md defines it. Normal and massive bills are generated; the
+rest are written with their treatment named, so generate's plan says why
 each one was skipped instead of the producer quietly dropping it.
 
 Massive is by title and structure, per the design note: a package's title

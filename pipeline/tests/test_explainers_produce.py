@@ -62,10 +62,10 @@ def test_treatments_follow_the_design_note():
     assert any("119-hjres-72" in note and "no CRS summary" in note for note in notes)
 
 
-def test_records_feed_generate_and_only_normal_is_planned(tmp_path: Path):
+def test_records_feed_generate_and_normal_and_massive_are_planned(tmp_path: Path):
     records, _ = produce.assemble(ROWS)
     path = tmp_path / "bills.json"
     path.write_text(json.dumps(records))
     todo, notes = generate.plan(generate.read_bills(path), {})
-    assert [bill.bill_key for bill in todo] == ["119-s-2"]
-    assert len(notes) == 3
+    assert [bill.bill_key for bill in todo] == ["119-s-2", "119-hr-1", "119-hr-9000"]
+    assert len(notes) == 1

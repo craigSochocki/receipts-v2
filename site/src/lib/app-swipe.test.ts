@@ -110,6 +110,30 @@ describe('the plain-English block', () => {
     expect(html).toContain(`data-hash="${'a'.repeat(64)}"`);
   });
 
+  test('a massive rendering shows its intro, its pieces as a list, then the if-it-passes line', () => {
+    const massive: ExplainerEntries = {
+      '119-hr-1': {
+        status: 'published',
+        plain_english: 'A package law that changes many programs at once.',
+        if_it_passes: 'If it passes: the pieces below take effect.',
+        short_line: 'A package law, in plain words.',
+        main_pieces: ['Taxes: the earlier rates stay.', 'Medicaid: less federal money.'],
+        source: 'CRS summary',
+        source_hash: 'a'.repeat(64),
+      },
+    };
+    const html = renderCard(card(1), 1, 5, massive);
+    expect(html).toContain('<li>Taxes: the earlier rates stay.</li>');
+    expect(html).toContain('<li>Medicaid: less federal money.</li>');
+    expect(html.indexOf('A package law that changes')).toBeLessThan(html.indexOf('<li>Taxes'));
+    expect(html.indexOf('<li>Medicaid')).toBeLessThan(html.indexOf('If it passes: the pieces below'));
+    expect(html).toContain('data-flag');
+  });
+
+  test('an ordinary rendering has no pieces list', () => {
+    expect(renderCard(card(1), 1, 5, entries)).not.toContain('<li>');
+  });
+
   test('a held or absent rendering has no flag button, and neither do the ratings rows', () => {
     expect(renderCard(card(2), 2, 5, entries)).not.toContain('data-flag');
     expect(renderCard(card(3), 3, 5, entries)).not.toContain('data-flag');

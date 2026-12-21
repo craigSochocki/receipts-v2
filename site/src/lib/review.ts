@@ -156,6 +156,8 @@ function flagRendering(item: QueueItemView, entries: ExplainersScreen['entries']
     plain_english: entry.plain_english,
     if_it_passes: entry.if_it_passes,
     short_line: entry.short_line,
+    // A massive rendering's pieces are part of the words readers flagged.
+    ...('main_pieces' in entry ? { main_pieces: entry.main_pieces } : {}),
   });
 }
 
@@ -296,9 +298,11 @@ interface Rendering {
   plain_english: string;
   if_it_passes: string;
   short_line: string;
+  // A massive rendering's main pieces, present only on that treatment's words.
+  main_pieces?: string[];
 }
 
-// The rendering as its three fields when the stored text parses as one; null when
+// The rendering as its fields when the stored text parses as one; null when
 // it doesn't (a gate failure's answer, kept exactly as it came back).
 function parseRendering(rendering: string | null): Rendering | null {
   if (rendering === null) return null;
@@ -309,7 +313,18 @@ function parseRendering(rendering: string | null): Rendering | null {
       typeof parsed.if_it_passes === 'string' &&
       typeof parsed.short_line === 'string'
     ) {
-      return parsed as unknown as Rendering;
+      const rendering: Rendering = {
+        plain_english: parsed.plain_english,
+        if_it_passes: parsed.if_it_passes,
+        short_line: parsed.short_line,
+      };
+      if (
+        Array.isArray(parsed.main_pieces) &&
+        parsed.main_pieces.every((piece) => typeof piece === 'string')
+      ) {
+        rendering.main_pieces = parsed.main_pieces as string[];
+      }
+      return rendering;
     }
   } catch {
     // not JSON: the raw words are the whole rendering
@@ -318,14 +333,19 @@ function parseRendering(rendering: string | null): Rendering | null {
 }
 
 // The short form the call is made on: the one-line verdict, then the plain words.
-// An answer that does not parse shows raw, in a blockquote, escaped.
+// A massive rendering's pieces are its substance, so they ride in the short form
+// too; the if-it-passes line is what folds away (renderingRest). An answer that
+// does not parse shows raw, in a blockquote, escaped.
 function renderingShort(rendering: string | null): string {
   if (rendering === null) return '';
   const parsed = parseRendering(rendering);
   if (!parsed) return `<blockquote>${escapeHtml(rendering)}</blockquote>`;
+  const pieces = parsed.main_pieces?.length
+    ? `<ul>${parsed.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`
+    : '';
   return (
     `<div class="review-rendering"><p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
-    `<p>${escapeHtml(parsed.plain_english)}</p></div>`
+    `<p>${escapeHtml(parsed.plain_english)}</p>${pieces}</div>`
   );
 }
 

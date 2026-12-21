@@ -227,6 +227,22 @@ describe('mergeQueue', () => {
     expect(asEntry(merged[0]).rendering).toContain('The published words.');
   });
 
+  test('a flag on a massive rendering carries the pieces readers saw', () => {
+    const entries: ExplainersScreen['entries'] = {
+      '119-hr-9999': {
+        status: 'published',
+        plain_english: 'A package law.',
+        if_it_passes: 'If it passes: the pieces take effect.',
+        short_line: 'A package, in plain words.',
+        main_pieces: ['The tax piece.', 'The Medicaid piece.'],
+        source: 'CRS summary',
+        source_hash: HASH,
+      },
+    };
+    const merged = mergeQueue(screen([]), [], [flagItem], entries);
+    expect(asEntry(merged[0]).rendering).toContain('The Medicaid piece.');
+  });
+
   test('a flag item hides when the snapshot moved on, holds another hash, or never loaded', () => {
     const moved = { ...publishedEntries, '119-hr-9999': { ...publishedEntries['119-hr-9999'], source_hash: 'b'.repeat(64) } };
     expect(mergeQueue(screen([]), [], [flagItem], moved)).toEqual([]);
@@ -271,6 +287,23 @@ describe('renderQueueCard', () => {
     const raw = { ...heldItem, item_id: 'plain_english:119-hr-9998:aaaaaaaa', rendering: 'Half a rendering <here>.' };
     const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [raw], null)[0]), 1, null);
     expect(html).toContain('<blockquote>Half a rendering &#60;here&#62;.</blockquote>');
+  });
+
+  test('a massive rendering shows its pieces on the card face', () => {
+    const massiveHeld = {
+      ...heldItem,
+      item_id: 'plain_english:119-hr-9998:aaaaaaaa',
+      rendering: JSON.stringify({
+        plain_english: 'A package law.',
+        if_it_passes: 'If it passes: the pieces take effect.',
+        short_line: 'A package, in plain words.',
+        main_pieces: ['The tax piece.', 'The Medicaid piece.'],
+      }),
+    };
+    const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [massiveHeld], null)[0]), 1, null);
+    expect(html).toContain('<li>The tax piece.</li>');
+    expect(html).toContain('<li>The Medicaid piece.</li>');
+    expect(html.indexOf('The tax piece.')).toBeLessThan(html.indexOf('<details'));
   });
 
   test('a flag card shows the count and the published words, and says what reject does', () => {

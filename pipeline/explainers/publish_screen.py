@@ -10,7 +10,7 @@ tonight (Craig's call, Dec 20, 2026: same-night explainers over the one-night la
 An entry is published only when the cache holds a rendering of the bill's current source
 text — the source hash must match, or the rendering is of a text the bill no longer has.
 A bill the gates held gets a status-only entry; its failed text never reaches the file.
-Bills of another treatment (massive, fallback, amendment) and bills not yet generated get
+Bills of another treatment (fallback, amendment) and bills not yet generated get
 no entry: an absent key already means "no rendering".
 """
 
@@ -31,7 +31,7 @@ def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
         held_hashes.setdefault(row["bill_key"], set()).add(row["item_id"].rsplit(":", 1)[-1])
     entries = {}
     for bill in bills:
-        if bill.get("treatment", "normal") != "normal":
+        if bill.get("treatment", "normal") not in ("normal", "massive"):
             continue
         key, current = bill["bill_key"], source_hash(bill["summary_text"])
         cached = cache.get(key, {})
