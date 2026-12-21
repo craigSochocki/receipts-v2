@@ -70,8 +70,16 @@ in `HANDOFF.md`; the architecture is in `ARCHITECTURE.md`.
   batch. Keep their order to preserve the bytes of each R2 record.
   `pipeline/publish/explainers.py` stores and restores the record.
   The nightly builds `explainers.json` from this state after dbt.
-- **Deliberately not:** a `PUBLISHED` table or a D1 table —
-  explainers are a rendering, never a fact source (PLAIN_ENGLISH.md).
+- **Deliberately not:** a `PUBLISHED` table or a published D1
+  table — explainers are a rendering, never a fact source
+  (PLAIN_ENGLISH.md). The one D1 exception is the review queue's
+  working set, not the explainers themselves: held items,
+  decisions, flags and queue events live in D1 tables written by
+  `site/functions/api/review/queue.ts` and
+  `site/functions/api/explainers/flag.ts`, absorbed by the nightly
+  (`pipeline/explainers/queue.py`) and copied back to
+  `rules/queue/record.csv` by
+  `pipeline/exporters/explainer_queue.py`.
 - **Checks:** `pipeline/tests/test_explainers_*.py`,
   `test_publish_explainers.py` (record bytes and round trip),
   `test_nightly_workflow.py` (paths, restore and submit gates).
