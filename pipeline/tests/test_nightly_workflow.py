@@ -1,12 +1,43 @@
-"""The nightly workflow's explainer steps, read as data: a failed restore of the
-explainer state fails the run instead of starting empty, and no pull request or
-dry run can reach a paid submission, however the repository variable is set."""
+"""Read the nightly workflow as data to check fetch triggers and explainer safeguards."""
 
 from pathlib import Path
 
 from yaml import safe_load
 
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "pipeline-nightly.yml"
+from fec.fetch_plan import OWN, SHARED, sources_for
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "pipeline-nightly.yml"
+
+
+def test_dry_run_paths_cover_fetch_owners() -> None:
+    # The planner matches whole folders, but only fetch code starts a PR dry run.
+    selected = {
+        "pipeline/fec/": ("fetch_plan.py", "fetch_raw.py"),
+        "pipeline/lobbying/": ("lda.py",),
+        "pipeline/votes/": ("congress.py", "files.py", "house.py", "senate.py"),
+    }
+    expected = set()
+    for owner in [*OWN, *SHARED]:
+        if owner.endswith("/"):
+            expected.update(owner + name for name in selected.get(owner, ("**",)))
+        else:
+            expected.add(owner)
+
+    # These paths trigger a build using restored data, without choosing a fresh source.
+    build_only = {
+        "pipeline/bills/congressgov.py",
+        "pipeline/publish/diff.py",
+        "rules/models/promises/**",
+    }
+    doc = safe_load(WORKFLOW.read_text())
+    # PyYAML parses the unquoted key "on" as True.
+    paths = doc[True]["pull_request"]["paths"]
+    assert set(paths) == expected | build_only
+    for path in paths:
+        target = ROOT / path.removesuffix("/**")
+        assert target.exists(), path
+        assert bool(sources_for([path])) == (path not in build_only), path
 
 
 def steps() -> dict:
