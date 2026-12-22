@@ -610,8 +610,8 @@ gets a second publish shape instead:
 - Its inputs are the facts in `member_procedural_votes`.
 
 How the docs' gates are read. **Terminal** and **Direction**
-are Claude's readings of the docs. Craig has not confirmed
-them; each will be asked and dated here once decided.
+are Claude's readings of the docs, except where a dated
+decision below confirms them. Each is being put to Craig.
 
 - **Terminal**: the member's last procedural vote on the
   bill in their chamber, with no later final vote of their
@@ -636,3 +636,9 @@ note saying so. The fact is `leader_no` in
 congress-legislators. Such a no does not replace the leader's
 earlier procedural vote on the bill, as with a failed motion to
 table (Claude's reading, not yet confirmed).
+
+## Decisions on the votes pilot's open questions (Craig)
+
+- **Direction, House debate rules** (Dec 22, 2026): votes on
+  the rule and on the previous question count. A yes is for
+  the bill, at 0.25 of a final vote.
