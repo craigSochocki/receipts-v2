@@ -10,7 +10,7 @@ from email.message import Message
 import pytest
 
 from bills import govinfo
-from bills.billstatus import read_billstatus
+from bills.billstatus import read_billstatus, read_billstatus_amendments
 from bills.keys import TYPES, BillKey
 from fec.fetch_raw import fetch_govinfo_bills
 
@@ -28,11 +28,11 @@ def summary_xml(version: str, action_date: str, html: str) -> str:
     )
 
 
-def bill_xml(number: int = 1, summaries: str = "", titles: str = "", bill_type: str = "HR") -> bytes:
+def bill_xml(number: int = 1, summaries: str = "", titles: str = "", bill_type: str = "HR", amendments: str = "") -> bytes:
     return f"""<billStatus><bill>
         <number>{number}</number><type>{bill_type}</type><congress>119</congress>
         <updateDate>2026-01-01T00:00:00Z</updateDate><introducedDate>2026-01-02</introducedDate>
-        <title>Placeholder Act {number}</title><titles>{titles}</titles><summaries>{summaries}</summaries>
+        <title>Placeholder Act {number}</title><titles>{titles}</titles><summaries>{summaries}</summaries>{amendments}
         <sponsors><item><bioguideId>X000001</bioguideId></item></sponsors>
         <cosponsors><item><bioguideId>X000002</bioguideId></item><item><bioguideId>X000003</bioguideId>
         <sponsorshipWithdrawnDate>2026-01-04</sponsorshipWithdrawnDate></item></cosponsors>
@@ -139,6 +139,53 @@ def test_a_file_in_the_user_guides_layout_reads_the_same_details():
 def test_a_file_with_no_bill_stops_the_read():
     with pytest.raises(ValueError, match="no bill"):
         read_billstatus(b"<billStatus/>")
+
+
+HOUSE_AMENDMENT = """
+    <amendments><item>
+        <number>25</number><type>HAMDT</type>
+        <description>An amendment to do a placeholder thing in the bill.</description>
+        <actions><item><actionDate>2026-02-03</actionDate><text>On agreeing to the amendment Agreed to.</text>
+        <recordedVotes><recordedVote><rollNumber>3</rollNumber><chamber>House</chamber>
+        <congress>119</congress><sessionNumber>2</sessionNumber></recordedVote></recordedVotes>
+        </item></actions>
+    </item></amendments>
+"""
+
+SENATE_AMENDMENT = """
+    <amendments><item>
+        <number>9998</number><type>SAMDT</type>
+        <purpose>To make a placeholder change to the placeholder program.</purpose>
+        <actions><item><actionDate>2026-02-03</actionDate><text>Amendment agreed to.</text>
+        <recordedVotes><recordedVote><rollNumber>3</rollNumber><chamber>Senate</chamber>
+        <congress>119</congress><sessionNumber>2</sessionNumber></recordedVote></recordedVotes>
+        </item></actions>
+    </item></amendments>
+"""
+
+
+def test_amendment_items_read_their_description_purpose_and_recorded_votes():
+    key, items = read_billstatus_amendments(bill_xml(amendments=HOUSE_AMENDMENT))
+    assert key == BillKey(119, "hr", 1)
+    assert items == [
+        {
+            "number": "25",
+            "type": "HAMDT",
+            "description": "An amendment to do a placeholder thing in the bill.",
+            "purpose": None,
+            "votes": [{"chamber": "House", "session": 2, "roll_number": 3}],
+        }
+    ]
+
+    key, items = read_billstatus_amendments(bill_xml(bill_type="S", amendments=SENATE_AMENDMENT))
+    assert key == BillKey(119, "s", 1)
+    assert items[0]["purpose"] == "To make a placeholder change to the placeholder program."
+    assert items[0]["description"] is None
+    assert items[0]["votes"] == [{"chamber": "Senate", "session": 2, "roll_number": 3}]
+
+
+def test_a_bill_with_no_amendments_element_reads_no_items():
+    assert read_billstatus_amendments(bill_xml()) == (BillKey(119, "hr", 1), [])
 
 
 def test_each_bill_types_zip_is_saved_and_unpacked(bulk, tmp_path):
