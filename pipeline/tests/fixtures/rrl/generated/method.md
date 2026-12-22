@@ -11,10 +11,17 @@ Funding score: 100 minus the share of the money raised in this window that came 
 ### Judgment calls
 
 - tier_weight.passage = 1.0 — passage is the unit; everything else is measured against it
-- tier_weight.terminal_cloture = 0.5 — half a passage — it can kill or save the bill, but it is not one
+- tier_weight.concur = 1.0 — agreeing to the other chamber's version is a final vote on the bill
+- tier_weight.conference_report = 1.0 — adopting the agreed version is a final vote on the bill
+- tier_weight.veto_override = 1.0 — an override is a final vote on the bill
+- tier_weight.amendment = 1.0 — a rated amendment is its own card, matched the way a bill is
+- tier_weight.cloture_passage = 0.5 — half a passage — it can kill or save the bill, but it is not one
+- tier_weight.table_bill = 0.5 — a successful motion to table the bill itself kills it, without a vote on passage
 - tier_weight.table_amendment = 0.35 — decides an amendment, not the bill
-- tier_weight.rule_question = 0.25 — decides the terms of debate, one step further from the bill itself
-- tier_weight.proceed_cloture = 0.15 — the furthest gate from the bill; it only decides whether debate begins
+- tier_weight.recommit = 0.35 — sends the bill back to committee; it is not a vote on passage
+- tier_weight.rule = 0.25 — decides the terms of debate, one step further from the bill itself
+- tier_weight.previous_question = 0.25 — ends debate on the rule, as far from the bill as the rule itself
+- tier_weight.cloture_proceed = 0.15 — the furthest gate from the bill; it only decides whether debate begins
 - tier_weight._ = 0 — everything else — quorum, adjournment, nominations, superseded votes — is evidence only
 - cap procedural_share <= 0.25 of votes — procedural votes inform the factor; they never dominate it
 - limit procedural_stamp_effect <= 1 — procedural votes alone never move a verdict more than one stamp
