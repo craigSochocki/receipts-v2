@@ -30,7 +30,9 @@ the rules in `AGENTS.md`.
   PR 1 (branch `claude/funding-term-totals`) adds `window_totals` in the rules layer: per congress, candidate
   and mark_kind, the window's individual, committee and party cents and their total, zeros when no summary
   reports any. Next: PR 2 publishes the funding scores from the marks and these totals (kept out of D1),
-  PR 3 enrolls them in D1.
+  PR 3 enrolls them in D1. The RRL funding pilot (below) now publishes the same scores as `member_funding`,
+  generated from `rules/rrl/funding.rrl` and enrolled in D1, additively; the hand-built stack stays
+  authoritative until the RRL cutover, and the golden diff between the two runs in the test suite.
 - **Consequence headlines** (branch `claude/consequence-headlines`, PR pending Craig's merge): Craig's
   Dec 21, 2026 design (PLAIN_ENGLISH.md, "Consequence headlines"). A published rendering for an
   undo-style resolution with no short title — a CRA disapproval in any form, a D.C. Council
@@ -233,9 +235,16 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   into the dbt models, their tests, the publish registration, the D1 schema, the API views, the ask
   samples, the site's verdict spec, and the method-page text. Strictly typed (cents/share/score/count/
   weight), three-state results (value, null-with-reason, absent), versioned frozen by Congress, and not
-  Turing complete by design. Not built. Build order in RRL.md: this spec, then parser + validator, then
+  Turing complete by design. Build order in RRL.md: this spec, then parser + validator, then
   generators, then the funding pilot (golden diff against the hand-built stack), then the votes pilot,
-  then cutover.
+  then cutover. Spec, parser + validator and both generator steps are built and merged (#307–#310,
+  readability amendment #312). The funding pilot is this PR: the production ruleset lives in
+  `rules/rrl/`, the funding model is generated into the rules layer, `member_funding` is published
+  and enrolled in D1 additively (the site and verdict do not read it yet), and the golden diff
+  against the hand-built stack runs in `pipeline/tests/test_rrl_pilot.py` — empty on both test
+  worlds. The compiler also emits the verdict spec and method text for the production ruleset;
+  nothing consumes them until the verdict screen. Remaining: the votes pilot, then cutover
+  (escape-hatch count is zero; the hand-built stack stays authoritative until then).
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Steps 1 (amendments)

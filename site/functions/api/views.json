@@ -151,6 +151,16 @@
       "rule"
     ]
   },
+  "ask_member_funding": {
+    "about": "Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [money_raised: dollars and cents]).",
+    "columns": [
+      "congress",
+      "candidate_id",
+      "mark_kind",
+      "score",
+      "reason"
+    ]
+  },
   "ask_employer_gifts": {
     "about": "Individual gifts to each candidate summed by the employer the giver filed, this cycle.\n\nemployer is as filed, trimmed and upper-cased; spellings are not merged, so \"ACME\" and \"ACME CORP\" stay\napart. null means no employer was filed. The rows are the itemized gifts the member totals count (types 15\nand 15E, memos left out). rows_thru is the latest gift date among them. Published for the ask box, which\ncan't hold single gifts on the free plan (live-layer plan choice 2).",
     "columns": [

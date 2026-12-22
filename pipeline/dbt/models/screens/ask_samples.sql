@@ -20,6 +20,7 @@
     'bill_details': none,
     'roll_calls': none,
     'votes': none,
+    'member_funding': none,
 } %}
 {%- set samples = [] %}
 {%- if execute %}

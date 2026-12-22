@@ -13,6 +13,8 @@ models:
       +tags: [bloc_rule]
     clean:
       +materialized: table
+    factors:
+      +materialized: table
     review:
       +materialized: table
     forecasts:

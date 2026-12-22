@@ -97,7 +97,10 @@ def test_ask_samples_splice_is_idempotent_on_a_copy_of_the_real_map():
     spliced = splice_ask_samples(ASK_SAMPLES.read_text(), block)
     assert spliced.count("'member_funding': none,") == 1
     assert splice_ask_samples(spliced, block) == spliced
-    assert "'member_funding': none," not in ASK_SAMPLES.read_text()
+    # The funding pilot (step 5) spliced the entry into the real map;
+    # it is there exactly once, which is what makes the splice above
+    # a no-op.
+    assert ASK_SAMPLES.read_text().count("'member_funding': none,") == 1
 
 
 def test_verdict_spec_carries_the_locked_verdict():

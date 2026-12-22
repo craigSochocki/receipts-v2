@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: funding
+    description: >
+      The funding factor (RRL.md, pilot): each member's funding score per mark, generated from
+      rules/rrl/funding.rrl by python -m rrl generate. 100 minus the share of the money raised in
+      the mark's window that came from corporate PACs, AIPAC or UDP spending for them; a member
+      whose mark is no_money has no row, and a window with no countable money scores null with
+      reason no_countable_money.
+    data_tests:
+      - unique:
+          column_name: "congress || '-' || candidate_id || '-' || mark_kind"
+    columns:
+      - name: mark_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['current', 'career']
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['udp_only', 'no_countable_money']

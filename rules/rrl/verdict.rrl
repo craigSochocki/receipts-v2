@@ -1,0 +1,42 @@
+version 1
+applies_to congress >= 119
+
+evaluate verdict {
+  roster = [funding, votes, promises, conduct]
+
+  input ratings : map bill -> rating
+    retention = local_only
+  input money : dial {
+    stops = [not_at_all: 0 why: "money does not move this visitor's verdict",
+             a_little: 15 why: "money counts, a little",
+             a_lot: 35 why: "the shipped default; money counts a lot",
+             decisive: 55 why: "money is decisive for this visitor"]
+    default = a_lot
+    retention = local_only
+  }
+  input issues : dial per cluster {
+    stops = 0..4
+    default = 2
+    retention = local_only
+  }
+
+  blend : score = weighted(funding, votes,
+                           weights: [dial(money), remainder])
+  when funding is null   => renormalize
+  when funding is absent => renormalize
+  when votes is null     => renormalize
+  when votes is absent   => renormalize
+
+  stamp blend > 85        => "EARNED IT"
+    why: "over 85 on the published score"
+  stamp 50 <= blend <= 85 => "ON NOTICE"
+    why: "the middle band of the published score"
+  stamp blend < 50        => "NOT FOR YOU"
+    why: "under 50 on the published score"
+
+  explain """
+    The verdict blends the funding score and the votes score
+    by the visitor's own dial settings; a factor that is null
+    or absent drops out and the rest renormalize.
+    """
+}

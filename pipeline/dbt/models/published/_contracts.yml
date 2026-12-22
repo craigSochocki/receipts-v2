@@ -334,6 +334,25 @@ models:
       - name: rule
         data_type: varchar
         data_tests: [not_null]
+  - name: member_funding
+    description: "Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [money_raised: dollars and cents])."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: candidate_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: mark_kind
+        data_type: varchar
+        data_tests: [not_null]
+      - name: score
+        data_type: decimal(5, 2)
+      - name: reason
+        data_type: varchar
   - name: employer_gifts
     description: "Individual gifts to each candidate summed by the employer the giver filed, this cycle."
     config:

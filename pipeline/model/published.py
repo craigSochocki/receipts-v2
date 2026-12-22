@@ -229,6 +229,17 @@ class MemberMark:
 
 
 @dataclass(frozen=True)
+class MemberFunding:
+    """Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [money_raised: dollars and cents])."""
+
+    congress: int
+    candidate_id: str
+    mark_kind: str
+    score: Decimal | None
+    reason: str | None
+
+
+@dataclass(frozen=True)
 class EmployerGifts:
     """Individual gifts to each candidate summed by the employer the giver filed, this cycle.
 
@@ -386,6 +397,7 @@ PUBLISHED: dict[str, type] = {
     "race_results": RaceResult,
     "seats": Seat,
     "member_marks": MemberMark,
+    "member_funding": MemberFunding,
     "employer_gifts": EmployerGifts,
     "roll_calls": RollCall,
     "votes": Vote,
