@@ -66,7 +66,7 @@ left join roll_calls as rolls
     and rolls.roll_number = cards.roll_calls[1].roll_number
     and rolls.amendment_key is not null
 left join amendments on amendments.amendment_key = rolls.amendment_key
-inner join bill_details as details using (bill_key)
+inner join bill_details as details on details.bill_key = cards.bill_key
 where cards.card_kind = 'amendment'
 order by cards.rank
 """
