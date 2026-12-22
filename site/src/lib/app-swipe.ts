@@ -1,6 +1,6 @@
-// Door 2's rating cards (SPEC.md, Door 2; votes plan choice 6): the ranked swipe bills one card at a time, five to start,
-// then "Keep swiping" walks further down the same list. Ratings live in the visitor's browser, keyed by card, so a
-// returning visitor keeps theirs and a new nightly list never makes a saved rating stale. Pure builders.
+// Door 2's rating cards (SPEC.md, Door 2; votes plan choice 6): the ranked swipe bills one card at a time, in one
+// continuous flow. Ratings live in the visitor's browser, keyed by card, so a returning visitor keeps theirs and
+// a new nightly list never makes a saved rating stale. Pure builders.
 
 import { cardTitle } from './bill-title';
 import { escapeHtml } from './member-receipt';
@@ -81,17 +81,12 @@ function piecesList(entry: PublishedExplainer | MassiveExplainer): string {
   return `<ul>${entry.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`;
 }
 
-// The plain-English block for a card, plain-first above the official summary (Craig, Dec 20, 2026): the
-// rendering when one is published, a note when the gate held it back, and nothing when the bill has no
-// entry — an absent key already means "no rendering". The stored if_it_passes carries its own prefix.
+// The published plain-English block: the card's one text layer when a rendering is published (Craig,
+// Dec 20, 2026). The stored if_it_passes carries its own prefix.
 function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): string {
   if (entries === null) return '';
   const entry = entries[card.bill_key];
-  if (entry === undefined || entry.status === 'not_available') return '';
-  if (entry.status === 'held') {
-    return '<p class="sm mut">In plain English: a plain-English version of this bill was held for review, ' +
-      'so it isn’t shown. The official summary below is the record.</p>';
-  }
+  if (entry === undefined || entry.status !== 'published') return '';
   // A published rendering can be flagged by a reader (the review-queue speed layer): the button
   // carries only the bill and the hash of the source the rendering was made from; the words
   // themselves are never sent. lib/flag.ts runs Turnstile on tap and posts it. Held entries
@@ -101,6 +96,37 @@ function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): stri
     `<p class="xs mut disc">${disclosure(entry)}</p>` +
     `<p class="xs"><button type="button" class="lnk" data-flag data-bill="${escapeHtml(card.bill_key)}" ` +
     `data-hash="${escapeHtml(entry.source_hash)}">This rendering looks wrong</button></p></div>`;
+}
+
+function entryOf(card: SwipeCard, entries: ExplainerEntries | null): ExplainerEntries[string] | undefined {
+  return entries === null ? undefined : entries[card.bill_key];
+}
+
+// The card's one text layer (rater redesign, Craig, Dec 21, 2026): a published rendering when there is
+// one; otherwise the official summary itself — with a held note in front of it when the gate held a
+// rendering back, since the summary is then the record the visitor judges by.
+function cardText(card: SwipeCard, entries: ExplainerEntries | null): string {
+  const entry = entryOf(card, entries);
+  if (entry !== undefined && entry.status === 'published') return explainerBlock(card, entries);
+  if (entry !== undefined && entry.status === 'held') {
+    return '<p class="sm mut">In plain English: a plain-English version of this bill was held for review, ' +
+      `so it isn’t shown. The official summary here is the record.</p><p>${whatItDoes(card)}</p>`;
+  }
+  return `<p>${whatItDoes(card)}</p>`;
+}
+
+// The full record, one tap down in a details fold: what used to be stacked on the card under the text
+// layer. A published card's record holds the CRS sentence; a held or absent card already wears that
+// sentence as its face, so its record holds only the funders and the bill link.
+function fullRecord(card: SwipeCard, entries: ExplainerEntries | null): string {
+  const entry = entryOf(card, entries);
+  const summary = entry !== undefined && entry.status === 'published' && card.card_kind !== 'amendment'
+    ? `<p>${whatItDoes(card)}</p>`
+    : '';
+  return '<details class="record"><summary>The full record ›</summary>' + summary +
+    `<p class="sm mut">Funders who lobbied on it: ${funderNames(card.funders)}. ` +
+    'A filing shows who lobbied, not which side they took.</p>' +
+    `<p class="sm">${billLink(card)}</p></details>`;
 }
 
 // The short plain line for the list rows: published renderings only, nothing for held or absent bills.
@@ -118,10 +144,9 @@ export function renderCard(card: SwipeCard, position: number, total: number, ent
   ).join('');
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
     `<div class="kick">Bill ${position} of ${total}</div>` +
-    `<h2>${escapeHtml(cardTitle(card))}</h2>${explainerBlock(card, entries)}<p>${whatItDoes(card)}</p>` +
-    `<p class="sm mut">${escapeHtml(card.reason)}. Funders who lobbied on it: ${funderNames(card.funders)}. ` +
-    'A filing shows who lobbied, not which side they took.</p>' +
-    `<p class="sm">${billLink(card)}</p><div class="rates">${buttons}</div>` +
+    `<h2>${escapeHtml(cardTitle(card))}</h2>${cardText(card, entries)}` +
+    `<p class="sm mut">${escapeHtml(card.reason)}. Lobbied on by ${funderNames(card.funders)}.</p>` +
+    `${fullRecord(card, entries)}<div class="rates">${buttons}</div>` +
     '<span class="inkst for" data-stamp="support" aria-hidden="true">FOR</span>' +
     '<span class="inkst against" data-stamp="oppose" aria-hidden="true">AGAINST</span>' +
     '<span class="inkst skip" data-stamp="skip" aria-hidden="true">SKIP</span></article>';

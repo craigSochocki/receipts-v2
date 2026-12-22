@@ -105,8 +105,34 @@ describe('the plain-English block', () => {
   test('a held rendering shows the note and never a block', () => {
     const html = renderCard(card(2), 2, 5, entries);
     expect(html).toContain('held for review, so it isn’t shown');
-    expect(html).toContain('The official summary below is the record.');
+    expect(html).toContain('The official summary here is the record.');
     expect(html).not.toContain('class="plain"');
+  });
+
+  test('one text layer: a published face never stacks the CRS sentence on top of the rendering', () => {
+    const html = renderCard(card(1), 1, 5, entries);
+    expect(html.split('This bill changes a placeholder.')).toHaveLength(2);
+    expect(html.indexOf('This bill changes a placeholder.')).toBeGreaterThan(html.indexOf('class="record"'));
+  });
+
+  test('one text layer: a held or absent face wears the CRS sentence once, and its record does not repeat it', () => {
+    for (const html of [renderCard(card(2), 2, 5, entries), renderCard(card(3), 3, 5, entries)]) {
+      expect(html.split('This bill changes a placeholder.')).toHaveLength(2);
+      expect(html.indexOf('This bill changes a placeholder.')).toBeLessThan(html.indexOf('class="record"'));
+    }
+  });
+
+  test('the full record holds the funders paragraph, the disclaimer and the bill link', () => {
+    const html = renderCard(card(1), 1, 5, entries);
+    expect(html).toContain('<summary>The full record ›</summary>');
+    expect(html).toContain('Funders who lobbied on it: A CORP, B CORP.');
+    expect(html).toContain('A filing shows who lobbied, not which side they took.');
+    expect(html).toContain('Read the bill on Congress.gov ›');
+  });
+
+  test('the card face carries one compact metadata line: the reason and who lobbied', () => {
+    const html = renderCard(card(1), 1, 5, entries);
+    expect(html).toContain('House voted 216 to 214; 2 funders lobbied on it. Lobbied on by A CORP, B CORP.');
   });
 
   test('no entry, not_available, and a screen that did not load all render the card as today', () => {
