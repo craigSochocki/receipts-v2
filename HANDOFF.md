@@ -238,12 +238,19 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   Turing complete by design. Build order in RRL.md: this spec, then parser + validator, then
   generators, then the funding pilot (golden diff against the hand-built stack), then the votes pilot,
   then cutover. Spec, parser + validator and both generator steps are built and merged (#307–#310,
-  readability amendment #312). The funding pilot is this PR: the production ruleset lives in
+  readability amendment #312). The funding pilot is merged (#314): the production ruleset lives in
   `rules/rrl/`, the funding model is generated into the rules layer, `member_funding` is published
   and enrolled in D1 additively (the site and verdict do not read it yet), and the golden diff
   against the hand-built stack runs in `pipeline/tests/test_rrl_pilot.py` — empty on both test
   worlds. The compiler also emits the verdict spec and method text for the production ruleset;
-  nothing consumes them until the verdict screen. Remaining: the votes pilot, then cutover
+  nothing consumes them until the verdict screen. The votes pilot was attempted Dec 22, 2026 and
+  stopped where the locked docs stop: the tier map and caps in `rules/rrl/votes.rrl` are all the
+  docs fully define, and the publish block waits on five decisions for Craig recorded in RRL.md
+  ("Votes pilot: what is settled, what is blocked") — direction for procedural votes, the
+  component math under the 25% cap, the published shape, the terminal gate's precise test, and
+  data for the text-changed gate. Nothing for votes is generated or published, and no fixtures
+  were written, since every expected fixture score needs the first two decisions. Remaining:
+  Craig's five calls, then the votes pilot, then cutover
   (escape-hatch count is zero; the hand-built stack stays authoritative until then).
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
