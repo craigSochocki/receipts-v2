@@ -8,14 +8,14 @@ import type { Dot } from './story';
 function card(key: string, rolls: { roll: string; chamber: string }[]): SwipeCard {
   return {
     rank: 1, card_key: key, card_kind: 'bill', bill_key: key, title: `Act ${key}`, short_title: `Act ${key}`,
-    summary_first_sentence: null, congressgov_url: 'https://example.test', chambers: 'both', margin_pct: 1,
+    summary_first_sentence: null, congressgov_url: 'https://example.test', issue: null, chambers: 'both', margin_pct: 1,
     last_vote_date: '2026-01-01', reason: 'r', amendment_purpose: null, amendment_key: null, funders: [], blocs: [],
     rolls: rolls.map((item) => ({ ...item, kind: 'passage', yea: 1, nay: 1 })),
   } as SwipeCard;
 }
 
 const votes: MemberVotesScreen = {
-  schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null,
+  schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null, procedural: [], funding: null,
   votes: [
     { roll: '119-2-H-1', position: 'yes' }, { roll: '119-2-H-2', position: 'no' },
     { roll: '119-2-H-3', position: 'not_voting' }, { roll: '119-2-S-4', position: 'yes' },

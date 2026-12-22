@@ -57,6 +57,21 @@ models:
               arguments:
                 values: [for, against, none]
 
+  - name: bill_issues
+    description: >
+      The verdict's issue dial for each fetched bill: guns by a published word list on its titles and summary opening,
+      the others by its CRS policy area, null when no dial covers it.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: bill_key
+    columns:
+      - name: issue
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [health, guns, immigration, economy, democracy]
+
   - name: swipe_bills
     description: >
       The cards a visitor swipes, ranked: bills with a counted final vote in both chambers first, then the closest

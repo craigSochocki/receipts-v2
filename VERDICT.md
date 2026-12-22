@@ -169,3 +169,9 @@ Stink score, which still needs its own published formula.
 - The Guns dial covers bills whose title or summary mentions
   guns, picked by a published word list, because the CRS policy
   areas have no guns category.
+
+The word list and the CRS areas under each of the other dials
+live in `rules/models/votes/bill_issues.sql`. The list is matched
+against the titles and the summary's first sentence, the parts a
+visitor's card shows, so one section of a long bill cannot make
+it a guns bill.

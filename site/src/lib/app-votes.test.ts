@@ -17,7 +17,7 @@ function screens(count: number): { votes: MemberVotesScreen; rolls: RollCallsScr
   return {
     rolls: { schema: 'roll-calls/1', filed_thru: '2026-01-07', roll_calls: list },
     votes: {
-      schema: 'member-votes/1', candidate_id: 'H6XX01001', bioguide_id: 'P000001', filed_thru: '2026-01-07',
+      schema: 'member-votes/1', candidate_id: 'H6XX01001', bioguide_id: 'P000001', filed_thru: '2026-01-07', procedural: [], funding: null,
       votes: list.map((item) => ({ roll: item.roll, position: 'yes' })),
     },
   };

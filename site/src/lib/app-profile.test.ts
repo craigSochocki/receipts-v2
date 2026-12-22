@@ -350,7 +350,7 @@ function extras(positions: string[], rolls: CountedRollCall[] = positions.map((_
   return {
     member: member(1000000, 250000),
     votes: {
-      schema: 'member-votes/1', candidate_id: 'H6XX01001', bioguide_id: 'P000000', filed_thru: '2026-03-05',
+      schema: 'member-votes/1', candidate_id: 'H6XX01001', bioguide_id: 'P000000', filed_thru: '2026-03-05', procedural: [], funding: null,
       votes: positions.map((position, i) => ({ roll: `119-2-H-${i + 1}`, position })),
     },
     rolls: { schema: 'roll-calls/1', filed_thru: '2026-03-05', roll_calls: rolls },
