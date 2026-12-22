@@ -2,9 +2,8 @@
 
 How bills, roll calls and votes should be modeled. Design approved
 by Craig on Dec 9, 2026, after a before-and-after review and a
-worked preview on H.R. 1 of the 119th Congress. **Steps 1
-(amendments) and 2 (the bills split, with the D1 load) are
-built; step 3 is not yet.**
+worked preview on H.R. 1 of the 119th Congress. **All three
+steps are built (step 3 on Dec 21, 2026).**
 README.md describes the model as it stands today; this note is the
 spec for changing it. It changes no screen and no number a visitor
 sees.
@@ -107,7 +106,16 @@ Each step is its own pull request, in this order:
    into bills and bill_details. The D1 load of bills (identity and
    details) and roll_calls lands in this step. Built Dec 9, 2026.
 3. Publish votes whole; move the counted-only filter from the
-   votes model into the screen models that need it.
+   votes model into the screen models that need it. Built
+   Dec 21, 2026, as a three-PR stack: roll_call_kind added beside
+   swipe_kind (the precise kind VERDICT.md's build order asks
+   step 3 for), the counted-only filter moved into the consumers
+   that lacked one, then votes published whole — with position
+   nullable and assert_vote_positions_recognized holding the
+   loud failure the not_null contract used to give: a null
+   position stands only on a Speaker election, where the filed
+   value is a name, and any other unrecognized wording fails
+   the build naming it.
 
 ## Open
 

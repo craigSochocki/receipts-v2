@@ -89,9 +89,9 @@ def test_a_house_aye_reads_yes_and_no_reads_no(built):
     assert rows == [("no", "No"), ("yes", "Aye")]
 
 
-def test_votes_on_roll_calls_the_rule_does_not_count_are_left_out(built):
+def test_votes_on_roll_calls_the_rule_does_not_count_are_published_since_step_3(built):
     [(rows,)] = query(built, "select count(*) from votes where roll_number = 1 and chamber = 'H'")
-    assert rows == 0
+    assert rows == 2
 
 
 def test_a_position_that_is_none_of_the_four_words_blocks_the_build(tmp_path):
@@ -100,7 +100,7 @@ def test_a_position_that_is_none_of_the_four_words_blocks_the_build(tmp_path):
     roll.write_text(roll.read_text().replace("<vote>Nay</vote>", "<vote>Maybe</vote>"))
     result = build(raw, tmp_path / "work")
     assert result.returncode != 0
-    assert "not_null_votes_position" in result.stdout
+    assert "assert_vote_positions_recognized" in result.stdout
 
 
 def test_roll_calls_publish_the_precise_kind_beside_the_swipe_kind(built):
