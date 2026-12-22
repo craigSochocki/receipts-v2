@@ -1,8 +1,8 @@
 [
   {
     "office": "House",
-    "in_file": 5897,
-    "running_2026": 3744
+    "in_file": 5899,
+    "running_2026": 3745
   },
   {
     "office": "Senate",
@@ -11,7 +11,7 @@
   },
   {
     "office": "President",
-    "in_file": 1554,
+    "in_file": 1556,
     "running_2026": 36
   }
 ]

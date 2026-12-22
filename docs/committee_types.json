@@ -2,12 +2,12 @@
   {
     "type": "House",
     "description": "A candidate's principal campaign committee for the U.S. House.",
-    "committees": 5788
+    "committees": 5789
   },
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3753
+    "committees": 3755
   },
   {
     "type": "PAC Qualified",
@@ -17,17 +17,17 @@
   {
     "type": "Super PAC",
     "description": "An independent expenditure-only committee: raises unlimited sums, spends only on independent ads, never gives to a candidate directly.",
-    "committees": 2696
+    "committees": 2698
   },
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1525
+    "committees": 1526
   },
   {
     "type": "Senate",
     "description": "A candidate's principal campaign committee for the U.S. Senate.",
-    "committees": 1128
+    "committees": 1129
   },
   {
     "type": "Hybrid PAC Nonqualified",
