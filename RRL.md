@@ -646,3 +646,8 @@ table (Claude's reading, not yet confirmed).
   bill back to committee counts. A yes is against the bill and a
   no is for it, at 0.35 of a final vote. This confirms what the
   code already did.
+- **Direction, motions to table an amendment** (Dec 22, 2026):
+  these will count, at 0.35 of a final vote, once each
+  amendment is labeled as helping or hurting its bill. No such
+  labels exist yet, so today the votes take no side and never
+  score. Who or what labels an amendment is still open.
