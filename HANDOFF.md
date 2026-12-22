@@ -4,63 +4,39 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `claude/ces-fail-soft`, the CES fetch fail-soft after the Dec 22, 2026 nightly failure. Older workstreams still
-carry the Dec 15 stop-state where they have not been updated since.
+Last updated Dec 22, 2026. The status lines were checked against the merged pull requests and master at `0411d40`.
 
 ## Priority (Craig)
 
 Implement all of SPEC.md as a stack of small PRs, app-visible work first, and after each PR go straight to the next
-until the spec is done; stop only for a blocker (a decision, a credential, a merge, a data gap). PRs merge under
-the rules in `AGENTS.md`.
+until the spec is done; stop only for a blocker (a decision, a credential, a data gap). PRs merge as soon as
+they are ready (see Craig's working rules below).
 
 ## Working now
 
-- **CES fetch fail-soft** (branch `claude/ces-fail-soft`, PR pending Craig's merge): the Dec 22, 2026
-  nightly failed at Fetch when Harvard Dataverse returned a sustained 504 for the CES dataset records
-  and the fetch had no fallback, so no Dec 22 snapshot published. A CES year Dataverse can't serve now
-  keeps last night's stored record, marked `reused_from` in the manifest; with no stored record to stand
-  in, the fetch fails as before. Other sources are unchanged.
-
-- **Funding factor (VERDICT.md build step 2)**: design settled with Craig Dec 21, 2026 — the score's denominator
-  covers the same cycles as each mark's window ("match the window"), summed from the campaigns' own summary
-  reports (weball/webl, the career_money definition; individual money combined, no itemized split); a member
-  whose only tracked money is UDP spending for them scores 0 (dirty share maxes at 100%, and the cap applies
-  generally since UDP never sits in the denominator); a member who kept nothing tracked and raised nothing
-  countable gets a published row with a null score and a stated reason; `no_money` keeps no funding factor.
-  PR 1 (branch `claude/funding-term-totals`) adds `window_totals` in the rules layer: per congress, candidate
-  and mark_kind, the window's individual, committee and party cents and their total, zeros when no summary
-  reports any. Next: PR 2 publishes the funding scores from the marks and these totals (kept out of D1),
-  PR 3 enrolls them in D1. The RRL funding pilot (below) now publishes the same scores as `member_funding`,
-  generated from `rules/rrl/funding.rrl` and enrolled in D1, additively; the hand-built stack stays
-  authoritative until the RRL cutover, and the golden diff between the two runs in the test suite.
-- **Consequence headlines** (branch `claude/consequence-headlines`, PR pending Craig's merge): Craig's
-  Dec 21, 2026 design (PLAIN_ENGLISH.md, "Consequence headlines"). A published rendering for an
-  undo-style resolution with no short title — a CRA disapproval in any form, a D.C. Council
-  disapproval, or an emergency termination; 30 of the 39 no-short-title cards in snapshot
-  2026-12-21 — now carries a `headline`: the bill's direct consequence for regular people,
-  generated in the same call (a prompt suffix; the bake-off template is untouched), gated with
-  the rendering (a failing headline holds the whole rendering), and carried through the screen
-  as a HeadlineExplainer entry and through the review queue like main_pieces. Cards with a
-  headline wear it as the title, with the mechanism in the kick line and the full official title
-  in the full-record fold; held or absent renderings get no headline, and those cards fall back
-  to the deterministic rewrite in bill-title.ts, which now catches every CRA variant (including
-  "Providing congressional disapproval" with no "for" — H.J.Res. 89, 87, 88) and cuts the rule
-  name at the first ";". Not yet run live: the first nightly after merge regenerates the 30
-  eligible bills once (29 published, 1 absent) so their headlines can join their entries.
-
-- **Bill rater redesign** (branch `claude/bill-rater-redesign`, PR pending Craig's merge): Craig called the
-  Door 2 rater "very clunky" Dec 21, 2026 and approved the mockup (Space `bill-rater-redesign-mockup`) the
-  same day. The verdict page now: the member is picked up front (name search or ZIP, with "Skip for now";
-  a stored member skips the step and the result opens straight to the score), each card carries one text
-  layer (the published plain-English rendering, or the CRS sentence — with the held note in front of it
-  when a rendering was held) over one compact metadata line, the CRS sentence for published cards plus the
-  funders paragraph and Congress.gov link sit in a "The full record" fold, the Support/Oppose/Skip bar is
-  pinned to the bottom of the screen, and the flow is continuous — no rounds and no "Keep swiping"; five
-  ratings (FIRST_ROUND, now the unlock threshold) put a "Your verdict is ready" button in the progress
-  strip, and the ratings list shows only at the end of the list, with a folded "Your ratings so far" under
-  the strip meanwhile. Ratings still persist under `receipts.ratings.v1`; the result screen's inputs and
-  scoring are unchanged. Not built, by design: the funding factor and the values dials (their own thread).
-
+- **Votes factor of the verdict** (RRL votes pilot): merged so far are the tier map on the published roll call
+  kinds (315), the bill and direction of each procedural vote (319) and the rule for which procedural votes
+  count, `scored_procedural_votes` (321). Nothing is published from it and the site does not read it. Next: the
+  site's half, which combines the final and procedural lines under the 25% cap, then the verdict screen.
+  Craig's Dec 22 calls: a member with only procedural votes on the rated bills is scored on those alone; score
+  now without the text-changed gate, and say so wherever the score shows. PR 317 (docs only, open) lists five
+  blocking questions that predate these three PRs.
+- **Funding factor** (VERDICT.md build step 2): built. `window_totals` (306) feeds `member_funding`, generated from
+  `rules/rrl/funding.rrl`, published and in D1 (314). The verdict does not read it yet. Design settled with Craig
+  Dec 21, 2026: the denominator covers the same cycles as each mark's window, from the campaigns' own summary
+  reports; a member whose only tracked money is UDP spending for them scores 0; a member with nothing tracked and
+  nothing countable gets a null score with a reason; `no_money` keeps no funding factor.
+- **CES fetch fail-soft** (311, merged): a CES year Dataverse can't serve keeps last night's stored record, marked
+  `reused_from` in the manifest; with no stored record, the fetch still fails.
+- **Consequence headlines** (304, merged; PLAIN_ENGLISH.md): undo-style resolutions with no short title get a
+  `headline`; cards without one use the rewrite in `bill-title.ts`. Snapshot 2026-12-22 has no headlines, amendment
+  entries or main pieces yet. PR 318 fixed a publish failure on a bill with both a headline and main pieces.
+  Check `explainers.json` after the next nightly.
+- **Bill rater redesign** (302, merged): member picked up front, one text layer per card, the answer bar pinned to
+  the bottom, and a continuous flow that offers the verdict after five ratings. Not in it, by design: the funding
+  factor and the values dials.
+- **Upcoming bills** (318, merged): Explore's Upcoming view lists the House's posted schedule from `upcoming.json`,
+  which the first nightly after the merge publishes. Still to come: forecasts and the Senate floor log.
 - **Plain-English bills, Cycle 1** (spec `PLAIN_ENGLISH.md`, design PR 260): shipped Dec 19–20, 2026.
   PRs 261 (generation module), 262 (nightly wiring and producer), 263 (callthemap manifest fix),
   264 (explainers.json publish slice), 265 (cost-estimator fix), 266 (site rendering, live) and 267
@@ -103,7 +79,7 @@ the rules in `AGENTS.md`.
   Phase B starts with S4. PR 281 discovers the pipeline packages and checks installed
   metadata. PR 282 expands mypy to all 14 packages. PR 283 checks fetch ownership
   (S3) and PR 284 shares an example decision across the API, exporter and dbt (S5/T2).
-  `codex/s6-explainer-state` centralizes durable explainer filenames (S6). Next are the
+  PR 285 centralizes durable explainer filenames (S6). Next are the
   exporter recipes (C1). Protect the checker fingerprint before splitting screen models
   (S2) and verify external callers before deleting any reader wrappers (B1).
 - **Member profile, slice 1** (spec `docs/superpowers/specs/2026-12-15-member-profile-design.md`, plan
@@ -118,47 +94,33 @@ the rules in `AGENTS.md`.
   based on the one before. A toy PR adds its island in `site/src/components/learn/`, its pictures and its
   gates in `site/src/lib/learn-course/toys.ts`. Ported: Push a bill (`claude/nice-lovelace-7g14uj-bill`, steps 1, 3, 4, 9; its real-world step 7 stays
   PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; reads the real
-  ZIP district files since `claude/project-thread-05viiz`). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Be the member (`-member`, steps 20, 22; the check now reveals each party's share of yea and nay votes cast with its majority, from votes.json; step 21 stays PLACEHOLDER, no district data). Follow a dollar (`-dollar`, steps 23, 25; step 24 stays PLACEHOLDER: it needs the reader's own rep). Read the floor (`-floor`, steps 161, 162; the transcript stays PLACEHOLDER: the Congressional Record is not fetched). the level 2-7 choices (`-levels`, the 24 choice toys and five checks; each real moment stays PLACEHOLDER, most still to pick). Level 4 motions (`-level4`, steps 1041-1044, 1046; each motion shows the newest published roll call on it from votes.json, fetched once per page). Run for the seat (`-run`, steps 203, 205; step 204 stays PLACEHOLDER, it needs the reader's rep). Follow the money, deeper (`-paths`, steps 303, 305; step 304 stays PLACEHOLDER, it needs the reader's rep). Pass a budget (`-budget`, steps 403, 405; step 404 stays PLACEHOLDER: no shutdown history published). The veto fight (`-veto`, steps 503, 505; step 504 stays PLACEHOLDER: no veto history published). Who handles it? (`-home`, steps 603, 605; step 604 stays PLACEHOLDER, it needs the reader's address). Weigh a reform (`-reform`, steps 703, 705; its case for and against stays PLACEHOLDER, a draft that needs sourcing). Next, in order: nothing; every toy is ported.
-- **Site builds failing on master** (run 48228472940): `tests/app-member.spec.ts` still asserted `noindex`, which the
-  cutover (PR 114) removed from `AppLayout`. Fix is on `claude/fix-member-spec-noindex` (one line, no PR opened yet):
-  open it and ask Craig to merge. PR 115's branch (`claude/verdict-result`) has the same failure until it merges master.
-- **PR 115** (`claude/verdict-result`): after the ratings, a member name picker and "Matches you: X%" with one reason per
-  rated bill (`site/src/lib/app-verdict.ts`, `verdict.astro`). Not yet: zip lookup (no zip-to-district data), voters-vs-
-  funders tally, promises line, money ladder line, anti-democracy box, forecast block, challengers link, evidence screens,
-  "Start over". CI was not green when I stopped; check it.
-- **Lobbying sample run** 48227872648 (master, `lda_sample_pages=40`, real R2 publish) was still fetching. An earlier
-  4-page sample published snapshot 2026-12-09.2 with `verdict.json` holding zero cards (about 100 filings a quarter of
-  about 27,000). Check `https://receipts-v2.pages.dev/data/latest/verdict.json` for cards. The 07:00 UTC nightly does the
-  first full load: a sample quarter carries a `sample.json` mark (PR 113), so the nightly refetches it whole.
-- Merged this session: 105-109 (lobbying fetch, staging, mentions, funders, `bill_lobbying`, swipe rule, `verdict.json`),
-  110 (swipe page), 111 (money-group counts on cards: `int_member_groups`), 112 (story step 9 stepper), 113 (hand-run
-  sample input), 114 (cutover of the landing page). Step 9 is a Back/Next stepper over `verdict.json`, not a gesture.
+  ZIP district files since PR 316). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Be the member (`-member`, steps 20, 22; the check now reveals each party's share of yea and nay votes cast with its majority, from votes.json; step 21 stays PLACEHOLDER, no district data). Follow a dollar (`-dollar`, steps 23, 25; step 24 stays PLACEHOLDER: it needs the reader's own rep). Read the floor (`-floor`, steps 161, 162; the transcript stays PLACEHOLDER: the Congressional Record is not fetched). the level 2-7 choices (`-levels`, the 24 choice toys and five checks; each real moment stays PLACEHOLDER, most still to pick). Level 4 motions (`-level4`, steps 1041-1044, 1046; each motion shows the newest published roll call on it from votes.json, fetched once per page). Run for the seat (`-run`, steps 203, 205; step 204 stays PLACEHOLDER, it needs the reader's rep). Follow the money, deeper (`-paths`, steps 303, 305; step 304 stays PLACEHOLDER, it needs the reader's rep). Pass a budget (`-budget`, steps 403, 405; step 404 stays PLACEHOLDER: no shutdown history published). The veto fight (`-veto`, steps 503, 505; step 504 stays PLACEHOLDER: no veto history published). Who handles it? (`-home`, steps 603, 605; step 604 stays PLACEHOLDER, it needs the reader's address). Weigh a reform (`-reform`, steps 703, 705; its case for and against stays PLACEHOLDER, a draft that needs sourcing). Next, in order: nothing; every toy is ported.
+- **Verdict result screen**: in are the member picker with ZIP and location search (115, 255, 286), "Matches you: X%"
+  with a reason per rated bill (115), the money line and Start over (117), the evidence page (121), swipe cards with
+  ink stamps (128), the receipt slip and stamp (135), the share card (137) and the why-the-stamp sentence (201).
+  Not yet: voters-vs-funders tally, promises line, anti-democracy box, forecast block, challengers link.
 - **Cutover (PR 114), partial and ahead of the gate at Craig's word:** `/` is the app's two doors with a header nav and
   an "Older pages" footer line; the receipt front page moved to `/receipt`; `AppLayout` lost `noindex` and the preview tag
-  (every app page is now indexable; story step 7 still reads "placeholder" publicly); `/receipts/app` redirects to `/`
-  through `site/public/_redirects` (the redirect has not been seen running). Not done: moving the other app pages to the
-  root, the hidden previews, the prototype, the cleanup in `CUTOVER.md`. No gate box is ticked.
-- **Skip-fetch branch** `claude/skip-fetch-on-pr` (be17a11): pushed, dry run green, never opened as a PR; the merged
-  `reuse_night` input and PR file-path rule may already cover it. Verify before doing anything.
+  (every app page is now indexable; story step 7 reads "coming soon"); `/receipts/app` redirects to `/`
+  through `site/public/_redirects` (checked live Dec 22, 2026). Not done: moving the other app pages to the
+  root, the hidden previews, the prototype, the cleanup in `CUTOVER.md`. Only the incoming Congress gate box is ticked.
 - **CI runtime pass** (Dec 15, PRs 224 and 226): each fetch source logs its elapsed time and manifest-file count.
   The older-cycles trigger and cache key stay as they were, because `fec/closed_cycles.py` imports from
   `fec/fetch_raw.py`, which imports most of `fec/`.
-- Remote branch `claude/lda-probe` is left over; Craig deletes it on GitHub (delete was refused here).
 - Job logs: `gh api repos/craigSochocki/receipts-v2/actions/jobs/<job id>/logs`. Dry run without a PR:
   `gh api -X POST repos/craigSochocki/receipts-v2/actions/workflows/pipeline-nightly.yml/dispatches -f ref=<branch>
   -f 'inputs[dry_run]=true'` (use `-f`, not `-F`, for a numeric string input like `lda_sample_pages`).
 - Repo is not ruff-format clean at baseline: run `ruff check`, not `ruff format`, on existing files.
-- Never guess a wording: the sandbox cannot reach clerk.house.gov, senate.gov, lda.gov, govinfo.gov or the site.
+- Never guess a wording: the sandbox cannot reach clerk.house.gov, senate.gov, lda.gov or govinfo.gov.
 
 ## Next, in order
 
-1. Open the fix PR for the failing site build; merge master into 115.
+1. The site's half of the votes factor, then the verdict screen with both factors and the values dials (VERDICT.md).
 2. Anti-democracy box: needs a published list of roll calls that count as votes against democracy itself. That list is
    Craig's call; bring a proposal, do not invent it (votes Task 8, uses the review queue).
-3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), then evidence screens,
-   challenger comparison, gesture swiping with ink stamps.
-4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming lists the House schedule, branch
-   `claude/project-thread-2i2je4`, and still needs forecasts and the Senate floor log).
+3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), challenger comparison.
+4. Explore Bills tab: "Who got their way?" needs polls and lobbying positions; Upcoming needs forecasts and the Senate
+   floor log.
 5. Named blocs (crypto, defense, pharma), step 7 clusters, member page promises list, Playwright spec for the Votes tab,
    "What's in it" line and its review queue, overrides for `bill_mentions`, the narrower funder test, stage the Senate
    `amendment_to_document_number` (amendment cards with no bill key are excluded until then), backfill lobbying before 2025
@@ -178,16 +140,16 @@ Plan files carry no ticked boxes. This table is the progress record. PR numbers 
 | 1 House roll calls | done: 77 (sitting Congress), 84 (115th-118th, closed store) |
 | 2 Senate roll calls | done: 66, 77, 84 |
 | 3 Member IDs on the crosswalk | done: 69 (plus `members_never_sworn.csv` seed, Claude's invention, flagged) |
-| 4 Bills and amendments | bills done via GovInfo BILLSTATUS: 93 (Congress.gov, nightly skips it, 97), 98 (GovInfo). Amendments not done: branch `claude/votes-amendments`, old base, Congress.gov calls; redo against BILLSTATUS amendments. 118th Congress zips not added |
-| 5 Lobbying (LDA) | not started. Ask Craig: terms need pull date cited plus "cannot vouch" line; `LDA_API_KEY` unverified |
-| 6 Vote record | next (see Working now) |
-| 7 Swipe rule | not started |
+| 4 Bills and amendments | done: 98 (GovInfo BILLSTATUS), 146 (amendments), 147 (bills split), 303 (bill texts). The Congress.gov fetch (93) is built but left out of the nightly (97). 118th Congress bills not added |
+| 5 Lobbying (LDA) | done: 105 (fetch), 106 (bills), 107 (funders). Open: the terms need the pull date cited plus a "cannot vouch" line |
+| 6 Vote record | done: votes published whole (299) and in D1 (300) |
+| 7 Swipe rule | done: 108, refined in 119 |
 | 8 Anti-democracy list | not started (uses the review queue) |
-| 9 Screen files | not started |
+| 9 Screen files | done: `verdict.json` (109), member votes (100) |
 | 10 Docs | with each task |
 | 11 Hourly vote-day run | not started |
 | 12 Hidden pages | partial: 68 (`/receipts/votes` lists House and Senate) |
-| 13 Member page votes | not started (this is the app Votes tab, priority 1) |
+| 13 Member page votes | done: 100 (the app's Votes tab) |
 
 ### Live layer (`2026-12-07-live-layer.md`)
 Tasks 1, 1a, 2, 3, 4, 5, 6, 8, 9, 10, 11: done (64, 65, 67, 71, 72, 76, 78, 80, 82, 83, 89, 92; explore file 49). Task 13 dropped
@@ -198,31 +160,33 @@ from `site/ask-eval/models.json`; pick the model (one-line change in `site/funct
 `receipts-ask` limits; R2 lifecycle rule on `receipts-shared` (delete `misses/` after 30 days). Ask box is on hold by Craig's word.
 
 ### Polls and funders (`2026-12-07-challengers-and-polls.md`)
-Task 1 review queue data and page: done (73, 75). Redesign to swipe cards is decided but unbuilt; open question: how a
-reviewer gives the reason (reason chips was the pick). Task 2 CES: license check done (81, all years CC0); items seed
-and subsetting not started (Dataverse unreachable from the sandbox; work goes through dry runs). Tasks 3-9: not started;
-4-8 wait on votes Tasks 5-6. Tasks 10-13 are folded into the step 5 plan.
+Task 1 review queue data and page: done (73, 75); the page now shows one item at a time, saves calls to D1 and
+orders by priority (230, 294). Task 2 CES: license check done (81, all years CC0); items seed and subsetting not
+started (Dataverse unreachable from the sandbox; work goes through dry runs). Tasks 3-9: not started; 4-8 waited on
+votes Tasks 5-6, now done. Tasks 10-13 are folded into the step 5 plan.
 
 ### Step 5 (`2026-12-08-step-5-promises-challengers-forecasts.md`)
 Plan merged (79). Task 1 done: 85 (House schedule fetch), 88 (starting-point check: start 94.0% vs majority line 71.4%).
-Task 2: the Upcoming view reads `upcoming.json`, built from the staged schedule (branch `claude/project-thread-2i2je4`).
-Still open: the published `floor_schedule` table with each copy's SHA-256 and the `ask_floor_schedule` view, on the
-unmerged branch `claude/step5-floor-schedule` @ d42ed00 (redo on master, do not merge). Tasks 3-18 not started. Open: Q5 forecast starting party line is decided in the plan; the
-Senate start is Claude's call.
+Task 2: the Upcoming view reads `upcoming.json`, built from the staged schedule (318). Still open: the published
+`floor_schedule` table with each copy's SHA-256 and the `ask_floor_schedule` view, on the unmerged branch
+`claude/step5-floor-schedule` @ d42ed00 (redo on master, do not merge). Tasks 3-8 not started. Statement and promise
+groundwork is in: campaign sites fetched and read (205-207, 209), bill mentions found (210), and proposals in the
+review queue (211, 213, 217, 231, 236). No promise is published yet. The Senate forecast start is Claude's call.
 
 ### Done plans
 Reshape and pipeline skeleton, screen files and snapshots, Congress turnover (PRs 24-43, 52-62 for the app): done.
-Cutover (`CUTOVER.md`, 63): checklist waiting on the gate, nothing run.
+Cutover (`CUTOVER.md`, 63): partly flipped (114, see Working now); the rest waits on the gate.
 
 ## The app (`site/src/pages/receipts/app*`)
 In: story steps 1-6 and 8-10 as labeled, explore (Party, Clean, Dirty, People-funded chips; Members and Donors tabs),
-member page and ledger, ask box. Votes tab on the member page is in, and step 9 and the verdict (cards, picker, match score) are in. Not in: Bills tab, story step 7 (placeholder), the rest of the result screen.
+Bills tab (Decided and Upcoming), member page with ledger and Votes tab, member profile, ask box, step 9 and the
+verdict through the share card. Not in: story step 7 ("coming soon") and the result screen pieces listed above.
 Craig's phone check of the app is still owed.
 
 ## Craig's working rules
-Small PRs, stacked by base branch (no `gh stack`). Site-only PRs run site checks only. Real-data dry run only for PRs that
-change fetching or the pipeline; Craig merges those once green. Other PRs merge under the rules in `AGENTS.md`
-(site-only and small visual fixes on green; new screens and toys after a preview and Craig's OK). Do not sit watching CI. One workstream
+Small PRs, stacked by base branch (no `gh stack`). Merging (Craig, Dec 22, 2026): "From now on merge all PRs when
+they're ready." Where `AGENTS.md` still has a pull request wait for Craig to merge it, this wins. Checks must pass, and a PR
+that changes fetching or the pipeline still gets its real-data dry run first. Do not sit watching CI. One workstream
 at a time. US spelling. Placeholder data is labeled. Flag anything not asked for. One design question at a time with a
 visual. Never tune verdicts toward far-right authoritarian ends.
 
@@ -230,8 +194,8 @@ visual. Never tune verdicts toward far-right authoritarian ends.
 - Values-weighted verdict (VERDICT.md): design approved by Craig Dec 9, 2026. The verdict blends a
   votes factor (passage, plus procedural under the Learn spec's gates, tiers and caps) with a funding
   factor (share of money raised, from the marks record), weighted by visitor dials; default money
-  weight 35%. Not built. Build order: bills step 3 (whole votes) first, then the funding factor, then
-  the verdict screen. Step 3 is merged; the funding factor is in build (see Working now).
+  weight 35%. Whole votes and the funding factor are built; the votes factor is in progress and the verdict
+  screen is next (see Working now).
 - RRL (RRL.md): a rules language for the verdict — design decided by Craig Dec 21, 2026. The verdict's
   factors and blend would be written once as `.rrl` files (one per factor, plus verdict.rrl) and compiled
   into the dbt models, their tests, the publish registration, the D1 schema, the API views, the ask
@@ -240,24 +204,23 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   Turing complete by design. Build order in RRL.md: this spec, then parser + validator, then
   generators, then the funding pilot (golden diff against the hand-built stack), then the votes pilot,
   then cutover. Spec, parser + validator and both generator steps are built and merged (#307–#310,
-  readability amendment #312). The funding pilot is this PR: the production ruleset lives in
+  readability amendment #312). The funding pilot is merged (#314): the production ruleset lives in
   `rules/rrl/`, the funding model is generated into the rules layer, `member_funding` is published
   and enrolled in D1 additively (the site and verdict do not read it yet), and the golden diff
   against the hand-built stack runs in `pipeline/tests/test_rrl_pilot.py` — empty on both test
   worlds. The compiler also emits the verdict spec and method text for the production ruleset;
-  nothing consumes them until the verdict screen. Remaining: the votes pilot, then cutover
+  nothing consumes them until the verdict screen. The votes pilot is under way (see Working now), then cutover
   (escape-hatch count is zero; the hand-built stack stays authoritative until then).
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Steps 1 (amendments)
   and 2 (the bills split, with bills, bill_details and roll_calls loading into D1) are merged (#146, #147).
-  Step 3 built Dec 21, 2026 as a stack (Craig's go, Dec 21, 2026): PR 1 adds roll_calls.roll_call_kind, the
+  Step 3 is merged (#296, #298-#300; Craig's go, Dec 21, 2026): PR 1 adds roll_calls.roll_call_kind, the
   precise kind the verdict's procedural tier table needs (the swipe kind, else a procedural kind, else
   other), beside the unchanged swipe_kind; PR 2 moves the counted-only filter into the screen and profile
   models that lack one; PR 3 publishes votes whole (position nullable, with
   assert_vote_positions_recognized keeping the loud failure on unrecognized wordings); PR 4 enrolls votes
-  in D1 (Craig's Dec 21 call, superseding the Dec 9 free-tier call below). Next in VERDICT.md's build
-  order: the funding factor, then the verdict screen.
+  in D1 (Craig's Dec 21 call, superseding the Dec 9 free-tier call below).
   Related call, also
   Dec 9: bills and roll_calls load into D1 for the ask box; votes stayed out under the free tier. Superseded
   Dec 21, 2026: Craig's "votes can go to D1" call enrolls votes as PR 4 of the step 3 stack (Workers Paid,
@@ -268,14 +231,16 @@ visual. Never tune verdicts toward far-right authoritarian ends.
 - Fetch step: since PRs 220 and 222 (Dec 15) a PR dry run fetches only what it changes (about 4 min) and the
   campaign-site crawls run on their own at 06:00 UTC (`pipeline-crawls.yml`). dbt reuses master's build for
   unchanged models (PR 218). Per-source fetch times are in the fetch logs.
-- Scratch branches to delete (Craig's yes first): `claude/diagnose-summary-duplicates`, `claude/rerun-duplicate-fix`;
-  `claude/check-earmarks` too per CUTOVER.md.
+- Branches to delete (Craig's yes first). Fully in master: `claude/agents-merge-rules`, `claude/learn-content-template`,
+  `claude/learn-jargon-rollout`, `claude/nice-lovelace-7g14uj-bill`, `-budget`, `-dollar`, `-run` and
+  `claude/project-thread-cgco5c`. Scratch, holding unmerged commits: `claude/lda-probe`,
+  `claude/diagnose-summary-duplicates`, `claude/rerun-duplicate-fix` and `claude/check-earmarks`.
 - Small fixes: 22Z refunds with blank OTHER_ID dropped (add a count); `congress.ts` escapes and unknown marks; empty
   congresses bare headings; UDP spending against an opponent never reads `udp`; `donors.ts` local types to generated types.
 - Open calls for Craig: filing link format; donor top-500 cutoff; Clean rule needs FEC independent expenditure data
   for outside spending; Jan 3 check that the roster switched to the 120th Congress.
-- Local testing: no duckdb or boto3 installed. Pure-Python tests run with stub modules on PYTHONPATH (empty
-  `duckdb.py`, `boto3.py`, `botocore/`). dbt tests run in CI only.
+- Local testing: `pip install -e '.[dev,pipeline]'` works in the cloud container and the dbt tests run there, slowly.
+  CI runs the full suite in three shards.
 
 ## How to hand off
 Update this file in the same commit as the work, push, then stop. Unpushed work is lost when the container ends.
