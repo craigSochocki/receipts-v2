@@ -547,6 +547,45 @@ class VerdictScreen:
 
 
 @dataclass(frozen=True)
+class UpcomingItem:
+    """One item on the House's weekly floor schedule, as posted, with its bill's details from GovInfo.
+
+    category is rule, suspension or may_be_considered, as the House sorts it. legis_num and floor_text are as the
+    House prints them. bill_key is null for an item that is not one bill, such as a Senate amendment to a House
+    bill; its details are then null too, as they are for a bill not fetched yet. The sponsor's party and state are
+    from the term they were serving when the bill was introduced. source_url is the week's schedule file.
+    """
+
+    week_date: date  # the Monday the scheduled week starts
+    category: str
+    legis_num: str
+    bill_key: str | None
+    floor_text: str
+    source_url: str
+    title: str | None
+    short_title: str | None
+    summary_first_sentence: str | None
+    sponsor_name: str | None
+    sponsor_party: str | None
+    sponsor_state: str | None
+    cosponsor_count: int | None
+    latest_action: str | None
+    latest_action_on: date | None
+    congressgov_url: str | None
+
+
+@dataclass(frozen=True)
+class UpcomingScreen:
+    """What the House has scheduled for this week and later, soonest first. House only: the Senate posts no
+    schedule file. Items pulled from the schedule, or already decided by roll call that week, are left out.
+    """
+
+    schema: Literal["upcoming/1"]
+    filed_thru: date | None  # the newest week with a posted item, whether or not it is over
+    items: tuple[UpcomingItem, ...]
+
+
+@dataclass(frozen=True)
 class PublishedExplainer:
     """One bill's plain-English rendering, published: the plain sentences, what happens if it
     passes, and the one line for the ratings list. source names the text it was made from and
@@ -910,6 +949,7 @@ SCREENS: dict[str, type] = {
     "roll_calls_screen": RollCallsScreen,
     "member_votes_screens": MemberVotesScreen,
     "verdict_screen": VerdictScreen,
+    "upcoming_screen": UpcomingScreen,
     "profile_screens": ProfileScreen,
     # Not a dbt model: explainers.publish_screen writes its Parquet after the nightly's
     # collect step, because the dbt build runs before any rendering exists to publish.

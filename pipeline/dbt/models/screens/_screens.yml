@@ -92,6 +92,13 @@ models:
         data_tests: [not_null, unique]
       - name: body
         data_tests: [not_null]
+  - name: upcoming_screen
+    description: "upcoming.json: the House's posted floor schedule for this week and later with each bill's details, shaped like model.screens.UpcomingScreen."
+    columns:
+      - name: path
+        data_tests: [not_null, unique]
+      - name: body
+        data_tests: [not_null]
   - name: profile_screens
     description: "One JSON file per member in the seats table: their funders with votes on the bills each lobbied on, beside the challenger, shaped like model.screens.ProfileScreen."
     columns:

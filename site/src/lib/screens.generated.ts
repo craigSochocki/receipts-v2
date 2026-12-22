@@ -378,6 +378,31 @@ export interface VerdictScreen {
   cards: SwipeCard[];
 }
 
+export interface UpcomingItem {
+  week_date: string;
+  category: string;
+  legis_num: string;
+  bill_key: string | null;
+  floor_text: string;
+  source_url: string;
+  title: string | null;
+  short_title: string | null;
+  summary_first_sentence: string | null;
+  sponsor_name: string | null;
+  sponsor_party: string | null;
+  sponsor_state: string | null;
+  cosponsor_count: number | null;
+  latest_action: string | null;
+  latest_action_on: string | null;
+  congressgov_url: string | null;
+}
+
+export interface UpcomingScreen {
+  schema: "upcoming/1";
+  filed_thru: string | null;
+  items: UpcomingItem[];
+}
+
 export interface ProfileChallenger {
   candidate_id: string;
   display_name: string | null;

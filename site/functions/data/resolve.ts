@@ -23,6 +23,7 @@ const SINGLE_FILES: Record<string, string> = {
   'ask-samples.json': 'ask-samples',
   'roll-calls.json': 'roll-calls',
   'verdict.json': 'verdict',
+  'upcoming.json': 'upcoming',
   'review.json': 'review',
   'explainers.json': 'explainers',
 };
