@@ -273,8 +273,9 @@ the member's vote and the lobbying filings), the member's party and seat, a mone
 term's Clean mark and AIPAC's PAC gifts) and a Start over link.
 Explore's Bills tab (/receipts/app/explore) lists the decided
 bills from the swipe list with their votes, funders and money
-groups; its Upcoming view says forecasts are not in the record
-yet, and "Who got their way?" waits for polls and each funder's
+groups; its Upcoming view lists the House's posted floor schedule
+for this week and later (upcoming.json) with each bill's title,
+summary and sponsor, House only and without forecasts yet, and "Who got their way?" waits for polls and each funder's
 position.
 Terms like PAC and money bloc in the story's captions open a plain-language definition in a bottom sheet. On Explore, "Who took from" opens AIPAC or Corporate PACs in the sheet: the members who took from it, most first, each linking to their page.
 Door 1 is the funding

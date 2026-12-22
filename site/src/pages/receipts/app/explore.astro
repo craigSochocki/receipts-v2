@@ -46,7 +46,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   } from '../../../lib/explore';
   import { type BillsView, renderBills } from '../../../lib/app-bills';
   import { DONOR_PAGE, type DonorIndexScreen, donorRows, renderDonor, seatsById } from '../../../lib/donors';
-  import type { DonorScreen, ExploreScreen, RollCallsScreen, StoryScreen, SwipeCard, VerdictScreen } from '../../../lib/screens.generated';
+  import type { DonorScreen, ExploreScreen, RollCallsScreen, StoryScreen, SwipeCard, UpcomingScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { type Dot, renderPicture, storyDots } from '../../../lib/story';
 
   const figure = document.getElementById('explore-figure') as HTMLElement;
@@ -153,20 +153,30 @@ import TermMarking from '../../../components/TermMarking.astro';
     if (wanted === 'donors' || wanted === 'bills') tabs.querySelector<HTMLButtonElement>(`[data-tab="${wanted}"]`)?.click();
   }
 
-  // The Bills tab loads verdict.json and roll-calls.json the first time it opens. Decided shows first.
+  // The date in Washington, where the House's week runs, as YYYY-MM-DD.
+  function washingtonToday(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  }
+
+  // The Bills tab loads verdict.json, roll-calls.json and upcoming.json the first time it opens. Decided shows first.
   function showBillsTab(snapshot: string): void {
     let cards: SwipeCard[] | null = null;
     let rolls: RollCallsScreen | null = null;
+    let upcoming: UpcomingScreen | null = null;
     let view: BillsView = 'decided';
 
     function draw(): void {
-      bills.innerHTML = renderBills(view, cards ?? [], rolls);
+      bills.innerHTML = renderBills(view, cards ?? [], rolls, upcoming, washingtonToday());
     }
 
     async function open(): Promise<void> {
       bills.innerHTML = '<p class="sm mut">Loading bills…</p>';
+      const optional = <T,>(path: string) => loadScreen<T>(path, snapshot).then(({ screen }) => screen, () => null);
       cards = (await loadScreen<VerdictScreen>('verdict.json', snapshot)).screen.cards;
-      rolls = await loadScreen<RollCallsScreen>('roll-calls.json', snapshot).then(({ screen }) => screen, () => null);
+      [rolls, upcoming] = await Promise.all([
+        optional<RollCallsScreen>('roll-calls.json'),
+        optional<UpcomingScreen>('upcoming.json'),
+      ]);
       draw();
     }
 
