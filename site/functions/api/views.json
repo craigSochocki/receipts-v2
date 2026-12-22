@@ -240,7 +240,10 @@
       "amendment_number",
       "bill_key",
       "author",
-      "purpose"
+      "purpose",
+      "description",
+      "billstatus_purpose",
+      "billstatus_number"
     ]
   }
 }

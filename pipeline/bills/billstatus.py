@@ -53,6 +53,45 @@ def read_billstatus(xml: bytes) -> Bill:
     )
 
 
+def read_billstatus_amendments(xml: bytes) -> tuple[BillKey, list[dict]]:
+    """The bill's key and its amendment items, which read_billstatus discards.
+
+    Each item carries the amendment's number as GovInfo numbers it (the H.Amdt. or
+    S.Amdt. number), its official description (House amendments) and purpose, and the
+    recorded votes the item itself claims. The recorded votes are the bridge to the
+    project's amendments: the House Clerk's amendment number is a different numbering
+    from the H.Amdt. number, so items join to roll calls, never to amendment numbers.
+    """
+    bill = ElementTree.fromstring(xml).find("bill")
+    if bill is None:
+        raise ValueError("no bill element")
+    key = BillKey(
+        int(text(bill, "congress") or ""),
+        (text(bill, "type", "billType") or "").lower(),
+        int(text(bill, "number", "billNumber") or ""),
+    )
+    items = []
+    for item in bill.findall("amendments/item"):
+        votes = [
+            {
+                "chamber": text(vote, "chamber") or "",
+                "session": int(text(vote, "sessionNumber") or 0),
+                "roll_number": int(text(vote, "rollNumber") or 0),
+            }
+            for vote in item.findall("actions/item/recordedVotes/recordedVote")
+        ]
+        items.append(
+            {
+                "number": text(item, "number") or "",
+                "type": text(item, "type") or "",
+                "description": text(item, "description"),
+                "purpose": text(item, "purpose"),
+                "votes": votes,
+            }
+        )
+    return key, items
+
+
 def first(element: ElementTree.Element, *paths: str) -> ElementTree.Element | None:
     return next((found for path in paths if (found := element.find(path)) is not None), None)
 

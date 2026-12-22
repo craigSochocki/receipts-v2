@@ -35,6 +35,7 @@ purposes as (
     select
         roll_calls.congress::varchar || '-' || roll_calls.session::varchar || '-' || roll_calls.chamber
             || '-' || roll_calls.roll_number::varchar as roll,
+        roll_calls.amendment_key,
         amendments.purpose as amendment_purpose
     from {{ ref('roll_calls') }} as roll_calls
     left join {{ ref('amendments') }} as amendments using (amendment_key)
@@ -93,6 +94,11 @@ cards as (
             where purposes.roll = swipe.roll_calls[1].congress::varchar || '-' || swipe.roll_calls[1].session::varchar
                 || '-' || swipe.roll_calls[1].chamber || '-' || swipe.roll_calls[1].roll_number::varchar
         ) end as amendment_purpose,
+        case when swipe.card_kind = 'amendment' then (
+            select purposes.amendment_key from purposes
+            where purposes.roll = swipe.roll_calls[1].congress::varchar || '-' || swipe.roll_calls[1].session::varchar
+                || '-' || swipe.roll_calls[1].chamber || '-' || swipe.roll_calls[1].roll_number::varchar
+        ) end as amendment_key,
         list_transform(swipe.roll_calls, lambda r: {
             'roll': r.congress::varchar || '-' || r.session::varchar || '-' || r.chamber || '-' || r.roll_number::varchar,
             'chamber': r.chamber,
@@ -120,6 +126,7 @@ select
                 'short_title': short_title, 'summary_first_sentence': summary_first_sentence,
                 'congressgov_url': congressgov_url, 'chambers': chambers, 'margin_pct': margin_pct,
                 'last_vote_date': last_vote_date, 'reason': reason, 'amendment_purpose': amendment_purpose,
+                'amendment_key': amendment_key,
                 'rolls': rolls, 'funders': funders, 'blocs': blocs
             } order by rank) from cards
         ), [])

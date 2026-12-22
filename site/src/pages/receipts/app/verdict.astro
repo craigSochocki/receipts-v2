@@ -26,7 +26,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   import { latestSnapshot, loadScreen } from '../../../lib/data';
   import {
     EMPTY, nextCard, ratedCount, readRatings, renderCard, renderProgress, renderRound, STORAGE_KEY,
-    type ExplainerEntries, type Rating, type Ratings,
+    type AmendmentExplainerEntries, type ExplainerEntries, type Rating, type Ratings,
   } from '../../../lib/app-swipe';
   import { attachSwipe } from '../../../lib/swipe-gesture';
   import {
@@ -105,7 +105,7 @@ import TermMarking from '../../../components/TermMarking.astro';
   }
 
   // The result for the picked member, straight to the score; the picker only when none was ever picked.
-  async function showResult(cards: VerdictScreen['cards'], ratings: Ratings, entries: ExplainerEntries | null): Promise<void> {
+  async function showResult(cards: VerdictScreen['cards'], ratings: Ratings, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null): Promise<void> {
     const snapshot = await latestSnapshot();
     await ensurePicks();
     const chosen = picks.find((pick) => pick.candidate_id === storedMember()) ?? null;
@@ -115,7 +115,7 @@ import TermMarking from '../../../components/TermMarking.astro';
       try {
         const { screen: votes } = await loadScreen<MemberVotesScreen>(`member-votes/${pick.candidate_id}.json`, snapshot);
         const reasons = reasonsFor(cards, ratings, votes, pick.chamber);
-        resultBox.innerHTML = renderResult(pick, reasons, entries);
+        resultBox.innerHTML = renderResult(pick, reasons, entries, amendments);
         const score = scoreOf(reasons);
         resultBox.querySelector('#share-receipt')?.addEventListener('click', () => {
           if (score.percent === null) return;
@@ -162,7 +162,7 @@ import TermMarking from '../../../components/TermMarking.astro';
     else await result(chosen);
   }
 
-  function start(screen: VerdictScreen, entries: ExplainerEntries | null): void {
+  function start(screen: VerdictScreen, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null): void {
     const cards = [...screen.cards].sort((a, b) => a.rank - b.rank);
     if (cards.length === 0) {
       box.innerHTML = `<p class="mut">${escapeHtml(EMPTY)}</p>`;
@@ -228,7 +228,7 @@ import TermMarking from '../../../components/TermMarking.astro';
 
     function wireStrip(): void {
       box.querySelector('#verdict-ready')?.addEventListener('click', () => {
-        void showResult(cards, ratings, entries).catch(() => { resultBox.innerHTML = ''; });
+        void showResult(cards, ratings, entries, amendments).catch(() => { resultBox.innerHTML = ''; });
       });
       box.querySelector('#member-pick')?.addEventListener('click', () => { void ensurePicks().then(() => memberStep()); });
       box.querySelector('#member-change-chip')?.addEventListener('click', () => {
@@ -244,15 +244,15 @@ import TermMarking from '../../../components/TermMarking.astro';
       const rated = ratedCount(cards, ratings);
       const card = nextCard(cards, ratings);
       const member = picks.find((pick) => pick.candidate_id === storedMember()) ?? null;
-      const strip = renderProgress(cards, ratings, member === null ? null : member.name, entries);
+      const strip = renderProgress(cards, ratings, member === null ? null : member.name, entries, amendments);
       if (card === null) {
-        box.innerHTML = strip + renderRound(cards, ratings, entries);
+        box.innerHTML = strip + renderRound(cards, ratings, entries, amendments);
         wireStrip();
-        if (rated > 0) void showResult(cards, ratings, entries).catch(() => { resultBox.innerHTML = ''; });
+        if (rated > 0) void showResult(cards, ratings, entries, amendments).catch(() => { resultBox.innerHTML = ''; });
         return;
       }
       resultBox.innerHTML = '';
-      box.innerHTML = strip + renderCard(card, rated + 1, cards.length, entries);
+      box.innerHTML = strip + renderCard(card, rated + 1, cards.length, entries, amendments);
       wireStrip();
       applyFlagButtons();
       const swipeCard = box.querySelector<HTMLElement>('.swipe-card');
@@ -301,7 +301,11 @@ import TermMarking from '../../../components/TermMarking.astro';
         loadScreen<VerdictScreen>('verdict.json', snapshot),
         loadScreen<ExplainersScreen>('explainers.json', snapshot).then(({ screen: file }) => file, () => null),
       ]);
-      start(screen, explainers === null ? null : explainers.entries);
+      start(
+        screen,
+        explainers === null ? null : explainers.entries,
+        explainers === null ? null : (explainers.amendment_entries ?? null),
+      );
     } catch {
       box.innerHTML = '<p class="mut">The bills are not available right now. <button type="button" class="rate" id="swipe-retry">Try again</button></p>';
       document.getElementById('swipe-retry')?.addEventListener('click', () => void load(), { once: true });

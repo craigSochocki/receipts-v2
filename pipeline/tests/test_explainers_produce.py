@@ -112,7 +112,18 @@ def test_a_no_summary_bill_with_a_fetched_text_produces_a_fallback_record(tmp_pa
     duckdb = pytest.importorskip("duckdb")
     database = tmp_path / "receipts.duckdb"
     connection = duckdb.connect(str(database))
-    connection.execute("create table swipe_bills (card_kind varchar, bill_key varchar, rank integer)")
+    connection.execute(
+        "create table swipe_bills (card_kind varchar, bill_key varchar, rank integer,"
+        " roll_calls struct(chamber varchar, congress integer, session integer, roll_number integer)[])"
+    )
+    connection.execute(
+        "create table roll_calls (chamber varchar, congress integer, session integer,"
+        " roll_number integer, amendment_key varchar)"
+    )
+    connection.execute(
+        "create table amendments (amendment_key varchar, chamber varchar, description varchar,"
+        " billstatus_purpose varchar, billstatus_number varchar)"
+    )
     connection.execute(
         "create table bill_details (bill_key varchar, congress integer, bill_type varchar,"
         " bill_number integer, title varchar, short_title varchar, summary_text varchar)"
@@ -122,7 +133,7 @@ def test_a_no_summary_bill_with_a_fetched_text_produces_a_fallback_record(tmp_pa
         " bill_number integer, text_version varchar, text_stage varchar, bill_text varchar,"
         " source_url varchar)"
     )
-    connection.execute("insert into swipe_bills values ('bill', '119-hjres-72', 1)")
+    connection.execute("insert into swipe_bills values ('bill', '119-hjres-72', 1, null)")
     connection.execute(
         "insert into bill_details values ('119-hjres-72', 119, 'hjres', 72,"
         " 'Terminating the national emergency', null, null)"
@@ -144,3 +155,77 @@ def test_a_no_summary_bill_with_a_fetched_text_produces_a_fallback_record(tmp_pa
     todo, notes = generate.plan(generate.read_bills(out), {})
     assert [bill.bill_key for bill in todo] == ["119-hjres-72"]
     assert notes == []
+
+
+def amendment_row(**overrides) -> dict:
+    row = {
+        "bill_key": "119-s-9999",
+        "title": "Placeholder Act of 2026",
+        "short_title": None,
+        "amendment_key": "119-s-9998",
+        "amendment_chamber": "S",
+        "description": None,
+        "billstatus_purpose": "To make a placeholder change to the placeholder program.",
+        "billstatus_number": "9998",
+    }
+    return {**row, **overrides}
+
+
+def test_a_matched_senate_amendment_records_its_billstatus_purpose_under_its_label():
+    records, notes = produce.assemble_amendments([amendment_row()])
+    assert notes == []
+    assert records == [
+        {
+            "amendment_key": "119-s-9998",
+            "bill_key": "119-s-9999",
+            "title": "Placeholder Act of 2026",
+            "short_title": None,
+            "summary_text": "",
+            "treatment": "amendment",
+            "designation": "S.Amdt. 9998",
+            "source_text": "To make a placeholder change to the placeholder program.",
+            "source_label": "the amendment's official purpose",
+        }
+    ]
+
+
+def test_a_matched_house_amendment_records_its_description_and_govinfos_number():
+    # The Clerk's number for this amendment is 3; GovInfo numbers the item
+    # H.Amdt. 25. The record names the item the rendering is made from, so the
+    # designation is GovInfo's number, never the Clerk's.
+    records, notes = produce.assemble_amendments(
+        [
+            amendment_row(
+                bill_key="119-hr-2483",
+                amendment_key="119-h-3",
+                amendment_chamber="H",
+                description="An amendment to do a placeholder thing in the bill.",
+                billstatus_purpose=None,
+                billstatus_number="25",
+            )
+        ]
+    )
+    assert notes == []
+    assert records[0]["designation"] == "H.Amdt. 25"
+    assert records[0]["source_text"] == "An amendment to do a placeholder thing in the bill."
+    assert records[0]["source_label"] == "the amendment's official description"
+
+
+def test_an_unmatched_amendment_gets_no_record_and_the_skip_is_said():
+    records, notes = produce.assemble_amendments(
+        [amendment_row(description=None, billstatus_purpose=None, billstatus_number=None)]
+    )
+    assert records == []
+    assert len(notes) == 1 and "no Bill Status item claims its recorded vote" in notes[0]
+
+    records, notes = produce.assemble_amendments([amendment_row(amendment_key=None)])
+    assert records == []
+    assert len(notes) == 1 and "names no amendment in the data" in notes[0]
+
+
+def test_a_matched_item_with_no_text_gets_no_record_and_the_skip_is_said():
+    records, notes = produce.assemble_amendments(
+        [amendment_row(description=None, billstatus_purpose=None)]
+    )
+    assert records == []
+    assert len(notes) == 1 and "carries no description or purpose" in notes[0]

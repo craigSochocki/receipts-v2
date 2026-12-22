@@ -320,7 +320,14 @@ def file_items(d1: D1, run: Path, bills_path: Path, snapshot: str, now: datetime
     queue = _read_json(run / QUEUE, empty_queue())
     cache = _read_json(run / CACHE, {})
     bills = _read_json(bills_path, [])
-    tonight = {bill["bill_key"]: source_hash(record_source(bill)[0]) for bill in bills}
+    # Amendment records name their parent bill as bill_key; their source is the
+    # amendment's own text, so they stay out of the bill map or they would
+    # overwrite the parent bill's hash with the amendment's.
+    tonight = {
+        bill["bill_key"]: source_hash(record_source(bill)[0])
+        for bill in bills
+        if not bill.get("amendment_key")
+    }
     if not dry_run:
         _ensure_schema(d1)
     live = {row["item_id"]: row for row in _query(d1, "select * from explainer_queue_items")}
@@ -330,6 +337,13 @@ def file_items(d1: D1, run: Path, bills_path: Path, snapshot: str, now: datetime
     # pruned from held.json with an event, and its item, if one waits, is pruned below.
     kept, filed = [], 0
     for row in held:
+        if row.get("amendment_key"):
+            # An amendment's held row is not filed: the queue is bill-keyed and
+            # the row's hash is the amendment's text, not its parent bill's.
+            # The row stays in held.json, where generate's plan reads it as
+            # the amendment's freeze; amendment review is a later slice.
+            kept.append(row)
+            continue
         item_id = row["item_id"]
         parts = item_id.split(":")
         kind = "correction" if item_id.startswith("plain_english_fix:") else "held"

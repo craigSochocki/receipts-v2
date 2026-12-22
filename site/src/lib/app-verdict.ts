@@ -2,7 +2,7 @@
 // bills. The percent rests only on the visitor's own ratings; money never moves it. Pure builders.
 
 import { cardTitle } from './bill-title';
-import { explainerShortLine, type ExplainerEntries, type Rating, type Ratings } from './app-swipe';
+import { explainerShortLine, type AmendmentExplainerEntries, type ExplainerEntries, type Rating, type Ratings } from './app-swipe';
 import { evidenceLink } from './app-evidence';
 import { escapeHtml } from './member-receipt';
 import { renderStamp, verdictOf } from './verdict-stamp';
@@ -103,11 +103,11 @@ export function scoreOf(reasons: Reason[]): Score {
 const RATED: Record<Rating, string> = { support: 'You supported', oppose: 'You opposed', skip: 'You skipped' };
 const VOTED: Record<Position, string> = { yes: 'voted yes', no: 'voted no', present: 'voted present', not_voting: 'did not vote' };
 
-function reasonRow(reason: Reason, who: string, candidateId: string, entries: ExplainerEntries | null): string {
+function reasonRow(reason: Reason, who: string, candidateId: string, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null = null): string {
   const said = reason.match === null ? '' : reason.match ? ' · matches you' : ' · does not match you';
   const how = reason.position === null ? `${escapeHtml(who)} had no vote on it` : `${escapeHtml(who)} ${VOTED[reason.position]}`;
   return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(cardTitle(reason.card, entries === null ? undefined : entries[reason.card.bill_key]))} ›</a></div>` +
-    `${explainerShortLine(reason.card, entries)}` +
+    `${explainerShortLine(reason.card, entries, amendments)}` +
     `<div class="xs mut">${RATED[reason.rating]} · ${how}${said}</div></div>`;
 }
 
@@ -138,7 +138,7 @@ export function renderChoices(choices: Pick[], text: string, emptyText = 'No mem
   ).join('');
 }
 
-export function renderResult(pick: Pick, reasons: Reason[], entries: ExplainerEntries | null = null): string {
+export function renderResult(pick: Pick, reasons: Reason[], entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null): string {
   const score = scoreOf(reasons);
   const where = `${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}`;
   return '<div class="slip"><div class="rcpt">' +
@@ -148,7 +148,7 @@ export function renderResult(pick: Pick, reasons: Reason[], entries: ExplainerEn
     `<div class="xs mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${where}</div>` +
     `${renderStamp(score.percent, score.counted)}` +
     `${renderWhy({ verdict: verdictOf(score.percent), mark: pick.mark, aipac_cents: pick.aipac_cents }, 'why')}<hr>` +
-    `${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries)).join('')}` +
+    `${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries, amendments)).join('')}` +
     '<div class="barcode" aria-hidden="true"></div></div></div>' +
     (score.percent === null ? '' : '<p><button type="button" class="btn full" id="share-receipt">Share my receipt</button></p>') +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +

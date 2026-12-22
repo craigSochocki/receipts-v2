@@ -12,7 +12,13 @@ full CRS summary text (bill_details.summary_text). The treatment and source labe
 ride along because the prompt's format rules key off them; this package builds
 normal- and massive-treatment renderings from the CRS summary and fallback
 renderings from the fallback text a record carries, under its label.
-Amendment cards are a later slice (PLAIN_ENGLISH.md).
+
+An amendment reaches its own template as the amendment's designation (H.Amdt. 25),
+the parent bill's title, and the amendment item's official description or purpose
+from the bill's GovInfo Bill Status file, under that label. The amendment template
+below is a separate text from the bake-off template — the bake-off tested bills,
+not amendments — written to the same rules; it changes only on Craig's call, the
+same discipline as the template above.
 """
 
 from dataclasses import dataclass
@@ -113,6 +119,71 @@ Source text:
 {source_text}
 """
 
+AMENDMENT_TEMPLATE = """You write plain-English explanations of amendments to
+U.S. congressional bills for voters who do not follow Washington. You
+are given one amendment's designation, the bill it would change, and the
+amendment's official description or purpose. Write the explanation
+using only facts in that source text.
+
+Rules that override everything else:
+
+1. Invent nothing. Every program, dollar figure, date, agency, and
+   group of people you name must appear in the source text. If the
+   source does not say who a change applies to or which programs it
+   touches, do not guess — write only what the source supports.
+2. Get the direction right. Cancelling is not creating; loosening a
+   limit is not tightening it; taking back unspent money is not
+   cutting a budget.
+3. Keep every number exact: dollar amounts, dates, ages, percentages,
+   and thresholds as the source states them.
+4. No unexplained Washington jargon. Do not use: rescinds / rescission,
+   unobligated, appropriations, reconciliation, statutory, pursuant to,
+   notwithstanding, hereinafter, fiscal year (write the year instead),
+   joint resolution, Congressional Review Act. If a technical term is
+   unavoidable, explain it in plain words in the same sentence.
+   Agency names are fine; spell out an acronym the first time unless
+   it is universally known (EPA, ICE).
+5. Neutral tone. No praise, no criticism, no loaded words ("scheme,"
+   "giveaway," "crackdown"). Describe what the amendment changes, not
+   whether it is good.
+6. Write for a smart reader with no policy background, at roughly an
+   8th-grade reading level. Short sentences. Concrete nouns over
+   abstractions.
+7. Never attribute to the source. Do not write "according to" anyone,
+   "the description states," or anything like it. State the facts
+   directly, as facts.
+
+Format:
+
+- `plain_english`: 1–2 sentences, at most 60 words, saying what the
+  amendment changes in the bill — what would be different with the
+  amendment than without it.
+- `short_line`: one sentence, at most 20 words, a compressed version
+  of `plain_english` for list views.
+
+If the source text does not contain enough to explain the amendment
+honestly — a form entry like "In the nature of a substitute" says
+nothing about what changes — return `plain_english` as exactly "Not
+available yet — the official source does not say enough to explain
+this amendment plainly." and null for `short_line`. Do not fill the
+gap from your own knowledge of the amendment.
+
+Before returning, check your output against the format: count the
+sentences in each field and confirm none exceeds its cap, and confirm
+no banned jargon and no source attribution appears anywhere. Fix
+anything that fails the check before returning.
+
+Return only a JSON object with the keys `plain_english` and
+`short_line`. No markdown fences, no commentary before or after.
+
+Amendment: {designation}
+To the bill: {official_title}
+Source: {source_label}
+
+Source text:
+{source_text}
+"""
+
 DISPLAY = {
     "hr": "H.R.",
     "s": "S.",
@@ -127,7 +198,14 @@ DISPLAY = {
 
 @dataclass(frozen=True)
 class Bill:
-    """One bill to explain: its key, titles, and the source text to render from."""
+    """One bill to explain: its key, titles, and the source text to render from.
+
+    An amendment to explain rides the same shape: bill_key is its pipeline
+    identity (amdt-<amendment key>), amendment_key the amendment's own key,
+    parent_bill_key the bill it would change, designation its name as GovInfo
+    numbers it (H.Amdt. 25), title the parent bill's title, and source_text
+    the amendment item's official description or purpose.
+    """
 
     bill_key: str  # 119-s-2
     title: str
@@ -135,6 +213,9 @@ class Bill:
     source_text: str
     treatment: str = "normal"
     source_label: str = "CRS summary"
+    amendment_key: str = ""
+    parent_bill_key: str = ""
+    designation: str = ""
 
     @property
     def display(self) -> str:
@@ -145,6 +226,11 @@ class Bill:
 
 def build_prompt(bill: Bill) -> str:
     """The template with this bill in it; the source text goes in last, untouched."""
+    if bill.amendment_key:
+        prompt = AMENDMENT_TEMPLATE.replace("{designation}", bill.designation)
+        prompt = prompt.replace("{official_title}", bill.title)
+        prompt = prompt.replace("{source_label}", bill.source_label)
+        return prompt.replace("{source_text}", bill.source_text)
     prompt = TEMPLATE.replace("{bill_id}", bill.display)
     prompt = prompt.replace("{official_title}", bill.title)
     prompt = prompt.replace("{short_title_or_none}", bill.short_title or "none")

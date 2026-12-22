@@ -53,7 +53,12 @@ such bill.
 `amendment_key`, `bill_key`, chamber, amendment number, sponsor,
 purpose. The key is congress, chamber and the amendment number as
 filed: `119-s-2360` is Senate amendment 2360 of the 119th Congress
-(`h` for the House). The Senate keys an amendment to its bill
+(`h` for the House). The row also carries the amendment's item in
+the parent bill's GovInfo Bill Status file — `description`,
+`billstatus_purpose` and `billstatus_number` — joined through the
+recorded vote the item itself claims, never through amendment
+numbers: the House Clerk's amendment number and GovInfo's H.Amdt.
+number are different numberings of the same amendments. The Senate keys an amendment to its bill
 through the vote file's amendment-to-document field, staged as
 part of this work and parsed with the same bill_key rule as any
 printed document. The House file prints no amendment number in the

@@ -23,7 +23,21 @@ one zip per session and bill type, staged as each bill's newest
 printing (stg_govinfo__bill_texts) and joined into the producer, so
 the four no-summary cards now render from their own words. Acted-on
 documents are still not fetched — no bulk source carries them — so
-that half of the fallback waits. The rest of this note is the design record as
+that half of the fallback waits. The amendment treatment is built
+(Dec 21, 2026): an amendment card renders what the amendment
+changes from the amendment's official description (House) or
+purpose (Senate) in the parent bill's GovInfo Bill Status file,
+labeled as such. The Bill Status item joins the amendment through
+the recorded vote the item itself claims — never through amendment
+numbers, since the House Clerk's amendment number and GovInfo's
+H.Amdt. number are different numberings; on the 28 amendment cards
+of snapshot 2026-12-21 every card's vote is claimed by exactly one
+item and every item carries text, so all 28 amendments have a
+rendering source. Amendment renderings are held by the same gates
+and freeze in held.json like a bill's, but they are not filed into
+the review queue, which is bill-keyed; amendment review is a later
+slice, and an amendment card's rendering carries no flag button.
+The rest of this note is the design record as
 approved; README.md describes the cards as they stood before the
 plain layer (official title, short title, and the Congressional
 Research Service's first summary sentence).
@@ -186,9 +200,14 @@ rendering:
   reconciliation, statutory, and the like) falls back to today's
   presentation, never to a half-rendering.
 - Amendment cards (28 of 262) render from the parent bill's plain
-  English plus a plain line for the amendment where a real purpose
-  exists; where the official purpose is empty of content ("In the
-  nature of a substitute"), the card says so plainly.
+  English plus the amendment's own rendering — a short "what it
+  changes" made from the amendment's official description or
+  purpose in the bill's GovInfo Bill Status file, labeled as a
+  rendering of that text (decided Dec 21, 2026, superseding the
+  earlier plain-line-from-the-vote-file shape). Where the official
+  text is empty of content ("In the nature of a substitute"), the
+  model returns its not-available line and no rendering publishes;
+  the card keeps showing the official text as the record.
 
 ## Flag and fix (decided)
 
