@@ -14,7 +14,7 @@ const SHOWN_FILINGS = 3;
 
 export const UPCOMING_NOTE =
   "From the House's own weekly schedule. A listed bill may still be pulled or delayed. The Senate posts no schedule " +
-  'file, so its bills are not here, and forecasts of these votes are not in the record yet.';
+  'file, so its votes are not here, and forecasts of these votes are not in the record yet.';
 
 export const UPCOMING_UNPUBLISHED = 'The House schedule did not load. If it is new here, it appears after the next nightly run.';
 
