@@ -108,7 +108,7 @@ class Parser:
         elif word == "keyed":
             self.next()
             self.expect("by", "write keyed by <field>, <field>.")
-            self.parse_ident_list()
+            block.keys = self.parse_ident_list()
         elif word == "when":
             block.whens.append(self.parse_when())
         elif word == "explain":
@@ -163,7 +163,9 @@ class Parser:
         self.expect("each", "write for each member, mark in [current, career].")
         self.parse_ident_list()
         self.expect("in", "write for each member, mark in [current, career].")
-        self.parse_expr()
+        values = self.parse_expr()
+        if isinstance(values, ast.ListLit):
+            block.mark_values = [i.parts[0] for i in values.items if isinstance(i, ast.Name)]
 
     def parse_ident_list(self):
         names = [self.next().text]
