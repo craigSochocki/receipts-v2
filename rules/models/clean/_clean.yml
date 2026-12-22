@@ -1,6 +1,16 @@
 version: 2
 
 models:
+  - name: window_totals
+    description: >
+      What each member raised inside each clean mark's window, from their campaigns' own summary
+      reports (Craig, Dec 21, 2026: the funding factor's denominator covers the same cycles as the
+      mark). One row per congress, candidate and mark_kind, zeros when no summary in the window
+      reports any raised money.
+    data_tests:
+      - unique:
+          column_name: "congress || '-' || candidate_id || '-' || mark_kind"
+
   - name: clean_marks
     description: Craig's clean rule, two marks per member per Congress; a broken mark blocks the publish.
     data_tests:

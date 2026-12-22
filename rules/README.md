@@ -35,6 +35,10 @@ To dispute a match, open an issue naming the donor, the bloc and the rule shown 
 
 `reasons` lists which kinds broke a mark: `corporate_pac`, `aipac`, `udp`, `outside_for` and `outside_against_opponent`.
 
+## Window totals
+
+`models/clean/window_totals.sql` says what each member raised inside each mark's window, so the funding factor (VERDICT.md, build step 2) divides by a total covering the same cycles as the mark it sits beside (Craig, Dec 21, 2026: "Match the window"). The money comes from the campaigns' own summary reports (weball for closed cycles, webl for the current one), under every FEC candidate ID the member has run under, and "raised" is the career-money definition: individual contributions (the summaries carry no itemized split), plus other-committee and party-committee contributions; the candidate's own money, loans and transfers are not in it. Every window gets a row, zeros when no summary in the window reports any of it.
+
 ## The blind review queue
 
 Some matches need a person's judgment: which bill a funder's letter, a poll question or a candidate's statement is about, and which side it takes. An AI finder proposes each one as a row in `seeds/review_proposals.csv`, by pull request: the exact text, its source and date, the bill, the proposed side, whether it named the bill or took a side on what the bill does, and its reasoning. A statement also carries `statement_kind`, promise or stated position, read as `reads/statements.md` says; the queue page doesn't show it, and a call doesn't depend on it. Nothing it proposes reaches a screen until Craig approves it (challengers and polls plan, Task 1).
