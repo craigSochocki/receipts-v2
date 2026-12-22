@@ -11,12 +11,13 @@ it acts on — when the built data has that text, under a label saying which
 it is. The rest are written with their treatment named, so generate's plan
 says why each one was skipped instead of the producer quietly dropping it.
 
-The built data has no bill text today: the fetch brings BILLSTATUS records
-(summaries, titles, actions), not texts, and no acted-on documents, so a
-fallback record's source is empty and generate's plan skips the bill with
-the reason said. The texts ride the row the day the build carries them —
-assemble reads bill_text, then acted_on_text, off the row — and nothing
-downstream changes when they arrive.
+The bill's own text reaches the build from GovInfo's BILLS bulk files
+(stg_govinfo__bill_texts, the newest stage's printing per bill), and the
+query above joins it in as bill_text; acted-on documents are still not
+fetched, so a fallback record whose bill has no text in the build is
+written with its source empty and generate's plan skips the bill with
+the reason said. Assemble reads bill_text, then acted_on_text, off the
+row, and nothing downstream changes when the second source arrives.
 
 Massive is by title and structure, per the design note: a package's title
 says so (an omnibus, a consolidated appropriations act, a reconciliation
@@ -36,9 +37,13 @@ TITLE_MARKERS = ("omnibus", "consolidated appropriations", "reconciliation")
 
 QUERY = """
 select swipe.card_kind, swipe.bill_key, details.title, details.short_title,
-       details.summary_text
+       details.summary_text, texts.bill_text
 from swipe_bills as swipe
 inner join bill_details as details using (bill_key)
+left join stg_govinfo__bill_texts as texts
+  on texts.congress = details.congress
+ and texts.bill_type = details.bill_type
+ and texts.bill_number = details.bill_number
 order by swipe.rank
 """
 

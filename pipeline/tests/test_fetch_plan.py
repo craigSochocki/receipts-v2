@@ -12,6 +12,13 @@ def test_a_source_s_own_code_fetches_only_that_source():
     assert sources_for(["pipeline/ideology/voteview.py"]) == ["voteview"]
 
 
+def test_the_bill_texts_own_code_fetches_only_the_bill_texts():
+    assert sources_for(["pipeline/bills/govinfo_texts.py"]) == ["govinfo_bill_texts"]
+    assert sources_for(["pipeline/bills/billtext.py"]) == ["govinfo_bill_texts"]
+    # Bill keys name the bills both GovInfo sources read.
+    assert sources_for(["pipeline/bills/keys.py"]) == ["govinfo_bills", "govinfo_bill_texts"]
+
+
 def test_shared_fetch_code_fetches_everything_but_the_site_crawls():
     keys = sources_for([".github/workflows/pipeline-nightly.yml"])
     assert keys == [key for key in ALL if key not in CRAWLS]
