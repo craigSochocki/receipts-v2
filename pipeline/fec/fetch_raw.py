@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills ces voteview
+    python3 -m fec.fetch_raw 2026 cn cm ccl webl committee_summary pas2 oth indiv ie callthemap legislators house_votes senate_votes house_schedule campaign_websites campaign_pages campaign_captures govinfo_bills govinfo_bill_texts ces voteview
 
 house_votes fetches every House roll call of the Congress now sitting, one XML file each,
 and packs each calendar year's into one zip; senate_votes does the same for each Senate session.
@@ -20,6 +20,8 @@ congressgov_bills fetches Congress.gov's record of every bill a saved roll call 
 was on (bills.congressgov), so it comes after both; it reads CONGRESS_GOV_API_KEY.
 lda_filings fetches lobbying filings from lda.gov, one zip per quarter (lobbying.lda).
 govinfo_bills fetches GovInfo's Bill Status zips of the sitting Congress, one per bill type (bills.govinfo).
+govinfo_bill_texts fetches GovInfo's BILLS zips of the sitting Congress, one per session and bill type
+(bills.govinfo_texts): the bills' own words, where Bill Status carries the summaries.
 callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
@@ -57,7 +59,7 @@ from pathlib import Path
 from typing import Protocol
 from zipfile import ZipFile
 
-from bills import congressgov, govinfo
+from bills import congressgov, govinfo, govinfo_texts
 from fec.files import DIRECT_FILES, FILES, FecFile
 from fec.refresh import fingerprint
 from ideology import voteview
@@ -179,6 +181,8 @@ def fetch_key(
         return fetch_bills(cycle, raw_dir, date.today(), last_night)
     if key == govinfo.KEY:
         return fetch_govinfo_bills(cycle, raw_dir, date.today())
+    if key == govinfo_texts.KEY:
+        return fetch_govinfo_bill_texts(cycle, raw_dir, date.today())
     if key == lda.KEY:
         return fetch_lobbying(cycle, raw_dir, date.today(), last_night)
     return fetch_other(key, cycle, raw_dir)
@@ -489,6 +493,18 @@ def fetch_govinfo_bills(cycle: int, raw_dir: Path, today: date) -> list[RawFile]
     ]
 
 
+def fetch_govinfo_bill_texts(cycle: int, raw_dir: Path, today: date) -> list[RawFile]:
+    """GovInfo's BILLS zips of the sitting Congress, one per begun session and bill type, each
+    stored as downloaded. Runs after govinfo_bills in the plan only by convention — the texts
+    read no other source's files."""
+    sitting = congress.current(today)
+    folder = raw_dir / str(cycle) / govinfo_texts.KEY / str(sitting)
+    return [
+        describe_packed(govinfo_texts.KEY, url, archive, raw_dir)
+        for url, archive in govinfo_texts.fetch_congress(sitting, folder, today)
+    ]
+
+
 def fetch_lobbying(
     cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None
 ) -> list[RawFile]:
@@ -611,7 +627,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Fetch raw FEC files with a checksum manifest.")
     parser.add_argument("cycle", type=int)
-    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, wayback.KEY, fec_websites.KEY, live_pages.KEY, congressgov.KEY, govinfo.KEY, lda.KEY, ces.KEY, voteview.KEY])
+    parser.add_argument("keys", nargs="+", choices=[*FILES, *DIRECT_FILES, CALL_THE_MAP, LEGISLATORS.key, house.KEY, senate.KEY, house_schedule.KEY, wayback.KEY, fec_websites.KEY, live_pages.KEY, congressgov.KEY, govinfo.KEY, govinfo_texts.KEY, lda.KEY, ces.KEY, voteview.KEY])
     parser.add_argument("--raw-dir", type=Path, default=Path("pipeline/.raw"))
     parser.add_argument(
         "--reuse-store",

@@ -28,6 +28,8 @@ on:
       - "pipeline/fec/kept_rows.py"
       - "pipeline/bills/congressgov.py"
       - "pipeline/bills/govinfo.py"
+      - "pipeline/bills/govinfo_texts.py"
+      - "pipeline/bills/billtext.py"
       - "pipeline/bills/keys.py"
       - "pipeline/lobbying/lda.py"
       - "pipeline/polls/ces.py"
