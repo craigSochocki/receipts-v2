@@ -6,7 +6,9 @@ including the four decisions recorded at the end of this note.
 **Not yet built.** README.md describes the verdict as it stands
 today (a match score over the bills a visitor rates, with money
 shown beside it and never inside it); this note is the spec for
-changing it.
+changing it. The language the computations will be written
+in — one rules file per factor, compiled into the models,
+tests, and site spec — is specified in RRL.md.
 
 ## Why
 

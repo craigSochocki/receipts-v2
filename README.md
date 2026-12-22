@@ -66,7 +66,7 @@ which one runs is decided by `.github/scripts/touches.sh` — see
 - [docs/system.md](docs/system.md) — the system as built, long form
 - [docs/data-model.md](docs/data-model.md) — how the records link
 - [BILLS_MODEL.md](BILLS_MODEL.md), [VERDICT.md](VERDICT.md),
-  [PLAIN_ENGLISH.md](PLAIN_ENGLISH.md),
+  [RRL.md](RRL.md), [PLAIN_ENGLISH.md](PLAIN_ENGLISH.md),
   [READ_THE_FLOOR.md](READ_THE_FLOOR.md), [MATCHER.md](MATCHER.md) —
   the per-piece designs
 - [CUTOVER.md](CUTOVER.md) — the public-launch checklist (waits on
