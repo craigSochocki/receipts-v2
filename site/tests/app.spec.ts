@@ -78,7 +78,7 @@ test('the How we know page states the stamp cut-offs and the glossary', async ({
   await serveStory(page);
   await page.goto('/receipts/app/method.html');
   await expect(page.getByRole('heading', { name: 'How we know' })).toBeVisible();
-  await expect(page.getByText('Earned it above 85%')).toBeVisible();
+  await expect(page.getByText('Earned it above 85')).toBeVisible();
   await expect(page.getByText('Dark money')).toBeVisible();
 });
 
@@ -264,7 +264,7 @@ test('with no cards published the rating page says when to check back', async ({
   await expect(page.getByText('fill in once the lobbying filings and votes are published')).toBeVisible();
 });
 
-test('after rating, the visitor picks a member and sees the match score', async ({ page }) => {
+test('after rating, the visitor picks a member and sees the verdict, then turns the money dial', async ({ page }) => {
   const cards = Array.from({ length: 2 }, (_, i) => ({
     ...swipeCard(i + 1), rolls: [{ roll: `119-2-H-${i + 1}`, chamber: 'H', kind: 'passage', yea: 216, nay: 214 }],
   }));
@@ -277,7 +277,11 @@ test('after rating, the visitor picks a member and sees the match score', async 
   };
   const votes = {
     schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null,
-    votes: [{ roll: '119-2-H-1', position: 'yes' }, { roll: '119-2-H-2', position: 'yes' }],
+    votes: [{ roll: '119-2-H-1', position: 'yes' }, { roll: '119-2-H-2', position: 'yes' }], procedural: [],
+    funding: {
+      score: 80, reason: null, years: '2025-2026', corporate_pac_cents: 20_000_00, aipac_cents: 0, udp_for_cents: 0,
+      total_raised_cents: 100_000_00,
+    },
   };
   await page.route('**/data/**', (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -307,14 +311,18 @@ test('after rating, the visitor picks a member and sees the match score', async 
   await expect(page.getByText('Scoring: Alex Placeholder')).toBeVisible();
   await page.getByRole('button', { name: 'Support' }).click();
   await page.getByRole('button', { name: 'Oppose' }).click();
-  await expect(page.getByText('Matches you: 50%')).toBeVisible();
-  await expect(page.getByText('on 2 bills you rated')).toBeVisible();
+  await expect(page.getByText('Verdict score: 60.5 of 100')).toBeVisible(); // votes 50 x 65% + funding 80 x 35%
+  await expect(page.getByText('50, weighted 65%')).toBeVisible();
   await expect(page.getByRole('img', { name: 'On notice' })).toBeVisible();
+  await page.getByText('Make it yours').click();
+  await page.getByRole('radio', { name: /Not at all/ }).check();
+  await expect(page.getByText('Verdict score: 50 of 100')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button', { name: 'Share my receipt' }).click();
   await expect(page.getByRole('dialog')).toContainText('The card is the verdict only.');
   await page.keyboard.press('Escape');
   await page.reload();
-  await expect(page.getByText('Matches you: 50%')).toBeVisible();
+  await expect(page.getByText('Verdict score: 50 of 100')).toBeVisible();
   await page.getByRole('link', { name: /Placeholder Act 1/ }).click();
   await expect(page.getByText('You chose: Support.')).toBeVisible();
   await expect(page.getByText('Voted yes')).toBeVisible();

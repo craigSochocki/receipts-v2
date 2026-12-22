@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { findPicks, pickable, picksForDistricts, positionOn, reasonsFor, renderChoices, renderMemberStep, renderResult, scoreOf } from './app-verdict';
+import { findPicks, pickable, picksForDistricts, positionOn, reasonsFor, renderChoices, renderMemberStep, renderResult, scorecard } from './app-verdict';
 import type { ExplainerEntries } from './app-swipe';
+import type { Ratings } from './app-swipe';
+import { defaultDials } from './verdict-dials';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -28,37 +30,38 @@ const cards = [
   card('d', [{ roll: '119-2-S-4', chamber: 'S' }]),
   card('e', [{ roll: '119-2-H-9', chamber: 'H' }]),
 ];
-const pick = { candidate_id: 'H0XX00001', name: 'Alex Placeholder', seat: 'XX-01', chamber: 'H' as const, party: 'Democrat', mark: 'not_clean', aipac_cents: 5_000_00 };
+const pick = { candidate_id: 'H0XX00001', name: 'Alex Placeholder', seat: 'XX-01', chamber: 'H' as const, party: 'Democrat' };
+const scored = (ratings: Ratings, file: MemberVotesScreen = votes, dials = defaultDials()) => scorecard(cards, ratings, file, 'H', dials);
+
 
 describe('the match', () => {
   test('support matches yes and oppose matches no', () => {
     const reasons = reasonsFor(cards, { a: 'support', b: 'oppose' }, votes, 'H');
     expect(reasons.map((reason) => reason.match)).toEqual([true, true]);
-    expect(scoreOf(reasons)).toEqual({ matches: 2, counted: 2, percent: 100 });
+    expect(scored({ a: 'support', b: 'oppose' }).result.score).toBe(100);
   });
 
-  test('a crossed rating does not match, and the percent is whole', () => {
-    const score = scoreOf(reasonsFor(cards, { a: 'oppose', b: 'oppose' }, votes, 'H'));
-    expect(score).toEqual({ matches: 1, counted: 2, percent: 50 });
+  test('a crossed rating does not match', () => {
+    expect(scored({ a: 'oppose', b: 'oppose' }).result.score).toBe(50);
   });
 
   test('skips, absences and bills with no vote in the member\'s chamber are left out', () => {
     const reasons = reasonsFor(cards, { a: 'skip', c: 'support', d: 'support', e: 'support' }, votes, 'H');
     expect(reasons.map((reason) => reason.match)).toEqual([null, null, null, null]);
-    expect(scoreOf(reasons)).toEqual({ matches: 0, counted: 0, percent: null });
+    expect(scored({ a: 'skip', c: 'support', d: 'support', e: 'support' }).result.score).toBe(null);
     expect(positionOn(cards[3], votes, 'H')).toBe(null);
     expect(positionOn(cards[3], votes, 'S')).toBe('yes');
   });
 
   test('the result says so without a score, and shows each reason', () => {
-    const html = renderResult(pick, reasonsFor(cards, { c: 'support' }, votes, 'H'));
-    expect(html).toContain('no match score');
+    const html = renderResult(pick, scored({ c: 'support' }));
+    expect(html).toContain('there is no score yet');
     expect(html).toContain('did not vote');
-    expect(renderResult(pick, reasonsFor(cards, { a: 'support' }, votes, 'H'))).toContain('Matches you: 100%');
+    expect(renderResult(pick, scored({ a: 'support' }))).toContain('Verdict score: 100 of 100');
   });
 
   test("links the member's full record to their profile", () => {
-    const html = renderResult(pick, reasonsFor(cards, {}, votes, 'H'));
+    const html = renderResult(pick, scored({}));
     expect(html).toContain(`href="/receipts/app/profile?id=${pick.candidate_id}"`);
   });
 });
@@ -73,26 +76,25 @@ describe('the plain-English line in the reasons', () => {
   };
 
   test('a reason row carries the short line above the rating line, published only', () => {
-    const html = renderResult(pick, reasonsFor(cards, { a: 'support', b: 'oppose' }, votes, 'H'), entries);
+    const html = renderResult(pick, scored({ a: 'support', b: 'oppose' }), entries);
     expect(html).toContain('Act a, in plain words.');
     expect(html.indexOf('Act a, in plain words.')).toBeLessThan(html.indexOf('You supported'));
     expect(html.split('in plain words.')).toHaveLength(2);
   });
 
   test('without the screen the result is unchanged', () => {
-    const reasons = reasonsFor(cards, { a: 'support' }, votes, 'H');
+    const reasons = scored({ a: 'support' });
     expect(renderResult(pick, reasons, null)).toBe(renderResult(pick, reasons));
   });
 });
 
 describe('the header and why line', () => {
   test('names the party and seat, and puts the why sentence under the stamp', () => {
-    const html = renderResult(pick, reasonsFor(cards, { a: 'support' }, votes, 'H'));
+    const html = renderResult(pick, scored({ a: 'support' }));
     expect(html).toContain('Democrat · House XX-01');
     expect(html).toContain('pd pd-D');
-    expect(html.indexOf('Matches you: 100%')).toBeLessThan(html.indexOf('class="why"'));
+    expect(html.indexOf('Verdict score: 100 of 100')).toBeLessThan(html.indexOf('class="why"'));
     expect(html).toContain('<b>Earned it:</b>');
-    expect(html).toContain("AIPAC's PAC this cycle");
   });
 });
 
@@ -122,11 +124,57 @@ describe('the picker', () => {
   });
 
   test('an at-large district matches the 00 seat, and the member step offers name, ZIP and skip', () => {
-    const atLarge = [{ candidate_id: 'H0XX00009', name: 'Jo Placeholder', seat: 'XX-00', chamber: 'H' as const, party: null, mark: null, aipac_cents: null }];
+    const atLarge = [{ candidate_id: 'H0XX00009', name: 'Jo Placeholder', seat: 'XX-00', chamber: 'H' as const, party: null }];
     expect(picksForDistricts(atLarge, ['XX-AL']).map((item) => item.name)).toEqual(['Jo Placeholder']);
     const step = renderMemberStep();
     expect(step).toContain('id="member-search"');
     expect(step).toContain('id="member-zip"');
     expect(step).toContain('id="member-skip"');
+  });
+});
+
+describe('funding and procedural votes in the verdict', () => {
+  const funding = {
+    score: 60, reason: null, years: '2025-2026', corporate_pac_cents: 30_000_00, aipac_cents: 10_000_00,
+    udp_for_cents: 0, total_raised_cents: 100_000_00,
+  };
+  const gate = {
+    roll: '119-2-H-8', bill_key: 'b', kind: 'recommit', side: 'for', weight: 0.35, vote_date: '2026-01-07',
+    question: 'On Motion to Recommit', result: 'Failed', source_url: 'https://clerk.example/roll8',
+  };
+
+  test('funding is blended at the money dial, and the weights are printed on the lines', () => {
+    const card = scored({ a: 'support', b: 'oppose' }, { ...votes, funding });
+    expect(card.result.score).toBe(86); // 100 x 65% + 60 x 35%
+    const html = renderResult(pick, card);
+    expect(html).toContain('<span>Votes</span><span>100, weighted 65%</span>');
+    expect(html).toContain('<span>Funding</span><span>60, weighted 35%</span>');
+    expect(html).toContain('$40,000 in corporate PAC and AIPAC money');
+    expect(html).toContain('<span>Promises</span><span>not scored yet</span>');
+    expect(html).not.toContain('PLACEHOLDER');
+  });
+
+  test('a procedural vote counts only on a bill the visitor supported or opposed', () => {
+    const file = { ...votes, procedural: [gate] };
+    expect(scored({ a: 'support' }, file).gates).toEqual([]);
+    expect(scored({ b: 'skip' }, file).gates).toEqual([]);
+    const card = scored({ b: 'oppose' }, file);
+    expect(card.gates.map((item) => item.match)).toEqual([false]);
+    expect(card.result.score).toBe(75); // the final vote matched; the procedural one is capped at a quarter
+    const html = renderResult(pick, card);
+    expect(html).toContain('Whether to send the bill back to committee: for the bill · does not match you');
+    expect(html).toContain('We do not check whether a bill\'s text was changed after a procedural vote.');
+    expect(html).toContain('The procedural votes moved the stamp by one level.');
+  });
+
+  test('with no funding score votes carry the verdict, and the line says so', () => {
+    const html = renderResult(pick, scored({ a: 'support' }));
+    expect(html).toContain('<span>Votes</span><span>100, weighted 100%</span>');
+    expect(html).toContain('votes alone decide');
+  });
+
+  test('a file published before these fields still scores the final votes', () => {
+    const { procedural: _procedural, funding: _funding, ...older } = votes;
+    expect(scored({ a: 'support' }, older as MemberVotesScreen).result.score).toBe(100);
   });
 });

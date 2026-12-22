@@ -1,16 +1,22 @@
-// The verdict stamp on a result (SPEC.md, Door 2). The cut-offs are Craig's, Dec 9, 2026: over 85% earns it, under 50%
-// is not for you, and the range between puts the member on notice. A match percent is whole numbers, so "over 85" is 86.
+// The verdict stamp on a result (VERDICT.md, "The blend"). The cut-offs are Craig's, Dec 9, 2026, read from the generated
+// verdict spec: over 85 earns it, under 50 is not for you, and the range between puts the member on notice. Which stamp a
+// result gets is decided in verdict-score.ts; this only draws it.
+
+import spec from './verdict-spec.generated.json';
 
 export type Verdict = 'earned' | 'notice' | 'not_for_you' | 'none';
 
-export const EARNED_OVER = 85;
-export const NOT_FOR_YOU_UNDER = 50;
+const LABELS: Record<string, Verdict> = { 'EARNED IT': 'earned', 'ON NOTICE': 'notice', 'NOT FOR YOU': 'not_for_you' };
 
-export function verdictOf(percent: number | null): Verdict {
-  if (percent === null) return 'none';
-  if (percent > EARNED_OVER) return 'earned';
-  return percent < NOT_FOR_YOU_UNDER ? 'not_for_you' : 'notice';
+export function verdictOf(stamp: string | null): Verdict {
+  if (stamp === null) return 'none';
+  const found = LABELS[stamp];
+  if (found === undefined) throw new Error(`no stamp drawn for ${stamp}`);
+  return found;
 }
+
+export const EARNED_OVER = spec.stamps.find((stamp) => stamp.above !== undefined)?.above as number;
+export const NOT_FOR_YOU_UNDER = spec.stamps.find((stamp) => stamp.below !== undefined)?.below as number;
 
 const FACES: Record<Verdict, string> = {
   earned: '<div class="seal" role="img" aria-label="Earned it"><span class="ck">✓</span>EARNED<br>IT</div>',
@@ -19,11 +25,9 @@ const FACES: Record<Verdict, string> = {
   none: '<div class="stamp grey">NO SCORE</div>',
 };
 
-export function renderStamp(percent: number | null, counted: number): string {
-  const under = percent === null
-    ? 'No bill you rated has a yes or no vote from this member, so there is no match score.'
-    : `on ${counted} ${counted === 1 ? 'bill' : 'bills'} you rated`;
-  return `<div class="vstamp">${FACES[verdictOf(percent)]}` +
-    `<div class="pct">${percent === null ? 'NO MATCH SCORE' : `Matches you: ${percent}%`}</div>` +
-    `<div class="xs mut" style="text-align: center">${under}</div></div>`;
+export function renderStamp(score: number | null, stamp: string | null): string {
+  const under = score === null
+    ? '<div class="xs mut" style="text-align: center">No bill you rated has a vote that counts from this member, so there is no score yet.</div>' : '';
+  return `<div class="vstamp">${FACES[verdictOf(stamp)]}` +
+    `<div class="pct">${score === null ? 'NO VERDICT SCORE' : `Verdict score: ${score} of 100`}</div>${under}</div>`;
 }

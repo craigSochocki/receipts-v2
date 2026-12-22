@@ -1,21 +1,27 @@
 // The "why the stamp" sentence under the verdict stamp (Craig's redesign, Dec 14, 2026). Each claim in the sentence is a
-// chip; tapping it unfolds the claim's figures in place, right under it. A claim whose data has not landed yet is
-// labeled PLACEHOLDER and shows dashes, never a figure.
+// chip; tapping it unfolds the claim's figures in place, right under it. A claim with no data behind it is left out.
 
 import { money } from './format';
 import { escapeHtml } from './member-receipt';
+import type { MemberFundingScore } from './screens.generated';
 import type { Verdict } from './verdict-stamp';
 
 export interface WhyInput {
   verdict: Verdict;
-  mark: string | null;
-  aipac_cents: number | null;
+  final: Tally;
+  procedural: Tally;
+  funding: MemberFundingScore | null;
+}
+
+// How many of the votes that count went the visitor's way.
+export interface Tally {
+  matches: number;
+  counted: number;
 }
 
 interface Claim {
   key: string;
   label: string;
-  placeholder: boolean;
   figures: string;
 }
 
@@ -26,55 +32,46 @@ const LEADS: Record<Verdict, string> = {
   none: 'No score yet',
 };
 
-const PLACEHOLDER = '<span class="ph">PLACEHOLDER</span>';
+function tallyLine(label: string, tally: Tally): string {
+  return `<div class="ln"><span>${label}</span><span>${tally.counted === 0 ? 'none' : `${tally.matches} of ${tally.counted} your way`}</span></div>`;
+}
 
-const promises: Claim = {
-  key: 'promises',
-  label: 'kept – of – promises',
-  placeholder: true,
-  figures: `<p>${PLACEHOLDER} Promises are not in the data yet. Each one will be listed here as ` +
-    '<span class="pm kept">KEPT</span>, <span class="pm void">VOID</span> or <span class="pm pend">PENDING</span>, ' +
-    'with the statement and the vote that settles it.</p>',
-};
+function votesClaim({ final, procedural }: WhyInput): Claim | null {
+  const counted = final.counted + procedural.counted;
+  if (counted === 0) return null;
+  return {
+    key: 'votes',
+    label: `voted your way ${final.matches + procedural.matches} of ${counted} ${counted === 1 ? 'time' : 'times'}`,
+    figures: `<p>On the bills you rated.</p>${tallyLine('Final votes', final)}${tallyLine('Procedural votes', procedural)}`,
+  };
+}
 
-const voters: Claim = {
-  key: 'voters',
-  label: 'sided with voters – of – times when funders disagreed',
-  placeholder: true,
-  figures: `<p>${PLACEHOLDER} This count needs polls and each funder's position, which are not fetched yet.</p>` +
-    '<div class="ln"><span>Sided with funders</span><span>–</span></div>' +
-    '<div class="ln"><span>Sided with voters</span><span>–</span></div>',
-};
+function trackedCents(funding: MemberFundingScore): number {
+  return funding.corporate_pac_cents + funding.aipac_cents + funding.udp_for_cents;
+}
 
-const MONEY_LABELS: Record<string, string> = {
-  clean: 'took no corporate PAC or AIPAC money this term',
-  not_clean: 'kept corporate PAC or AIPAC money this term',
-};
+// The funding score's own figures, each from the published marks record.
+export function moneyFigures(funding: MemberFundingScore): string {
+  const row = (label: string, cents: number) => `<div class="ln"><span>${label}</span><span>${money(cents)}</span></div>`;
+  return row('Corporate PACs, kept', funding.corporate_pac_cents) + row("AIPAC's PAC, kept", funding.aipac_cents) +
+    row("Spent for them by AIPAC's super PAC", funding.udp_for_cents) + row('Total raised', funding.total_raised_cents) +
+    `<div class="xs mut">Campaign money, ${escapeHtml(funding.years)}, from FEC filings.</div>`;
+}
 
-const MARK_LINES: Record<string, string> = {
-  clean: 'Clean this term: no corporate PAC or AIPAC money kept',
-  not_clean: 'Not Clean this term: kept corporate PAC or AIPAC money',
-};
-
-// The money claim reads the published Clean mark; the ladder's rungs wait on SPEC question 8.
-function moneyClaim(input: WhyInput): Claim | null {
-  const label = MONEY_LABELS[input.mark ?? ''];
-  if (label === undefined) return null;
-  const aipac = input.aipac_cents !== null && input.aipac_cents > 0
-    ? `<div class="ln"><span>AIPAC's PAC this cycle</span><span>${money(input.aipac_cents)}</span></div>` : '';
+function moneyClaim({ funding }: WhyInput): Claim | null {
+  if (funding === null) return null;
+  const tracked = trackedCents(funding);
   return {
     key: 'money',
-    label,
-    placeholder: false,
-    figures: `<p>${escapeHtml(MARK_LINES[input.mark as string])}</p>${aipac}` +
-      `<div class="ln"><span>Money ladder rung</span><span>${PLACEHOLDER}</span></div>`,
+    label: tracked === 0 ? 'had no corporate PAC or AIPAC money' : `had ${money(tracked)} in corporate PAC and AIPAC money`,
+    figures: moneyFigures(funding),
   };
 }
 
 function chip(claim: Claim, idPrefix: string): string {
   const panel = `${idPrefix}-${claim.key}`;
   return `<button type="button" class="claim" data-claim aria-expanded="false" aria-controls="${panel}">` +
-    `${escapeHtml(claim.label)}${claim.placeholder ? ` ${PLACEHOLDER}` : ''}<span class="arr" aria-hidden="true">›</span></button>` +
+    `${escapeHtml(claim.label)}<span class="arr" aria-hidden="true">›</span></button>` +
     `<div class="figs" id="${panel}" hidden>${claim.figures}</div>`;
 }
 
@@ -85,8 +82,9 @@ function joined(parts: string[]): string {
 
 // The sentence with every chip closed. The id prefix keeps two copies on one page (result and share card) apart.
 export function renderWhy(input: WhyInput, idPrefix: string): string {
-  const claims = [promises, voters, moneyClaim(input)].filter((claim): claim is Claim => claim !== null);
-  return `<div class="why"><b>${LEADS[input.verdict]}:</b> ${joined(claims.map((claim) => chip(claim, idPrefix)))}.</div>`;
+  const claims = [votesClaim(input), moneyClaim(input)].filter((claim): claim is Claim => claim !== null);
+  if (claims.length === 0) return '';
+  return `<div class="why"><b>${LEADS[input.verdict]}:</b> ${joined(claims.map((claim) => chip(claim, idPrefix)))}</div>`;
 }
 
 type Chip = Pick<Element, 'getAttribute' | 'setAttribute'>;

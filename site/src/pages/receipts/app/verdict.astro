@@ -1,7 +1,7 @@
 ---
 // Door 2, the verdict (SPEC.md, Door 2): the member picked up front, then the rating cards in one continuous
-// flow, and the match score once five are rated. Ratings and the picked member stay in the visitor's browser.
-// The funders tally and promises show as PLACEHOLDER claims in the "why the stamp" sentence until their data lands.
+// flow, and the verdict once five are rated: votes and funding blended by the visitor's dials (VERDICT.md). Ratings,
+// dials and the picked member stay in the visitor's browser.
 import AppLayout from '../../../layouts/AppLayout.astro';
 import TermMarking from '../../../components/TermMarking.astro';
 ---
@@ -30,8 +30,8 @@ import TermMarking from '../../../components/TermMarking.astro';
   } from '../../../lib/app-swipe';
   import { attachSwipe } from '../../../lib/swipe-gesture';
   import {
-    findPicks, MEMBER_KEY, pickable, picksForDistricts, reasonsFor, renderChoices, renderMemberStep, renderPicker,
-    renderResult, scoreOf, type Pick,
+    findPicks, MEMBER_KEY, pickable, picksForDistricts, renderChoices, renderMemberStep, renderPicker,
+    renderResult, renderSlip, scorecard, type Pick,
   } from '../../../lib/app-verdict';
   import { isZip, zipDistricts } from '../../../lib/zip-lookup';
   import { fetchFlagSiteKey, flagRendering } from '../../../lib/flag';
@@ -40,6 +40,8 @@ import TermMarking from '../../../components/TermMarking.astro';
   import { SHARE_URL, shareSheet, shareText } from '../../../lib/share-card';
   import type { ExplainersScreen, ExploreScreen, MemberVotesScreen, StoryScreen, VerdictScreen } from '../../../lib/screens.generated';
   import { STORY_CONGRESS, storyDots } from '../../../lib/story';
+  import { DIALS_KEY, defaultDials, readDials, type Dials } from '../../../lib/verdict-dials';
+  import type { Issue, MoneyStop } from '../../../lib/verdict-score';
   import { wireClaims } from '../../../lib/verdict-why';
 
   const box = document.getElementById('swipe') as HTMLElement;
@@ -81,6 +83,22 @@ import TermMarking from '../../../components/TermMarking.astro';
     }
   }
 
+  function storedDials(): Dials {
+    try {
+      return readDials(localStorage.getItem(DIALS_KEY));
+    } catch {
+      return defaultDials();
+    }
+  }
+
+  function saveDials(dials: Dials): void {
+    try {
+      localStorage.setItem(DIALS_KEY, JSON.stringify(dials));
+    } catch {
+      // not saved; the page still works
+    }
+  }
+
   // The pickable members and the Congress the ZIP files are keyed to, loaded once for the member step
   // and the result alike. A failed load leaves no picks; the name search then finds nobody and the
   // visitor can still rate.
@@ -114,14 +132,47 @@ import TermMarking from '../../../components/TermMarking.astro';
       resultBox.innerHTML = '<p class="mut">Loading their votes…</p>';
       try {
         const { screen: votes } = await loadScreen<MemberVotesScreen>(`member-votes/${pick.candidate_id}.json`, snapshot);
-        const reasons = reasonsFor(cards, ratings, votes, pick.chamber);
-        resultBox.innerHTML = renderResult(pick, reasons, entries, amendments);
-        const score = scoreOf(reasons);
+        let dials = storedDials();
+        let card = scorecard(cards, ratings, votes, pick.chamber, dials);
+        resultBox.innerHTML = renderResult(pick, card, entries, amendments);
+        const slip = resultBox.querySelector('#verdict-slip') as HTMLElement;
+        const panel = resultBox.querySelector('#dials') as HTMLElement;
+        // Only the slip is redrawn, so the dial keeps the visitor's focus and the lines they opened stay open.
+        const redraw = (): void => {
+          const open = [...slip.querySelectorAll<HTMLElement>('details[open]')].map((item) => item.dataset.factor);
+          card = scorecard(cards, ratings, votes, pick.chamber, dials);
+          slip.innerHTML = renderSlip(pick, card, entries, amendments);
+          for (const item of slip.querySelectorAll<HTMLDetailsElement>('details')) item.open = open.includes(item.dataset.factor);
+          (resultBox.querySelector('#share-box') as HTMLElement).hidden = card.result.score === null;
+        };
+        const show = (): void => {
+          for (const input of panel.querySelectorAll<HTMLInputElement>('input')) {
+            if (input.type === 'radio') input.checked = input.value === dials.money;
+            else {
+              input.value = String(dials.issues[input.dataset.issue as Issue]);
+              (panel.querySelector(`#${input.id}-out`) as HTMLOutputElement).value = input.value;
+            }
+          }
+        };
+        panel.addEventListener('input', (event) => {
+          const input = event.target as HTMLInputElement;
+          dials = input.type === 'radio'
+            ? { ...dials, money: input.value as MoneyStop }
+            : { ...dials, issues: { ...dials.issues, [input.dataset.issue as Issue]: Number(input.value) } };
+          saveDials(dials);
+          show();
+          redraw();
+        });
+        panel.querySelector('#dials-reset')?.addEventListener('click', () => {
+          dials = defaultDials();
+          saveDials(dials);
+          show();
+          redraw();
+        });
         resultBox.querySelector('#share-receipt')?.addEventListener('click', () => {
-          if (score.percent === null) return;
-          const sheet = shareSheet(pick, score.percent, score.counted);
+          const sheet = shareSheet(pick, card);
           openSheet(sheet.title, sheet.html);
-          document.getElementById('share-go')?.addEventListener('click', () => void share(shareText(pick, score.percent as number)));
+          document.getElementById('share-go')?.addEventListener('click', () => void share(shareText(pick, card)));
         });
         resultBox.querySelector('#member-change')?.addEventListener('click', () => { saveMember(null); picker(); });
       } catch {
@@ -176,6 +227,7 @@ import TermMarking from '../../../components/TermMarking.astro';
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(MEMBER_KEY);
+        localStorage.removeItem(DIALS_KEY);
       } catch {
         // nothing saved to clear
       }

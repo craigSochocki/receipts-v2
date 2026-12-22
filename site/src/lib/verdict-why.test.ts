@@ -1,41 +1,45 @@
 import { describe, expect, test } from 'vitest';
 import { renderWhy, toggleClaim } from './verdict-why';
 
-const notClean = { verdict: 'earned' as const, mark: 'not_clean', aipac_cents: 5_000_00 };
+const funding = {
+  score: 90, reason: null, years: '2025-2026', corporate_pac_cents: 5_000_00, aipac_cents: 0, udp_for_cents: 0,
+  total_raised_cents: 50_000_00,
+};
+const input = { verdict: 'earned' as const, final: { matches: 3, counted: 4 }, procedural: { matches: 1, counted: 1 }, funding };
 
 describe('the why-the-stamp sentence', () => {
   test('leads with the stamp\'s words', () => {
-    expect(renderWhy(notClean, 'w')).toContain('<b>Earned it:</b>');
-    expect(renderWhy({ ...notClean, verdict: 'notice' }, 'w')).toContain('<b>On notice:</b>');
-    expect(renderWhy({ ...notClean, verdict: 'not_for_you' }, 'w')).toContain('<b>Not for you:</b>');
+    expect(renderWhy(input, 'w')).toContain('<b>Earned it:</b>');
+    expect(renderWhy({ ...input, verdict: 'notice' }, 'w')).toContain('<b>On notice:</b>');
+    expect(renderWhy({ ...input, verdict: 'not_for_you' }, 'w')).toContain('<b>Not for you:</b>');
   });
 
-  test('labels claims without data PLACEHOLDER and gives them no figures', () => {
-    const html = renderWhy(notClean, 'w');
-    expect(html).toContain('kept – of – promises <span class="ph">PLACEHOLDER</span>');
-    expect(html).toContain('sided with voters – of – times when funders disagreed <span class="ph">PLACEHOLDER</span>');
-    expect(html).not.toMatch(/kept \d+ of \d+ promises/);
+  test('the votes claim counts final and procedural votes, and unfolds each', () => {
+    const html = renderWhy(input, 'w');
+    expect(html).toContain('voted your way 4 of 5 times');
+    expect(html).toContain('<span>Final votes</span><span>3 of 4 your way</span>');
+    expect(html).toContain('<span>Procedural votes</span><span>1 of 1 your way</span>');
   });
 
-  test('the money claim reads the Clean mark and unfolds the AIPAC figure and ladder placeholder', () => {
-    const html = renderWhy(notClean, 'w');
-    expect(html).toContain(', and <button type="button" class="claim" data-claim aria-expanded="false" aria-controls="w-money">kept corporate PAC or AIPAC money this term');
-    expect(html).toContain('$5,000');
-    expect(html).toContain('Money ladder rung');
-    expect(renderWhy({ ...notClean, mark: 'clean', aipac_cents: 0 }, 'w')).not.toContain("AIPAC's PAC this cycle");
+  test('the money claim gives the tracked money and unfolds the figures behind the funding score', () => {
+    const html = renderWhy(input, 'w');
+    expect(html).toContain('had $5,000 in corporate PAC and AIPAC money');
+    expect(html).toContain('<span>Total raised</span><span>$50,000</span>');
+    expect(renderWhy({ ...input, funding: { ...funding, corporate_pac_cents: 0 } }, 'w')).toContain('had no corporate PAC or AIPAC money');
   });
 
-  test('leaves the money claim out when there is no mark', () => {
-    const html = renderWhy({ ...notClean, mark: null }, 'w');
-    expect(html).not.toContain('money this term');
-    expect(html).toContain('promises <span class="ph">PLACEHOLDER</span><span class="arr" aria-hidden="true">›</span></button><div class="figs" id="w-promises" hidden>');
+  test('a claim with no data is left out, and with none there is no sentence', () => {
+    const none = { matches: 0, counted: 0 };
+    expect(renderWhy({ ...input, funding: null }, 'w')).not.toContain('money');
+    expect(renderWhy({ ...input, final: none, procedural: none }, 'w')).not.toContain('voted your way');
+    expect(renderWhy({ verdict: 'none', final: none, procedural: none, funding: null }, 'w')).toBe('');
   });
 
   test('starts with every chip closed', () => {
-    const html = renderWhy(notClean, 'share');
-    expect(html.match(/aria-expanded="false"/g)?.length).toBe(3);
+    const html = renderWhy(input, 'share');
+    expect(html.match(/aria-expanded="false"/g)?.length).toBe(2);
     expect(html).not.toContain('aria-expanded="true"');
-    expect(html.match(/class="figs" id="share-[a-z]+" hidden/g)?.length).toBe(3);
+    expect(html.match(/class="figs" id="share-[a-z]+" hidden/g)?.length).toBe(2);
   });
 
   test('a tap opens the claim and a second tap closes it', () => {
@@ -49,6 +53,6 @@ describe('the why-the-stamp sentence', () => {
   });
 
   test('each panel sits right after its chip, so it unfolds in place', () => {
-    expect(renderWhy(notClean, 'w')).toContain('aria-controls="w-money">kept corporate PAC or AIPAC money this term<span class="arr" aria-hidden="true">›</span></button><div class="figs" id="w-money" hidden>');
+    expect(renderWhy(input, 'w')).toMatch(/aria-controls="w-money">[^<]*<span class="arr" aria-hidden="true">›<\/span><\/button><div class="figs" id="w-money" hidden>/);
   });
 });
