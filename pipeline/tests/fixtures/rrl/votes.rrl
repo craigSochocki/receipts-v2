@@ -58,28 +58,39 @@ publish record scored_procedural_votes {
   # Only the member's last gate on the bill is terminal.
   when procedural.last_gate is no
     => absent
+  # The Senate majority leader's no on a failed cloture vote keeps the bill alive; it is shown and not scored.
+  when procedural.leader_no is yes
+    => absent
 
   explain """
     A procedural vote counts only when it was the member's last
     word on the bill: they cast no later final vote on it, and no
     later procedural vote. It counts for less than a final vote
     ({weight}), by how directly it decided the bill. We do not yet
-    check whether the bill's text was replaced after the vote.
+    check whether the bill's text was replaced after the vote. The
+    Senate majority leader's no on a failed vote to start or end
+    debate is not scored: only the winning side can ask for the
+    vote again, so leaders often vote no on a bill they support.
     """
 
   example blocked_at_cloture {
     given roll_call_kind = cloture_passage, side = against, carried = no,
-          final_vote_after = no, last_gate = yes
+          final_vote_after = no, last_gate = yes, leader_no = no
     expect weight = 0.5
   }
   example a_successful_tabling_counts {
     given roll_call_kind = table_bill, side = against, carried = yes,
-          final_vote_after = no, last_gate = yes
+          final_vote_after = no, last_gate = yes, leader_no = no
     expect weight = 0.5
+  }
+  example a_leaders_no_on_failed_cloture_is_not_scored {
+    given roll_call_kind = cloture_proceed, side = against, carried = no,
+          final_vote_after = no, last_gate = yes, leader_no = yes
+    expect absent
   }
   example the_final_vote_governs {
     given roll_call_kind = rule, side = for, carried = yes,
-          final_vote_after = yes, last_gate = yes
+          final_vote_after = yes, last_gate = yes, leader_no = no
     expect absent
   }
 }

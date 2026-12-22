@@ -34,11 +34,12 @@ export interface Reason {
   match: boolean | null; // null: skipped, or the member has no yes or no vote on it
 }
 
-// One procedural vote that counts, on a bill the visitor supported or opposed.
+// One procedural vote on a bill the visitor supported or opposed. match is null for the Senate majority leader's no on a
+// failed cloture vote, which is shown and not scored (Craig, Dec 22, 2026).
 export interface Gate {
   card: SwipeCard;
   vote: ProceduralVoteLine;
-  match: boolean;
+  match: boolean | null;
 }
 
 export interface Scorecard {
@@ -104,7 +105,7 @@ export function gatesFor(cards: SwipeCard[], ratings: Ratings, votes: MemberVote
     const rating = ratings[card.card_key];
     if (card.card_kind !== 'bill' || rating === undefined || rating === 'skip') return [];
     return (votes.procedural ?? []).filter((vote) => vote.bill_key === card.bill_key)
-      .map((vote) => ({ card, vote, match: (rating === 'support') === (vote.side === 'for') }));
+      .map((vote) => ({ card, vote, match: vote.leader_no ? null : (rating === 'support') === (vote.side === 'for') }));
   });
 }
 
@@ -115,7 +116,8 @@ export function scorecard(cards: SwipeCard[], ratings: Ratings, votes: MemberVot
   const scored: ScoredVote[] = [
     ...reasons.flatMap((reason) => reason.match === null
       ? [] : [{ procedural: false, weight: 1, match: reason.match, issue: asIssue(reason.card.issue) }]),
-    ...gates.map((gate) => ({ procedural: true, weight: gate.vote.weight, match: gate.match, issue: asIssue(gate.card.issue) })),
+    ...gates.flatMap((gate) => gate.match === null
+      ? [] : [{ procedural: true, weight: gate.vote.weight, match: gate.match, issue: asIssue(gate.card.issue) }]),
   ];
   return { reasons, gates, funding, dials, result: verdict(scored, funding?.score ?? null, dials.money, dials.issues) };
 }
@@ -175,13 +177,18 @@ const GATES: Record<string, string> = {
   previous_question: 'Whether to move ahead on the debate rules',
 };
 
+// The record gives no reason for a vote, so the note says what leaders often do, never why this one was cast.
+const LEADER_NOTE = 'As majority leader, they may have voted no to keep the bill alive. Only someone on the winning side can ask for a new vote, ' +
+  'so leaders often do this on bills they support.';
+
 function gateRow(gate: Gate, entries: ExplainerEntries | null): string {
   const { vote, card } = gate;
   const source = vote.source_url.startsWith('https://')
     ? ` · <a class="lnk" href="${escapeHtml(vote.source_url)}" rel="noopener">the roll call ›</a>` : '';
   return `<div class="lr"><div><b>${escapeHtml(cardTitle(card, entries === null ? undefined : entries[card.bill_key]))}</b></div>` +
-    `<div class="xs">${escapeHtml(GATES[vote.kind] ?? vote.question)}: ${vote.side === 'for' ? 'for' : 'against'} the bill · ${gate.match ? 'matches you' : 'does not match you'}</div>` +
-    `<div class="xs mut">${escapeHtml(shortDate(vote.vote_date))} · ${escapeHtml(vote.result)} · counts ${vote.weight} of a final vote${source}</div></div>`;
+    `<div class="xs">${escapeHtml(GATES[vote.kind] ?? vote.question)}: ${vote.side === 'for' ? 'for' : 'against'} the bill · ${gate.match === null ? 'not scored' : gate.match ? 'matches you' : 'does not match you'}</div>` +
+    `<div class="xs mut">${escapeHtml(shortDate(vote.vote_date))} · ${escapeHtml(vote.result)} ${gate.match === null ? '' : ` · counts ${vote.weight} of a final vote`}${source}</div>` +
+    `${gate.match === null ? `<div class="xs">${LEADER_NOTE}</div>` : ''}</div>`;
 }
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -199,7 +206,7 @@ function votesBody(card: Scorecard, entries: ExplainerEntries | null): string {
     ? '<p class="xs">The procedural votes would have moved the stamp further. They can move it one level at most.</p>'
     : card.result.moved ? '<p class="xs">The procedural votes moved the stamp by one level.</p>' : '';
   const gates = card.gates.length === 0 ? '' :
-    `<div class="kick">Procedural votes that count</div>${card.gates.map((gate) => gateRow(gate, entries)).join('')}` +
+    `<div class="kick">Procedural votes</div>${card.gates.map((gate) => gateRow(gate, entries)).join('')}` +
     '<p class="xs mut">We do not check whether a bill\'s text was changed after a procedural vote.</p>';
   return line('Final votes', votes.passage, 1 - votes.proceduralShare) + line('Procedural votes', votes.procedural, votes.proceduralShare) + stamp + gates;
 }

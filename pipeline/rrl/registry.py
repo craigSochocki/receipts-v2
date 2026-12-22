@@ -37,6 +37,7 @@ VOTES_UNITS: dict[str, dict[str, str]] = {
         "carried": "answer",
         "final_vote_after": "answer",
         "last_gate": "answer",
+        "leader_no": "answer",
     },
 }
 

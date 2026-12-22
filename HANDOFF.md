@@ -16,9 +16,9 @@ they are ready (see Craig's working rules below).
 
 - **Verdict: votes and funding** (VERDICT.md build step 3): the vote rules are in (315, 319, 321), the score and stamp
   math is `site/src/lib/verdict-score.ts` (322), and the member-votes files and `verdict.json` publish the procedural
-  votes that count, the funding score and each bill's issue dial (326). This PR is the screen: the blended score, the
-  factor lines and the dials. Craig's Dec 22 calls are in VERDICT.md. The text-changed gate is deferred, and the screen
-  says so. Open with Craig: whether the Senate majority leader's tactical "no" on a failed cloture vote counts. PR 317
+  votes that count, the funding score and each bill's issue dial (326). The screen has the blended score, the factor lines
+  and the dials (327, 328). Craig's Dec 22 calls are in VERDICT.md. The text-changed gate is deferred, and the screen
+  says so. The Senate majority leader's no on a failed cloture vote is shown, not scored. PR 317
   (docs only, open) lists five questions these PRs answer.
 - **Funding factor** (VERDICT.md build step 2): built. `window_totals` (306) feeds `member_funding`, generated from
   `rules/rrl/funding.rrl`, published and in D1 (314), and in the verdict. Design settled with Craig

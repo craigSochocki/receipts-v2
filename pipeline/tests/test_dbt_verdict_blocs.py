@@ -29,7 +29,10 @@ def filing(n: int, description: str) -> dict:
 def world(tmp_path_factory):
     work = tmp_path_factory.mktemp("blocs")
     raw = copy_fixtures(work)
-    (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(ROSTER))
+    # P000004 leads the Senate and votes no on a cloture vote that fails.
+    leads = {"title": "Senate Majority Leader", "chamber": "senate", "start": "2025-01-03"}
+    roster = [{**one, "leadership_roles": [leads]} if one["id"]["bioguide"] == "P000004" else one for one in ROSTER]
+    (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(roster))
     twin = (raw / "2026/govinfo_bills/119/s/BILLSTATUS-119s9999.xml").read_text()
     twin = twin.replace("<type>S</type>", "<type>HR</type>").replace("Placeholder Act of 2026", "House Twin Act of 2026")
     (raw / "2026/govinfo_bills/119/hr").mkdir()
@@ -45,6 +48,8 @@ def world(tmp_path_factory):
         assert old in gate
         gate = gate.replace(old, new)
     (raw / "2026/senate_votes/119_2/vote_119_2_00340.xml").write_text(gate)
+    failed = gate.replace("<vote_number>00340<", "<vote_number>00341<").replace("Cloture Motion Agreed to", "Cloture Motion Rejected")
+    (raw / "2026/senate_votes/119_2/vote_119_2_00341.xml").write_text(failed)
     page = {"count": 2, "next": None, "previous": None, "results": [filing(1, "S. 9999"), filing(2, "H.R. 9999")]}
     (raw / "2026/lda_filings/2025_first_quarter/page-0002.json").write_text(json.dumps(page))
     with pytest.MonkeyPatch.context() as patch:
@@ -85,10 +90,17 @@ def member_file(world, candidate_id: str) -> dict:
 
 
 def test_a_senators_file_has_the_procedural_votes_that_count_on_the_cards_bills(world):
-    [vote] = member_file(world, "S0YY00033")["procedural"]
+    [_leader_no, vote] = member_file(world, "S0YY00033")["procedural"]
     assert (vote["roll"], vote["bill_key"]) == ("119-2-S-340", "119-s-9999")
     assert (vote["kind"], vote["side"], vote["weight"]) == ("cloture_passage", "against", 0.5)
     assert (vote["question"], vote["result"]) == ("On the Cloture Motion", "Cloture Motion Agreed to")
+
+
+def test_the_majority_leaders_no_on_failed_cloture_is_listed_and_not_scored(world):
+    [vote, _carried] = member_file(world, "S0YY00033")["procedural"]
+    assert (vote["roll"], vote["side"], vote["weight"], vote["leader_no"]) == ("119-2-S-341", "against", 0, True)
+    [other] = member_file(world, "S0XX00011")["procedural"]
+    assert (other["roll"], other["weight"], other["leader_no"]) == ("119-2-S-341", 0.5, False)
 
 
 def test_a_members_file_has_their_funding_score_and_the_figures_it_follows_from(world):

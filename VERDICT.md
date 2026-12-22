@@ -169,6 +169,13 @@ Stink score, which still needs its own published formula.
 - The Guns dial covers bills whose title or summary mentions
   guns, picked by a published word list, because the CRS policy
   areas have no guns category.
+- The Senate majority leader's no on a failed vote to start or
+  end debate is shown with a note and not scored. Only the
+  winning side can ask for the vote again, so leaders often vote
+  no on a bill they support. The record does not say why any one
+  vote was cast, so the note says "may". It does not replace the
+  leader's earlier procedural vote on the bill. Who led and when
+  comes from congress-legislators.
 
 The word list and the CRS areas under each of the other dials
 live in `rules/models/votes/bill_issues.sql`. The list is matched

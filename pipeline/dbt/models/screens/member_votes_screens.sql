@@ -3,9 +3,10 @@
 -- roll key; a member with no vote in the window gets an empty list. Joined by Bioguide ID, never by name.
 -- Only the roll calls the swipe rule counts appear here (the counted-only rule lives at read time since
 -- votes published whole, bills remodel step 3): roll-calls.json lists the same set.
--- For the verdict, the file also has the member's procedural votes that count (scored_procedural_votes) on the bills
--- a visitor can rate, and their funding score with the figures it was worked out from, for the newest Congress the member has a
--- seat in, the same one whose Clean mark the site shows.
+-- For the verdict, the file also has the member's procedural votes that count (scored_procedural_votes) on the bills a
+-- visitor can rate, and their funding score with the figures it was worked out from, for the newest Congress the member
+-- has a seat in, the same one whose Clean mark the site shows. The Senate majority leader's no on a failed cloture vote
+-- is listed too, marked leader_no at weight 0, so the site can show it without scoring it (Craig, Dec 22, 2026).
 with newest as (
     select max(congress) as congress from {{ ref('roll_calls') }}
 ),
@@ -32,6 +33,17 @@ lines as (
     group by members.candidate_id
 ),
 
+shown_gates as (
+    select chamber, congress, session, roll_number, bill_key, bioguide_id, kind, side,
+        cast(weight as double) as weight, false as leader_no
+    from {{ ref('scored_procedural_votes') }}
+    where weight > 0
+    union all
+    select chamber, congress, session, roll_number, bill_key, bioguide_id, roll_call_kind, side, 0.0, true
+    from {{ ref('member_procedural_votes') }}
+    where leader_no = 'yes' and final_vote_after = 'no'
+),
+
 procedural as (
     select
         members.candidate_id,
@@ -40,17 +52,17 @@ procedural as (
             'bill_key': scored.bill_key,
             'kind': scored.kind,
             'side': scored.side,
-            'weight': cast(scored.weight as double),
+            'weight': scored.weight,
+            'leader_no': scored.leader_no,
             'vote_date': roll_calls.vote_date,
             'question': roll_calls.question,
             'result': roll_calls.result,
             'source_url': roll_calls.source_url
         } order by roll_calls.vote_date desc, scored.session desc, scored.roll_number desc, scored.bill_key) as votes
     from members
-    inner join {{ ref('scored_procedural_votes') }} as scored using (bioguide_id)
+    inner join shown_gates as scored using (bioguide_id)
     inner join {{ ref('roll_calls') }} as roll_calls using (chamber, congress, session, roll_number)
-    where scored.weight > 0
-        and scored.bill_key in (select bill_key from {{ ref('swipe_bills') }} where card_kind = 'bill')
+    where scored.bill_key in (select bill_key from {{ ref('swipe_bills') }} where card_kind = 'bill')
     group by members.candidate_id
 ),
 

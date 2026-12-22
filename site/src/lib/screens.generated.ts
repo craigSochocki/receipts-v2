@@ -328,6 +328,7 @@ export interface ProceduralVoteLine {
   kind: string;
   side: string;
   weight: number;
+  leader_no: boolean;
   vote_date: string;
   question: string;
   result: string;

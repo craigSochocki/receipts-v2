@@ -9,8 +9,11 @@ MODELS = Path(__file__).parents[2] / "rules" / "models"
 BILL = "119-hr-1"
 
 
-def scored(gates: list[tuple], finals: list[tuple], positions: dict[int, str]) -> list[tuple]:
-    """gates: (roll, kind, yes_is, carried); finals: (roll, swipe_kind). Roll n is cast on January n."""
+def scored(
+    gates: list[tuple], finals: list[tuple], positions: dict[int, str], leader: tuple[str, str | None] | None = None
+) -> list[tuple]:
+    """gates: (roll, kind, yes_is, carried); finals: (roll, swipe_kind). Roll n is cast on January n, 2026.
+    leader: the dates the member started and stopped being Senate majority leader."""
     con = duckdb.connect()
     con.execute(
         "create table procedural_votes (chamber varchar, congress int, session int, roll_number int,"
@@ -24,6 +27,11 @@ def scored(gates: list[tuple], finals: list[tuple], positions: dict[int, str]) -
         "create table votes (chamber varchar, congress int, session int, roll_number int,"
         " bioguide_id varchar, position varchar)"
     )
+    con.execute(
+        "create table stg_legislators__senate_majority_leaders (bioguide_id varchar, started_on date, ended_on date)"
+    )
+    if leader:
+        con.execute("insert into stg_legislators__senate_majority_leaders values ('P000001', ?, ?)", list(leader))
     for roll, kind, yes_is, carried in gates:
         con.execute(
             "insert into procedural_votes values ('S', 119, 2, ?, ?, ?, ?, ?, ?)",
@@ -84,3 +92,20 @@ def test_a_failed_tabling_motion_does_not_replace_an_earlier_gate():
 def test_tabling_an_amendment_takes_no_side_and_does_not_count():
     gates = [CLOTURE, (4, "table_amendment", None, True)]
     assert scored(gates, [], {2: "yes", 4: "yes"}) == [(2, "for", 0.5)]
+
+
+LEADING = ("2025-01-03", None)
+
+
+def test_the_majority_leaders_no_on_failed_cloture_is_not_scored_and_leaves_the_gate_before():
+    assert scored([CLOTURE], [], {2: "no"}, LEADING) == []
+    assert scored([PROCEED, CLOTURE], [], {1: "yes", 2: "no"}, LEADING) == [(1, "for", 0.15)]
+
+
+def test_the_majority_leaders_other_votes_count_as_anyones():
+    assert scored([CLOTURE], [], {2: "yes"}, LEADING) == [(2, "for", 0.5)]
+    assert scored([(2, "cloture_passage", "for", True)], [], {2: "no"}, LEADING) == [(2, "against", 0.5)]
+
+
+def test_a_no_cast_after_leaving_the_post_counts():
+    assert scored([CLOTURE], [], {2: "no"}, ("2025-01-03", "2026-01-02")) == [(2, "against", 0.5)]
