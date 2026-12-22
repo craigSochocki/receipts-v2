@@ -1,0 +1,9 @@
+version 1
+applies_to congress >= 119
+
+publish factor funding {
+  total : cents = marks.corporate_pac_kept + marks.donor_money
+  explain """
+    Bad on purpose.
+    """
+}

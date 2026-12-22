@@ -1,0 +1,8 @@
+version 1
+applies_to congress >= 119
+
+map tier_weight : weight {
+  passage => 1.0
+  _       => 0
+    why: "everything else is evidence only"
+}

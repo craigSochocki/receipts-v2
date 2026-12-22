@@ -1,0 +1,13 @@
+version 1
+applies_to congress >= 119
+
+evaluate verdict {
+  input money : dial {
+    stops = [a_lot: 35 why: "the shipped default"]
+    default = a_lot
+    retention = server
+  }
+  explain """
+    Bad on purpose.
+    """
+}

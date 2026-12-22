@@ -1,0 +1,23 @@
+version 1
+applies_to congress >= 119
+
+map tier_weight : weight {
+  passage           => 1.0
+    why: "passage is the unit; everything else is measured against it"
+  terminal_cloture  => 0.5
+    why: "half a passage — it can kill or save the bill, but it is not one"
+  table_amendment   => 0.35
+    why: "decides an amendment, not the bill"
+  rule_question     => 0.25
+    why: "decides the terms of debate, one step further from the bill itself"
+  proceed_cloture   => 0.15
+    why: "the furthest gate from the bill; it only decides whether debate begins"
+  _                 => 0
+    why: "everything else — quorum, adjournment, nominations, superseded votes — is evidence only"
+}
+
+cap procedural_share <= 0.25 of votes
+  why: "procedural votes inform the factor; they never dominate it"
+
+limit procedural_stamp_effect <= 1 level
+  why: "procedural votes alone never move a verdict more than one stamp"
