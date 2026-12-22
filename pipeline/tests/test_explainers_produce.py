@@ -69,3 +69,35 @@ def test_records_feed_generate_and_normal_and_massive_are_planned(tmp_path: Path
     todo, notes = generate.plan(generate.read_bills(path), {})
     assert [bill.bill_key for bill in todo] == ["119-s-2", "119-hr-1", "119-hr-9000"]
     assert len(notes) == 1
+
+
+def fallback_row(**overrides) -> dict:
+    row = {
+        "card_kind": "bill",
+        "bill_key": "119-hjres-72",
+        "title": "Terminating the national emergency",
+        "short_title": None,
+        "summary_text": None,
+    }
+    return {**row, **overrides}
+
+
+def test_a_fallback_record_carries_its_own_text_first_then_the_acted_on_document():
+    records, notes = produce.assemble(
+        [fallback_row(bill_text="The bill's own words.", acted_on_text="The document's words.")]
+    )
+    assert records[0]["source_text"] == "The bill's own words."
+    assert records[0]["source_label"] == "bill text"
+    assert notes == []
+
+    records, notes = produce.assemble([fallback_row(acted_on_text="The document's words.")])
+    assert records[0]["source_text"] == "The document's words."
+    assert records[0]["source_label"] == "document it acts on"
+    assert notes == []
+
+
+def test_a_fallback_record_with_no_text_in_the_data_is_written_and_said():
+    records, notes = produce.assemble([fallback_row()])
+    assert records[0]["treatment"] == "fallback"
+    assert records[0]["source_text"] == ""
+    assert len(notes) == 1 and "no fallback text" in notes[0]

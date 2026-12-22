@@ -83,7 +83,9 @@ def test_plan_skips_cached_unbuilt_treatments_and_missing_summaries() -> None:
     assert todo == [] and any("cached" in note for note in notes)
     todo, _ = generate.plan([s2(treatment="massive")], {})
     assert [bill.bill_key for bill in todo] == ["119-s-2"]
-    todo, notes = generate.plan([s2(treatment="fallback")], {})
+    todo, _ = generate.plan([s2(treatment="fallback")], {})
+    assert [bill.bill_key for bill in todo] == ["119-s-2"]
+    todo, notes = generate.plan([s2(treatment="amendment")], {})
     assert todo == [] and any("later slice" in note for note in notes)
     todo, notes = generate.plan([s2(source_text="  ")], {})
     assert todo == [] and any("no CRS summary" in note for note in notes)
@@ -329,3 +331,120 @@ def test_a_bill_missing_from_tonights_input_does_not_crash_the_collect(
     empty.write_text("[]")
     assert generate.main([str(empty), "--out", str(out), "--collect"], opener=fake) == 0
     assert json.loads((out / "explainers.json").read_text()) == {}
+
+
+# -- the fallback: a bill CRS has not summarized, rendered from its own text ---
+
+HJRES72_SOURCE = (FIXTURES / "hjres72_source.txt").read_text()
+HJRES72_RENDERING = (FIXTURES / "hjres72_rendering.json").read_text()
+HJRES72_HASH = generate.source_hash(HJRES72_SOURCE)
+
+
+def hjres72_record(**overrides) -> dict:
+    record = {
+        "bill_key": "119-hjres-72",
+        "title": "Terminating the national emergency",
+        "short_title": None,
+        "summary_text": "",
+        "treatment": "fallback",
+        "source_text": HJRES72_SOURCE,
+        "source_label": "bill text",
+    }
+    return {**record, **overrides}
+
+
+def test_plan_generates_a_fallback_bill_from_the_text_its_record_carries(tmp_path: Path) -> None:
+    bills = generate.read_bills(bills_file(tmp_path, [hjres72_record()]))
+    assert bills[0].treatment == "fallback"
+    assert bills[0].source_text == HJRES72_SOURCE
+    assert bills[0].source_label == "bill text"
+    todo, _ = generate.plan(bills, {})
+    assert todo == bills
+
+
+def test_plan_skips_a_fallback_bill_whose_record_carries_no_text(tmp_path: Path) -> None:
+    path = bills_file(tmp_path, [hjres72_record(source_text="")])
+    todo, notes = generate.plan(generate.read_bills(path), {})
+    assert todo == []
+    assert any("no fallback text" in note for note in notes)
+
+
+class FakeBatchFor:
+    """The Batch API for one completed batch whose only answer is one bill's."""
+
+    def __init__(self, bill_key: str, answer_text: str) -> None:
+        self.bill_key = bill_key
+        self.answer_text = answer_text
+
+    def open(self, request, timeout=None):
+        url = request.full_url
+        if url.endswith("/files"):
+            body: dict = {"id": "file-1"}
+        elif url.endswith("/batches"):
+            body = {"id": "batch-1", "status": "validating"}
+        elif "/batches/" in url:
+            body = {"id": "batch-1", "status": "completed", "output_file_id": "file-out"}
+        elif url.endswith("/files/file-out/content"):
+            row = {
+                "custom_id": self.bill_key,
+                "response": {
+                    "status_code": 200,
+                    "body": {
+                        "output_text": self.answer_text,
+                        "usage": {"input_tokens": 300, "output_tokens": 60},
+                    },
+                },
+                "error": None,
+            }
+            return io.BytesIO((json.dumps(row) + "\n").encode())
+        else:  # pragma: no cover
+            raise AssertionError(url)
+        return io.BytesIO(json.dumps(body).encode())
+
+
+def run_fallback(tmp_path: Path, answer_text: str, monkeypatch) -> Path:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [hjres72_record()])
+    fake = FakeBatchFor("119-hjres-72", answer_text)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    assert generate.main([str(path), "--out", str(out), "--collect"], opener=fake) == 0
+    return out
+
+
+def test_a_fallback_rendering_publishes_under_its_label_and_its_texts_hash(
+    tmp_path: Path, monkeypatch
+) -> None:
+    out = run_fallback(tmp_path, HJRES72_RENDERING, monkeypatch)
+    entry = json.loads((out / "explainers.json").read_text())["119-hjres-72"]
+    assert entry["source"] == "bill text"
+    # The stamp names the text the rendering came from — the bill's own text,
+    # never the empty summary a fallback bill has instead of one.
+    assert entry["source_hash"] == HJRES72_HASH
+    prompt = json.loads((out / "batch.jsonl").read_text().splitlines()[0])["body"]["input"]
+    assert "Treatment: fallback" in prompt
+    assert "Source: bill text" in prompt
+    assert HJRES72_SOURCE in prompt
+
+
+def test_a_fallback_rendering_is_cached_under_the_fallback_hash(
+    tmp_path: Path, monkeypatch
+) -> None:
+    out = run_fallback(tmp_path, HJRES72_RENDERING, monkeypatch)
+    cache = json.loads((out / "cache.json").read_text())
+    path = bills_file(tmp_path, [hjres72_record()])
+    todo, notes = generate.plan(generate.read_bills(path), cache)
+    assert todo == [] and any("cached" in note for note in notes)
+
+
+def test_a_fallback_rendering_that_invents_a_number_is_held_with_its_label(
+    tmp_path: Path, monkeypatch
+) -> None:
+    invented = json.loads(HJRES72_RENDERING)
+    invented["plain_english"] = "This ends the national emergency and saves $5 billion."
+    out = run_fallback(tmp_path, json.dumps(invented), monkeypatch)
+    assert json.loads((out / "explainers.json").read_text()) == {}
+    held = json.loads((out / "held.json").read_text())
+    assert len(held) == 1
+    assert held[0]["source_label"] == "bill text"
+    assert "number not in the source text: 5" in held[0]["reasoning"]

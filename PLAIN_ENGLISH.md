@@ -12,11 +12,15 @@ Batch API, $10/month hard stop, auto-gates), the nightly wiring,
 the `explainers.json` publish slice and the site rendering, and
 PR 267 fixed five lifecycle defects found in review. The first
 production collect published 213 of 214 ordinary-bill cards (one
-held on a format gate). Not yet built: the fallback treatment
-below, and the statements section — the design names the voices,
+held on a format gate). Not yet built: the statements section — the design names the voices,
 the sources and the selection rule, but no source pipeline for
 statements about a specific bill exists in the project, and none
-was invented to build the massive slice. The rest of this note is the design record as
+was invented to build the massive slice. The fallback generation
+is built (Dec 21, 2026) — a no-summary bill renders from its own
+text, or the document it acts on, under that label — but the fetch
+carries neither text today (it brings BILLSTATUS summaries, not
+bill texts), so the four no-summary cards still wait for a text
+source to reach the build. The rest of this note is the design record as
 approved; README.md describes the cards as they stood before the
 plain layer (official title, short title, and the Congressional
 Research Service's first summary sentence).

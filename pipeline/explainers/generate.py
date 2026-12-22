@@ -23,8 +23,10 @@ his reason appended to its prompt (the prompt template itself never changes),
 a bill he retired is skipped until its source changes, and a bill with a held
 row is frozen — it waits for his call instead of being retried nightly. Normal
 and massive bills are explained (the massive shape is the main-pieces list in
-PLAIN_ENGLISH.md); another treatment in the input is skipped and said so,
-never rendered as if it were normal.
+PLAIN_ENGLISH.md), and fallback bills — the ones CRS has not summarized —
+from the fallback text their record carries (the bill's own text, or the
+document it acts on, under that label); another treatment in the input is
+skipped and said so, never rendered as if it were normal.
 """
 
 import argparse
@@ -55,6 +57,24 @@ def source_hash(source_text: str) -> str:
     return sha256(source_text.encode()).hexdigest()
 
 
+def record_source(record: dict) -> tuple[str, str]:
+    """A bills.json record's rendering source: the text a rendering is made
+    from, and the label that names it.
+
+    An ordinary record renders from its CRS summary. A fallback record — a
+    bill CRS has not summarized — carries the fallback text the producer
+    found as source_text, with source_label naming which fallback it is
+    (the bill's own text, or the document it acts on); its summary_text is
+    empty, so the fallback text is the only honest thing to hash, cache and
+    label the rendering by. Every reader of bills.json goes through here,
+    so the hash one step stamps is the hash the next step checks.
+    """
+    text = record.get("source_text")
+    if text is None:
+        text = record.get("summary_text", "")
+    return text, record.get("source_label", "CRS summary")
+
+
 def cost_microdollars(input_tokens: int, output_tokens: int) -> int:
     return int(input_tokens * INPUT_MICRO_PER_TOKEN + output_tokens * OUTPUT_MICRO_PER_TOKEN)
 
@@ -77,12 +97,14 @@ def read_bills(path: Path) -> list[Bill]:
     records = json.loads(path.read_text())
     bills = {}
     for record in records:
+        source_text, source_label = record_source(record)
         bill = Bill(
             bill_key=record["bill_key"],
             title=record["title"],
             short_title=record.get("short_title"),
-            source_text=record["summary_text"],
+            source_text=source_text,
             treatment=record.get("treatment", "normal"),
+            source_label=source_label,
         )
         bills[bill.bill_key] = bill
     return list(bills.values())
@@ -115,10 +137,16 @@ def plan(
             frozen.add((parts[1], parts[2]))
     todo, notes = [], []
     for bill in bills:
-        if bill.treatment not in ("normal", "massive"):
+        if bill.treatment not in ("normal", "massive", "fallback"):
             notes.append(f"{bill.bill_key}: treatment {bill.treatment} is a later slice, skipped")
         elif not bill.source_text.strip():
-            notes.append(f"{bill.bill_key}: no CRS summary; the fallback is a later slice, skipped")
+            if bill.treatment == "fallback":
+                notes.append(
+                    f"{bill.bill_key}: no CRS summary, and no fallback text "
+                    "in the project's data; skipped"
+                )
+            else:
+                notes.append(f"{bill.bill_key}: no CRS summary; skipped")
         else:
             digest = source_hash(bill.source_text)
             if (bill.bill_key, digest) in dropped:
@@ -378,13 +406,13 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
             continue
         submitted_hash = submitted_hashes.get(bill_key)
         if submitted_hash is not None and submitted_hash != source_hash(bill.source_text):
-            # The summary changed while the batch ran, so the rendering was
+            # The source changed while the batch ran, so the rendering was
             # made from the earlier text: hold it, never publish or cache it
             # under tonight's hash. Tonight's plan sends the bill again.
             changed_source = _held(
                 bill,
-                "the CRS summary changed after the batch was submitted; "
-                "the rendering was made from the earlier summary",
+                f"the {bill.source_label} changed after the batch was submitted; "
+                "the rendering was made from the earlier text",
                 answer.text or "",
                 today,
             )

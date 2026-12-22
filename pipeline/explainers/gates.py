@@ -12,7 +12,9 @@ discipline fitted to the main-pieces shape the v2 prompt specifies for it.
 A piece's substance is checked by shape — one sentence, long enough to name
 who and what — plus the numbers rule; whether a piece names the right
 specifics is a faithfulness judgment, and stays with flag-and-fix like the
-rest. The fallback treatment gets its gates with its slice.
+rest. Normal and fallback renderings share the check above: the prompt
+gives the two treatments one shape, so one check serves both, against
+whichever source text the rendering was made from.
 """
 
 import re

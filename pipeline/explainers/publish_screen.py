@@ -10,8 +10,9 @@ tonight (Craig's call, Dec 20, 2026: same-night explainers over the one-night la
 An entry is published only when the cache holds a rendering of the bill's current source
 text — the source hash must match, or the rendering is of a text the bill no longer has.
 A bill the gates held gets a status-only entry; its failed text never reaches the file.
-Bills of another treatment (fallback, amendment) and bills not yet generated get
-no entry: an absent key already means "no rendering".
+Bills of another treatment (amendment) and bills not yet generated get
+no entry: an absent key already means "no rendering". A fallback bill's current
+source is its fallback text (generate.record_source), never its empty summary.
 """
 
 import argparse
@@ -20,7 +21,7 @@ import logging
 from pathlib import Path
 
 from explainers import batch
-from explainers.generate import source_hash
+from explainers.generate import record_source, source_hash
 from explainers.state import CACHE, HELD
 
 
@@ -31,9 +32,9 @@ def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
         held_hashes.setdefault(row["bill_key"], set()).add(row["item_id"].rsplit(":", 1)[-1])
     entries = {}
     for bill in bills:
-        if bill.get("treatment", "normal") not in ("normal", "massive"):
+        if bill.get("treatment", "normal") not in ("normal", "massive", "fallback"):
             continue
-        key, current = bill["bill_key"], source_hash(bill["summary_text"])
+        key, current = bill["bill_key"], source_hash(record_source(bill)[0])
         cached = cache.get(key, {})
         if cached.get("source_hash") == current:
             entries[key] = {"status": "published", **cached["rendering"]}

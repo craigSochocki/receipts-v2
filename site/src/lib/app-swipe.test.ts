@@ -82,6 +82,19 @@ describe('the plain-English block', () => {
     expect(renderCard(card(1), 1, 5, other)).toContain('Plain-English rendering of the bill text.');
   });
 
+  test('a fallback rendering names its fallback source on the card', () => {
+    const fromText: ExplainerEntries = { '119-hr-1': { ...published, source: 'bill text' } };
+    expect(renderCard(card(1), 1, 5, fromText)).toContain(
+      'Plain-English rendering of the bill text.',
+    );
+    const fromDocument: ExplainerEntries = {
+      '119-hr-1': { ...published, source: 'document it acts on' },
+    };
+    expect(renderCard(card(1), 1, 5, fromDocument)).toContain(
+      'Plain-English rendering of the document it acts on.',
+    );
+  });
+
   test('markup in a rendering is escaped', () => {
     const marked: ExplainerEntries = { '119-hr-1': { ...published, plain_english: '<b>not bold</b>' } };
     const html = renderCard(card(1), 1, 5, marked);

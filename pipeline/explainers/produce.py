@@ -4,9 +4,19 @@
 
 reads the swipe cards (rules' swipe_bills) joined to bill_details — the shape
 generate.read_bills takes — and labels each bill's treatment the way
-PLAIN_ENGLISH.md defines it. Normal and massive bills are generated; the
-rest are written with their treatment named, so generate's plan says why
-each one was skipped instead of the producer quietly dropping it.
+PLAIN_ENGLISH.md defines it. Normal and massive bills are generated; a bill
+with no summary is the fallback treatment, and its record carries the
+fallback source the design names next — the bill's own text, or the document
+it acts on — when the built data has that text, under a label saying which
+it is. The rest are written with their treatment named, so generate's plan
+says why each one was skipped instead of the producer quietly dropping it.
+
+The built data has no bill text today: the fetch brings BILLSTATUS records
+(summaries, titles, actions), not texts, and no acted-on documents, so a
+fallback record's source is empty and generate's plan skips the bill with
+the reason said. The texts ride the row the day the build carries them —
+assemble reads bill_text, then acted_on_text, off the row — and nothing
+downstream changes when they arrive.
 
 Massive is by title and structure, per the design note: a package's title
 says so (an omnibus, a consolidated appropriations act, a reconciliation
@@ -34,11 +44,16 @@ order by swipe.rank
 
 
 def classify(card_kind: str, title: str, short_title: str | None, summary_text: str | None):
-    """A bill's treatment and, when it is not normal, why not."""
+    """A bill's treatment and, when the skip is the classifier's own call, why.
+
+    The fallback treatment carries no reason here: whether a no-summary bill
+    is skipped depends on the fallback text its row carries, which only
+    assemble sees.
+    """
     if card_kind == "amendment":
         return "amendment", "an amendment card; amendments are a later slice"
     if summary_text is None or not summary_text.strip():
-        return "fallback", "no CRS summary; the fallback is a later slice"
+        return "fallback", None
     names = f"{title} {short_title or ''}".lower()
     for marker in TITLE_MARKERS:
         if marker in names:
@@ -46,6 +61,27 @@ def classify(card_kind: str, title: str, short_title: str | None, summary_text: 
     if len(summary_text) >= MASSIVE_SUMMARY_CHARS:
         return "massive", f"its summary runs {len(summary_text)} characters; a package by structure"
     return "normal", None
+
+
+BILL_TEXT_LABEL = "bill text"
+ACTED_ON_LABEL = "document it acts on"
+
+
+def fallback_source(row: dict) -> tuple[str, str]:
+    """A no-summary bill's fallback source, in the design's order: the bill's
+    own text first, then the document it acts on, each under its label.
+
+    The texts ride the row when the built data carries them; a row with
+    neither gives an empty text, and the record is written anyway so the
+    skip downstream is said per bill, never silent.
+    """
+    text = row.get("bill_text") or ""
+    if text.strip():
+        return text, BILL_TEXT_LABEL
+    acted_on = row.get("acted_on_text") or ""
+    if acted_on.strip():
+        return acted_on, ACTED_ON_LABEL
+    return "", "CRS summary"
 
 
 def assemble(rows: list[dict]) -> tuple[list[dict], list[str]]:
@@ -58,17 +94,25 @@ def assemble(rows: list[dict]) -> tuple[list[dict], list[str]]:
         treatment, reason = classify(
             row["card_kind"], row["title"], row["short_title"], row["summary_text"]
         )
-        if reason is not None:
+        record = {
+            "bill_key": row["bill_key"],
+            "title": row["title"],
+            "short_title": row["short_title"],
+            "summary_text": row["summary_text"] or "",
+            "treatment": treatment,
+        }
+        if treatment == "fallback":
+            source_text, source_label = fallback_source(row)
+            record["source_text"] = source_text
+            record["source_label"] = source_label
+            if not source_text:
+                notes.append(
+                    f"{row['bill_key']}: no CRS summary, and no fallback text "
+                    "in the project's data"
+                )
+        elif reason is not None:
             notes.append(f"{row['bill_key']}: {reason}")
-        records.append(
-            {
-                "bill_key": row["bill_key"],
-                "title": row["title"],
-                "short_title": row["short_title"],
-                "summary_text": row["summary_text"] or "",
-                "treatment": treatment,
-            }
-        )
+        records.append(record)
     return records, notes
 
 

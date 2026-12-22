@@ -100,11 +100,50 @@ def test_a_held_massive_bill_is_a_status_only_entry():
 
 def test_other_treatments_and_ungenerated_bills_get_no_entry():
     cache = {"119-s-2": {"source_hash": S2_HASH, "rendering": rendering()}}
-    for treatment in ("fallback", "amendment"):
+    for treatment in ("amendment",):
         assert build_screen([bill(treatment=treatment)], cache, [])["entries"] == {}
     assert build_screen([bill()], {}, [])["entries"] == {}
     # A bill in the cache but not among tonight's bills gets no entry either.
     assert build_screen([], cache, [])["entries"] == {}
+
+
+HJRES72_SOURCE = (FIXTURES / "hjres72_source.txt").read_text()
+HJRES72_HASH = source_hash(HJRES72_SOURCE)
+
+
+def fallback_bill(**overrides) -> dict:
+    record = {
+        "bill_key": "119-hjres-72",
+        "title": "Terminating the national emergency",
+        "short_title": None,
+        "summary_text": "",
+        "treatment": "fallback",
+        "source_text": HJRES72_SOURCE,
+        "source_label": "bill text",
+    }
+    return {**record, **overrides}
+
+
+def fallback_rendering() -> dict:
+    return {**rendering(), "source": "bill text", "source_hash": HJRES72_HASH}
+
+
+def test_a_fallback_rendering_publishes_under_its_own_label():
+    cache = {"119-hjres-72": {"source_hash": HJRES72_HASH, "rendering": fallback_rendering()}}
+    screen = build_screen([fallback_bill()], cache, [])
+    assert screen["entries"] == {"119-hjres-72": {"status": "published", **fallback_rendering()}}
+
+
+def test_a_fallback_bill_is_stamped_by_its_text_never_by_its_empty_summary():
+    # A cache entry keyed to the empty summary's hash is a rendering of nothing:
+    # the fallback text is the source, so only its hash can publish.
+    cache = {"119-hjres-72": {"source_hash": source_hash(""), "rendering": fallback_rendering()}}
+    assert build_screen([fallback_bill()], cache, [])["entries"] == {}
+
+
+def test_a_held_fallback_bill_is_a_status_only_entry():
+    screen = build_screen([fallback_bill()], {}, [held_row("119-hjres-72", HJRES72_HASH)])
+    assert screen["entries"] == {"119-hjres-72": {"status": "held", "source_hash": HJRES72_HASH}}
 
 
 def test_the_screen_passes_the_publish_check_including_a_not_available_entry():
