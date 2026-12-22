@@ -1,0 +1,10 @@
+version 1
+applies_to congress >= 119
+
+factor promises {
+  status = not_scored
+  explain """
+    Promises are tracked as evidence and are not part of
+    the score yet.
+    """
+}
