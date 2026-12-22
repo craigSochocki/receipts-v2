@@ -323,6 +323,7 @@ test('after rating, the visitor picks a member and sees the verdict, then turns 
   await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.getByText('Verdict score: 50 of 100')).toBeVisible();
+  await page.getByText('Bills you rated', { exact: true }).click();
   await page.getByRole('link', { name: /Placeholder Act 1/ }).click();
   await expect(page.getByText('You chose: Support.')).toBeVisible();
   await expect(page.getByText('Voted yes')).toBeVisible();
