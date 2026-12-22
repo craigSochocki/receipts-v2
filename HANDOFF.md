@@ -60,8 +60,15 @@ the rules in `AGENTS.md`.
   H.R. 7744's held row should file as a queue item Craig can decide on. The massive treatment
   shipped Dec 21, 2026 (this branch): generation and its gates, the MassiveExplainer screen
   entry (an ordinary entry's shape is unchanged), the card's pieces list, and the queue's
-  rendering paths carrying the pieces. Still to build: the
-  amendment treatment (11 cards have no rendering yet) and the statements section, which has no source pipeline —
+  rendering paths carrying the pieces. The amendment treatment shipped Dec 21, 2026
+  (this branch): the amendments table carries each amendment's GovInfo Bill Status item
+  (description, billstatus_purpose, billstatus_number) joined through the recorded vote
+  the item claims — never through amendment numbers, which are two different numberings
+  in the House — and amendment cards render "what it changes" from that text under its
+  label, through the same gates, cache and cap; held amendments freeze in held.json but
+  are not filed into the bill-keyed review queue. On snapshot 2026-12-21 all 28
+  amendment cards match exactly one item and every item carries text. Still to build:
+  the statements section, which has no source pipeline —
   PLAIN_ENGLISH.md names the voices, sources and selection rule, but no fetcher or dataset
   for statements about a specific bill exists, and none was invented. The fallback
   generation is built (Dec 21, 2026): a no-summary bill renders from the bill's own text,
