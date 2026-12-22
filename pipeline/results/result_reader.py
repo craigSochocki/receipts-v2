@@ -54,7 +54,7 @@ def results_from_rows(file_rows: Iterable[Mapping[str, str]]) -> list[Result]:
 
 
 def apply_calls(results: list[Result]) -> list[Result]:
-    """Layer the hand calls over the file's undecided races.
+    """Layer the hand calls over the file's undecided races; a race the file decides keeps the file's word.
 
     A called race takes the file's own word for its status,
     "called": decided, not final. Its winner and losers take
@@ -66,7 +66,7 @@ def apply_calls(results: list[Result]) -> list[Result]:
     out = []
     for result in results:
         call = CALLS.get(result.race.race_id)
-        if call is None:
+        if call is None or result.outcome is not Outcome.NOT_FINAL:
             out.append(result)
             continue
         if result.race.race_id not in called_races:

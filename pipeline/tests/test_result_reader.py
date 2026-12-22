@@ -132,6 +132,18 @@ def test_apply_calls_marks_the_called_race() -> None:
     assert johnson.reason == ""
 
 
+def test_a_hand_call_gives_way_once_the_file_decides_the_race() -> None:
+    from results.result_reader import apply_calls
+
+    decided = [
+        result_for(race_id="MN-01", title="Minnesota 1st District",
+                   office="House", state="MN", candidate="Jake Johnson",
+                   party="D", votes="163200", share_pct="50.01",
+                   total_votes="326400", outcome="won", status="final"),
+    ]
+    assert apply_calls(decided) == decided
+
+
 def test_apply_calls_leaves_other_races_alone() -> None:
     from results.result_reader import apply_calls
 

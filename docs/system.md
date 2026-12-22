@@ -49,9 +49,11 @@ transactions, operating expenditures) exceed GitHub's file
 limit and are held on the build machine; their SOURCE.md
 notes, with row counts and checksums, are committed in their
 place. Workflows refresh the
-masters and the candidate summaries daily and pas2 weekly on
+masters, the candidate summaries and the general results daily
+and pas2 weekly on
 Mondays; a refresh can
-also be run by hand (python3 -m fec.refresh cm 2026). Results
+also be run by hand (python3 -m fec.refresh cm 2026, or
+python3 -m results.refresh 2026 for the results). Results
 join to the roster through the matcher; its design lives in
 MATCHER.md.
 
