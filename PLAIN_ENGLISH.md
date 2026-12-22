@@ -64,6 +64,52 @@ Dec 9, 2026 for the Learn roll-call translations.
   so the record a visitor judged is the record they see afterward.
   Member pages and Explore are not in this pass.
 
+## Consequence headlines (decided Dec 21, 2026)
+
+Some bills have no short title, and their official title is a
+formula: a Congressional Review Act disapproval runs 200–440
+characters of "Providing for congressional disapproval under
+chapter 8 of title 5…", and a national-emergency termination is
+the same kind of formula. Even rewritten deterministically, the
+title fills a phone screen (Craig's screenshot of H.J.Res. 89,
+Dec 21, 2026). For those bills the card's headline is not a title
+at all: it is the bill's **direct consequence for regular
+people**, in Craig's words for the generation rule — the lines
+"should look at how the bill impacts regular ppl. Take the
+working class perspective when generating these."
+
+- Eligibility: no official short title, and the official title
+  matches an undo formula — a CRA disapproval in any of its forms
+  (including "Providing congressional disapproval", with no "for",
+  and "disapproving the rule submitted by…"), a District of
+  Columbia Council disapproval, or a national-emergency
+  termination. In the Dec 21, 2026 snapshot that is 30 of the 39
+  cards with no short title. Everything else keeps its current
+  title behavior.
+- Shape: a verb-first fragment, no subject, no ending period,
+  target at most 9 words, hard cap 12 words / 80 characters —
+  "Allow coal leasing in eastern Montana", "Block California's
+  stricter vehicle pollution standards", "Allow less-efficient
+  gas water heaters".
+- The guardrail Craig approved with the design: **direct effect
+  only, neutral verbs, no downstream or contested claims** — no
+  "creates jobs", no "poisons the water". The working-class
+  perspective (pay, bills and fees, rent, health, the air and
+  water where a person lives, the services they rely on) chooses
+  *which* true, source-supported effect leads — e.g. a cancelled
+  overdraft-fee cap leads with the fee, "Let big banks keep
+  charging higher overdraft fees" — and never adds an effect.
+- Discipline: the headline is a field of the rendering, made in
+  the same generation call from the same source, under the same
+  gates, held state and flag path. A headline that fails its
+  gates holds the whole rendering. A bill whose rendering is
+  held or absent gets **no** headline: its card falls back to
+  the deterministic title rewrite (all CRA variants caught, the
+  rule name cut at the first ";"), the mechanism rides in the
+  card's kick line ("H.J.Res. 104 · Overturns a Bureau of Land
+  Management rule"), and the full official title sits in the
+  full-record fold, so nothing is hidden.
+
 ## Sources, in order (decided)
 
 1. The CRS summary (GovInfo), full text — not only the first

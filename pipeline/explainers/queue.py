@@ -140,6 +140,14 @@ def _rendering(item: dict, held: list[dict]) -> dict | None:
         ):
             return None
         rendering["main_pieces"] = pieces
+    # A consequence headline rides along the same way, when the stored text
+    # carries one: a headline that is not a real line is not the rendering
+    # Craig approved.
+    line = parsed.get("headline")
+    if line is not None:
+        if not isinstance(line, str) or not line.strip():
+            return None
+        rendering["headline"] = line
     if item["kind"] == "correction":
         if parsed.get("source_hash") != item["source_hash"] or not parsed.get("source"):
             return None

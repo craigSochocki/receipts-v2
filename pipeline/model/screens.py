@@ -590,7 +590,27 @@ class UnavailableExplainer:
     source_hash: str
 
 
-ExplainerEntry = MassiveExplainer | PublishedExplainer | HeldExplainer | UnavailableExplainer
+@dataclass(frozen=True)
+class HeadlineExplainer:
+    """An undo-style resolution's rendering, published with its consequence
+    headline (PLAIN_ENGLISH.md): a bill with no short title whose official
+    title is a Congressional Review Act or emergency-termination formula
+    carries one more field, the direct consequence stated for regular
+    people. A separate class, like MassiveExplainer, so an ordinary bill's
+    entry keeps the exact shape it first published with."""
+
+    status: Literal["published"]
+    plain_english: str
+    if_it_passes: str
+    short_line: str
+    headline: str
+    source: str
+    source_hash: str
+
+
+ExplainerEntry = (
+    MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer
+)
 
 
 @dataclass(frozen=True)

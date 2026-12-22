@@ -343,7 +343,9 @@ HJRES72_HASH = generate.source_hash(HJRES72_SOURCE)
 def hjres72_record(**overrides) -> dict:
     record = {
         "bill_key": "119-hjres-72",
-        "title": "Terminating the national emergency",
+        # The bill's real title: it names the emergency but is no undo
+        # formula, so the bill is not headline-eligible.
+        "title": "Relating to a national emergency by the President on February 1, 2025.",
         "short_title": None,
         "summary_text": "",
         "treatment": "fallback",

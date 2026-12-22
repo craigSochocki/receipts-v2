@@ -91,8 +91,12 @@ def _short_failures(short: str) -> list[str]:
 
 
 def _shape(rendering: object) -> str | None:
-    """Why this is not a rendering object at all, or None when it is one."""
-    if not isinstance(rendering, dict) or set(rendering) != set(FIELDS):
+    """Why this is not a rendering object at all, or None when it is one.
+
+    A headline (explainers.headline) may ride along as a fifth key: the
+    prompt asks for it only on eligible bills, and generate.route checks
+    the headline itself before anything publishes."""
+    if not isinstance(rendering, dict) or set(rendering) - {"headline"} != set(FIELDS):
         return f"not a JSON object with exactly the fields {', '.join(FIELDS)}"
     return None
 

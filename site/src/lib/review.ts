@@ -158,6 +158,8 @@ function flagRendering(item: QueueItemView, entries: ExplainersScreen['entries']
     short_line: entry.short_line,
     // A massive rendering's pieces are part of the words readers flagged.
     ...('main_pieces' in entry ? { main_pieces: entry.main_pieces } : {}),
+    // So is a consequence headline, where the rendering carries one.
+    ...('headline' in entry ? { headline: entry.headline } : {}),
   });
 }
 
@@ -300,6 +302,8 @@ interface Rendering {
   short_line: string;
   // A massive rendering's main pieces, present only on that treatment's words.
   main_pieces?: string[];
+  // A consequence headline, present only on an undo-style resolution's words.
+  headline?: string;
 }
 
 // The rendering as its fields when the stored text parses as one; null when
@@ -324,6 +328,9 @@ function parseRendering(rendering: string | null): Rendering | null {
       ) {
         rendering.main_pieces = parsed.main_pieces as string[];
       }
+      if (typeof parsed.headline === 'string' && parsed.headline.trim()) {
+        rendering.headline = parsed.headline;
+      }
       return rendering;
     }
   } catch {
@@ -343,9 +350,10 @@ function renderingShort(rendering: string | null): string {
   const pieces = parsed.main_pieces?.length
     ? `<ul>${parsed.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`
     : '';
+  const headline = parsed.headline ? `<p><b>${escapeHtml(parsed.headline)}</b></p>` : '';
   return (
     `<div class="review-rendering"><p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
-    `<p>${escapeHtml(parsed.plain_english)}</p>${pieces}</div>`
+    `${headline}<p>${escapeHtml(parsed.plain_english)}</p>${pieces}</div>`
   );
 }
 

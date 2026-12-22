@@ -40,7 +40,7 @@ from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
-from explainers import batch, gates
+from explainers import batch, gates, headline
 from explainers.prompt import Bill, build_prompt
 from explainers.state import BATCH_STATE, CACHE, HELD, LEDGER, QUEUE
 
@@ -156,8 +156,17 @@ def plan(
                 notes.append(f"{bill.bill_key}: sent back by the reviewer; regenerating with their guidance")
             elif (bill.bill_key, digest[:8]) in frozen:
                 notes.append(f"{bill.bill_key}: waiting in the review queue, skipped")
-            elif cache.get(bill.bill_key, {}).get("source_hash") == digest:
+            elif cache.get(bill.bill_key, {}).get("source_hash") == digest and (
+                not headline.eligible(bill.title, bill.short_title)
+                or "headline" in cache.get(bill.bill_key, {}).get("rendering", {})
+            ):
                 notes.append(f"{bill.bill_key}: cached, source unchanged")
+            elif cache.get(bill.bill_key, {}).get("source_hash") == digest:
+                # The source is unchanged but the cached rendering predates
+                # consequence headlines, and this bill is eligible for one:
+                # it regenerates once, so the headline can join its entry.
+                todo.append(bill)
+                notes.append(f"{bill.bill_key}: cached rendering has no headline; regenerating")
             else:
                 todo.append(bill)
     return todo, notes
@@ -188,6 +197,15 @@ def route(
         "source": bill.source_label,
         "source_hash": source_hash(bill.source_text),
     }
+    if headline.eligible(bill.title, bill.short_title):
+        # The headline is part of the rendering: an eligible bill whose
+        # headline is missing or fails its gates holds the whole rendering
+        # for the review queue, never a headline-less entry the site would
+        # headline with the raw formula title by accident of timing.
+        failures = headline.check_headline(rendering.get("headline"), bill.source_text)
+        if failures:
+            return None, _held(bill, "; ".join(failures), answer.text or "", today), None
+        published["headline"] = rendering["headline"].strip()
     if bill.treatment == "massive":
         # The pieces ride along only on a massive rendering: a normal entry's
         # shape is the one the first 213 published with, and it does not move.
@@ -303,6 +321,7 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     }
     prompts = {
         bill.bill_key: build_prompt(bill)
+        + (headline.HEADLINE_SUFFIX if headline.eligible(bill.title, bill.short_title) else "")
         + (GUIDANCE_SUFFIX.format(reason=guided[bill.bill_key]["reason"]) if bill.bill_key in guided else "")
         for bill in todo
     }
