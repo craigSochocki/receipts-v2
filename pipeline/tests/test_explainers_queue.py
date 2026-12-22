@@ -373,6 +373,46 @@ def test_file_turns_a_held_row_into_a_waiting_item(tmp_path: Path) -> None:
     assert len(items(d1)) == 1 and len(events(d1)) == 1
 
 
+HJRES72_SOURCE = (FIXTURES / "hjres72_source.txt").read_text()
+HJRES72_HASH = source_hash(HJRES72_SOURCE)
+HJRES72 = "119-hjres-72"
+HJRES72_HELD_ID = f"plain_english:{HJRES72}:{HJRES72_HASH[:8]}"
+
+
+def fallback_bills_file(tmp_path: Path) -> Path:
+    path = tmp_path / "bills-fallback.json"
+    record = {
+        "bill_key": HJRES72, "summary_text": "", "treatment": "fallback",
+        "source_text": HJRES72_SOURCE, "source_label": "bill text",
+    }
+    path.write_text(json.dumps([record]))
+    return path
+
+
+def fallback_held_row() -> dict:
+    return {
+        "item_id": HJRES72_HELD_ID, "bill_key": HJRES72,
+        "bill_title": "Terminating the national emergency",
+        "bill_summary": "Resolved by the Senate and House of Representatives",
+        "source_label": "bill text",
+        "reasoning": "Held unpublished at generation: a gate failed",
+        "exact_text": "{}",
+    }
+
+
+def test_file_files_a_fallback_held_row_by_its_texts_hash(tmp_path: Path) -> None:
+    # A fallback bill's summary is empty; the row is filed against the hash of
+    # the fallback text it was held from, or the file pass would prune it as
+    # stale against the empty summary's hash.
+    d1 = d1_with(tmp_path)
+    run = run_dir(tmp_path, held=[fallback_held_row()])
+
+    assert queue.file_items(d1, run, fallback_bills_file(tmp_path), SNAPSHOT, NOW, dry_run=False) == 1
+    [item] = items(d1)
+    assert item["item_id"] == HJRES72_HELD_ID and item["source_hash"] == HJRES72_HASH
+    assert read(run, "held.json") == [fallback_held_row()]
+
+
 def test_file_spends_the_guidance_a_correction_answers(tmp_path: Path) -> None:
     d1 = d1_with(tmp_path)
     correction = held_row(FIX_ID, json.dumps(published_rendering()))

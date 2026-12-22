@@ -27,6 +27,17 @@ def test_a_number_the_source_never_states_fails() -> None:
     assert any("80" in failure for failure in failures)
 
 
+def test_a_fallback_rendering_is_gated_against_the_bills_own_text() -> None:
+    # The fallback treatment shares the normal shape, so the same gates judge
+    # it — against the bill's own text, the source it was made from.
+    source = (FIXTURES / "hjres72_source.txt").read_text()
+    assert gates.check(rendering("hjres72_rendering.json"), source) == []
+    changed = rendering("hjres72_rendering.json")
+    changed["plain_english"] = "This ends the national emergency and frees $5 billion."
+    failures = gates.check(changed, source)
+    assert any("number not in the source" in failure for failure in failures)
+
+
 def test_banned_jargon_fails() -> None:
     changed = rendering("hjres130_rendering.json")
     changed["short_line"] = "This bill rescinds the rule under the Congressional Review Act."

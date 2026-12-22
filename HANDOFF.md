@@ -33,10 +33,14 @@ the rules in `AGENTS.md`.
   shipped Dec 21, 2026 (this branch): generation and its gates, the MassiveExplainer screen
   entry (an ordinary entry's shape is unchanged), the card's pieces list, and the queue's
   rendering paths carrying the pieces. Still to build: the
-  fallback and amendment treatments (15 cards have no rendering yet:
-  11 amendment, 4 fallback) and the statements section, which has no source pipeline —
+  amendment treatment (11 cards have no rendering yet) and the statements section, which has no source pipeline —
   PLAIN_ENGLISH.md names the voices, sources and selection rule, but no fetcher or dataset
-  for statements about a specific bill exists, and none was invented.
+  for statements about a specific bill exists, and none was invented. The fallback
+  generation is built (Dec 21, 2026): a no-summary bill renders from the bill's own text,
+  or the document it acts on, labeled as such, through the same gates, cache and review
+  queue — but the pipeline fetches no bill texts or acted-on documents, so the 4 fallback
+  cards still have no rendering until a text source joins the fetch (a new source, so
+  Craig's call).
 - **Repo hygiene** (28 findings across all phases). PRs 268–271 updated status,
   pinned PyYAML and added `CHANGE_MAP.md`. PR 272 added shared shard examples (S1/T2),
   273 tested CI path selection, 274 shortened the README and 275–279 split the profile renderer.

@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from explainers.generate import empty_queue, source_hash
+from explainers.generate import empty_queue, record_source, source_hash
 from explainers.state import CACHE, HELD, QUEUE
 from publish.d1 import D1, open_d1
 
@@ -312,7 +312,7 @@ def file_items(d1: D1, run: Path, bills_path: Path, snapshot: str, now: datetime
     queue = _read_json(run / QUEUE, empty_queue())
     cache = _read_json(run / CACHE, {})
     bills = _read_json(bills_path, [])
-    tonight = {bill["bill_key"]: source_hash(bill["summary_text"]) for bill in bills}
+    tonight = {bill["bill_key"]: source_hash(record_source(bill)[0]) for bill in bills}
     if not dry_run:
         _ensure_schema(d1)
     live = {row["item_id"]: row for row in _query(d1, "select * from explainer_queue_items")}

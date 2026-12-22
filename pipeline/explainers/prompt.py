@@ -10,8 +10,9 @@ would make them a different model's work than the one that was tested.
 A bill reaches the prompt as its key (119-s-2), official title, short title, and the
 full CRS summary text (bill_details.summary_text). The treatment and source label
 ride along because the prompt's format rules key off them; this package builds
-normal- and massive-treatment renderings from the CRS summary. The no-summary
-fallback and amendment cards are later slices (PLAIN_ENGLISH.md).
+normal- and massive-treatment renderings from the CRS summary and fallback
+renderings from the fallback text a record carries, under its label.
+Amendment cards are a later slice (PLAIN_ENGLISH.md).
 """
 
 from dataclasses import dataclass
