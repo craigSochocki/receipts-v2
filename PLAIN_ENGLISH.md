@@ -17,10 +17,13 @@ the sources and the selection rule, but no source pipeline for
 statements about a specific bill exists in the project, and none
 was invented to build the massive slice. The fallback generation
 is built (Dec 21, 2026) — a no-summary bill renders from its own
-text, or the document it acts on, under that label — but the fetch
-carries neither text today (it brings BILLSTATUS summaries, not
-bill texts), so the four no-summary cards still wait for a text
-source to reach the build. The rest of this note is the design record as
+text, or the document it acts on, under that label — and the bill
+texts joined the fetch the same day: GovInfo's BILLS bulk files,
+one zip per session and bill type, staged as each bill's newest
+printing (stg_govinfo__bill_texts) and joined into the producer, so
+the four no-summary cards now render from their own words. Acted-on
+documents are still not fetched — no bulk source carries them — so
+that half of the fallback waits. The rest of this note is the design record as
 approved; README.md describes the cards as they stood before the
 plain layer (official title, short title, and the Congressional
 Research Service's first summary sentence).

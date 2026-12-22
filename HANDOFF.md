@@ -38,9 +38,10 @@ the rules in `AGENTS.md`.
   for statements about a specific bill exists, and none was invented. The fallback
   generation is built (Dec 21, 2026): a no-summary bill renders from the bill's own text,
   or the document it acts on, labeled as such, through the same gates, cache and review
-  queue — but the pipeline fetches no bill texts or acted-on documents, so the 4 fallback
-  cards still have no rendering until a text source joins the fetch (a new source, so
-  Craig's call).
+  queue. The bill texts joined the fetch Dec 21, 2026 (GovInfo's BILLS bulk files, staged
+  as stg_govinfo__bill_texts and joined into the producer), so the 4 fallback cards render
+  from their own words; acted-on documents are still not fetched — no bulk source carries
+  them — so that half of the fallback still waits.
 - **Repo hygiene** (28 findings across all phases). PRs 268–271 updated status,
   pinned PyYAML and added `CHANGE_MAP.md`. PR 272 added shared shard examples (S1/T2),
   273 tested CI path selection, 274 shortened the README and 275–279 split the profile renderer.
