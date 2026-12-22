@@ -642,3 +642,7 @@ table (Claude's reading, not yet confirmed).
 - **Direction, House debate rules** (Dec 22, 2026): votes on
   the rule and on the previous question count. A yes is for
   the bill, at 0.25 of a final vote.
+- **Direction, motions to recommit** (Dec 22, 2026): sending a
+  bill back to committee counts. A yes is against the bill and a
+  no is for it, at 0.35 of a final vote. This confirms what the
+  code already did.
