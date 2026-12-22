@@ -507,7 +507,9 @@ class SwipeCard:
     card_kind is bill, or amendment for one vote on agreeing to an amendment to the bill. chambers is both, house
     or senate. margin_pct is the closer chamber's margin, yeas minus nays over yeas plus nays. reason says it in
     plain words. summary_first_sentence is the Congressional Research Service's, null where it has written none.
-    amendment_purpose is the Senate's, for an amendment card. blocs has each money group's votes on the card, all four
+    amendment_purpose is the Senate's, for an amendment card. amendment_key is the amendment's key in
+    amendments, for an amendment card: the join to its plain-English rendering in the explainers screen.
+    blocs has each money group's votes on the card, all four
     groups, zeros included; a member the seats table does not hold is not counted.
     """
 
@@ -524,6 +526,7 @@ class SwipeCard:
     last_vote_date: date
     reason: str
     amendment_purpose: str | None
+    amendment_key: str | None
     rolls: tuple[SwipeRoll, ...]
     funders: tuple[SwipeFunder, ...]
     blocs: tuple[SwipeBloc, ...]
@@ -608,9 +611,25 @@ class HeadlineExplainer:
     source_hash: str
 
 
+@dataclass(frozen=True)
+class PublishedAmendmentExplainer:
+    """One amendment's plain-English rendering, published: what the amendment changes
+    and the one line for the ratings list. No if_it_passes — the vote is on the
+    amendment, not the bill. source names the text it was made from (the amendment's
+    official description or purpose in its bill's GovInfo Bill Status file) and
+    source_hash is that text's SHA-256."""
+
+    status: Literal["published"]
+    plain_english: str
+    short_line: str
+    source: str
+    source_hash: str
+
+
 ExplainerEntry = (
     MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer
 )
+AmendmentExplainerEntry = PublishedAmendmentExplainer | HeldExplainer | UnavailableExplainer
 
 
 @dataclass(frozen=True)
@@ -619,8 +638,10 @@ class ExplainersScreen:
     joins each entry to its verdict card (PLAIN_ENGLISH.md). A reading aid, never a fact
     source: this file is a screen, so it never enters D1 or the ask box.
 
-    Bills the cycle doesn't generate yet (fallback, amendment) have no entry, and
-    neither does a bill not yet generated: an absent key already means "no rendering".
+    Bills the cycle doesn't generate yet have no entry, and neither does a bill not
+    yet generated: an absent key already means "no rendering". Amendment renderings
+    live in amendment_entries, keyed by amendment_key, apart from the bill entries:
+    an amendment and its parent bill are different subjects with different sources.
     filed_thru is always None — a rendering has no filing date; every screen carries the
     field, so this one carries it empty. model is the model that made the renderings.
     """
@@ -629,6 +650,7 @@ class ExplainersScreen:
     filed_thru: date | None
     model: str
     entries: dict[str, ExplainerEntry]
+    amendment_entries: dict[str, AmendmentExplainerEntry]
 
 
 @dataclass(frozen=True)

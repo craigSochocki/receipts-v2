@@ -4,9 +4,10 @@
 
 import { cardTitle, headlineOf, mechanismKick } from './bill-title';
 import { escapeHtml } from './member-receipt';
-import type { ExplainersScreen, MassiveExplainer, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
+import type { ExplainersScreen, MassiveExplainer, PublishedAmendmentExplainer, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
 
 export type ExplainerEntries = ExplainersScreen['entries'];
+export type AmendmentExplainerEntries = ExplainersScreen['amendment_entries'];
 
 export const FIRST_ROUND = 5;
 export const STORAGE_KEY = 'receipts.ratings.v1';
@@ -67,10 +68,33 @@ function billLink(card: SwipeCard): string {
 
 // The disclosure names what the rendering was made from (PLAIN_ENGLISH.md: the card labels its source);
 // the CRS case reads as the locked short form (Craig, Dec 20, 2026).
-function disclosure(entry: PublishedExplainer): string {
-  return entry.source === 'CRS summary'
-    ? 'Plain-English rendering of the official summary.'
-    : `Plain-English rendering of the ${escapeHtml(entry.source)}.`;
+function disclosure(entry: PublishedExplainer | PublishedAmendmentExplainer): string {
+  if (entry.source === 'CRS summary') return 'Plain-English rendering of the official summary.';
+  const source = escapeHtml(entry.source);
+  // A label that carries its own article ("the amendment's official purpose") keeps it;
+  // the bill labels ("bill text") take the disclosure's.
+  return source.startsWith('the ')
+    ? `Plain-English rendering of ${source}.`
+    : `Plain-English rendering of the ${source}.`;
+}
+
+function amendmentEntryOf(
+  card: SwipeCard, amendments: AmendmentExplainerEntries | null,
+): AmendmentExplainerEntries[string] | undefined {
+  if (amendments === null || card.card_kind !== 'amendment' || card.amendment_key === null) return undefined;
+  return amendments[card.amendment_key];
+}
+
+// An amendment card's own plain-English block: what the amendment changes, from the amendment's
+// official description or purpose (PLAIN_ENGLISH.md). On an amendment card it is the card's one
+// text layer — the vote being rated is the amendment's — and the official text it renders moves
+// to the full record, the way a bill rendering's summary does.
+// No flag button: the review queue is bill-keyed, and an amendment rendering is not the bill's
+// rendering — flagging it as the bill's would file it against the wrong source.
+function amendmentBlock(entry: PublishedAmendmentExplainer): string {
+  return '<div class="plain"><div class="kick">In plain English — what the amendment changes</div>' +
+    `<p>${escapeHtml(entry.plain_english)}</p>` +
+    `<p class="xs mut disc">${disclosure(entry)}</p></div>`;
 }
 
 // A massive bill's main pieces, as a list between the intro sentence and the
@@ -104,8 +128,16 @@ function entryOf(card: SwipeCard, entries: ExplainerEntries | null): ExplainerEn
 
 // The card's one text layer (rater redesign, Craig, Dec 21, 2026): a published rendering when there is
 // one; otherwise the official summary itself — with a held note in front of it when the gate held a
-// rendering back, since the summary is then the record the visitor judges by.
-function cardText(card: SwipeCard, entries: ExplainerEntries | null): string {
+// rendering back, since the summary is then the record the visitor judges by. An amendment card's
+// layer is its amendment's rendering, held note and official text, on the same terms: the amendment
+// is the vote being rated, so its rendering stands ahead of its parent bill's.
+function cardText(card: SwipeCard, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null = null): string {
+  const amendment = amendmentEntryOf(card, amendments);
+  if (amendment !== undefined && amendment.status === 'published') return amendmentBlock(amendment);
+  if (amendment !== undefined && amendment.status === 'held') {
+    return '<p class="sm mut">In plain English: a plain-English version of this amendment was held for review, ' +
+      `so it isn’t shown. The official text here is the record.</p><p>${whatItDoes(card)}</p>`;
+  }
   const entry = entryOf(card, entries);
   if (entry !== undefined && entry.status === 'published') return explainerBlock(card, entries);
   if (entry !== undefined && entry.status === 'held') {
@@ -116,13 +148,17 @@ function cardText(card: SwipeCard, entries: ExplainerEntries | null): string {
 }
 
 // The full record, one tap down in a details fold: what used to be stacked on the card under the text
-// layer. A published card's record holds the CRS sentence; a held or absent card already wears that
-// sentence as its face, so its record holds only the funders and the bill link.
-function fullRecord(card: SwipeCard, entries: ExplainerEntries | null): string {
+// layer. A published card's record holds the official text its rendering replaced — the CRS sentence
+// for a bill, the amendment's official text for an amendment — while a held or absent card already
+// wears that text as its face, so its record holds only the funders and the bill link.
+function fullRecord(card: SwipeCard, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null = null): string {
   const entry = entryOf(card, entries);
-  const summary = entry !== undefined && entry.status === 'published' && card.card_kind !== 'amendment'
+  const amendment = amendmentEntryOf(card, amendments);
+  const summary = amendment !== undefined && amendment.status === 'published'
     ? `<p>${whatItDoes(card)}</p>`
-    : '';
+    : entry !== undefined && entry.status === 'published' && card.card_kind !== 'amendment'
+      ? `<p>${whatItDoes(card)}</p>`
+      : '';
   // Whenever the face shows anything but the official title — a short title, a
   // rewrite, a consequence headline — the official title itself sits here, so
   // nothing the headline replaced is hidden.
@@ -136,7 +172,14 @@ function fullRecord(card: SwipeCard, entries: ExplainerEntries | null): string {
 }
 
 // The short plain line for the list rows: published renderings only, nothing for held or absent bills.
-export function explainerShortLine(card: SwipeCard, entries: ExplainerEntries | null): string {
+// An amendment card's line is its amendment's, when one is published — the row rates the amendment vote.
+export function explainerShortLine(card: SwipeCard, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null = null): string {
+  if (card.card_kind === 'amendment' && card.amendment_key !== null && amendments !== null) {
+    const amendment = amendments[card.amendment_key];
+    if (amendment !== undefined && amendment.status === 'published') {
+      return `<div class="xs mut">${escapeHtml(amendment.short_line)}</div>`;
+    }
+  }
   if (entries === null) return '';
   const entry = entries[card.bill_key];
   return entry !== undefined && entry.status === 'published'
@@ -144,7 +187,7 @@ export function explainerShortLine(card: SwipeCard, entries: ExplainerEntries | 
     : '';
 }
 
-export function renderCard(card: SwipeCard, position: number, total: number, entries: ExplainerEntries | null = null): string {
+export function renderCard(card: SwipeCard, position: number, total: number, entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null): string {
   const buttons = CHOICES.map(
     (choice) => `<button type="button" class="rate ${choice.rating}" data-rate="${choice.rating}">${choice.label}</button>`,
   ).join('');
@@ -156,20 +199,22 @@ export function renderCard(card: SwipeCard, position: number, total: number, ent
     : `Bill ${position} of ${total}`;
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
     `<div class="kick">${escapeHtml(kick)}</div>` +
-    `<h2>${escapeHtml(cardTitle(card, entry))}</h2>${cardText(card, entries)}` +
+    `<h2>${escapeHtml(cardTitle(card, entry))}</h2>${cardText(card, entries, amendments)}` +
     `<p class="sm mut">${escapeHtml(card.reason)}. Lobbied on by ${funderNames(card.funders)}.</p>` +
-    `${fullRecord(card, entries)}<div class="rates">${buttons}</div>` +
+    `${fullRecord(card, entries, amendments)}<div class="rates">${buttons}</div>` +
     '<span class="inkst for" data-stamp="support" aria-hidden="true">FOR</span>' +
     '<span class="inkst against" data-stamp="oppose" aria-hidden="true">AGAINST</span>' +
     '<span class="inkst skip" data-stamp="skip" aria-hidden="true">SKIP</span></article>';
 }
 
-function ratingRows(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null): string {
+function ratingRows(
+  cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null, amendments: AmendmentExplainerEntries | null = null,
+): string {
   return cards
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
       (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card, entryOf(card, entries)))}</span>` +
-        `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div>${explainerShortLine(card, entries)}</div>`,
+        `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div>${explainerShortLine(card, entries, amendments)}</div>`,
     )
     .join('');
 }
@@ -179,6 +224,7 @@ function ratingRows(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntr
 // verdict is unlocked it stays one tap away here, and the ratings so far fold underneath.
 export function renderProgress(
   cards: SwipeCard[], ratings: Ratings, memberName: string | null, entries: ExplainerEntries | null = null,
+  amendments: AmendmentExplainerEntries | null = null,
 ): string {
   const rated = ratedCount(cards, ratings);
   const left = FIRST_ROUND - rated;
@@ -190,13 +236,15 @@ export function renderProgress(
     : `<span class="sm">Scoring: ${escapeHtml(memberName)} · <button type="button" class="lnk" id="member-change-chip">Change</button></span>`;
   const soFar = rated === 0
     ? ''
-    : `<details class="ratings-so-far"><summary>Your ratings so far (${rated})</summary>${ratingRows(cards, ratings, entries)}</details>`;
+    : `<details class="ratings-so-far"><summary>Your ratings so far (${rated})</summary>${ratingRows(cards, ratings, entries, amendments)}</details>`;
   return `<div class="rater-strip"><div class="row">${score}${member}</div>${soFar}</div>`;
 }
 
 // The end of the list: what the visitor chose, with the verdict below it.
-export function renderRound(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null = null): string {
-  return `<div class="kick">Your ratings</div>${ratingRows(cards, ratings, entries)}` +
+export function renderRound(
+  cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null,
+): string {
+  return `<div class="kick">Your ratings</div>${ratingRows(cards, ratings, entries, amendments)}` +
     '<p class="sm mut">That is every bill on the list for now.</p>' +
     '<p class="sm mut">See how your member voted on the bills you rated, below.</p>';
 }

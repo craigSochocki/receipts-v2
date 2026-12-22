@@ -365,6 +365,7 @@ export interface SwipeCard {
   last_vote_date: string;
   reason: string;
   amendment_purpose: string | null;
+  amendment_key: string | null;
   rolls: SwipeRoll[];
   funders: SwipeFunder[];
   blocs: SwipeBloc[];
@@ -583,9 +584,18 @@ export interface UnavailableExplainer {
   source_hash: string;
 }
 
+export interface PublishedAmendmentExplainer {
+  status: "published";
+  plain_english: string;
+  short_line: string;
+  source: string;
+  source_hash: string;
+}
+
 export interface ExplainersScreen {
   schema: "explainers/1";
   filed_thru: string | null;
   model: string;
   entries: Record<string, MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer>;
+  amendment_entries: Record<string, PublishedAmendmentExplainer | HeldExplainer | UnavailableExplainer>;
 }

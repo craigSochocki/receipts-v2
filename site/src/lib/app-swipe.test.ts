@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { nextCard, ratedCount, readRatings, renderCard, renderProgress, renderRound, type ExplainerEntries } from './app-swipe';
+import { nextCard, ratedCount, readRatings, renderCard, renderProgress, renderRound, type AmendmentExplainerEntries, type ExplainerEntries } from './app-swipe';
 import type { SwipeCard } from './screens.generated';
 
 // Placeholder cards, not real bills.
@@ -9,6 +9,7 @@ function card(rank: number, overrides: Partial<SwipeCard> = {}): SwipeCard {
     short_title: `Placeholder Act ${rank}`, summary_first_sentence: 'This bill changes a placeholder.',
     congressgov_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1', chambers: 'both', margin_pct: 2,
     last_vote_date: '2026-03-01', reason: 'House voted 216 to 214; 2 funders lobbied on it', amendment_purpose: null,
+    amendment_key: null,
     rolls: [], blocs: [], funders: [
       { client_name: 'A CORP', filing_count: 1, filings: [] }, { client_name: 'B CORP', filing_count: 1, filings: [] },
     ],
@@ -232,6 +233,59 @@ describe('consequence headlines', () => {
     const html = renderRound([undoCard()], { '119-hjres-104': 'support' }, headlineEntries);
     expect(html).toContain('Allow coal leasing in eastern Montana');
     expect(html).toContain('Support');
+  });
+});
+
+describe('the amendment plain-English block', () => {
+  const amendments: AmendmentExplainerEntries = {
+    '119-s-2360': {
+      status: 'published',
+      plain_english: 'The amendment bars a placeholder agency from using the money this bill provides.',
+      short_line: 'Bars a placeholder agency from using the money.',
+      source: "the amendment's official purpose",
+      source_hash: 'd'.repeat(64),
+    },
+    '119-h-25': { status: 'held', source_hash: 'e'.repeat(64) },
+  };
+  const amendmentCard = (key: string) =>
+    card(1, { card_kind: 'amendment', amendment_purpose: 'To do a placeholder thing.', amendment_key: key });
+
+  test('a published amendment rendering shows what it changes, labeled with its source', () => {
+    const html = renderCard(amendmentCard('119-s-2360'), 1, 5, null, amendments);
+    expect(html).toContain('In plain English — what the amendment changes');
+    expect(html).toContain('The amendment bars a placeholder agency from using the money this bill provides.');
+    expect(html).toContain("Plain-English rendering of the amendment&#39;s official purpose.");
+    // The amendment rendering is not the bill's: it carries no flag button of its own.
+    expect(html).not.toContain('data-flag');
+  });
+
+  test('a House amendment rendering names the official description', () => {
+    const house: AmendmentExplainerEntries = {
+      '119-h-25': {
+        status: 'published',
+        plain_english: 'The amendment does a placeholder thing in the bill.',
+        short_line: 'Does a placeholder thing.',
+        source: "the amendment's official description",
+        source_hash: 'f'.repeat(64),
+      },
+    };
+    const html = renderCard(amendmentCard('119-h-25'), 1, 5, null, house);
+    expect(html).toContain("Plain-English rendering of the amendment&#39;s official description.");
+  });
+
+  test('a held amendment rendering shows the note and never a block', () => {
+    const html = renderCard(amendmentCard('119-h-25'), 1, 5, null, amendments);
+    expect(html).toContain('a plain-English version of this amendment was held for review');
+    expect(html).not.toContain('class="plain"');
+  });
+
+  test('an amendment card with no amendment entry renders as today, and its ratings row uses the amendment line', () => {
+    expect(renderCard(amendmentCard('119-s-9999'), 1, 5, null, amendments)).toBe(
+      renderCard(amendmentCard('119-s-9999'), 1, 5),
+    );
+    const cards = [amendmentCard('119-s-2360')];
+    const html = renderRound(cards, { '119-hr-1': 'support' }, null, amendments);
+    expect(html).toContain('Bars a placeholder agency from using the money.');
   });
 });
 

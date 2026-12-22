@@ -9,7 +9,7 @@ function card(key: string, rolls: { roll: string; chamber: string }[]): SwipeCar
   return {
     rank: 1, card_key: key, card_kind: 'bill', bill_key: key, title: `Act ${key}`, short_title: `Act ${key}`,
     summary_first_sentence: null, congressgov_url: 'https://example.test', chambers: 'both', margin_pct: 1,
-    last_vote_date: '2026-01-01', reason: 'r', amendment_purpose: null, funders: [], blocs: [],
+    last_vote_date: '2026-01-01', reason: 'r', amendment_purpose: null, amendment_key: null, funders: [], blocs: [],
     rolls: rolls.map((item) => ({ ...item, kind: 'passage', yea: 1, nay: 1 })),
   } as SwipeCard;
 }
