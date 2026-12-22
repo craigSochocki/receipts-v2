@@ -142,6 +142,8 @@ class RawSql(Node):
 class Block(Node):
     kind: str = ""  # publish | factor | evaluate | file
     name: str = ""
+    keys: list = field(default_factory=list)
+    mark_values: list = field(default_factory=list)
     assigns: list = field(default_factory=list)
     whens: list = field(default_factory=list)
     examples: list = field(default_factory=list)
