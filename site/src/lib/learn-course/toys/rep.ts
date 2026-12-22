@@ -1,40 +1,54 @@
-// Find your rep (step 105). PLACEHOLDER: there is no zip-to-district data yet (HANDOFF), so any 5-digit
-// zip lights a sample House dot, and the state comes from a rough first-three-digits table, ported from
-// the prototype. The real page looks up the rep and both senators.
+// Find your rep (step 105): a ZIP code's real House districts, from the files the verdict page and member search
+// read, and the district's place in the published seating order, which is the dot that lights.
+import type { CongressLine, SeatLine } from '../../screens.generated';
+import { STORY_CONGRESS } from '../../story';
+import { districtId, zipDistricts } from '../../zip-lookup';
 
 export interface RepState {
   zip: string | null;
-  repIdx: number | null;
+  district: string | null;
+  name: string | null;
+  repIdx: number | null; // the seat's place in seating order; null for DC and Puerto Rico
   st: string | null;
 }
 
-export const START: RepState = { zip: null, repIdx: null, st: null };
+export const START: RepState = { zip: null, district: null, name: null, repIdx: null, st: null };
 
-// Zip prefix where each state's range starts. An entry with no state is a gap (military mail, territories).
-const ZIP_STARTS = '005NY,006,010MA,028RI,030NH,039ME,050VT,055MA,056VT,060CT,070NJ,090,100NY,150PA,197DE,200DC,206MD,220VA,247WV,270NC,290SC,300GA,320FL,350AL,370TN,386MS,398GA,400KY,430OH,460IN,480MI,500IA,530WI,550MN,570SD,580ND,590MT,600IL,630MO,660KS,680NE,700LA,716AR,730OK,733TX,734OK,750TX,800CO,820WY,832ID,840UT,850AZ,870NM,885TX,889NV,900CA,962,967HI,970OR,980WA,995AK'
-  .split(',')
-  .map((t) => [Number(t.slice(0, 3)), t.slice(3)] as const);
+// The ZIP files cover these two, but their delegates hold none of the 435 voting seats.
+const NON_VOTING: Record<string, string> = { DC: 'DC', PR: 'Puerto Rico' };
 
-export function roughState(zip: string): string | null {
-  const prefix = Number(zip.slice(0, 3));
-  let state = '';
-  for (const [start, st] of ZIP_STARTS) {
-    if (prefix >= start) state = st;
-    else break;
-  }
-  return state || null;
+// Every district a ZIP touches; none when the files don't have it. Throws when they can't load.
+export async function findDistricts(zip: string, fetcher: typeof fetch = fetch): Promise<string[]> {
+  return (await zipDistricts(STORY_CONGRESS, zip, fetcher)) ?? [];
 }
 
-export const isZip = (value: string) => /^\d{5}$/.test(value.trim());
+export function houseSeats(congresses: CongressLine[]): SeatLine[] {
+  const house = congresses.find((line) => line.congress === STORY_CONGRESS && line.chamber === 'H');
+  if (house === undefined) throw new Error(`No House seats for the ${STORY_CONGRESS}th Congress`);
+  return house.seats;
+}
 
-export function lookUp(zip: string): RepState {
-  const z = zip.trim();
-  return { zip: z, repIdx: Number(z) % 435, st: roughState(z) };
+const seatIndex = (house: SeatLine[], district: string) => house.findIndex((seat) => districtId(seat.seat) === district);
+
+export function pickDistrict(house: SeatLine[], zip: string, district: string): RepState {
+  const st = district.slice(0, 2);
+  if (st in NON_VOTING) return { zip, district, name: null, repIdx: null, st };
+  const repIdx = seatIndex(house, district);
+  if (repIdx === -1) throw new Error(`${district} is not in the seat list`);
+  return { zip, district, name: house[repIdx].name, repIdx, st };
+}
+
+export function choiceLabel(house: SeatLine[], district: string): string {
+  const name = house[seatIndex(house, district)]?.name;
+  return name ? `${district} · ${name}` : district;
 }
 
 export function foundLine(s: RepState): string {
-  if (!s.zip) return '';
-  if (s.st === 'DC') return 'Found your rep. DC has no senators. Keep scrolling.';
-  if (s.st) return `Found your rep and your 2 senators from ${s.st}. Keep scrolling.`;
-  return 'Found your rep. Keep scrolling.';
+  if (!s.district || !s.st) return '';
+  const place = NON_VOTING[s.st];
+  if (place) return `${place} elects a House delegate who can’t vote on final passage of bills, and has no senators, so no dot lights. Keep scrolling.`;
+  const rep = s.name
+    ? `Found your rep in the ${STORY_CONGRESS}th Congress: ${s.name} (${s.district}).`
+    : `Found your seat, ${s.district}, but no member is listed for it yet.`;
+  return `${rep} Your 2 senators from ${s.st} are lit too. Keep scrolling.`;
 }
