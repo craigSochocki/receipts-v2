@@ -16,8 +16,9 @@
 -- other (quorum calls, adjournment, nominations, a Speaker election, and anything the tiers leave as evidence
 -- only). The tiers themselves live in the verdict build, not here; this model only names the kind.
 -- Two wordings are told apart by what the file says the vote was on, never by a guess: a Senate cloture vote is
--- cloture_proceed when its title says the motion to proceed and cloture_passage when it names the bill itself
--- (cloture on an amendment or a nomination is in no tier and stays other); a Senate tabling vote is
+-- cloture_proceed when its question or its title says the motion to proceed and cloture_passage when it names the bill itself
+-- or the motion to concur in the House's amendments, a final vote (cloture on an amendment or a nomination is
+-- in no tier and stays other); a Senate tabling vote is
 -- table_amendment when its title says an amendment and table_bill when its title names the bill itself.
 -- A House rule vote is the "On Agreeing to the Resolution" whose vote-desc begins "Providing for consideration";
 -- the same question on any other resolution stays other, as does a House motion to table, whose vote-desc names
@@ -57,7 +58,9 @@ with both_chambers as (
             when question = 'On the Amendment' then 'amendment'
         end,
         case
+            when question ilike 'On Cloture on the Motion to Proceed%' then 'cloture_proceed'
             when question = 'On the Cloture Motion' and title ilike '%Motion to Proceed%' then 'cloture_proceed'
+            when question = 'On the Cloture Motion' and title ilike '%Motion to Concur%' then 'cloture_passage'
             when question = 'On the Cloture Motion' and coalesce(title, '') not ilike '%Amendment%'
                 and coalesce(title, '') not ilike '%Nomination%' then 'cloture_passage'
             when question = 'On the Motion to Table' and title ilike 'Motion to Table Amendment%' then 'table_amendment'

@@ -147,6 +147,8 @@ HOUSE_KIND_CASES = [
 SENATE_KIND_CASES = [
     (S, "On the Cloture Motion", "Motion to Invoke Cloture on H.R. 9999", "H.R. 9999", "cloture_passage"),
     (S, "On the Cloture Motion", "Motion to Invoke Cloture on the Motion to Proceed to H.R. 9999", "H.R. 9999", "cloture_proceed"),
+    (S, "On Cloture on the Motion to Proceed", "Upon Reconsideration, Motion to Invoke Cloture on the Motion to Proceed to S. 4784", "S. 4784", "cloture_proceed"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Motion to Concur in the House Amendments to S. 4668", "S. 4668", "cloture_passage"),
     (S, "On the Cloture Motion", "Motion to Invoke Cloture on Amendment No. 2360 to H.R. 9999", "H.R. 9999", "other"),
     (S, "On the Cloture Motion", "Motion to Invoke Cloture on the Nomination of Placeholder", "PN999", "other"),
     (S, "On the Motion to Table", "Motion to Table Amendment No. 2360", "H.R. 9999", "table_amendment"),
