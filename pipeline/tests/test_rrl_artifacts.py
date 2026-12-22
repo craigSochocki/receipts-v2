@@ -131,7 +131,7 @@ def test_method_text_is_generated_from_explains_and_whys():
     errors, _warnings, outputs = generate_artifacts_for_files(RULESET)
     assert errors == []
     method = outputs["method.md"]
-    assert "[dirty_share: a percent] of [denominator: dollars and cents]" in method
+    assert "[dirty_share: a percent] of [money_raised: dollars and cents]" in method
     assert "tier_weight.terminal_cloture = 0.5" in method
     assert "procedural votes inform the factor; they never dominate it" in method
     assert "## Promises (not scored)" in method

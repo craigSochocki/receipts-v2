@@ -9,19 +9,19 @@ with inputs as (
         marks.corporate_pac_kept_cents as corporate_pac_kept,
         marks.aipac_kept_cents as aipac_kept,
         marks.udp_for_cents as udp_for,
-        window_totals.total_raised_cents as denominator
+        window_totals.total_raised_cents as money_raised
     from {{ ref('clean_marks') }} as marks
     join {{ ref('window_totals') }} as window_totals on window_totals.congress = marks.congress and window_totals.candidate_id = marks.candidate_id and window_totals.mark_kind = marks.mark_kind
 ),
 
-calc_numerator as (
-    select *, ((corporate_pac_kept + aipac_kept) + udp_for) as numerator
+calc_dirty_money as (
+    select *, ((corporate_pac_kept + aipac_kept) + udp_for) as dirty_money
     from inputs
 ),
 
 calc_dirty_share as (
-    select *, (numerator / nullif(denominator, 0)) as dirty_share
-    from calc_numerator
+    select *, (dirty_money / nullif(money_raised, 0)) as dirty_share
+    from calc_dirty_money
 ),
 
 calc_score as (
@@ -34,13 +34,13 @@ select
     candidate_id,
     mark_kind,
     round(case
-        when ((numerator > 0) and (denominator = 0)) then 0
-        when ((numerator = 0) and (denominator = 0)) then null
+        when ((dirty_money > 0) and (money_raised = 0)) then 0
+        when ((dirty_money = 0) and (money_raised = 0)) then null
         else score
         end, 1) as score,
     case
-        when ((numerator > 0) and (denominator = 0)) then 'udp_only'
-        when ((numerator = 0) and (denominator = 0)) then 'no_countable_money'
+        when ((dirty_money > 0) and (money_raised = 0)) then 'udp_only'
+        when ((dirty_money = 0) and (money_raised = 0)) then 'no_countable_money'
         else null
         end as reason
 from calc_score

@@ -1,0 +1,16 @@
+version 1
+applies_to congress >= 119
+
+publish factor funding {
+  for each member, mark in [current, career]
+  keyed by congress, candidate_id, mark_kind
+
+  money_raised : cents = window_total(campaign_summaries,
+      over mark.window,
+      parts   = [individual, committee, party],
+      exclude = [own_money, loans, transfers])
+
+  explain """
+    The retired call spelling, kept as a rejection test.
+    """
+}

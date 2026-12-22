@@ -179,8 +179,63 @@ class Parser:
         if self.eat(":"):
             unit = self.next().text
         self.expect("=", "an assignment takes =.")
-        expr = self.parse_expr()
+        expr = self.parse_total() if self.at("total") else self.parse_expr()
         return self.node(ast.Assign, first, name=first.text, unit=unit, expr=expr)
+
+    def parse_total(self) -> ast.Call:
+        """A window total, written as a block (Dec 22, 2026):
+
+            money_raised : cents = total of campaign_summaries
+              over the mark's window
+              counting individual, committee, party
+              excluding own_money, loans, transfers
+
+        Builds the same Call node the window_total(...) call used
+        to, so the checker and the generators see no difference.
+        """
+        first = self.expect("total", "a total starts with total.")
+        self.expect("of", "write total of <model>, e.g. total of campaign_summaries.")
+        source = self.next()
+        if source.kind != "IDENT":
+            self.fail(
+                "a total names its source model",
+                source,
+                "write total of campaign_summaries.",
+            )
+        self.expect("over", "a total states its window: over the mark's window.")
+        self.eat("the")
+        mark = self.next()
+        if mark.text not in ("mark", "mark's"):
+            self.fail("a total runs over the mark's window", mark, "write over the mark's window.")
+        window = self.expect("window", "write over the mark's window.")
+        self.expect("counting", "a total states what it counts: counting <field>, <field>.")
+        parts = self.parse_name_list()
+        self.expect("excluding", "a total states what it leaves out: excluding <field>, <field>.")
+        exclude = self.parse_name_list()
+        over = ast.Name(
+            line=mark.line,
+            col=mark.col,
+            offset=mark.offset,
+            end=window.end,
+            parts=("mark", "window"),
+        )
+        return self.node(
+            ast.Call,
+            first,
+            name="window_total",
+            args=[self.node(ast.Name, source, parts=(source.text,))],
+            kwargs={"over": over, "parts": parts, "exclude": exclude},
+        )
+
+    def parse_name_list(self) -> ast.ListLit:
+        first = self.peek()
+        items = []
+        tok = self.next()
+        items.append(self.node(ast.Name, tok, parts=(tok.text,)))
+        while self.eat(","):
+            tok = self.next()
+            items.append(self.node(ast.Name, tok, parts=(tok.text,)))
+        return self.node(ast.ListLit, first, items=items)
 
     def parse_when(self) -> ast.When:
         first = self.expect("when", "a when clause starts with when.")
@@ -472,6 +527,15 @@ class Parser:
         return self.parse_expr()
 
     def parse_call(self, first: Token, parts) -> ast.Call:
+        if ".".join(parts) == "window_total":
+            self.fail(
+                "window_total(...) is no longer the spelling",
+                first,
+                "write the total as a block: total of <model>, then "
+                "over the mark's window, counting <field>, ..., "
+                "excluding <field>, ... .",
+                span=len(first.text),
+            )
         self.expect("(", "a call takes (.")
         args, kwargs = [], {}
         if not self.at(")"):

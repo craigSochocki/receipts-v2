@@ -22,10 +22,10 @@ from .parser import parse
 from .registry import Registry, funding_registry
 
 # Registry model -> (dbt model it reads, alias). The registry's
-# "marks" are the rules project's clean_marks; a window_total()
-# over campaign_summaries is what the hand-built window_totals
-# model computes (its parts and exclusions are that model's
-# definition).
+# "marks" are the rules project's clean_marks; a total of
+# campaign_summaries over the mark's window is what the hand-built
+# window_totals model computes (its counted and excluded parts
+# are that model's definition).
 SOURCE_MODELS = {"marks": ("clean_marks", "marks")}
 WINDOW_TOTAL_MODEL = ("window_totals", "window_totals")
 WINDOW_TOTAL_COLUMN = "total_raised_cents"
@@ -77,7 +77,7 @@ class SqlGen:
             return f"{expr.op}({self.expr(expr.operand)})"
         if isinstance(expr, ast.BinOp):
             if expr.op == "/":
-                # A zero denominator is a stated when case, not an
+                # A zero divisor is a stated when case, not an
                 # error: the share is null until the case picks it up.
                 return f"({self.expr(expr.left)} / nullif({self.expr(expr.right)}, 0))"
             op = {"==": "="}.get(expr.op, expr.op)
@@ -230,7 +230,9 @@ def _expectation(when: ast.When) -> tuple[str, str | None, str | None]:
     raise GenError(f"the step-3 generator cannot test a '{when.kind}' outcome yet")
 
 
-def _given_rows(givens: list[ast.Assign], tables: dict, registry: Registry) -> dict:
+def _given_rows(
+    givens: list[ast.Assign], tables: dict, registry: Registry, window_name: str | None = None
+) -> dict:
     """Fixture rows for one example: {dbt model: {column: value}}."""
     rows: dict[str, dict] = {dbt: {} for dbt in tables}
     for given in givens:
@@ -240,7 +242,7 @@ def _given_rows(givens: list[ast.Assign], tables: dict, registry: Registry) -> d
                 rows[dbt_name][_column(registry, model, given.name)] = value
                 break
         else:
-            if given.name == "window_total":
+            if window_name is not None and given.name == window_name:
                 dbt_name, _alias = WINDOW_TOTAL_MODEL
                 rows[dbt_name][WINDOW_TOTAL_COLUMN] = value
             else:
@@ -269,10 +271,18 @@ def generate_tests(block: ast.Block, source_name: str, registry: Registry) -> st
 
     cases: list[tuple[str, dict, tuple]] = []
     covered: set[tuple[str, str | None]] = set()
+    window = _window_assign(block)
+    window_name = window.name if window is not None else None
     for example in block.examples:
         expect = _expectation(example.expect)
         covered.add((expect[0], expect[2]))
-        cases.append((f"example_{example.name}", _given_rows(example.given, tables, registry), expect))
+        cases.append(
+            (
+                f"example_{example.name}",
+                _given_rows(example.given, tables, registry, window_name),
+                expect,
+            )
+        )
     for when in block.whens:
         expect = _expectation(when)
         if (expect[0], expect[2]) in covered:

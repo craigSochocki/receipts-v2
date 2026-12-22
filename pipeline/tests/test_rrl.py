@@ -27,6 +27,7 @@ NEGATIVE = {
     "retention_server.rrl": "declares retention = server",
     "raw_sql_no_reason.rrl": "raw_sql has no reason",
     "unknown_function.rrl": "function smooth is not in the language",
+    "window_total_call.rrl": "window_total(...) is no longer the spelling",
     "syntax_error.rrl": "unexpected",
 }
 
@@ -65,13 +66,32 @@ def test_funding_fixture_parses_to_the_locked_rule():
     assert parsed.applies_to == 119
     block = parsed.blocks[0]
     assert (block.kind, block.name) == ("publish", "funding")
-    assert [a.name for a in block.assigns] == ["numerator", "denominator", "dirty_share", "score"]
+    assert [a.name for a in block.assigns] == ["dirty_money", "money_raised", "dirty_share", "score"]
     outcomes = {(w.kind, w.reason) for w in block.whens}
     assert ("absent", None) in outcomes
     assert ("score", "udp_only") in outcomes
     assert ("null", "no_countable_money") in outcomes
     assert [e.name for e in block.examples] == ["udp_only", "no_countable_money"]
-    assert block.explain_placeholders == ["dirty_share", "denominator"]
+    assert block.explain_placeholders == ["dirty_share", "money_raised"]
+
+
+def test_total_block_parses_to_the_window_aggregate():
+    parsed = parse((FIXTURES / "funding.rrl").read_text(), "funding.rrl")
+    total = parsed.blocks[0].assigns[1]
+    assert total.name == "money_raised"
+    assert total.expr.name == "window_total"
+    assert total.expr.args[0].parts == ("campaign_summaries",)
+    assert total.expr.kwargs["over"].parts == ("mark", "window")
+    assert [i.parts[0] for i in total.expr.kwargs["parts"].items] == [
+        "individual",
+        "committee",
+        "party",
+    ]
+    assert [i.parts[0] for i in total.expr.kwargs["exclude"].items] == [
+        "own_money",
+        "loans",
+        "transfers",
+    ]
 
 
 def test_ruleset_validates_clean(tmp_path):

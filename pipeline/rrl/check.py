@@ -88,7 +88,9 @@ class Checker:
                 expr,
                 f"function {expr.name} is not in the language",
                 "the closed list is cap, weighted, renormalize, dial, sum, "
-                "count, weighted_mean, window_total.",
+                "count, weighted_mean; a window total is an assignment "
+                "written as a total block (total of <model> / over the "
+                "mark's window / counting ... / excluding ...).",
             )
             return None
         if expr.name == "cap":
@@ -121,9 +123,10 @@ class Checker:
         if not expr.args or not isinstance(expr.args[0], ast.Name):
             self.fail(
                 expr,
-                "window_total takes a source model first",
-                "write window_total(campaign_summaries, over mark.window, "
-                "parts = [...], exclude = [...]).",
+                "a total takes a source model first",
+                "write total of campaign_summaries, over the mark's window, "
+                "counting individual, committee, party, "
+                "excluding own_money, loans, transfers.",
             )
             return None
         model = expr.args[0].parts[0]
@@ -131,10 +134,10 @@ class Checker:
             self.fail(
                 expr.args[0],
                 f"unknown source {model}",
-                "window_total may only read a model in the registry built from the dbt manifest.",
+                "a total may only read a model in the registry built from the dbt manifest.",
             )
             return None
-        for key in ("parts", "exclude"):
+        for key, wording in (("parts", "counting"), ("exclude", "excluding")):
             listed = expr.kwargs.get(key)
             if listed is None:
                 continue
@@ -144,7 +147,7 @@ class Checker:
                     self.fail(
                         item,
                         f"unknown field {model}.{field}",
-                        f"{key} names fields of {model} that are in the registry.",
+                        f"{wording} names fields of {model} that are in the registry.",
                     )
         return "cents"
 
