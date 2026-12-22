@@ -24,3 +24,7 @@ class RrlError(Exception):
             out.append("  " + " " * (self.col - 1) + "^" * max(self.span, 1))
         out.append(f"  Fix: {self.fix}")
         return "\n".join(out)
+
+
+class GenError(Exception):
+    """A valid rule the generators cannot express yet."""

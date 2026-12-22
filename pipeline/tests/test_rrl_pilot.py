@@ -33,7 +33,7 @@ RULESET = [
     for name in ("funding.rrl", "votes.rrl", "verdict.rrl", "promises.rrl", "conduct.rrl")
 ]
 FACTORS = ROOT / "rules" / "models" / "factors"
-GENERATED_TESTS = ROOT / "rules" / "rrl" / "generated" / "test_funding_generated.py"
+GENERATED_TESTS = ROOT / "rules" / "rrl" / "generated"
 SCHEMA = ROOT / "pipeline" / "d1" / "schema.sql"
 VIEWS = ROOT / "site" / "functions" / "api" / "views.json"
 ASK_SAMPLES = ROOT / "pipeline" / "dbt" / "models" / "screens" / "ask_samples.sql"
@@ -58,21 +58,28 @@ def test_the_tier_map_names_every_published_roll_call_kind():
     assert {entry.key for entry in tiers.entries} - {"_"} == kinds - {"other"}
 
 
-def test_the_generated_model_and_tests_match_the_checked_in_files():
-    errors, _warnings, outputs = generate_file(RULES_RRL / "funding.rrl")
+MODELS = {"funding.rrl": "funding", "votes.rrl": "scored_procedural_votes"}
+
+
+@pytest.mark.parametrize("rules, model", MODELS.items())
+def test_the_generated_model_and_tests_match_the_checked_in_files(rules, model):
+    errors, _warnings, outputs = generate_file(RULES_RRL / rules)
     assert errors == [], "\n".join(str(e) for e in errors)
-    assert outputs["funding.sql"] == (FACTORS / "funding.sql").read_text()
-    assert outputs["test_funding_generated.py"] == GENERATED_TESTS.read_text()
+    assert outputs[f"{model}.sql"] == (FACTORS / f"{model}.sql").read_text()
+    name = f"test_{model}_generated.py"
+    assert outputs[name] == (GENERATED_TESTS / name).read_text()
 
 
-def test_the_generated_tests_pass_on_the_production_model():
+@pytest.mark.parametrize("model", MODELS.values())
+def test_the_generated_tests_pass_on_the_production_model(model):
     # The generated test file sits beside the rules, not beside the
     # model: dbt reads every .py under models/ as a Python model.
     # Its MODEL constant is pointed at the production model here.
-    spec = importlib.util.spec_from_file_location("test_funding_generated", GENERATED_TESTS)
+    name = f"test_{model}_generated"
+    spec = importlib.util.spec_from_file_location(name, GENERATED_TESTS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.MODEL = FACTORS / "funding.sql"
+    module.MODEL = FACTORS / f"{model}.sql"
     tests = [getattr(module, name) for name in dir(module) if name.startswith("test_")]
     assert tests
     for test in tests:

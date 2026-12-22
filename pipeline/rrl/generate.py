@@ -17,9 +17,10 @@ from pathlib import Path
 
 from . import ast
 from .check import validate_source
-from .errors import RrlError
+from .errors import GenError, RrlError
 from .parser import parse
-from .registry import Registry, funding_registry
+from .record import generate_record, generate_record_tests
+from .registry import Registry, rules_registry
 
 # Registry model -> (dbt model it reads, alias). The registry's
 # "marks" are the rules project's clean_marks; a total of
@@ -31,10 +32,6 @@ WINDOW_TOTAL_MODEL = ("window_totals", "window_totals")
 WINDOW_TOTAL_COLUMN = "total_raised_cents"
 DEFAULT_KEYS = ["congress", "candidate_id", "mark_kind"]
 TEXT_COLUMNS = ("candidate_id", "mark_kind", "mark")
-
-
-class GenError(Exception):
-    """A valid rule the step-3 generator cannot express yet."""
 
 
 def _num(raw: str) -> str:
@@ -375,7 +372,7 @@ def generate_source(
     test_<factor>_generated.py per publish factor. On any
     validation error the outputs are empty — no partial output.
     """
-    registry = registry or funding_registry()
+    registry = registry or rules_registry()
     errors, warnings = validate_source(source, source_name, registry)
     if errors:
         return errors, warnings, {}
@@ -383,6 +380,14 @@ def generate_source(
     outputs: dict[str, str] = {}
     try:
         for block in parsed.blocks:
+            if block.kind == "record":
+                outputs[f"{block.name}.sql"] = generate_record(
+                    block, parsed.maps, source_name, registry
+                )
+                outputs[f"test_{block.name}_generated.py"] = generate_record_tests(
+                    block, source_name
+                )
+                continue
             if block.kind != "publish" or block.status == "not_scored":
                 continue
             outputs[f"{block.name}.sql"] = generate_model(block, source_name, registry)

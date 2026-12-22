@@ -8,9 +8,9 @@ from pathlib import Path
 from . import ast
 from .errors import RrlError
 from .parser import parse
-from .registry import Registry, funding_registry
+from .registry import Registry, rules_registry
 
-UNITS = ("cents", "share", "score", "count", "weight")
+UNITS = ("cents", "share", "score", "count", "weight", "kind", "side", "answer")
 FACTOR_NAMES = ("funding", "votes", "promises", "conduct")
 FUNCTIONS = (
     "cap",
@@ -32,6 +32,7 @@ class Checker:
         self.registry = registry
         self.errors: list[RrlError] = []
         self.warnings: list[str] = []
+        self.maps: dict[str, ast.MapBlock] = {}
 
     def fail(self, node, message: str, fix: str, span_node=None):
         at = span_node or node
@@ -83,6 +84,8 @@ class Checker:
         return unit
 
     def unit_of_call(self, expr: ast.Call, env: dict) -> str | None:
+        if expr.name in self.maps:
+            return self.unit_of_lookup(expr, env)
         if expr.name not in FUNCTIONS:
             self.fail(
                 expr,
@@ -118,6 +121,17 @@ class Checker:
         if expr.name == "window_total":
             return self.unit_of_window_total(expr, env)
         return None
+
+    def unit_of_lookup(self, expr: ast.Call, env: dict) -> str | None:
+        unit = self.unit_of(expr.args[0], env) if len(expr.args) == 1 else None
+        if unit != "kind":
+            self.fail(
+                expr,
+                f"map {expr.name} looks up one kind",
+                f"write {expr.name}(<model>.<field>) with a field that names a kind.",
+            )
+            return None
+        return self.maps[expr.name].unit
 
     def unit_of_window_total(self, expr: ast.Call, env: dict) -> str | None:
         if not expr.args or not isinstance(expr.args[0], ast.Name):
@@ -238,6 +252,7 @@ class Checker:
                     "add applies_to congress >= <n>; rules are frozen by congress.",
                 )
             )
+        self.maps = {map_block.name: map_block for map_block in parsed.maps}
         for block in parsed.blocks:
             self.check_block(block)
         for map_block in parsed.maps:
@@ -297,6 +312,23 @@ class Checker:
                 )
         if block.kind == "evaluate":
             self.check_three_states(block)
+        if block.kind == "record":
+            self.check_record(block)
+
+    def check_record(self, block: ast.Block):
+        for when in block.whens:
+            if when.kind != "absent":
+                self.fail(
+                    when,
+                    f"record {block.name} has a {when.kind} outcome",
+                    "a record holds facts, so its when clauses only leave a row out: => absent.",
+                )
+        if not block.keys or not any(a.unit == "weight" for a in block.assigns):
+            self.fail(
+                block,
+                f"record {block.name} needs keys and a weight",
+                "write keyed by <field>, ... and weight : weight = <map>(<model>.<field>).",
+            )
 
     def check_assign(self, block: ast.Block, assign: ast.Assign, unit: str | None):
         if unit is None or unit == assign.unit or unit == "num":
@@ -420,7 +452,7 @@ class Checker:
 
 def validate_source(source: str, path: str, registry: Registry | None = None) -> tuple[list, list]:
     """Returns (errors, warnings) for one .rrl source text."""
-    registry = registry or funding_registry()
+    registry = registry or rules_registry()
     try:
         parsed = parse(source, path)
     except RrlError as err:

@@ -44,6 +44,19 @@ models:
               arguments:
                 values: [for, against]
 
+  - name: member_procedural_votes
+    description: >
+      Each member's position on each procedural roll call and bill, as the named states rules/rrl/votes.rrl
+      reads: the side they took on the bill, whether the motion carried, and whether a later vote of theirs
+      on the same bill replaces it. Facts only; what counts is decided in the rule.
+    columns:
+      - name: side
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [for, against, none]
+
   - name: swipe_bills
     description: >
       The cards a visitor swipes, ranked: bills with a counted final vote in both chambers first, then the closest

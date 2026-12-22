@@ -80,7 +80,7 @@ class Assign(Node):
 @dataclass
 class When(Node):
     cond: object = None
-    kind: str = ""  # absent | null | score | renormalize | bare
+    kind: str = ""  # absent | null | score | weight | renormalize | bare
     expr: object = None
     reason: str | None = None
 
@@ -140,7 +140,7 @@ class RawSql(Node):
 
 @dataclass
 class Block(Node):
-    kind: str = ""  # publish | factor | evaluate | file
+    kind: str = ""  # publish | record | factor | evaluate | file
     name: str = ""
     keys: list = field(default_factory=list)
     mark_values: list = field(default_factory=list)
