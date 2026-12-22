@@ -157,7 +157,8 @@ the rules in `AGENTS.md`.
    Craig's call; bring a proposal, do not invent it (votes Task 8, uses the review queue).
 3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), then evidence screens,
    challenger comparison, gesture swiping with ink stamps.
-4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming needs `claude/step5-floor-schedule`).
+4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming lists the House schedule, branch
+   `claude/project-thread-2i2je4`, and still needs forecasts and the Senate floor log).
 5. Named blocs (crypto, defense, pharma), step 7 clusters, member page promises list, Playwright spec for the Votes tab,
    "What's in it" line and its review queue, overrides for `bill_mentions`, the narrower funder test, stage the Senate
    `amendment_to_document_number` (amendment cards with no bill key are excluded until then), backfill lobbying before 2025
@@ -204,8 +205,9 @@ and subsetting not started (Dataverse unreachable from the sandbox; work goes th
 
 ### Step 5 (`2026-12-08-step-5-promises-challengers-forecasts.md`)
 Plan merged (79). Task 1 done: 85 (House schedule fetch), 88 (starting-point check: start 94.0% vs majority line 71.4%).
-Task 2 in progress: branch `claude/step5-floor-schedule` @ d42ed00, no PR, full tests not run; adds the
-`ask_floor_schedule` view. Tasks 3-18 not started. Open: Q5 forecast starting party line is decided in the plan; the
+Task 2: the Upcoming view reads `upcoming.json`, built from the staged schedule (branch `claude/project-thread-2i2je4`).
+Still open: the published `floor_schedule` table with each copy's SHA-256 and the `ask_floor_schedule` view, on the
+unmerged branch `claude/step5-floor-schedule` @ d42ed00 (redo on master, do not merge). Tasks 3-18 not started. Open: Q5 forecast starting party line is decided in the plan; the
 Senate start is Claude's call.
 
 ### Done plans
