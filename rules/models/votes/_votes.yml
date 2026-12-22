@@ -24,6 +24,26 @@ models:
                 values: [passage, concur, conference_report, veto_override, amendment, cloture_passage,
                   table_bill, table_amendment, recommit, rule, previous_question, cloture_proceed, other]
 
+  - name: procedural_votes
+    description: >
+      Every procedural roll call the verdict's tier table names, one row per bill it was on, with yes_is saying
+      whether a yes was for or against the bill (null for tabling an amendment, which is not a vote on the bill)
+      and carried whether the motion passed. A House rule's bills are the ones its text names.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "chamber || '|' || congress || '|' || session || '|' || roll_number || '|' || bill_key"
+    columns:
+      - name: bill_key
+        data_tests: [not_null]
+      - name: carried
+        data_tests: [not_null]
+      - name: yes_is
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [for, against]
+
   - name: swipe_bills
     description: >
       The cards a visitor swipes, ranked: bills with a counted final vote in both chambers first, then the closest

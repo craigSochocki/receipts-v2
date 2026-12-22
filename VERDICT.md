@@ -158,3 +158,11 @@ Stink score, which still needs its own published formula.
 - Procedural votes: scored, inside the votes factor, under the
   gates, tiers, and caps above (decided in the Learn spec
   session, same day).
+
+## Decisions recorded (Craig, Dec 22, 2026)
+
+- A member whose only votes on the visitor's rated bills are
+  procedural is scored on those votes alone. The 25% cap applies
+  whenever a final vote stands beside them, and has nothing to
+  cap when none does. This is mostly the Senate, where a bill
+  the House passed often stops at cloture.
