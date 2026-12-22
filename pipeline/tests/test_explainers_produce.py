@@ -118,7 +118,7 @@ def test_a_no_summary_bill_with_a_fetched_text_produces_a_fallback_record(tmp_pa
     )
     connection.execute(
         "create table roll_calls (chamber varchar, congress integer, session integer,"
-        " roll_number integer, amendment_key varchar)"
+        " roll_number integer, amendment_key varchar, bill_key varchar)"
     )
     connection.execute(
         "create table amendments (amendment_key varchar, chamber varchar, description varchar,"
