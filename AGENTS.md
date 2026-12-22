@@ -27,12 +27,11 @@ places.
 - **Use the language best suited to the task.** This repo is not
   Python-only. Whatever the language, the least code that does the
   job correctly wins.
-- **When a PR merges** (Craig's rules, Dec 14, 2026):
-  - Site-only PRs merge when their checks pass.
-  - Small visual fixes (links, copy, spacing, bug fixes) merge on
-    green and are listed for Craig afterward.
-  - New screens and toys need a preview link and Craig's OK first.
-  - Pipeline and fetching PRs get the real-data nightly dry run,
-    a report, and Craig merges them.
+- **When a PR merges** (Craig, Dec 22, 2026: "From now on merge all
+  PRs when they're ready"; replaces the Dec 14 rules):
+  - Every PR merges once it is ready, without asking Craig first.
+  - Ready means its checks pass. Pipeline and fetching PRs also need
+    a green real-data nightly dry run, reported on the PR.
+  - New screens and toys carry a preview link in the PR.
   - Nothing else goes public without Craig's go-ahead. If a step
     is blocked, say what blocked it and stop.
