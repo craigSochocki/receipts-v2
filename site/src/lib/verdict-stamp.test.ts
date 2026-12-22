@@ -1,30 +1,20 @@
 import { describe, expect, test } from 'vitest';
-import { renderStamp, verdictOf } from './verdict-stamp';
+import { EARNED_OVER, NOT_FOR_YOU_UNDER, renderStamp, verdictOf } from './verdict-stamp';
+import spec from './verdict-spec.generated.json';
 
-describe('verdictOf', () => {
-  test('over 85 earns it, and 85 itself does not', () => {
-    expect(verdictOf(86)).toBe('earned');
-    expect(verdictOf(100)).toBe('earned');
-    expect(verdictOf(85)).toBe('notice');
-  });
-  test('under 50 is not for you, and 50 itself is on notice', () => {
-    expect(verdictOf(49)).toBe('not_for_you');
-    expect(verdictOf(0)).toBe('not_for_you');
-    expect(verdictOf(50)).toBe('notice');
-  });
-  test('no score when there is no percent', () => {
-    expect(verdictOf(null)).toBe('none');
-  });
+test('every stamp in the spec has a face, and the cut-offs are Craig\'s', () => {
+  expect(spec.stamps.map((stamp) => verdictOf(stamp.label))).toEqual(['earned', 'notice', 'not_for_you']);
+  expect(verdictOf(null)).toBe('none');
+  expect([EARNED_OVER, NOT_FOR_YOU_UNDER]).toEqual([85, 50]);
 });
 
 describe('renderStamp', () => {
-  test('shows the stamp, the percent and the bill count', () => {
-    const html = renderStamp(92, 1);
-    expect(html.includes('EARNED')).toBe(true);
-    expect(html.includes('Matches you: 92%')).toBe(true);
-    expect(html.includes('on 1 bill you rated')).toBe(true);
+  test('shows the stamp and the score', () => {
+    const html = renderStamp(92.5, 'EARNED IT');
+    expect(html).toContain('aria-label="Earned it"');
+    expect(html).toContain('Verdict score: 92.5 of 100');
   });
   test('says why there is no score', () => {
-    expect(renderStamp(null, 0).includes('no match score')).toBe(true);
+    expect(renderStamp(null, null)).toContain('there is no score yet');
   });
 });

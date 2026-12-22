@@ -1,15 +1,17 @@
 // Door 2's result (SPEC.md, Door 2, "Match score"): the visitor's ratings set against one member's votes on the same
-// bills. The percent rests only on the visitor's own ratings; money never moves it. Pure builders.
+// bills, blended with the member's funding score by the visitor's dials (VERDICT.md). Pure builders.
 
 import { cardTitle } from './bill-title';
 import { explainerShortLine, type AmendmentExplainerEntries, type ExplainerEntries, type Rating, type Ratings } from './app-swipe';
 import { evidenceLink } from './app-evidence';
-import { escapeHtml } from './member-receipt';
+import { escapeHtml, shortDate } from './member-receipt';
+import { asIssue, MONEY_LABELS, renderDials, type Dials } from './verdict-dials';
+import { verdict, type Issue, type ScoredVote, type VerdictResult } from './verdict-score';
 import { renderStamp, verdictOf } from './verdict-stamp';
-import { renderWhy } from './verdict-why';
+import { moneyFigures, renderWhy, type Tally } from './verdict-why';
 import { partyDot } from './party-dot';
 import { districtId } from './zip-lookup';
-import type { MemberVotesScreen, SwipeCard } from './screens.generated';
+import type { MemberFundingScore, MemberVotesScreen, ProceduralVoteLine, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
 export const MEMBER_KEY = 'receipts.member.v1';
@@ -21,8 +23,6 @@ export interface Pick {
   seat: string;
   chamber: 'H' | 'S';
   party: string | null;
-  mark: string | null; // this term's Clean mark from the story file
-  aipac_cents: number | null; // AIPAC's PAC money this cycle; null when explore.json did not load
 }
 
 export type Position = 'yes' | 'no' | 'present' | 'not_voting';
@@ -34,15 +34,19 @@ export interface Reason {
   match: boolean | null; // null: skipped, or the member has no yes or no vote on it
 }
 
-export interface Score {
-  matches: number;
-  counted: number;
-  percent: number | null;
+// One procedural vote that counts, on a bill the visitor supported or opposed.
+export interface Gate {
+  card: SwipeCard;
+  vote: ProceduralVoteLine;
+  match: boolean;
 }
 
-function aipacCents(dot: Dot): number | null {
-  if (dot.money === null) return null;
-  return dot.money.blocs.filter((line) => line.bloc === 'aipac').reduce((sum, line) => sum + line.amount_cents, 0);
+export interface Scorecard {
+  reasons: Reason[];
+  gates: Gate[];
+  funding: MemberFundingScore | null;
+  dials: Dials;
+  result: VerdictResult;
 }
 
 // Seats with a sworn member the visitor can pick, by name, House and Senate alike.
@@ -51,7 +55,7 @@ export function pickable(dots: Dot[]): Pick[] {
     dot.seat.candidate_id !== null && dot.seat.name !== null
       ? [{
           candidate_id: dot.seat.candidate_id, name: dot.seat.name, seat: dot.seat.seat, chamber: dot.chamber,
-          party: dot.seat.party, mark: dot.seat.current_mark, aipac_cents: aipacCents(dot),
+          party: dot.seat.party,
         }]
       : [],
   );
@@ -94,10 +98,34 @@ export function reasonsFor(cards: SwipeCard[], ratings: Ratings, votes: MemberVo
   });
 }
 
-export function scoreOf(reasons: Reason[]): Score {
-  const counted = reasons.filter((reason) => reason.match !== null);
-  const won = counted.filter((reason) => reason.match === true).length;
-  return { matches: won, counted: counted.length, percent: counted.length === 0 ? null : Math.round((won / counted.length) * 100) };
+// A file published before the verdict's fields has no procedural list; those votes are then left out, not guessed.
+export function gatesFor(cards: SwipeCard[], ratings: Ratings, votes: MemberVotesScreen): Gate[] {
+  return cards.flatMap((card) => {
+    const rating = ratings[card.card_key];
+    if (card.card_kind !== 'bill' || rating === undefined || rating === 'skip') return [];
+    return (votes.procedural ?? []).filter((vote) => vote.bill_key === card.bill_key)
+      .map((vote) => ({ card, vote, match: (rating === 'support') === (vote.side === 'for') }));
+  });
+}
+
+export function scorecard(cards: SwipeCard[], ratings: Ratings, votes: MemberVotesScreen, chamber: 'H' | 'S', dials: Dials): Scorecard {
+  const reasons = reasonsFor(cards, ratings, votes, chamber);
+  const gates = gatesFor(cards, ratings, votes);
+  const funding = votes.funding ?? null;
+  const scored: ScoredVote[] = [
+    ...reasons.flatMap((reason) => reason.match === null
+      ? [] : [{ procedural: false, weight: 1, match: reason.match, issue: asIssue(reason.card.issue) }]),
+    ...gates.map((gate) => ({ procedural: true, weight: gate.vote.weight, match: gate.match, issue: asIssue(gate.card.issue) })),
+  ];
+  return { reasons, gates, funding, dials, result: verdict(scored, funding?.score ?? null, dials.money, dials.issues) };
+}
+
+function tally(items: { match: boolean | null }[]): Tally {
+  return { matches: items.filter((item) => item.match === true).length, counted: items.filter((item) => item.match !== null).length };
+}
+
+export function whyOf(card: Scorecard, idPrefix: string): string {
+  return renderWhy({ verdict: verdictOf(card.result.stamp), final: tally(card.reasons), procedural: tally(card.gates), funding: card.funding }, idPrefix);
 }
 
 const RATED: Record<Rating, string> = { support: 'You supported', oppose: 'You opposed', skip: 'You skipped' };
@@ -138,19 +166,92 @@ export function renderChoices(choices: Pick[], text: string, emptyText = 'No mem
   ).join('');
 }
 
-export function renderResult(pick: Pick, reasons: Reason[], entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null): string {
-  const score = scoreOf(reasons);
+const GATES: Record<string, string> = {
+  cloture_passage: 'Whether to end debate on the bill',
+  cloture_proceed: 'Whether to start debate on the bill',
+  table_bill: 'Whether to kill the bill without a final vote',
+  recommit: 'Whether to send the bill back to committee',
+  rule: 'The rules for debating the bill',
+  previous_question: 'Whether to move ahead on the debate rules',
+};
+
+function gateRow(gate: Gate, entries: ExplainerEntries | null): string {
+  const { vote, card } = gate;
+  const source = vote.source_url.startsWith('https://')
+    ? ` · <a class="lnk" href="${escapeHtml(vote.source_url)}" rel="noopener">the roll call ›</a>` : '';
+  return `<div class="lr"><div><b>${escapeHtml(cardTitle(card, entries === null ? undefined : entries[card.bill_key]))}</b></div>` +
+    `<div class="xs">${escapeHtml(GATES[vote.kind] ?? vote.question)}: ${vote.side === 'for' ? 'for' : 'against'} the bill · ${gate.match ? 'matches you' : 'does not match you'}</div>` +
+    `<div class="xs mut">${escapeHtml(shortDate(vote.vote_date))} · ${escapeHtml(vote.result)} · counts ${vote.weight} of a final vote${source}</div></div>`;
+}
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+function factor(name: string, score: number | null, weight: number, body: string): string {
+  const shown = score === null ? 'no score' : `${score}, weighted ${percent(weight)}`;
+  return `<details class="factor" data-factor="${name}"><summary><span>${name}</span><span>${shown}</span></summary>${body}</details>`;
+}
+
+function votesBody(card: Scorecard, entries: ExplainerEntries | null): string {
+  const { votes } = card.result;
+  const line = (label: string, score: number | null, share: number) =>
+    `<div class="ln"><span>${label}</span><span>${score === null ? 'none' : `${score}, ${percent(share)} of votes`}</span></div>`;
+  const stamp = card.result.limited
+    ? '<p class="xs">The procedural votes would have moved the stamp further. They can move it one level at most.</p>'
+    : card.result.moved ? '<p class="xs">The procedural votes moved the stamp by one level.</p>' : '';
+  const gates = card.gates.length === 0 ? '' :
+    `<div class="kick">Procedural votes that count</div>${card.gates.map((gate) => gateRow(gate, entries)).join('')}` +
+    '<p class="xs mut">We do not check whether a bill\'s text was changed after a procedural vote.</p>';
+  return line('Final votes', votes.passage, 1 - votes.proceduralShare) + line('Procedural votes', votes.procedural, votes.proceduralShare) + stamp + gates;
+}
+
+function fundingBody(funding: MemberFundingScore | null): string {
+  if (funding === null) return '<p class="xs">There is no funding score on file for this member, so votes alone decide.</p>';
+  const why = funding.reason === 'no_countable_money'
+    ? '<p class="xs">Their campaign reported no money this score can count, so votes alone decide.</p>'
+    : '<p class="xs">100, minus the share of their money that came from corporate PACs or AIPAC.</p>';
+  return `${why}${moneyFigures(funding)}`;
+}
+
+// The factor lines with the weights printed on them. A factor with no score drops out and the other carries it all.
+export function renderFactors(card: Scorecard, entries: ExplainerEntries | null = null): string {
+  const { votes, moneyWeight } = card.result;
+  const funding = card.funding?.score ?? null;
+  const moneyShare = funding === null ? 0 : votes.score === null && moneyWeight > 0 ? 1 : moneyWeight;
+  return '<div class="factors">' +
+    factor('Votes', votes.score, 1 - moneyShare, votesBody(card, entries)) +
+    factor('Funding', funding, moneyShare, fundingBody(card.funding)) +
+    '<div class="ln mut"><span>Promises</span><span>not scored yet</span></div>' +
+    '<div class="ln mut"><span>Conduct</span><span>not scored yet</span></div>' +
+    `<div class="xs mut">Money dial: ${escapeHtml(MONEY_LABELS[card.dials.money])}</div></div>`;
+}
+
+// The slip alone, redrawn as the visitor turns a dial.
+export function renderSlip(pick: Pick, card: Scorecard, entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null): string {
   const where = `${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}`;
   return '<div class="slip"><div class="rcpt">' +
     '<div class="rh">THE RECEIPTS</div>' +
     `<div class="ln xs mut"><span>YOUR VERDICT</span><span>${where}</span></div>` +
     `<div class="who">${partyDot(pick.party)}${escapeHtml(pick.name)}</div>` +
     `<div class="xs mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${where}</div>` +
-    `${renderStamp(score.percent, score.counted)}` +
-    `${renderWhy({ verdict: verdictOf(score.percent), mark: pick.mark, aipac_cents: pick.aipac_cents }, 'why')}<hr>` +
-    `${reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries, amendments)).join('')}` +
-    '<div class="barcode" aria-hidden="true"></div></div></div>' +
-    (score.percent === null ? '' : '<p><button type="button" class="btn full" id="share-receipt">Share my receipt</button></p>') +
+    `${renderStamp(card.result.score, card.result.stamp)}${whyOf(card, 'why')}<hr>${renderFactors(card, entries)}<hr>` +
+    '<div class="kick">Final votes on the bills you rated</div>' +
+    `${card.reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries, amendments)).join('')}` +
+    '<div class="barcode" aria-hidden="true"></div></div></div>';
+}
+
+export function ratedPerIssue(card: Scorecard): Record<Issue, number> {
+  const rated: Record<Issue, number> = { health: 0, guns: 0, immigration: 0, economy: 0, democracy: 0 };
+  for (const reason of card.reasons) {
+    const issue = asIssue(reason.card.issue);
+    if (issue !== null && reason.rating !== 'skip') rated[issue] += 1;
+  }
+  return rated;
+}
+
+export function renderResult(pick: Pick, card: Scorecard, entries: ExplainerEntries | null = null, amendments: AmendmentExplainerEntries | null = null): string {
+  return `<div id="verdict-slip">${renderSlip(pick, card, entries, amendments)}</div>` +
+    renderDials(card.dials, ratedPerIssue(card)) +
+    `<p id="share-box"${card.result.score === null ? ' hidden' : ''}><button type="button" class="btn full" id="share-receipt">Share my receipt</button></p>` +
     '<p class="sm"><button type="button" class="lnk" id="member-change">Pick a different member</button> · ' +
     `<a class="lnk" href="/receipts/app/profile?id=${encodeURIComponent(pick.candidate_id)}">Their full record ›</a></p>`;
 }

@@ -239,7 +239,23 @@ details.giver.paid { border-left: 3px solid var(--red); padding-left: 9px; }
 .pm.kept{color:var(--green)}
 .pm.void{color:var(--red);text-decoration:line-through}
 .pm.pend{color:var(--mut)}
-@media (prefers-reduced-motion: reduce){.claim .arr{transition:none}}
+/* The factor lines on the slip, each open to its evidence, and the dials under it. */
+.factor summary{display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;cursor:pointer;font-weight:700}
+.factor summary>:first-child::before{content:"›";display:inline-block;margin-right:6px;transition:transform .15s}
+.factor[open] summary>:first-child::before{transform:rotate(90deg)}
+.factor{border-bottom:1px solid var(--line);padding-bottom:4px}
+.factors>.ln{min-height:32px;align-items:center}
+.dials{border:0;padding:0;margin:8px 0 14px}
+.dials legend{font-weight:600;padding:0;margin-bottom:6px}
+.stops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stop{position:relative}
+.stop input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.stop span{display:block;min-height:44px;padding:8px 4px;border:1.5px solid var(--strong);border-radius:6px;text-align:center;font-size:13px;line-height:1.4}
+.stop input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.stop input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.dial{display:flex;justify-content:space-between;margin-top:8px}
+.dials input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.claim .arr,.factor summary>:first-child::before{transition:none}}
 .theme-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 10px 0; }
 
 .rank-name { display: flex; gap: 8px; }

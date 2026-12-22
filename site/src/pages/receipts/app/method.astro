@@ -1,31 +1,66 @@
 ---
-// How the new app works out what it shows: the match score, the verdict stamp, the money and the votes. The cut-offs come from
+// How the new app works out what it shows: the verdict score, the verdict stamp, the money and the votes. The cut-offs come from
 // the same constants the stamp uses, so this page cannot drift from the code. Written by hand (Claude, Dec 9, 2026);
 // the cut-offs are Craig's. The older Methodology page keeps the money rules for the roster pages.
 import AppLayout from '../../../layouts/AppLayout.astro';
 import { glossaryRows } from '../../../lib/glossary';
+import { defaultDials, ISSUE_LABELS, MONEY_LABELS } from '../../../lib/verdict-dials';
+import { moneyWeight, type MoneyStop } from '../../../lib/verdict-score';
+import spec from '../../../lib/verdict-spec.generated.json';
 import { EARNED_OVER, NOT_FOR_YOU_UNDER } from '../../../lib/verdict-stamp';
+
+const house = defaultDials();
+const stops = (Object.keys(MONEY_LABELS) as MoneyStop[]).map((stop) => `${MONEY_LABELS[stop]} ${Math.round(moneyWeight(stop) * 100)}%`).join(', ');
+const cap = Math.round((spec.limits.find((limit) => limit.name === 'procedural_share')?.at_most as number) * 100);
 ---
 
 <AppLayout
   title="How we know · The Receipts"
-  description="How the match score, the verdict stamp, the money figures and the votes are worked out."
+  description="How the verdict score, the verdict stamp, the money figures and the votes are worked out."
   path="/receipts/app/method"
 >
   <h1>How we know</h1>
   <p>How every number in the app is worked out, in plain words. Each figure links back to its record.</p>
 
-  <h2>Match score</h2>
+  <h2 id="verdict-score">Verdict score</h2>
   <p class="sm">
-    A bill matches when you chose Support and the member voted yes, or you chose Oppose and they voted no. Bills you
-    skipped, and bills they did not vote on, are left out. The score is matches divided by the bills that count, rounded to
-    a whole percent. Money never changes the match score; it is shown beside each vote.
+    The score runs from 0 to 100 and has two parts, votes and funding: <b>score = votes × (1 − w) + funding × w</b>. You set
+    w with the money dial: {stops}. When one part has no score, the other decides alone, and the result says so. Funding never
+    decides alone when the dial is at {MONEY_LABELS.not_at_all}. The math runs in your browser, and your ratings and settings stay there.
   </p>
+  <p class="sm">
+    <b>Votes.</b> A vote matches when you chose Support and the member took the bill's side, or you chose Oppose and they went
+    against it. Bills you skipped, and votes they did not cast, are left out. Final votes, such as passage, count in full.
+  </p>
+  <p class="sm">
+    <b>Procedural votes</b> decide whether a bill gets a final vote. They count less: 0.5 for ending debate on the bill or
+    killing it without a final vote, 0.35 for sending it back to committee, 0.25 for the House's debate rules and 0.15 for
+    starting debate. Only a member's last one on a bill counts, and only if they cast no final vote on it later. Beside final
+    votes they make up at most {cap}% of the votes part. If a member has only procedural votes on your bills, those decide it.
+    They can move the stamp one level at most. We do not check whether a bill's text was changed after a procedural vote.
+  </p>
+  <p class="sm">
+    <b>Issue dials.</b> The five dials are {Object.values(ISSUE_LABELS).join(', ')}, each from 0 to 4. A bill under a dial counts
+    1 plus its setting; any other bill counts 1. Bills are sorted by the policy area the Congressional Research Service gives
+    them. It has no guns area, so a bill goes under Guns when its titles or its summary's first sentence use a word such as
+    gun, firearm or ammunition.
+  </p>
+  <p class="sm">
+    <b>Funding.</b> 100, minus the share of the member's money that came from corporate PACs and AIPAC. We add what they kept
+    from corporate PACs, what they kept from AIPAC's PAC and what AIPAC's super PAC spent for them, then divide by the total
+    their campaign raised over the same years.
+  </p>
+  <p class="sm">
+    <b>House settings.</b> Until you change them, money is at {MONEY_LABELS[house.money]} and every issue is at {house.issues.health}, the
+    middle. That is our choice, not a neutral one: we think who pays for a campaign matters a lot, and that no issue should
+    start ahead of another.
+  </p>
+  <p class="sm">Promises and conduct are not scored yet.</p>
 
   <h2>Verdict stamp</h2>
   <p class="sm">
-    The stamp comes from the match score: <b>Earned it</b> above {EARNED_OVER}%, <b>Not for you</b> below {NOT_FOR_YOU_UNDER}%,
-    and <b>On notice</b> from {NOT_FOR_YOU_UNDER}% to {EARNED_OVER}%. With no counted bill there is no score and no verdict.
+    The stamp comes from the verdict score: <b>Earned it</b> above {EARNED_OVER}, <b>Not for you</b> below {NOT_FOR_YOU_UNDER},
+    and <b>On notice</b> from {NOT_FOR_YOU_UNDER} to {EARNED_OVER}. With nothing to count there is no score and no stamp.
     The cut-offs are a choice made by the site's editor.
   </p>
 
