@@ -106,7 +106,7 @@ const VOTED: Record<Position, string> = { yes: 'voted yes', no: 'voted no', pres
 function reasonRow(reason: Reason, who: string, candidateId: string, entries: ExplainerEntries | null): string {
   const said = reason.match === null ? '' : reason.match ? ' · matches you' : ' · does not match you';
   const how = reason.position === null ? `${escapeHtml(who)} had no vote on it` : `${escapeHtml(who)} ${VOTED[reason.position]}`;
-  return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(cardTitle(reason.card))} ›</a></div>` +
+  return `<div class="lr"><div class="ln"><a class="lnk" href="${escapeHtml(evidenceLink(reason.card, candidateId))}">${escapeHtml(cardTitle(reason.card, entries === null ? undefined : entries[reason.card.bill_key]))} ›</a></div>` +
     `${explainerShortLine(reason.card, entries)}` +
     `<div class="xs mut">${RATED[reason.rating]} · ${how}${said}</div></div>`;
 }

@@ -2,7 +2,7 @@
 // continuous flow. Ratings live in the visitor's browser, keyed by card, so a returning visitor keeps theirs and
 // a new nightly list never makes a saved rating stale. Pure builders.
 
-import { cardTitle } from './bill-title';
+import { cardTitle, headlineOf, mechanismKick } from './bill-title';
 import { escapeHtml } from './member-receipt';
 import type { ExplainersScreen, MassiveExplainer, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
 
@@ -123,7 +123,13 @@ function fullRecord(card: SwipeCard, entries: ExplainerEntries | null): string {
   const summary = entry !== undefined && entry.status === 'published' && card.card_kind !== 'amendment'
     ? `<p>${whatItDoes(card)}</p>`
     : '';
-  return '<details class="record"><summary>The full record ›</summary>' + summary +
+  // Whenever the face shows anything but the official title — a short title, a
+  // rewrite, a consequence headline — the official title itself sits here, so
+  // nothing the headline replaced is hidden.
+  const official = cardTitle(card, entry) !== card.title
+    ? `<p class="sm mut">Official title: ${escapeHtml(card.title)}</p>`
+    : '';
+  return '<details class="record"><summary>The full record ›</summary>' + summary + official +
     `<p class="sm mut">Funders who lobbied on it: ${funderNames(card.funders)}. ` +
     'A filing shows who lobbied, not which side they took.</p>' +
     `<p class="sm">${billLink(card)}</p></details>`;
@@ -142,9 +148,15 @@ export function renderCard(card: SwipeCard, position: number, total: number, ent
   const buttons = CHOICES.map(
     (choice) => `<button type="button" class="rate ${choice.rating}" data-rate="${choice.rating}">${choice.label}</button>`,
   ).join('');
+  const entry = entryOf(card, entries);
+  // A headline card's kick carries the mechanism (what the bill formally does);
+  // every other card keeps its place in the list.
+  const kick = headlineOf(card, entry) !== null
+    ? mechanismKick(card) ?? `Bill ${position} of ${total}`
+    : `Bill ${position} of ${total}`;
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
-    `<div class="kick">Bill ${position} of ${total}</div>` +
-    `<h2>${escapeHtml(cardTitle(card))}</h2>${cardText(card, entries)}` +
+    `<div class="kick">${escapeHtml(kick)}</div>` +
+    `<h2>${escapeHtml(cardTitle(card, entry))}</h2>${cardText(card, entries)}` +
     `<p class="sm mut">${escapeHtml(card.reason)}. Lobbied on by ${funderNames(card.funders)}.</p>` +
     `${fullRecord(card, entries)}<div class="rates">${buttons}</div>` +
     '<span class="inkst for" data-stamp="support" aria-hidden="true">FOR</span>' +
@@ -156,7 +168,7 @@ function ratingRows(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntr
   return cards
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
-      (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card))}</span>` +
+      (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card, entryOf(card, entries)))}</span>` +
         `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div>${explainerShortLine(card, entries)}</div>`,
     )
     .join('');
