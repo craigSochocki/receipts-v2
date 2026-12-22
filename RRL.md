@@ -651,3 +651,8 @@ table (Claude's reading, not yet confirmed).
   amendment is labeled as helping or hurting its bill. No such
   labels exist yet, so today the votes take no side and never
   score. Who or what labels an amendment is still open.
+- **Component math, procedural share** (Dec 22, 2026): beside
+  final votes, procedural votes keep their own weight, up to
+  25% of the votes score. With ten final votes and one 0.5
+  vote at equal dials, that is 0.5 / 10.5, about 5%. The share
+  is never a flat 25%. This confirms what the code already did.
