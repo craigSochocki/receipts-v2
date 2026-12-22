@@ -190,6 +190,51 @@ describe('the plain-English block', () => {
   });
 });
 
+describe('consequence headlines', () => {
+  const CRA_TITLE = 'Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Bureau of Land Management relating to "Montana Land Rule".';
+  const undoCard = (overrides: Partial<SwipeCard> = {}): SwipeCard => card(104, {
+    card_key: '119-hjres-104', bill_key: '119-hjres-104', title: CRA_TITLE, short_title: null, ...overrides,
+  });
+  const headlineEntries: ExplainerEntries = {
+    '119-hjres-104': {
+      status: 'published',
+      plain_english: 'In plain words, this bill changes a placeholder.',
+      if_it_passes: 'If it passes: the placeholder takes effect.',
+      short_line: 'Changes a placeholder, in plain words.',
+      headline: 'Allow coal leasing in eastern Montana',
+      source: 'CRS summary',
+      source_hash: 'a'.repeat(64),
+    },
+  };
+
+  test('a headline card wears the consequence, the mechanism kick, and the official title in its record', () => {
+    const html = renderCard(undoCard(), 21, 263, headlineEntries);
+    expect(html).toContain('<h2>Allow coal leasing in eastern Montana</h2>');
+    expect(html).toContain('H.J.Res. 104 · Overturns a Bureau of Land Management rule');
+    expect(html).not.toContain('Bill 21 of 263');
+    expect(html).toContain('Official title: Providing for congressional disapproval');
+    expect(html).toContain('relating to &#34;Montana Land Rule&#34;.');
+    // The plain block and the flag are untouched underneath the headline.
+    expect(html).toContain('In plain words, this bill changes a placeholder.');
+    expect(html).toContain('data-flag');
+  });
+
+  test('a held or absent rendering gets no headline: the rewrite is the face', () => {
+    const held: ExplainerEntries = { '119-hjres-104': { status: 'held', source_hash: 'b'.repeat(64) } };
+    for (const html of [renderCard(undoCard(), 21, 263, held), renderCard(undoCard(), 21, 263, null)]) {
+      expect(html).toContain('<h2>Overturn the Bureau of Land Management&#39;s rule: Montana Land Rule</h2>');
+      expect(html).toContain('Bill 21 of 263');
+      expect(html).not.toContain('Allow coal leasing in eastern Montana');
+    }
+  });
+
+  test('the ratings rows name the headline the visitor judged', () => {
+    const html = renderRound([undoCard()], { '119-hjres-104': 'support' }, headlineEntries);
+    expect(html).toContain('Allow coal leasing in eastern Montana');
+    expect(html).toContain('Support');
+  });
+});
+
 describe('ratings', () => {
   test('stored ratings are read, and anything else is dropped', () => {
     expect(readRatings('{"a":"support","b":"maybe","c":"skip"}')).toEqual({ a: 'support', c: 'skip' });
