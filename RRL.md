@@ -141,22 +141,31 @@ new here is only the notation.
 ```
 map tier_weight : weight {
   passage           => 1.0
-    why: "passage is the unit; everything else is measured
-          against it"
-  terminal_cloture  => 0.5
-    why: "half a passage — it can kill or save the bill,
-          but it is not one"
+    why: "passage is the unit; everything else is measured against it"
+  concur            => 1.0
+    why: "agreeing to the other chamber's version is a final vote on the bill"
+  conference_report => 1.0
+    why: "adopting the agreed version is a final vote on the bill"
+  veto_override     => 1.0
+    why: "an override is a final vote on the bill"
+  amendment         => 1.0
+    why: "a rated amendment is its own card, matched the way a bill is"
+  cloture_passage   => 0.5
+    why: "half a passage — it can kill or save the bill, but it is not one"
+  table_bill        => 0.5
+    why: "a successful motion to table the bill itself kills it, without a vote on passage"
   table_amendment   => 0.35
     why: "decides an amendment, not the bill"
-  rule_question     => 0.25
-    why: "decides the terms of debate, one step further
-          from the bill itself"
-  proceed_cloture   => 0.15
-    why: "the furthest gate from the bill; it only decides
-          whether debate begins"
+  recommit          => 0.35
+    why: "sends the bill back to committee; it is not a vote on passage"
+  rule              => 0.25
+    why: "decides the terms of debate, one step further from the bill itself"
+  previous_question => 0.25
+    why: "ends debate on the rule, as far from the bill as the rule itself"
+  cloture_proceed   => 0.15
+    why: "the furthest gate from the bill; it only decides whether debate begins"
   _                 => 0
-    why: "everything else — quorum, adjournment,
-          nominations, superseded votes — is evidence only"
+    why: "everything else — quorum, adjournment, nominations, superseded votes — is evidence only"
 }
 
 cap procedural_share <= 0.25 of votes
@@ -176,6 +185,13 @@ measure supersedes it, and the measure's text did not
 materially change after it. The gates are written as `when`
 conditions in `votes.rrl`; the fragment above shows only the
 table and the caps.
+
+The map's names are the published `roll_calls.roll_call_kind`
+values, so each roll call finds its weight by name (Dec 22,
+2026; the fragment first used working names the table never
+carried). The final votes the match score counts today, on a
+bill or on a rated amendment, weigh 1.0; the procedural weights
+are SPEC.md's.
 
 The per-visitor half of the votes factor — the visitor's own
 ratings, weighted by the five issue dials (Health; Guns;

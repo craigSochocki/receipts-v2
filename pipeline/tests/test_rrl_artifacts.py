@@ -135,7 +135,7 @@ def test_method_text_is_generated_from_explains_and_whys():
     assert errors == []
     method = outputs["method.md"]
     assert "[dirty_share: a percent] of [money_raised: dollars and cents]" in method
-    assert "tier_weight.terminal_cloture = 0.5" in method
+    assert "tier_weight.cloture_passage = 0.5" in method
     assert "procedural votes inform the factor; they never dominate it" in method
     assert "## Promises (not scored)" in method
     assert "EARNED IT — blend > 85" in method

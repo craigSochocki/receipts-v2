@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 from dbt_runner import query
 
 from model.d1 import D1Table, create_table, create_view, views_json
@@ -42,6 +43,19 @@ def test_the_production_ruleset_validates_with_no_escape_hatches():
     errors, warnings = validate_ruleset(RULES_RRL)
     assert errors == [], "\n".join(str(e) for e in errors)
     assert warnings == []
+
+
+def test_the_tier_map_names_every_published_roll_call_kind():
+    # A kind the map misspells or leaves out would fall to the _ default and
+    # weigh nothing. The kinds are the ones roll_call_kinds declares; only
+    # "other" is meant to reach the default.
+    models = yaml.safe_load((ROOT / "rules" / "models" / "votes" / "_votes.yml").read_text())
+    columns = next(m for m in models["models"] if m["name"] == "roll_call_kinds")["columns"]
+    column = next(c for c in columns if c["name"] == "roll_call_kind")
+    declared = next(t["accepted_values"] for t in column["data_tests"] if "accepted_values" in t)
+    kinds = set(declared["arguments"]["values"])
+    tiers = parse((RULES_RRL / "votes.rrl").read_text(), "votes.rrl").maps[0]
+    assert {entry.key for entry in tiers.entries} - {"_"} == kinds - {"other"}
 
 
 def test_the_generated_model_and_tests_match_the_checked_in_files():
