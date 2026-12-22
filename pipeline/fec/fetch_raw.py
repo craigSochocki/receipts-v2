@@ -26,7 +26,10 @@ callthemap fetches Call the Map's races file and its manifest, and
 fails the run if the races file's SHA-256 isn't the one listed.
 legislators fetches the congress-legislators rosters of members now
 serving and members who have left. ces fetches each CES survey year's
-Harvard Dataverse record, with its license and file list. voteview fetches
+Harvard Dataverse record, with its license and file list; when Dataverse
+can't be reached, last night's record stands in for the year, marked in
+the manifest as reused, and with no stored record to stand in the fetch
+fails as before. voteview fetches
 Voteview's member scores for this Congress and the last (ideology.voteview). oth keeps only committees'
 refunds to other committees (fec.kept_rows).
 
@@ -185,7 +188,7 @@ def fetch_key(
         return fetch_govinfo_bill_texts(cycle, raw_dir, date.today())
     if key == lda.KEY:
         return fetch_lobbying(cycle, raw_dir, date.today(), last_night)
-    return fetch_other(key, cycle, raw_dir)
+    return fetch_other(key, cycle, raw_dir, last_night)
 
 
 def fetch_fec(key: str, cycle: int, raw_dir: Path, last_night: LastNight | None) -> RawFile:
@@ -266,7 +269,9 @@ def log_reuse(raw_files: list[RawFile]) -> None:
     )
 
 
-def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
+def fetch_other(
+    key: str, cycle: int, raw_dir: Path, last_night: LastNight | None = None
+) -> list[RawFile]:
     if key == CALL_THE_MAP:
         return fetch_call_the_map(cycle, raw_dir)
     if key == LEGISLATORS.key:
@@ -275,7 +280,7 @@ def fetch_other(key: str, cycle: int, raw_dir: Path) -> list[RawFile]:
             for roster in ROSTER_FILES
         ]
     if key == ces.KEY:
-        return [fetch_ces_dataset(year, cycle, raw_dir) for year in ces.DATASETS]
+        return [fetch_ces_dataset(year, cycle, raw_dir, last_night) for year in ces.DATASETS]
     if key == voteview.KEY:
         return [fetch_voteview(congress, cycle, raw_dir) for congress in voteview.CONGRESSES]
     raise ValueError(f"{key}: not a file this fetch knows")
@@ -286,21 +291,55 @@ def fetch_voteview(congress: int, cycle: int, raw_dir: Path) -> RawFile:
     return describe(voteview.KEY, url, download(url, voteview.path(raw_dir, cycle, congress)), raw_dir)
 
 
-def fetch_ces_dataset(year: int, cycle: int, raw_dir: Path) -> RawFile:
-    """One CES year's Dataverse record, logged with the license it carries."""
+def fetch_ces_dataset(
+    year: int, cycle: int, raw_dir: Path, last_night: LastNight | None = None
+) -> RawFile:
+    """One CES year's Dataverse record, logged with the license it carries.
+
+    The records feed nothing published yet, so an unreachable Dataverse must
+    not stop the night (Dec 22, 2026: a sustained 504 there failed the whole
+    run at Fetch). Last night's record stands in, marked reused; with no
+    stored record to stand in, the failure stands.
+    """
     url = ces.dataset_url(year)
     path = ces.dataset_path(raw_dir, cycle, year)
     try:
         download_from(urllib.request.Request(url, headers=ces.HEADERS), path)
-    except urllib.error.HTTPError as error:
-        body = error.read(300).decode("utf-8", "replace")
-        logging.error(f"CES {year}: {error.code} from {error.headers.get('Server')}: {body!r}")
-        raise
+    except urllib.error.URLError as error:
+        if isinstance(error, urllib.error.HTTPError):
+            body = error.read(300).decode("utf-8", "replace")
+            logging.error(f"CES {year}: {error.code} from {error.headers.get('Server')}: {body!r}")
+        else:
+            logging.error(f"CES {year}: Dataverse unreachable: {error.reason}")
+        kept = kept_ces_dataset(year, url, raw_dir, last_night)
+        if kept is None:
+            raise
+        return kept
     record = json.loads(path.read_text())
     logging.info(f"CES {year}: {ces.license_of(record)}")
     for line in ces.file_lines(record):
         logging.info(f"CES {year} file: {line}")
     return describe(ces.KEY, url, path, raw_dir)
+
+
+def kept_ces_dataset(
+    year: int, url: str, raw_dir: Path, last_night: LastNight | None
+) -> RawFile | None:
+    """Last night's record for a CES year Dataverse can't serve tonight, marked reused."""
+    if last_night is None:
+        return None
+    entry = last_night.find(ces.KEY, url)
+    if entry is None:
+        logging.warning(f"CES {year}: no record in {last_night.snapshot_id} to stand in")
+        return None
+    if not last_night.restore(entry, raw_dir):
+        logging.warning(f"CES {year}: {last_night.snapshot_id}'s stored record is gone or damaged")
+        return None
+    raw_file = describe(ces.KEY, url, raw_dir / entry["path"], raw_dir)
+    logging.warning(
+        f"CES {year}: keeping {last_night.snapshot_id}'s record; Dataverse is retried tomorrow"
+    )
+    return replace(raw_file, reused_from=last_night.snapshot_id)
 
 
 def fetch_one(key: str, cycle: int, raw_dir: Path) -> RawFile:

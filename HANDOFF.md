@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `claude/consequence-headlines`, the consequence-headline build after PR 302. Older workstreams still
+Last updated on `claude/ces-fail-soft`, the CES fetch fail-soft after the Dec 22, 2026 nightly failure. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -14,6 +14,12 @@ until the spec is done; stop only for a blocker (a decision, a credential, a mer
 the rules in `AGENTS.md`.
 
 ## Working now
+
+- **CES fetch fail-soft** (branch `claude/ces-fail-soft`, PR pending Craig's merge): the Dec 22, 2026
+  nightly failed at Fetch when Harvard Dataverse returned a sustained 504 for the CES dataset records
+  and the fetch had no fallback, so no Dec 22 snapshot published. A CES year Dataverse can't serve now
+  keeps last night's stored record, marked `reused_from` in the manifest; with no stored record to stand
+  in, the fetch fails as before. Other sources are unchanged.
 
 - **Funding factor (VERDICT.md build step 2)**: design settled with Craig Dec 21, 2026 — the score's denominator
   covers the same cycles as each mark's window ("match the window"), summed from the campaigns' own summary
