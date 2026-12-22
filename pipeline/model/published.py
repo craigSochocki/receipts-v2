@@ -386,6 +386,21 @@ class Amendment:
     billstatus_number: str | None
 
 
+@dataclass(frozen=True)
+class MemberScoredProceduralVotes:
+    """A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote. The Senate majority leader's no on a failed vote to start or end debate is not scored: only the winning side can ask for the vote again, so leaders often vote no on a bill they support."""
+
+    chamber: str
+    congress: int
+    session: int
+    roll_number: int
+    bill_key: str
+    bioguide_id: str
+    kind: str
+    side: str
+    weight: Decimal
+
+
 PUBLISHED: dict[str, type] = {
     "candidates": Candidate,
     "committees": Committee,
@@ -398,6 +413,7 @@ PUBLISHED: dict[str, type] = {
     "seats": Seat,
     "member_marks": MemberMark,
     "member_funding": MemberFunding,
+    "member_scored_procedural_votes": MemberScoredProceduralVotes,
     "employer_gifts": EmployerGifts,
     "roll_calls": RollCall,
     "votes": Vote,

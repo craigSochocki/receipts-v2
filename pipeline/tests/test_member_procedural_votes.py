@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import duckdb
+import pytest
 
 MODELS = Path(__file__).parents[2] / "rules" / "models"
 BILL = "119-hr-1"
@@ -92,6 +93,24 @@ def test_a_failed_tabling_motion_does_not_replace_an_earlier_gate():
 def test_tabling_an_amendment_takes_no_side_and_does_not_count():
     gates = [CLOTURE, (4, "table_amendment", None, True)]
     assert scored(gates, [], {2: "yes", 4: "yes"}) == [(2, "for", 0.5)]
+
+
+@pytest.mark.parametrize(
+    "kind, yes_is, weight",
+    [
+        ("cloture_proceed", "for", 0.15),
+        ("rule", "for", 0.25),
+        ("previous_question", "for", 0.25),
+        ("recommit", "against", 0.35),
+        ("cloture_passage", "for", 0.5),
+        ("table_bill", "against", 0.5),
+    ],
+)
+def test_each_gate_weighs_its_tier_and_a_no_takes_the_other_side(kind, yes_is, weight):
+    # The tiers and directions as Craig settled them (RRL.md), written out here, not read from the rules.
+    other = "against" if yes_is == "for" else "for"
+    assert scored([(2, kind, yes_is, True)], [], {2: "yes"}) == [(2, yes_is, weight)]
+    assert scored([(2, kind, yes_is, True)], [], {2: "no"}) == [(2, other, weight)]
 
 
 LEADING = ("2025-01-03", None)

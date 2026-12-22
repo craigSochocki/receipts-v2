@@ -44,7 +44,9 @@ def d1_holding(built: Path) -> sqlite3.Connection:
         for name, table in D1_TABLES.items():
             where = f" where {table.where}" if table.where else ""
             rows = source.execute(f"select * from {name}{where}").fetchall()
-            marks = ", ".join("?" * (len(rows[0]) + 3)) if rows else ""
+            if not rows:  # the test world has no procedural vote, so that table stays empty
+                continue
+            marks = ", ".join("?" * (len(rows[0]) + 3))
             d1.executemany(
                 f"insert into {name} values ({marks})",
                 [(*map(as_d1, row), "hash", 1, None) for row in rows],

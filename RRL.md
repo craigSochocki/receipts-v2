@@ -642,3 +642,33 @@ table (Claude's reading, not yet confirmed).
 - **Direction, House debate rules** (Dec 22, 2026): votes on
   the rule and on the previous question count. A yes is for
   the bill, at 0.25 of a final vote.
+- **Direction, motions to recommit** (Dec 22, 2026): sending a
+  bill back to committee counts. A yes is against the bill and a
+  no is for it, at 0.35 of a final vote. This confirms what the
+  code already did.
+- **Direction, motions to table an amendment** (Dec 22, 2026):
+  these will count, at 0.35 of a final vote, once each
+  amendment is labeled as helping or hurting its bill. No such
+  labels exist yet, so today the votes take no side and never
+  score. Who or what labels an amendment is still open.
+- **Component math, procedural share** (Dec 22, 2026): beside
+  final votes, procedural votes keep their own weight, up to
+  25% of the votes score. With ten final votes and one 0.5
+  vote at equal dials, that is 0.5 / 10.5, about 5%. The share
+  is never a flat 25%. This confirms what the code already did.
+- **Component math, the one-stamp limit** (Dec 22, 2026): the
+  limit also holds for a member with no final votes on the
+  visitor's rated bills. It is measured from the stamp their
+  funding alone would earn. Funding 90, procedural 0, money at
+  A lot: the score is 31.5 and the stamp stops at ON NOTICE,
+  with the reason shown. This confirms what the code already
+  did.
+- **Published shape** (Dec 22, 2026): the votes table holds one
+  row per member, vote and bill, with the side and the weight,
+  and lists only the procedural votes that count. The matching
+  runs in the visitor's browser, because their ratings never
+  leave it. Votes that do not count are not listed; the rules
+  say why.
+  The table is `member_scored_procedural_votes`; a record's
+  published entry, D1 table, view and ask-samples line are
+  generated the way a factor's are.

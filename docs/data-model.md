@@ -42,6 +42,7 @@ erDiagram
 | Clean mark | `member_marks` | `congress` + `candidate_id` + `mark_kind` | the money behind it, `rule` |
 | Roll call | `roll_calls` | chamber, congress, session, roll number | the clerk's vote file |
 | Vote | `votes` | roll call + `member_id` | `position_as_filed` |
+| Procedural vote that counts in the verdict | `member_scored_procedural_votes` | roll call + `bill_key` + `bioguide_id` | the roll call's key |
 | Bill | `bills`, `bill_details` | `bill_key` | GovInfo Bill Status |
 | Amendment | `amendments` | `amendment_key` | the clerk's vote file |
 | Lobbying on a bill | `bill_lobbying` | `bill_key` + funder | LDA `filing_uuid`s |

@@ -161,6 +161,20 @@
       "reason"
     ]
   },
+  "ask_member_scored_procedural_votes": {
+    "about": "A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote. The Senate majority leader's no on a failed vote to start or end debate is not scored: only the winning side can ask for the vote again, so leaders often vote no on a bill they support.",
+    "columns": [
+      "chamber",
+      "congress",
+      "session",
+      "roll_number",
+      "bill_key",
+      "bioguide_id",
+      "kind",
+      "side",
+      "weight"
+    ]
+  },
   "ask_employer_gifts": {
     "about": "Individual gifts to each candidate summed by the employer the giver filed, this cycle.\n\nemployer is as filed, trimmed and upper-cased; spellings are not merged, so \"ACME\" and \"ACME CORP\" stay\napart. null means no employer was filed. The rows are the itemized gifts the member totals count (types 15\nand 15E, memos left out). rows_thru is the latest gift date among them. Published for the ask box, which\ncan't hold single gifts on the free plan (live-layer plan choice 2).",
     "columns": [
