@@ -185,7 +185,7 @@ Craig's phone check of the app is still owed.
 
 ## Craig's working rules
 Small PRs, stacked by base branch (no `gh stack`). Merging (Craig, Dec 22, 2026): "From now on merge all PRs when
-they're ready." Where `AGENTS.md` still has a pull request wait for Craig to merge it, this wins. Checks must pass, and a PR
+they're ready." `AGENTS.md` has the details: checks must pass, and a PR
 that changes fetching or the pipeline still gets its real-data dry run first. Do not sit watching CI. One workstream
 at a time. US spelling. Placeholder data is labeled. Flag anything not asked for. One design question at a time with a
 visual. Never tune verdicts toward far-right authoritarian ends.

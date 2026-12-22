@@ -265,7 +265,8 @@ inefficiency audit, one small PR each.
    rules (site-only PRs and small visual fixes merge on green; new
    screens and toys wait for a preview and Craig's OK; pipeline and
    fetching PRs get the dry run and Craig merges them).
-   `CUTOVER.md` and `HANDOFF.md` point to it.
+   `CUTOVER.md` and `HANDOFF.md` point to it. Superseded Dec 22, 2026
+   (Craig): "From now on merge all PRs when they're ready."
 2. **Status in one file:** `HANDOFF.md` is the status file, and
    only the last PR of a stack updates it. PRs no longer update
    README status by rule; a doc changes when what it describes

@@ -20,10 +20,12 @@ Python (the pipeline, from the repo root):
 
 ```sh
 pip install -e '.[dev,pipeline]'
-python3 -m fec.fetch_raw        # fetch the raw FEC files, with checksums
-python3 -m publish.preview      # preview each published table
-pytest                          # the pipeline suite (dbt tests run in CI)
-ruff check .                    # lint (the repo is not ruff-format clean)
+python3 -m fec.fetch_raw 2026 cn cm ccl   # fetch the named files for a cycle, with checksums
+pytest                                    # the pipeline suite
+ruff check .                              # lint (the repo is not ruff-format clean)
+
+# after a local dbt build: preview each published table
+python3 -m publish.preview pipeline/.build/receipts.duckdb
 ```
 
 The nightly ("03 Nightly: build and publish data", 07:00 UTC)
@@ -83,9 +85,9 @@ which one runs is decided by `.github/scripts/touches.sh` — see
 
 **Generated** — do not edit by hand:
 [docs/](docs/) JSON exports and the `data/results/` match reports
-(exporters; workflow 08 diffs them), `table-preview.md`
-(`python3 -m publish.preview`). The full generated-output list is
-in [CHANGE_MAP.md](CHANGE_MAP.md).
+(exporters; workflow 08 diffs them). The full generated-output list
+is in [CHANGE_MAP.md](CHANGE_MAP.md). Each nightly run's page shows a
+preview of every published table.
 
 ## Data ownership
 
