@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('learn renders the course with its pinned picture', async ({ page }) => {
@@ -42,21 +43,89 @@ async function openCourseAt(page: import('@playwright/test').Page, passed: numbe
   await openCourse(page);
 }
 
-async function findRep(page: import('@playwright/test').Page) {
-  await page.getByLabel('Zip code').fill('10001');
+// Every voting district in the real ZIP files, held by placeholder members; not a published snapshot.
+const zipFiles = new URL('../public/zip-districts/120/', import.meta.url);
+const districts = [...new Set(readdirSync(zipFiles).flatMap((file) =>
+  Object.values(JSON.parse(readFileSync(new URL(file, zipFiles), 'utf8')) as Record<string, string[]>).flat()))]
+  .filter((id) => !/^(DC|PR)/.test(id)).sort();
+const story = {
+  schema: 'story/2', filed_thru: null,
+  congresses: [{ congress: 120, chamber: 'H', figures: [], seats: districts.map((id) => ({ seat: id.replace('-AL', '-00'), name: `Placeholder ${id}` })) }],
+};
+
+async function serveSeats(page: import('@playwright/test').Page) {
+  await page.route('**/data/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/data/latest') return route.fulfill({ json: { snapshot: '2026-12-07' } });
+    if (path === '/data/2026-12-07/story.json') return route.fulfill({ json: story });
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+async function lookUp(page: import('@playwright/test').Page, zip: string) {
+  await page.getByLabel('Zip code').fill(zip);
   await page.getByRole('button', { name: 'Light up my rep' }).click();
 }
 
-test('find your rep: a zip opens the course and is labeled a placeholder', async ({ page }) => {
+async function findRep(page: import('@playwright/test').Page) {
+  await serveSeats(page);
+  await lookUp(page, '10001');
+}
+
+// The pinned picture's House dots drawn in the reader's color.
+const lit = (page: import('@playwright/test').Page) =>
+  page.locator('#pic [data-k^="hs"][fill="var(--you)"]').evaluateAll((dots) => dots.map((dot) => dot.getAttribute('data-k')));
+
+test('find your rep: a real zip lights its own seat and opens the course', async ({ page }) => {
+  expect(districts).toHaveLength(435);
   await openCourse(page);
+  const step = page.locator('[data-n="105"]');
+  await step.evaluate((el) => el.scrollIntoView());
   await expect(page.locator('[data-n="106"]')).toBeHidden();
-  await page.getByLabel('Zip code').fill('123');
-  await page.getByRole('button', { name: 'Light up my rep' }).click();
+  await lookUp(page, '123');
   await expect(page.getByText('Type a 5-digit zip code.')).toBeVisible();
   await findRep(page);
-  await expect(page.getByText('Found your rep and your 2 senators from NY. Keep scrolling.')).toBeVisible();
+  await expect(step).toContainText('Placeholder NY-12 (NY-12). Your 2 senators from NY are lit too.');
   await expect(page.locator('[data-n="106"]')).toBeVisible();
-  await expect(page.locator('[data-n="105"] .ph-tag')).toBeVisible();
+  await expect(step.locator('.ph-tag')).toHaveCount(0);
+  await expect(page.locator('.cap')).toHaveText('Your rep and your 2 senators');
+  expect(await lit(page)).toEqual([`hs${districts.indexOf('NY-12')}`]);
+});
+
+test('find your rep: a zip that spans districts asks which one before lighting a seat', async ({ page }) => {
+  await serveSeats(page);
+  await openCourse(page);
+  const step = page.locator('[data-n="105"]');
+  await step.evaluate((el) => el.scrollIntoView());
+  await lookUp(page, '60614');
+  await expect(step).toContainText('60614 spans 2 House districts. Pick the one you live in.');
+  await expect(page.locator('[data-n="106"]')).toBeHidden();
+  await expect(page.locator('.cap')).toHaveText('435 members of the House');
+  expect(await lit(page)).toEqual([]);
+  await step.getByRole('button', { name: 'IL-07' }).click();
+  await expect(step).toContainText('Placeholder IL-07 (IL-07)');
+  expect(await lit(page)).toEqual([`hs${districts.indexOf('IL-07')}`]);
+});
+
+test('find your rep: a zip not on the map lights nothing, and can be skipped', async ({ page }) => {
+  await serveSeats(page);
+  await openCourse(page);
+  await lookUp(page, '00000');
+  const step = page.locator('[data-n="105"]');
+  await expect(step).toContainText('We couldn’t place 00000 in a House district.');
+  await expect(page.locator('[data-n="106"]')).toBeHidden();
+  await step.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.locator('[data-n="106"]')).toBeVisible();
+  expect(await lit(page)).toEqual([]);
+});
+
+test('find your rep: a failed load says so and can be tried again', async ({ page }) => {
+  await page.route('**/data/**', (route) => route.fulfill({ status: 500, body: '' }));
+  await openCourse(page);
+  await lookUp(page, '10001');
+  await expect(page.getByText('The lookup didn’t load. Check your connection and try again.')).toBeVisible();
+  await findRep(page);
+  await expect(page.locator('[data-n="105"]')).toContainText('Placeholder NY-12 (NY-12)');
 });
 
 test('push a bill: the committee needs the change, and the scroll waits for each stop', async ({ page }) => {

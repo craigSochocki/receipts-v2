@@ -83,8 +83,10 @@ export interface RepPick {
 }
 
 export function repPick(toys: Record<string, unknown>): RepPick {
-  const rep = toys.rep as Partial<RepPick> | undefined;
-  return { repIdx: rep?.repIdx ?? null, st: rep?.st ?? null };
+  const rep = toys.rep as (Partial<RepPick> & { district?: string | null }) | undefined;
+  // A save with no district is from the sample version of the toy: its dot was never the reader's rep.
+  if (!rep?.district) return { repIdx: null, st: null };
+  return { repIdx: rep.repIdx ?? null, st: rep.st ?? null };
 }
 
 // Both chambers side by side. mode h: House lit; s: Senate lit (WY and CA picked out); r: your rep and state.
