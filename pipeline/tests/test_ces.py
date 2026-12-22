@@ -2,6 +2,7 @@
 
 import io
 import json
+import urllib.error
 
 import pytest
 from dbt_runner import query
@@ -54,6 +55,60 @@ def test_a_year_without_an_open_license_is_named_in_the_nightly_log(built):
     results = json.loads((built / "target" / "run_results.json").read_text())
     [warning] = [r for r in results["results"] if r["unique_id"].startswith("test.receipts.warn_ces_terms_not_open")]
     assert (warning["status"], warning["failures"]) == ("warn", 1)
+
+
+def dataverse_down(requested):
+    raise urllib.error.HTTPError(
+        "https://dataverse.harvard.edu", 504, "Gateway Time-out",
+        {"Server": "awselb/2.0"}, io.BytesIO(b"<html>504</html>"),
+    )
+
+
+class StoredNight:
+    """A previous night whose stored CES records can stand in, or not."""
+
+    def __init__(self, record: bytes, restorable: bool = True):
+        self.snapshot_id = "2026-12-21"
+        self.record = record
+        self.restorable = restorable
+        self.entries = {
+            (ces.KEY, ces.dataset_url(year)): {"path": f"2026/ces/{year}/dataset.json"}
+            for year in ces.DATASETS
+        }
+
+    def find(self, key, url):
+        return self.entries.get((key, url))
+
+    def restore(self, entry, raw_dir):
+        if not self.restorable:
+            return False
+        path = raw_dir / entry["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(self.record)
+        return True
+
+
+def test_an_unreachable_dataverse_keeps_last_nights_records(tmp_path, monkeypatch):
+    record = {"data": {"latestVersion": {"license": {"name": "CC0 1.0", "uri": "http://x"}}}}
+    stored = json.dumps(record).encode()
+    monkeypatch.setattr("urllib.request.urlopen", dataverse_down)
+    raw_files = fetch_raw([ces.KEY], 2026, tmp_path, StoredNight(stored))
+    assert [raw_file.reused_from for raw_file in raw_files] == ["2026-12-21"] * len(ces.DATASETS)
+    assert (tmp_path / "2026/ces/2024/dataset.json").read_bytes() == stored
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert all(entry["reused_from"] == "2026-12-21" for entry in manifest["files"])
+
+
+def test_an_unreachable_dataverse_with_no_stored_night_still_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr("urllib.request.urlopen", dataverse_down)
+    with pytest.raises(urllib.error.HTTPError):
+        fetch_raw([ces.KEY], 2026, tmp_path)
+
+
+def test_an_unreachable_dataverse_with_an_unrestorable_record_still_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr("urllib.request.urlopen", dataverse_down)
+    with pytest.raises(urllib.error.HTTPError):
+        fetch_raw([ces.KEY], 2026, tmp_path, StoredNight(b"{}", restorable=False))
 
 
 def test_dataverse_is_asked_with_a_named_user_agent(tmp_path, monkeypatch):
