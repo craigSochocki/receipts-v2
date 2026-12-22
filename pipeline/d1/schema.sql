@@ -381,6 +381,9 @@ CREATE TABLE IF NOT EXISTS amendments (
   bill_key TEXT,
   author TEXT,
   purpose TEXT,
+  description TEXT,
+  billstatus_purpose TEXT,
+  billstatus_number TEXT,
   row_hash TEXT NOT NULL,
   valid_from INTEGER NOT NULL,
   valid_to INTEGER
@@ -388,7 +391,7 @@ CREATE TABLE IF NOT EXISTS amendments (
 
 DROP VIEW IF EXISTS ask_amendments;
 CREATE VIEW ask_amendments AS
-SELECT t.amendment_key, t.congress, t.chamber, t.amendment_number, t.bill_key, t.author, t.purpose
+SELECT t.amendment_key, t.congress, t.chamber, t.amendment_number, t.bill_key, t.author, t.purpose, t.description, t.billstatus_purpose, t.billstatus_number
 FROM amendments AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);

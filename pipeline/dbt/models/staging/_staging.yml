@@ -210,6 +210,13 @@ models:
         data_tests: [not_null]
       - name: source_url
         data_tests: [not_null]
+  - name: stg_govinfo__bill_amendments
+    description: >
+      The amendment items in GovInfo's Bill Status files, one row per item per recorded vote the item
+      claims (one row with null vote fields when it claims none): the item's number as GovInfo numbers
+      it, its type, its official description and purpose, and the vote's chamber, session and roll number.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
   - name: stg_lda__activities
     description: >
       One row per lobbying activity in the LD-2 quarterly reports saved from lda.gov: the filing, its registrant and

@@ -370,6 +370,9 @@ class Amendment:
     bill_key: str | None
     author: str | None
     purpose: str | None
+    description: str | None
+    billstatus_purpose: str | None
+    billstatus_number: str | None
 
 
 PUBLISHED: dict[str, type] = {

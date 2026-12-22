@@ -26,6 +26,50 @@
       <item><bioguideId>P000005</bioguideId></item>
       <item><bioguideId>P000006</bioguideId></item>
     </cosponsors>
+    <amendments>
+      <item>
+        <number>9998</number>
+        <type>SAMDT</type>
+        <purpose>To make a placeholder change to the placeholder program.</purpose>
+        <actions>
+          <item>
+            <actionDate>2026-01-07</actionDate>
+            <text>Amendment SA 9998 agreed to in Senate by Yea-Nay Vote. 2 - 1.</text>
+            <recordedVotes>
+              <recordedVote>
+                <rollNumber>3</rollNumber>
+                <url>https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00003.htm</url>
+                <chamber>Senate</chamber>
+                <congress>119</congress>
+                <date>2026-01-07T00:00:00Z</date>
+                <sessionNumber>2</sessionNumber>
+              </recordedVote>
+            </recordedVotes>
+          </item>
+        </actions>
+      </item>
+      <item>
+        <number>9997</number>
+        <type>SAMDT</type>
+        <purpose>To do a placeholder thing no roll call in the fixture world voted on.</purpose>
+        <actions>
+          <item>
+            <actionDate>2026-01-07</actionDate>
+            <text>Amendment SA 9997 proposed by Senator Placeholder.</text>
+            <recordedVotes>
+              <recordedVote>
+                <rollNumber>99</rollNumber>
+                <url>https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00099.htm</url>
+                <chamber>Senate</chamber>
+                <congress>119</congress>
+                <date>2026-01-07T00:00:00Z</date>
+                <sessionNumber>2</sessionNumber>
+              </recordedVote>
+            </recordedVotes>
+          </item>
+        </actions>
+      </item>
+    </amendments>
     <policyArea><name>Placeholder Policy</name></policyArea>
     <latestAction><actionDate>2026-01-08</actionDate><text>Passed Senate without amendment by Yea-Nay Vote. 2 - 1.</text></latestAction>
   </bill>

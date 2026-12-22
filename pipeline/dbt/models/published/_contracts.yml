@@ -528,3 +528,9 @@ models:
         data_type: varchar
       - name: purpose
         data_type: varchar
+      - name: description
+        data_type: varchar
+      - name: billstatus_purpose
+        data_type: varchar
+      - name: billstatus_number
+        data_type: varchar
