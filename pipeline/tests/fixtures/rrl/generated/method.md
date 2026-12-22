@@ -8,7 +8,7 @@ Funding score: 100 minus the share of the money raised in this window that came 
 
 ## Scored procedural votes
 
-A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote.
+A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote. The Senate majority leader's no on a failed vote to start or end debate is not scored: only the winning side can ask for the vote again, so leaders often vote no on a bill they support.
 
 ### Judgment calls
 

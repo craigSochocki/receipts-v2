@@ -453,7 +453,8 @@ class MemberVoteLine:
 class ProceduralVoteLine:
     """One procedural vote that counts in the verdict (rules/rrl/votes.rrl), on a bill the visitor can rate.
 
-    side is for or against the bill, and weight is against a final vote at 1. Nothing checks whether the bill's text
+    side is for or against the bill, and weight is against a final vote at 1. leader_no marks the Senate majority
+    leader's no on a failed cloture vote, which is shown at weight 0 and not scored. Nothing checks whether the bill's text
     was replaced after the vote, so a screen that shows the score says so (Craig, Dec 22, 2026).
     """
 
@@ -462,6 +463,7 @@ class ProceduralVoteLine:
     kind: str  # cloture_passage, table_bill, recommit, rule, previous_question or cloture_proceed
     side: str
     weight: float
+    leader_no: bool
     vote_date: date
     question: str
     result: str

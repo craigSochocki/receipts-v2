@@ -144,7 +144,7 @@ describe('funding and procedural votes in the verdict', () => {
     udp_for_cents: 0, total_raised_cents: 100_000_00,
   };
   const gate = {
-    roll: '119-2-H-8', bill_key: 'b', kind: 'recommit', side: 'for', weight: 0.35, vote_date: '2026-01-07',
+    roll: '119-2-H-8', bill_key: 'b', kind: 'recommit', side: 'for', weight: 0.35, leader_no: false, vote_date: '2026-01-07',
     question: 'On Motion to Recommit', result: 'Failed', source_url: 'https://clerk.example/roll8',
   };
 
@@ -170,6 +170,16 @@ describe('funding and procedural votes in the verdict', () => {
     expect(html).toContain('Whether to send the bill back to committee: for the bill · does not match you');
     expect(html).toContain('We do not check whether a bill\'s text was changed after a procedural vote.');
     expect(html).toContain('The procedural votes moved the stamp by one level.');
+  });
+
+  test('the majority leader\'s no on failed cloture is shown with a note and moves nothing', () => {
+    const no = { ...gate, kind: 'cloture_passage', side: 'against', weight: 0, leader_no: true, result: 'Cloture Motion Rejected' };
+    const card = scored({ b: 'support', a: 'support' }, { ...votes, procedural: [no] });
+    expect(card.result).toEqual(scored({ b: 'support', a: 'support' }).result);
+    const html = renderResult(pick, card);
+    expect(html).toContain('Whether to end debate on the bill: against the bill · not scored');
+    expect(html).toContain('they may have voted no to keep the bill alive');
+    expect(html).not.toContain('counts 0 of a final vote');
   });
 
   test('with no funding score votes carry the verdict, and the line says so', () => {

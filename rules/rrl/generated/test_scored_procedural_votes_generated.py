@@ -9,7 +9,7 @@ from pathlib import Path
 import duckdb
 
 MODEL = Path(__file__).with_name('scored_procedural_votes.sql')
-COLUMNS = ['chamber', 'congress', 'session', 'roll_number', 'bill_key', 'bioguide_id', 'carried', 'final_vote_after', 'last_gate', 'roll_call_kind', 'side']
+COLUMNS = ['chamber', 'congress', 'session', 'roll_number', 'bill_key', 'bioguide_id', 'carried', 'final_vote_after', 'last_gate', 'leader_no', 'roll_call_kind', 'side']
 
 
 def weights(states):
@@ -22,28 +22,36 @@ def weights(states):
 
 
 def test_example_blocked_at_cloture():
-    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes'}) == [0.5]
+    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'no'}) == [0.5]
 
 
 def test_example_a_successful_tabling_counts():
-    assert weights({'roll_call_kind': 'table_bill', 'side': 'against', 'carried': 'yes', 'final_vote_after': 'no', 'last_gate': 'yes'}) == [0.5]
+    assert weights({'roll_call_kind': 'table_bill', 'side': 'against', 'carried': 'yes', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'no'}) == [0.5]
+
+
+def test_example_a_leaders_no_on_failed_cloture_is_not_scored():
+    assert weights({'roll_call_kind': 'cloture_proceed', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'yes'}) == []
 
 
 def test_example_the_final_vote_governs():
-    assert weights({'roll_call_kind': 'rule', 'side': 'for', 'carried': 'yes', 'final_vote_after': 'yes', 'last_gate': 'yes'}) == []
+    assert weights({'roll_call_kind': 'rule', 'side': 'for', 'carried': 'yes', 'final_vote_after': 'yes', 'last_gate': 'yes', 'leader_no': 'no'}) == []
 
 
 def test_when_side_is_none():
-    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'none', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes'}) == []
+    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'none', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'no'}) == []
 
 
 def test_when_roll_call_kind_is_table_bill_and_carried_is_no():
-    assert weights({'roll_call_kind': 'table_bill', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes'}) == []
+    assert weights({'roll_call_kind': 'table_bill', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'no'}) == []
 
 
 def test_when_final_vote_after_is_yes():
-    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'yes', 'last_gate': 'yes'}) == []
+    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'yes', 'last_gate': 'yes', 'leader_no': 'no'}) == []
 
 
 def test_when_last_gate_is_no():
-    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'no'}) == []
+    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'no', 'leader_no': 'no'}) == []
+
+
+def test_when_leader_no_is_yes():
+    assert weights({'roll_call_kind': 'cloture_passage', 'side': 'against', 'carried': 'no', 'final_vote_after': 'no', 'last_gate': 'yes', 'leader_no': 'yes'}) == []

@@ -594,7 +594,7 @@ Nothing else changes: the aggregate is the same, the types,
 three states, and guardrails are untouched, and the
 generated SQL is identical apart from the names.
 
-## Amendment (Craig, Dec 22, 2026): the votes record
+## Amendment (Dec 22, 2026): the votes record
 
 A votes score depends on the visitor's ratings, so the
 pipeline has no score per member to publish. `votes.rrl`
@@ -609,7 +609,9 @@ gets a second publish shape instead:
   map, not a user-defined function.
 - Its inputs are the facts in `member_procedural_votes`.
 
-How the docs' gates are read:
+How the docs' gates are read. **Terminal** and **Direction**
+are Claude's readings of the docs, except where a dated
+decision below confirms them. Each is being put to Craig.
 
 - **Terminal**: the member's last procedural vote on the
   bill in their chamber, with no later final vote of their
@@ -622,3 +624,21 @@ How the docs' gates are read:
 - **Text changed afterward** (Craig's call): not checked in
   v1, because no data shows it. The explain says so, and
   the limit is stated wherever the score shows.
+
+## Amendment (Craig, Dec 22, 2026): the majority leader's no
+
+`votes.rrl` gains a `when`: the Senate majority leader's no on
+a failed cloture vote is absent, so it is never scored. Leaders
+often vote no on a bill they support, because only the winning
+side can ask for the vote again. The site shows the vote with a
+note saying so. The fact is `leader_no` in
+`member_procedural_votes`; who led and when comes from
+congress-legislators. Such a no does not replace the leader's
+earlier procedural vote on the bill, as with a failed motion to
+table (Claude's reading, not yet confirmed).
+
+## Decisions on the votes pilot's open questions (Craig)
+
+- **Direction, House debate rules** (Dec 22, 2026): votes on
+  the rule and on the previous question count. A yes is for
+  the bill, at 0.25 of a final vote.

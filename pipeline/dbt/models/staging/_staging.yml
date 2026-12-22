@@ -86,6 +86,15 @@ models:
         data_tests: [not_null]
       - name: chamber
         data_tests: [not_null, {accepted_values: {arguments: {values: ['H', 'S']}}}]
+  - name: stg_legislators__senate_majority_leaders
+    description: >
+      Who was Senate majority leader and when, one row per stretch in the post, from congress-legislators. ended_on
+      is null for the leader now serving.
+    columns:
+      - name: bioguide_id
+        data_tests: [not_null]
+      - name: started_on
+        data_tests: [not_null]
   - name: stg_callthemap__races
     description: Call the Map's general election results, one row per candidate per race, every office, as published.
     data_tests:
