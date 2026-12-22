@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Placeholder text shaped like a GovInfo BILLS file; not a real bill. -->
+<bill dms-id="PLACEHOLDER2" public-private="public" legis-stage="Engrossed-in-Senate" legis-type="bill" star-print="no" stage-count="1">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dublinCore>
+<dc:title>119 S 9999 ES: Placeholder Act of 2026</dc:title>
+<dc:publisher>U.S. Senate</dc:publisher>
+</dublinCore>
+</metadata>
+<form>
+<congress display="yes">119th CONGRESS</congress>
+<session display="yes">1st Session</session>
+<legis-num>S. 9999</legis-num>
+<legis-type>AN ACT</legis-type>
+<official-title display="yes">To make a placeholder change for tests.</official-title>
+</form>
+<legis-body>
+<section><header>1. A placeholder change.</header><text>As passed, this Act makes a placeholder change and one more besides.</text></section>
+</legis-body>
+</bill>

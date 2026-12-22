@@ -193,6 +193,23 @@ models:
         data_tests: [not_null]
       - name: source_url
         data_tests: [not_null]
+  - name: stg_govinfo__bill_texts
+    description: >
+      Each bill's own text from GovInfo's BILLS files, one row per bill: the newest stage's
+      printing, read as plain text, with the printing's file address on GovInfo. The fallback
+      source for a bill with no CRS summary; kept out of the published bill_details, which
+      loads into D1, for its size.
+    config:
+      raw_dir: "{{ env_var('RECEIPTS_RAW_DIR') }}"
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "congress || '|' || bill_type || '|' || bill_number"
+    columns:
+      - name: bill_text
+        data_tests: [not_null]
+      - name: source_url
+        data_tests: [not_null]
   - name: stg_lda__activities
     description: >
       One row per lobbying activity in the LD-2 quarterly reports saved from lda.gov: the filing, its registrant and

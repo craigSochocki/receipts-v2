@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from explainers import generate, produce
 
 ROWS = [
@@ -101,3 +103,44 @@ def test_a_fallback_record_with_no_text_in_the_data_is_written_and_said():
     assert records[0]["treatment"] == "fallback"
     assert records[0]["source_text"] == ""
     assert len(notes) == 1 and "no fallback text" in notes[0]
+
+
+def test_a_no_summary_bill_with_a_fetched_text_produces_a_fallback_record(tmp_path: Path):
+    """End to end through the producer's own query: the build's bill texts join the swipe rows,
+    and a no-summary bill's record comes out carrying its text under the bill-text label, ready
+    for generate's plan."""
+    duckdb = pytest.importorskip("duckdb")
+    database = tmp_path / "receipts.duckdb"
+    connection = duckdb.connect(str(database))
+    connection.execute("create table swipe_bills (card_kind varchar, bill_key varchar, rank integer)")
+    connection.execute(
+        "create table bill_details (bill_key varchar, congress integer, bill_type varchar,"
+        " bill_number integer, title varchar, short_title varchar, summary_text varchar)"
+    )
+    connection.execute(
+        "create table stg_govinfo__bill_texts (congress integer, bill_type varchar,"
+        " bill_number integer, text_version varchar, text_stage varchar, bill_text varchar,"
+        " source_url varchar)"
+    )
+    connection.execute("insert into swipe_bills values ('bill', '119-hjres-72', 1)")
+    connection.execute(
+        "insert into bill_details values ('119-hjres-72', 119, 'hjres', 72,"
+        " 'Terminating the national emergency', null, null)"
+    )
+    connection.execute(
+        "insert into stg_govinfo__bill_texts values (119, 'hjres', 72, 'eh',"
+        " 'Engrossed-in-House', 'That the national emergency is hereby terminated.', 'x')"
+    )
+    connection.close()
+
+    out = tmp_path / "bills.json"
+    assert produce.main([str(database), "--out", str(out)]) == 0
+    records = json.loads(out.read_text())
+    assert len(records) == 1
+    assert records[0]["treatment"] == "fallback"
+    assert records[0]["source_text"] == "That the national emergency is hereby terminated."
+    assert records[0]["source_label"] == "bill text"
+
+    todo, notes = generate.plan(generate.read_bills(out), {})
+    assert [bill.bill_key for bill in todo] == ["119-hjres-72"]
+    assert notes == []
