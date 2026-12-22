@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `claude/bill-rater-redesign`, the bill-rater redesign after PR 301. Older workstreams still
+Last updated on `claude/consequence-headlines`, the consequence-headline build after PR 302. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -14,6 +14,21 @@ until the spec is done; stop only for a blocker (a decision, a credential, a mer
 the rules in `AGENTS.md`.
 
 ## Working now
+
+- **Consequence headlines** (branch `claude/consequence-headlines`, PR pending Craig's merge): Craig's
+  Dec 21, 2026 design (PLAIN_ENGLISH.md, "Consequence headlines"). A published rendering for an
+  undo-style resolution with no short title — a CRA disapproval in any form, a D.C. Council
+  disapproval, or an emergency termination; 30 of the 39 no-short-title cards in snapshot
+  2026-12-21 — now carries a `headline`: the bill's direct consequence for regular people,
+  generated in the same call (a prompt suffix; the bake-off template is untouched), gated with
+  the rendering (a failing headline holds the whole rendering), and carried through the screen
+  as a HeadlineExplainer entry and through the review queue like main_pieces. Cards with a
+  headline wear it as the title, with the mechanism in the kick line and the full official title
+  in the full-record fold; held or absent renderings get no headline, and those cards fall back
+  to the deterministic rewrite in bill-title.ts, which now catches every CRA variant (including
+  "Providing congressional disapproval" with no "for" — H.J.Res. 89, 87, 88) and cuts the rule
+  name at the first ";". Not yet run live: the first nightly after merge regenerates the 30
+  eligible bills once (29 published, 1 absent) so their headlines can join their entries.
 
 - **Bill rater redesign** (branch `claude/bill-rater-redesign`, PR pending Craig's merge): Craig called the
   Door 2 rater "very clunky" Dec 21, 2026 and approved the mockup (Space `bill-rater-redesign-mockup`) the
