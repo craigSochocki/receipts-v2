@@ -651,6 +651,21 @@ class HeadlineExplainer:
 
 
 @dataclass(frozen=True)
+class MassiveHeadlineExplainer:
+    """An undo-style resolution whose title or summary also marks it massive: it carries
+    both the consequence headline and the main pieces, as H.J.Res. 89 did on Dec 22, 2026."""
+
+    status: Literal["published"]
+    plain_english: str
+    if_it_passes: str
+    short_line: str
+    headline: str
+    main_pieces: tuple[str, ...]
+    source: str
+    source_hash: str
+
+
+@dataclass(frozen=True)
 class PublishedAmendmentExplainer:
     """One amendment's plain-English rendering, published: what the amendment changes
     and the one line for the ratings list. No if_it_passes — the vote is on the
@@ -666,7 +681,12 @@ class PublishedAmendmentExplainer:
 
 
 ExplainerEntry = (
-    MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer
+    MassiveHeadlineExplainer
+    | MassiveExplainer
+    | PublishedExplainer
+    | HeadlineExplainer
+    | HeldExplainer
+    | UnavailableExplainer
 )
 AmendmentExplainerEntry = PublishedAmendmentExplainer | HeldExplainer | UnavailableExplainer
 

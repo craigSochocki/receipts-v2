@@ -181,6 +181,23 @@ def amendment_rendering() -> dict:
     }
 
 
+def test_every_mix_of_pieces_and_headline_passes_the_publish_check():
+    # A massive undo resolution carries both; the publish check once knew only one or the other.
+    plain = {
+        "status": "published", "plain_english": "p", "if_it_passes": "i", "short_line": "s",
+        "source": "CRS summary", "source_hash": "h",
+    }
+    pieces, line = {"main_pieces": ["one piece"]}, {"headline": "Allow a placeholder"}
+    entries = {
+        "119-hr-1": plain,
+        "119-hr-2": {**plain, **pieces},
+        "119-hjres-3": {**plain, **line},
+        "119-hjres-4": {**plain, **pieces, **line},
+    }
+    screen = {"schema": "explainers/1", "filed_thru": None, "model": "m", "entries": entries, "amendment_entries": {}}
+    check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
+
+
 def test_an_amendment_rendering_publishes_in_its_own_map_under_its_label():
     cache = {"amdt-119-s-2360": {"source_hash": AMENDMENT_HASH, "rendering": amendment_rendering()}}
     screen = build_screen([amendment_bill()], cache, [])

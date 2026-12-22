@@ -570,6 +570,17 @@ export interface ProfileScreen {
   all_cycles: ProfileAllCycles | null;
 }
 
+export interface MassiveHeadlineExplainer {
+  status: "published";
+  plain_english: string;
+  if_it_passes: string;
+  short_line: string;
+  headline: string;
+  main_pieces: string[];
+  source: string;
+  source_hash: string;
+}
+
 export interface MassiveExplainer {
   status: "published";
   plain_english: string;
@@ -621,6 +632,6 @@ export interface ExplainersScreen {
   schema: "explainers/1";
   filed_thru: string | null;
   model: string;
-  entries: Record<string, MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer>;
+  entries: Record<string, MassiveHeadlineExplainer | MassiveExplainer | PublishedExplainer | HeadlineExplainer | HeldExplainer | UnavailableExplainer>;
   amendment_entries: Record<string, PublishedAmendmentExplainer | HeldExplainer | UnavailableExplainer>;
 }
