@@ -92,6 +92,11 @@ def _artifacts():
     return outputs
 
 
+def test_the_verdict_spec_the_site_reads_is_the_generated_one():
+    spec = ROOT / "site" / "src" / "lib" / "verdict-spec.generated.json"
+    assert spec.read_text() == _artifacts()["verdict_spec.json"]
+
+
 def test_the_published_registration_is_the_generated_one(tmp_path):
     outputs = _artifacts()
     fragment = tmp_path / "funding.published.py"

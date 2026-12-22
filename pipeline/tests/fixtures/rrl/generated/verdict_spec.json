@@ -95,6 +95,20 @@
       ]
     }
   },
+  "limits": [
+    {
+      "name": "procedural_share",
+      "kind": "cap",
+      "at_most": 0.25,
+      "why": "procedural votes inform the factor; they never dominate it"
+    },
+    {
+      "name": "procedural_stamp_effect",
+      "kind": "limit",
+      "at_most": 1,
+      "why": "procedural votes alone never move a verdict more than one stamp"
+    }
+  ],
   "stamps": [
     {
       "label": "EARNED IT",
