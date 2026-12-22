@@ -1,0 +1,11 @@
+version 1
+applies_to congress >= 119
+
+publish factor funding {
+  numerator : cents = marks.udp_for
+  denominator : cents = marks.corporate_pac_kept
+  total : cents = numerator / denominator
+  explain """
+    Bad on purpose.
+    """
+}

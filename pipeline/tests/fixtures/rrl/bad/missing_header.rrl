@@ -1,0 +1,6 @@
+publish factor funding {
+  total : cents = marks.udp_for
+  explain """
+    Bad on purpose.
+    """
+}

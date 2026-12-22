@@ -1,0 +1,13 @@
+version 1
+applies_to congress >= 119
+
+evaluate verdict {
+  blend : score = weighted(funding, votes,
+                           weights: [dial(money), remainder])
+  when funding is null => renormalize
+  when votes is null   => renormalize
+  when votes is absent => renormalize
+  explain """
+    Bad on purpose: funding's absent state is never handled.
+    """
+}

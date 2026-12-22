@@ -1,0 +1,7 @@
+version 1
+applies_to congress >= 119
+
+map tier_weight : weight {
+  passage => 1.0
+    why: "passage is the unit"
+}

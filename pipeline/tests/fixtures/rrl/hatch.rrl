@@ -1,0 +1,12 @@
+version 1
+applies_to congress >= 119
+
+publish factor hatch_demo {
+  total : cents = marks.udp_for
+
+  raw_sql "select 1" reason: "window function the language cannot express yet"
+
+  explain """
+    A pilot-only demonstration of the escape hatch.
+    """
+}

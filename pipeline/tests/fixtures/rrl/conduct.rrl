@@ -1,0 +1,10 @@
+version 1
+applies_to congress >= 119
+
+factor conduct {
+  status = not_scored
+  explain """
+    Conduct is tracked as evidence and is not part of
+    the score yet.
+    """
+}

@@ -1,0 +1,10 @@
+version 1
+applies_to congress >= 119
+
+publish factor funding {
+  dirty_share : share = marks.udp_for / marks.corporate_pac_kept
+  score : score = dirty_share
+  explain """
+    Bad on purpose.
+    """
+}
