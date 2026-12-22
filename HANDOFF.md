@@ -14,15 +14,14 @@ they are ready (see Craig's working rules below).
 
 ## Working now
 
-- **Votes factor of the verdict** (RRL votes pilot): merged so far are the tier map on the published roll call
-  kinds (315), the bill and direction of each procedural vote (319) and the rule for which procedural votes
-  count, `scored_procedural_votes` (321). Nothing is published from it and the site does not read it. Next: the
-  site's half, which combines the final and procedural lines under the 25% cap, then the verdict screen.
-  Craig's Dec 22 calls: a member with only procedural votes on the rated bills is scored on those alone; score
-  now without the text-changed gate, and say so wherever the score shows. PR 317 (docs only, open) lists five
-  blocking questions that predate these three PRs.
+- **Verdict: votes and funding** (VERDICT.md build step 3): the vote rules are in (315, 319, 321), the score and stamp
+  math is `site/src/lib/verdict-score.ts` (322), and the member-votes files and `verdict.json` publish the procedural
+  votes that count, the funding score and each bill's issue dial (326). This PR is the screen: the blended score, the
+  factor lines and the dials. Craig's Dec 22 calls are in VERDICT.md. The text-changed gate is deferred, and the screen
+  says so. Open with Craig: whether the Senate majority leader's tactical "no" on a failed cloture vote counts. PR 317
+  (docs only, open) lists five questions these PRs answer.
 - **Funding factor** (VERDICT.md build step 2): built. `window_totals` (306) feeds `member_funding`, generated from
-  `rules/rrl/funding.rrl`, published and in D1 (314). The verdict does not read it yet. Design settled with Craig
+  `rules/rrl/funding.rrl`, published and in D1 (314), and in the verdict. Design settled with Craig
   Dec 21, 2026: the denominator covers the same cycles as each mark's window, from the campaigns' own summary
   reports; a member whose only tracked money is UDP spending for them scores 0; a member with nothing tracked and
   nothing countable gets a null score with a reason; `no_money` keeps no funding factor.
@@ -95,10 +94,10 @@ they are ready (see Craig's working rules below).
   gates in `site/src/lib/learn-course/toys.ts`. Ported: Push a bill (`claude/nice-lovelace-7g14uj-bill`, steps 1, 3, 4, 9; its real-world step 7 stays
   PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; reads the real
   ZIP district files since PR 316). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Be the member (`-member`, steps 20, 22; the check now reveals each party's share of yea and nay votes cast with its majority, from votes.json; step 21 stays PLACEHOLDER, no district data). Follow a dollar (`-dollar`, steps 23, 25; step 24 stays PLACEHOLDER: it needs the reader's own rep). Read the floor (`-floor`, steps 161, 162; the transcript stays PLACEHOLDER: the Congressional Record is not fetched). the level 2-7 choices (`-levels`, the 24 choice toys and five checks; each real moment stays PLACEHOLDER, most still to pick). Level 4 motions (`-level4`, steps 1041-1044, 1046; each motion shows the newest published roll call on it from votes.json, fetched once per page). Run for the seat (`-run`, steps 203, 205; step 204 stays PLACEHOLDER, it needs the reader's rep). Follow the money, deeper (`-paths`, steps 303, 305; step 304 stays PLACEHOLDER, it needs the reader's rep). Pass a budget (`-budget`, steps 403, 405; step 404 stays PLACEHOLDER: no shutdown history published). The veto fight (`-veto`, steps 503, 505; step 504 stays PLACEHOLDER: no veto history published). Who handles it? (`-home`, steps 603, 605; step 604 stays PLACEHOLDER, it needs the reader's address). Weigh a reform (`-reform`, steps 703, 705; its case for and against stays PLACEHOLDER, a draft that needs sourcing). Next, in order: nothing; every toy is ported.
-- **Verdict result screen**: in are the member picker with ZIP and location search (115, 255, 286), "Matches you: X%"
-  with a reason per rated bill (115), the money line and Start over (117), the evidence page (121), swipe cards with
+- **Verdict result screen**: in are the member picker with ZIP and location search (115, 255, 286), the blended verdict
+  score with a reason per rated bill (115), the money line and Start over (117), the evidence page (121), swipe cards with
   ink stamps (128), the receipt slip and stamp (135), the share card (137) and the why-the-stamp sentence (201).
-  Not yet: voters-vs-funders tally, promises line, anti-democracy box, forecast block, challengers link.
+  Not yet: voters-vs-funders tally, promises and conduct scores (shown as not scored yet), anti-democracy box, forecast block, challengers link.
 - **Cutover (PR 114), partial and ahead of the gate at Craig's word:** `/` is the app's two doors with a header nav and
   an "Older pages" footer line; the receipt front page moved to `/receipt`; `AppLayout` lost `noindex` and the preview tag
   (every app page is now indexable; story step 7 reads "coming soon"); `/receipts/app` redirects to `/`
@@ -115,7 +114,7 @@ they are ready (see Craig's working rules below).
 
 ## Next, in order
 
-1. The site's half of the votes factor, then the verdict screen with both factors and the values dials (VERDICT.md).
+1. Check the verdict's published scores by hand on a few members once the nightly has run with PR 326.
 2. Anti-democracy box: needs a published list of roll calls that count as votes against democracy itself. That list is
    Craig's call; bring a proposal, do not invent it (votes Task 8, uses the review queue).
 3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), challenger comparison.
@@ -194,8 +193,7 @@ visual. Never tune verdicts toward far-right authoritarian ends.
 - Values-weighted verdict (VERDICT.md): design approved by Craig Dec 9, 2026. The verdict blends a
   votes factor (passage, plus procedural under the Learn spec's gates, tiers and caps) with a funding
   factor (share of money raised, from the marks record), weighted by visitor dials; default money
-  weight 35%. Whole votes and the funding factor are built; the votes factor is in progress and the verdict
-  screen is next (see Working now).
+  weight 35%. Both factors and the screen are built (see Working now).
 - RRL (RRL.md): a rules language for the verdict — design decided by Craig Dec 21, 2026. The verdict's
   factors and blend would be written once as `.rrl` files (one per factor, plus verdict.rrl) and compiled
   into the dbt models, their tests, the publish registration, the D1 schema, the API views, the ask
@@ -206,10 +204,10 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   then cutover. Spec, parser + validator and both generator steps are built and merged (#307–#310,
   readability amendment #312). The funding pilot is merged (#314): the production ruleset lives in
   `rules/rrl/`, the funding model is generated into the rules layer, `member_funding` is published
-  and enrolled in D1 additively (the site and verdict do not read it yet), and the golden diff
+  and enrolled in D1 additively (the verdict reads the same score from the member-votes files), and the golden diff
   against the hand-built stack runs in `pipeline/tests/test_rrl_pilot.py` — empty on both test
   worlds. The compiler also emits the verdict spec and method text for the production ruleset;
-  nothing consumes them until the verdict screen. The votes pilot is under way (see Working now), then cutover
+  the site reads the spec. The votes rules are built (see Working now). Remaining: cutover
   (escape-hatch count is zero; the hand-built stack stays authoritative until then).
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
