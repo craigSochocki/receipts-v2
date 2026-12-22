@@ -407,7 +407,7 @@ models:
         data_type: varchar
         data_tests: [not_null]
   - name: votes
-    description: "Each member's position on each counted roll call, joined to their Bioguide ID through the roster."
+    description: "Each member's position on each roll call, joined to their Bioguide ID through the roster."
     config:
       contract:
         enforced: true
@@ -436,7 +436,6 @@ models:
         data_type: varchar
       - name: position
         data_type: varchar
-        data_tests: [not_null]
       - name: position_as_filed
         data_type: varchar
         data_tests: [not_null]

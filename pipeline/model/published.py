@@ -282,14 +282,16 @@ class RollCall:
 
 @dataclass(frozen=True)
 class Vote:
-    """Each member's position on each counted roll call, joined to their Bioguide ID through the roster.
+    """Each member's position on each roll call, joined to their Bioguide ID through the roster.
 
-    Counted means the roll call's swipe_kind is not null; other roll calls are left out (a Speaker election prints
-    a name as the position). position is yes, no, present or not_voting (Aye and Guilty read yes, No and Not Guilty
-    read no, any Present wording reads present); position_as_filed is the word the file prints. member_id is the ID
-    as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files. A vote whose member the
-    roster lacks blocks the build, so bioguide_id is never null; a member-elect never sworn in (listed in
-    members_never_sworn) is left out. Not loaded into D1: too many rows.
+    Every roll call publishes, counted or not (bills remodel step 3): the swipe rule filters at read time, on
+    roll_calls.swipe_kind, not here. position is yes, no, present or not_voting (Aye and Guilty read yes, No and
+    Not Guilty read no, any Present wording reads present), or null where the filed value is not a position (a
+    Speaker election prints a name); position_as_filed always keeps the word the file prints. A null position
+    anywhere else blocks the build (assert_vote_positions_recognized), so a new wording is never guessed.
+    member_id is the ID as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files.
+    A vote whose member the roster lacks blocks the build, so bioguide_id is never null; a member-elect never
+    sworn in (listed in members_never_sworn) is left out. Not loaded into D1: too many rows.
     """
 
     chamber: str
@@ -300,7 +302,7 @@ class Vote:
     bioguide_id: str
     party: str | None
     state: str | None
-    position: str
+    position: str | None
     position_as_filed: str
 
 

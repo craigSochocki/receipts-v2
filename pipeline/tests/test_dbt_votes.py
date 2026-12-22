@@ -20,6 +20,7 @@ READS = (
     "+assert_house_positions_match_totals",
     "+assert_senate_positions_match_totals",
     "+assert_vote_members_on_crosswalk",
+    "+assert_vote_positions_recognized",
 )
 
 
@@ -245,3 +246,55 @@ def test_a_bill_is_staged_from_its_govinfo_record(built):
         2,
         "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s9999.xml",
     )
+
+
+def test_votes_publish_positions_on_roll_calls_the_swipe_rule_does_not_count(built):
+    # The Senate's nomination (roll 2) and the House's Call of the House (roll 1) are in votes since
+    # step 3 published votes whole; before, only counted roll calls appeared here.
+    rows = query(
+        built,
+        "select bioguide_id, position from votes where chamber = 'S' and roll_number = 2 order by member_id",
+    )
+    assert rows == [("P000002", "yes"), ("P000003", "not_voting"), ("P000004", "no")]
+    rows = query(
+        built,
+        "select bioguide_id, position from votes where chamber = 'H' and roll_number = 1 order by member_id",
+    )
+    assert rows == [("P000001", "not_voting"), ("P000009", "present")]
+
+
+def test_a_speaker_election_publishes_its_names_with_no_position(tmp_path):
+    # A Speaker election prints a candidate's name as each member's vote: not a position, so position
+    # stays null and position_as_filed keeps the name, and the build passes.
+    raw = copy_fixtures(tmp_path)
+    roll = raw / "2026" / "house_votes" / "2026" / "roll002.xml"
+    text = roll.read_text()
+    text = text.replace("<rollcall-num>2</rollcall-num>", "<rollcall-num>50</rollcall-num>")
+    text = text.replace("<legis-num>H R 9999</legis-num>", "<legis-num></legis-num>")
+    text = text.replace("<vote-question>On Passage</vote-question>", "<vote-question>Election of the Speaker</vote-question>")
+    text = text.replace("<vote>Yea</vote>", "<vote>Placeholder</vote>").replace("<vote>Nay</vote>", "<vote>Sample</vote>")
+    totals_start = text.index("<vote-totals>")
+    totals_end = text.index("</vote-totals>") + len("</vote-totals>")
+    text = text[:totals_start] + text[totals_end:]
+    (raw / "2026" / "house_votes" / "2026" / "roll050.xml").write_text(text)
+    work = tmp_path / "work"
+    assert build(raw, work, select=READS).returncode == 0
+    rows = query(
+        work,
+        "select bioguide_id, position, position_as_filed from votes"
+        " where chamber = 'H' and roll_number = 50 order by member_id",
+    )
+    assert rows == [("P000001", None, "Sample"), ("P000009", None, "Placeholder")]
+
+
+def test_an_unrecognized_position_wording_on_an_ordinary_roll_call_blocks_the_build(tmp_path):
+    raw = copy_fixtures(tmp_path)
+    roll = raw / "2026" / "house_votes" / "2026" / "roll002.xml"
+    text = roll.read_text()
+    text = text.replace("<rollcall-num>2</rollcall-num>", "<rollcall-num>51</rollcall-num>")
+    text = text.replace("<yea-total>1</yea-total>", "<yea-total>0</yea-total>")
+    text = text.replace("<vote>Yea</vote>", "<vote>Abstain</vote>")
+    (raw / "2026" / "house_votes" / "2026" / "roll051.xml").write_text(text)
+    result = build(raw, tmp_path / "work", select=READS)
+    assert result.returncode != 0
+    assert "assert_vote_positions_recognized" in result.stdout
