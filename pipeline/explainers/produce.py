@@ -25,6 +25,12 @@ bill), or its CRS summary runs long enough to be a package's — H.R. 1's runs
 about 158,000 characters; the longest ordinary summary in the bake-off's
 gold set ran 3,600. The line is set between them, and a bill it catches
 wrongly is only deferred to the massive slice, never rendered wrong.
+
+Amendment cards get their own records, from the amendment's item in the
+parent bill's GovInfo Bill Status file: its official description (House) or
+purpose (Senate), carried on the amendments table through the recorded vote
+the item itself claims. An amendment whose item cannot be matched, or whose
+item carries no text, gets no record; the skip is said per amendment.
 """
 
 import argparse
@@ -47,6 +53,24 @@ left join stg_govinfo__bill_texts as texts
 order by swipe.rank
 """
 
+AMENDMENTS_QUERY = """
+select cards.bill_key, details.title, details.short_title,
+       rolls.amendment_key, amendments.chamber as amendment_chamber,
+       amendments.description, amendments.billstatus_purpose,
+       amendments.billstatus_number
+from swipe_bills as cards
+left join roll_calls as rolls
+    on rolls.chamber = case cards.roll_calls[1].chamber when 'H' then 'House' else 'Senate' end
+    and rolls.congress = cards.roll_calls[1].congress
+    and rolls.session = cards.roll_calls[1].session
+    and rolls.roll_number = cards.roll_calls[1].roll_number
+    and rolls.amendment_key is not null
+left join amendments on amendments.amendment_key = rolls.amendment_key
+inner join bill_details as details using (bill_key)
+where cards.card_kind = 'amendment'
+order by cards.rank
+"""
+
 
 def classify(card_kind: str, title: str, short_title: str | None, summary_text: str | None):
     """A bill's treatment and, when the skip is the classifier's own call, why.
@@ -56,7 +80,9 @@ def classify(card_kind: str, title: str, short_title: str | None, summary_text: 
     assemble sees.
     """
     if card_kind == "amendment":
-        return "amendment", "an amendment card; amendments are a later slice"
+        # The card itself is not a bill record; the amendment's own record,
+        # assembled below from its Bill Status item, carries its rendering.
+        return "amendment", None
     if summary_text is None or not summary_text.strip():
         return "fallback", None
     names = f"{title} {short_title or ''}".lower()
@@ -121,6 +147,67 @@ def assemble(rows: list[dict]) -> tuple[list[dict], list[str]]:
     return records, notes
 
 
+DESCRIPTION_LABEL = "the amendment's official description"
+PURPOSE_LABEL = "the amendment's official purpose"
+
+
+def amendment_source(row: dict) -> tuple[str, str]:
+    """An amendment's Bill Status text and the label naming it: the official
+    description for a House amendment, the official purpose for a Senate one,
+    whichever the matched item carries."""
+    if row["amendment_chamber"] == "H":
+        text, label = row.get("description"), DESCRIPTION_LABEL
+        if not (text or "").strip():
+            text, label = row.get("billstatus_purpose"), PURPOSE_LABEL
+    else:
+        text, label = row.get("billstatus_purpose"), PURPOSE_LABEL
+        if not (text or "").strip():
+            text, label = row.get("description"), DESCRIPTION_LABEL
+    return (text or "").strip(), label
+
+
+def assemble_amendments(rows: list[dict]) -> tuple[list[dict], list[str]]:
+    """Amendment card rows into generate's records, plus a note per skip.
+
+    A record is written only for an amendment whose Bill Status item matched
+    through its recorded vote and carries text; the rest are said out loud.
+    """
+    records, notes, seen = [], [], set()
+    for row in rows:
+        key = row.get("amendment_key")
+        if key is None:
+            notes.append(f"{row['bill_key']}: its amendment vote names no amendment in the data")
+            continue
+        if key in seen:
+            continue
+        seen.add(key)
+        if row.get("billstatus_number") is None:
+            notes.append(f"{key}: no Bill Status item claims its recorded vote")
+            continue
+        source_text, source_label = amendment_source(row)
+        if not source_text:
+            notes.append(f"{key}: its Bill Status item carries no description or purpose")
+            continue
+        records.append(
+            {
+                "amendment_key": key,
+                "bill_key": row["bill_key"],
+                "title": row["title"],
+                "short_title": row["short_title"],
+                "summary_text": "",
+                "treatment": "amendment",
+                "designation": (
+                    f"H.Amdt. {row['billstatus_number']}"
+                    if row["amendment_chamber"] == "H"
+                    else f"S.Amdt. {row['billstatus_number']}"
+                ),
+                "source_text": source_text,
+                "source_label": source_label,
+            }
+        )
+    return records, notes
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(prog="explainers.produce")
@@ -133,6 +220,13 @@ def main(argv: list[str] | None = None) -> int:
     columns = [column[0] for column in connection.sql(QUERY).description]
     rows = [dict(zip(columns, row)) for row in connection.sql(QUERY).fetchall()]
     records, notes = assemble(rows)
+    amendment_columns = [column[0] for column in connection.sql(AMENDMENTS_QUERY).description]
+    amendment_rows = [
+        dict(zip(amendment_columns, row)) for row in connection.sql(AMENDMENTS_QUERY).fetchall()
+    ]
+    amendment_records, amendment_notes = assemble_amendments(amendment_rows)
+    records += amendment_records
+    notes += amendment_notes
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(records, indent=2) + "\n")
     for note in notes:
@@ -141,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     for record in records:
         counts[record["treatment"]] = counts.get(record["treatment"], 0) + 1
     summary = ", ".join(f"{kind} {counts[kind]}" for kind in sorted(counts))
-    logging.info("%d bills produced (%s)", len(records), summary)
+    logging.info("%d records produced (%s)", len(records), summary)
     return 0
 
 

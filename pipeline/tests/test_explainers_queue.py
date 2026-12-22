@@ -413,6 +413,54 @@ def test_file_files_a_fallback_held_row_by_its_texts_hash(tmp_path: Path) -> Non
     assert read(run, "held.json") == [fallback_held_row()]
 
 
+AMENDMENT_SOURCE = "To prohibit the use of appropriated amounts by DOGE."
+AMENDMENT_HASH = source_hash(AMENDMENT_SOURCE)
+AMENDMENT_HELD_ID = f"plain_english:amdt-119-s-2360:{AMENDMENT_HASH[:8]}"
+
+
+def amendment_held_row() -> dict:
+    return {
+        "item_id": AMENDMENT_HELD_ID, "bill_key": BILL, "amendment_key": "119-s-2360",
+        "bill_title": "Secure America Act",
+        "bill_summary": "To prohibit the use of appropriated amounts by DOGE.",
+        "source_label": "the amendment's official purpose",
+        "reasoning": "Held unpublished at generation: a gate failed",
+        "exact_text": "{}",
+    }
+
+
+def bills_file_with_amendment(tmp_path: Path) -> Path:
+    path = tmp_path / "bills-with-amendment.json"
+    records = [
+        {"bill_key": BILL, "summary_text": SOURCE},
+        {
+            "amendment_key": "119-s-2360", "bill_key": BILL, "summary_text": "",
+            "treatment": "amendment", "source_text": AMENDMENT_SOURCE,
+            "source_label": "the amendment's official purpose",
+        },
+    ]
+    path.write_text(json.dumps(records))
+    return path
+
+
+def test_file_leaves_an_amendments_held_row_unfiled_and_its_parent_unaffected(
+    tmp_path: Path,
+) -> None:
+    # The queue is bill-keyed: an amendment's held row names its parent bill but
+    # carries the amendment's hash, so filing it would file it against the wrong
+    # source. It stays in held.json (generate's plan reads it as the freeze),
+    # and the parent bill's own held row files against the parent's hash even
+    # though the amendment record rides in the same bills.json.
+    d1 = d1_with(tmp_path)
+    run = run_dir(tmp_path, held=[held_row(), amendment_held_row()])
+
+    filed = queue.file_items(d1, run, bills_file_with_amendment(tmp_path), SNAPSHOT, NOW, dry_run=False)
+    assert filed == 1
+    assert [item["item_id"] for item in items(d1)] == [HELD_ID]
+    assert events(d1) == [(HELD_ID, "filed", None)]
+    assert read(run, "held.json") == [held_row(), amendment_held_row()]
+
+
 def test_file_spends_the_guidance_a_correction_answers(tmp_path: Path) -> None:
     d1 = d1_with(tmp_path)
     correction = held_row(FIX_ID, json.dumps(published_rendering()))

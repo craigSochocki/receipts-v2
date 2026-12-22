@@ -10,9 +10,12 @@ tonight (Craig's call, Dec 20, 2026: same-night explainers over the one-night la
 An entry is published only when the cache holds a rendering of the bill's current source
 text — the source hash must match, or the rendering is of a text the bill no longer has.
 A bill the gates held gets a status-only entry; its failed text never reaches the file.
-Bills of another treatment (amendment) and bills not yet generated get
-no entry: an absent key already means "no rendering". A fallback bill's current
-source is its fallback text (generate.record_source), never its empty summary.
+Bills not yet generated get no entry: an absent key already means "no rendering".
+A fallback bill's current source is its fallback text (generate.record_source),
+never its empty summary. Amendment records publish the same way into their own
+map, amendment_entries, keyed by amendment_key: the cache slot and the held row
+of an amendment live under its amdt- identity, and its current source is the
+matched Bill Status description or purpose.
 """
 
 import argparse
@@ -21,17 +24,33 @@ import logging
 from pathlib import Path
 
 from explainers import batch
-from explainers.generate import record_source, source_hash
+from explainers.generate import record_source, source_hash, subject_key
 from explainers.state import CACHE, HELD
 
 
 def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
     """The explainers.json body for tonight's bills, from the run folder's cache and held rows."""
     held_hashes: dict[str, set[str]] = {}
+    held_amendments: dict[str, set[str]] = {}
     for row in held:
-        held_hashes.setdefault(row["bill_key"], set()).add(row["item_id"].rsplit(":", 1)[-1])
+        if row.get("amendment_key"):
+            held_amendments.setdefault(row["amendment_key"], set()).add(
+                row["item_id"].rsplit(":", 1)[-1]
+            )
+        else:
+            held_hashes.setdefault(row["bill_key"], set()).add(row["item_id"].rsplit(":", 1)[-1])
     entries = {}
+    amendment_entries = {}
     for bill in bills:
+        if bill.get("amendment_key"):
+            key = bill["amendment_key"]
+            current = source_hash(record_source(bill)[0])
+            cached = cache.get(subject_key(bill), {})
+            if cached.get("source_hash") == current:
+                amendment_entries[key] = {"status": "published", **cached["rendering"]}
+            elif current[:8] in held_amendments.get(key, set()):
+                amendment_entries[key] = {"status": "held", "source_hash": current}
+            continue
         if bill.get("treatment", "normal") not in ("normal", "massive", "fallback"):
             continue
         key, current = bill["bill_key"], source_hash(record_source(bill)[0])
@@ -40,7 +59,13 @@ def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
             entries[key] = {"status": "published", **cached["rendering"]}
         elif current[:8] in held_hashes.get(key, set()):
             entries[key] = {"status": "held", "source_hash": current}
-    return {"schema": "explainers/1", "filed_thru": None, "model": batch.MODEL, "entries": entries}
+    return {
+        "schema": "explainers/1",
+        "filed_thru": None,
+        "model": batch.MODEL,
+        "entries": entries,
+        "amendment_entries": amendment_entries,
+    }
 
 
 def _read_json(path: Path, default):
@@ -76,6 +101,14 @@ def main(argv: list[str] | None = None) -> int:
         counts[entry["status"]] = counts.get(entry["status"], 0) + 1
     summary = ", ".join(f"{kind} {counts[kind]}" for kind in sorted(counts)) or "no entries"
     logging.info("explainers screen: %s", summary)
+    amendment_counts: dict[str, int] = {}
+    for entry in screen["amendment_entries"].values():
+        amendment_counts[entry["status"]] = amendment_counts.get(entry["status"], 0) + 1
+    amendment_summary = (
+        ", ".join(f"{kind} {amendment_counts[kind]}" for kind in sorted(amendment_counts))
+        or "no amendment entries"
+    )
+    logging.info("explainers screen, amendments: %s", amendment_summary)
     return 0
 
 

@@ -450,3 +450,117 @@ def test_a_fallback_rendering_that_invents_a_number_is_held_with_its_label(
     assert len(held) == 1
     assert held[0]["source_label"] == "bill text"
     assert "number not in the source text: 5" in held[0]["reasoning"]
+
+
+# -- amendments: a rendering of the amendment's Bill Status description or purpose ---
+
+AMENDMENT_SOURCE = "To prohibit the use of appropriated amounts by DOGE."
+AMENDMENT_RENDERING = json.dumps(
+    {
+        "plain_english": "The amendment bars DOGE from using the money this bill provides.",
+        "short_line": "Bars DOGE from using the bill's money.",
+    }
+)
+AMENDMENT_HASH = generate.source_hash(AMENDMENT_SOURCE)
+
+
+def amendment_record(**overrides) -> dict:
+    record = {
+        "amendment_key": "119-s-2360",
+        "bill_key": "119-hr-1",
+        "title": "One Big Beautiful Bill Act",
+        "short_title": None,
+        "summary_text": "",
+        "treatment": "amendment",
+        "designation": "S.Amdt. 2360",
+        "source_text": AMENDMENT_SOURCE,
+        "source_label": "the amendment's official purpose",
+    }
+    return {**record, **overrides}
+
+
+def test_an_amendment_record_reads_under_its_own_identity_beside_its_parent_bill(
+    tmp_path: Path,
+) -> None:
+    parent = {
+        "bill_key": "119-hr-1",
+        "title": "One Big Beautiful Bill Act",
+        "short_title": None,
+        "summary_text": HR1_SOURCE,
+        "treatment": "massive",
+    }
+    bills = generate.read_bills(bills_file(tmp_path, [parent, amendment_record()]))
+    assert [bill.bill_key for bill in bills] == ["119-hr-1", "amdt-119-s-2360"]
+    amendment = bills[1]
+    assert amendment.amendment_key == "119-s-2360"
+    assert amendment.parent_bill_key == "119-hr-1"
+    assert amendment.source_text == AMENDMENT_SOURCE
+    todo, _ = generate.plan(bills, {})
+    assert todo == bills
+
+
+def test_plan_skips_an_amendment_record_whose_record_carries_no_text(tmp_path: Path) -> None:
+    path = bills_file(tmp_path, [amendment_record(source_text="")])
+    todo, notes = generate.plan(generate.read_bills(path), {})
+    assert todo == []
+    assert any("no matched Bill Status" in note for note in notes)
+
+
+def run_amendment(tmp_path: Path, answer_text: str, monkeypatch) -> Path:
+    monkeypatch.setenv(batch.API_KEY_VARIABLE, "test-key")
+    out = tmp_path / "out"
+    path = bills_file(tmp_path, [amendment_record()])
+    fake = FakeBatchFor("amdt-119-s-2360", answer_text)
+    assert generate.main([str(path), "--out", str(out), "--submit"], opener=fake) == 0
+    assert generate.main([str(path), "--out", str(out), "--collect"], opener=fake) == 0
+    return out
+
+
+def test_an_amendment_rendering_publishes_under_its_label_and_its_texts_hash(
+    tmp_path: Path, monkeypatch
+) -> None:
+    out = run_amendment(tmp_path, AMENDMENT_RENDERING, monkeypatch)
+    entry = json.loads((out / "explainers.json").read_text())["amdt-119-s-2360"]
+    assert entry == {
+        "plain_english": "The amendment bars DOGE from using the money this bill provides.",
+        "short_line": "Bars DOGE from using the bill's money.",
+        "source": "the amendment's official purpose",
+        "source_hash": AMENDMENT_HASH,
+    }
+    prompt = json.loads((out / "batch.jsonl").read_text().splitlines()[0])["body"]["input"]
+    assert "Amendment: S.Amdt. 2360" in prompt
+    assert "Source: the amendment's official purpose" in prompt
+    assert AMENDMENT_SOURCE in prompt
+
+
+def test_an_amendment_rendering_that_invents_a_number_is_held_for_its_parent_bill(
+    tmp_path: Path, monkeypatch
+) -> None:
+    invented = json.loads(AMENDMENT_RENDERING)
+    invented["plain_english"] = "The amendment bars DOGE from using the money and saves $5 billion."
+    out = run_amendment(tmp_path, json.dumps(invented), monkeypatch)
+    assert json.loads((out / "explainers.json").read_text()) == {}
+    held = json.loads((out / "held.json").read_text())
+    assert len(held) == 1
+    assert held[0]["bill_key"] == "119-hr-1"
+    assert held[0]["amendment_key"] == "119-s-2360"
+    assert held[0]["item_id"].startswith("plain_english:amdt-119-s-2360:")
+    assert held[0]["source_label"] == "the amendment's official purpose"
+    assert "number not in the source text: 5" in held[0]["reasoning"]
+
+
+def test_an_amendment_the_model_cannot_explain_publishes_and_holds_nothing(
+    tmp_path: Path, monkeypatch
+) -> None:
+    answer = json.dumps(
+        {
+            "plain_english": (
+                "Not available yet — the official source does not say enough "
+                "to explain this amendment plainly."
+            ),
+            "short_line": None,
+        }
+    )
+    out = run_amendment(tmp_path, answer, monkeypatch)
+    assert json.loads((out / "explainers.json").read_text()) == {}
+    assert json.loads((out / "held.json").read_text()) == []

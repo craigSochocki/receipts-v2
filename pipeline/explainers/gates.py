@@ -22,6 +22,9 @@ import re
 NOT_AVAILABLE = (
     "Not available yet — the official source does not say enough to explain this bill plainly."
 )
+NOT_AVAILABLE_AMENDMENT = (
+    "Not available yet — the official source does not say enough to explain this amendment plainly."
+)
 FIELDS = ("plain_english", "if_it_passes", "short_line", "main_pieces")
 # The v2 prompt's rule 4 list, in the forms a rendering might use.
 BANNED_JARGON = (
@@ -168,4 +171,30 @@ def check_massive(rendering: object, source_text: str) -> list[str]:
         failures.append("main_pieces must not repeat a piece")
     text = " ".join([plain, passes, short, *(piece for piece in pieces if isinstance(piece, str))])
     failures += _language_failures(text, source_text)
+    return failures
+
+
+AMENDMENT_FIELDS = ("plain_english", "short_line")
+
+
+def check_amendment(rendering: object, source_text: str) -> list[str]:
+    """Why this amendment rendering may not publish; empty means it passes.
+
+    The amendment shape is the bill shape minus the parts an amendment does
+    not have: no if-it-passes (the vote is on the amendment, not the bill)
+    and no main pieces. The discipline is the same: the caps the amendment
+    prompt states, no banned jargon, and no number the amendment's official
+    description or purpose does not state.
+    """
+    if not isinstance(rendering, dict) or set(rendering) != set(AMENDMENT_FIELDS):
+        return [f"not a JSON object with exactly the fields {', '.join(AMENDMENT_FIELDS)}"]
+    failures: list[str] = []
+    plain, short = rendering["plain_english"], rendering["short_line"]
+    if not all(isinstance(field, str) and field.strip() for field in (plain, short)):
+        failures.append("plain_english and short_line must be non-empty text")
+        return failures
+    if not 1 <= len(sentences(plain)) <= 2 or words(plain) > 60:
+        failures.append("plain_english must be 1-2 sentences of at most 60 words")
+    failures += _short_failures(short)
+    failures += _language_failures(f"{plain} {short}", source_text)
     return failures

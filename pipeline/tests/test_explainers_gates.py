@@ -125,3 +125,40 @@ def test_massive_plain_english_uses_the_tighter_cap() -> None:
     changed, source = massive()
     changed["plain_english"] = " ".join(["word"] * 54) + " ends."
     assert any("50 words" in failure for failure in gates.check_massive(changed, source))
+
+
+AMENDMENT_SOURCE = "To prohibit the use of appropriated amounts by DOGE."
+
+
+def amendment_rendering(**overrides) -> dict:
+    rendering = {
+        "plain_english": "The amendment bars DOGE from using the money this bill provides.",
+        "short_line": "Bars DOGE from using the bill's money.",
+    }
+    return {**rendering, **overrides}
+
+
+def test_a_faithful_amendment_rendering_passes() -> None:
+    assert gates.check_amendment(amendment_rendering(), AMENDMENT_SOURCE) == []
+
+
+def test_an_amendment_rendering_with_a_bills_fields_fails_the_shape() -> None:
+    changed = amendment_rendering(if_it_passes="If it passes: DOGE loses the money.")
+    assert any("exactly the fields" in failure for failure in gates.check_amendment(changed, AMENDMENT_SOURCE))
+
+
+def test_an_amendment_rendering_that_invents_a_number_is_held() -> None:
+    changed = amendment_rendering(
+        plain_english="The amendment bars DOGE from using the money and saves $5 billion."
+    )
+    failures = gates.check_amendment(changed, AMENDMENT_SOURCE)
+    assert any("number not in the source text: 5" in failure for failure in failures)
+
+
+def test_an_amendment_rendering_obeys_the_caps_and_the_jargon_list() -> None:
+    changed = amendment_rendering(
+        short_line="Bars DOGE from using any of the money that this bill provides for the work it does across the government today."
+    )
+    assert any("short_line" in failure for failure in gates.check_amendment(changed, AMENDMENT_SOURCE))
+    changed = amendment_rendering(plain_english="The amendment makes a statutory change to the bill.")
+    assert any("statutory" in failure for failure in gates.check_amendment(changed, AMENDMENT_SOURCE))

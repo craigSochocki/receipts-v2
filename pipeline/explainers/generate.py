@@ -26,7 +26,12 @@ and massive bills are explained (the massive shape is the main-pieces list in
 PLAIN_ENGLISH.md), and fallback bills — the ones CRS has not summarized —
 from the fallback text their record carries (the bill's own text, or the
 document it acts on, under that label); another treatment in the input is
-skipped and said so, never rendered as if it were normal.
+skipped and said so, never rendered as if it were normal. Amendment records
+— an amendment whose GovInfo Bill Status item matched through its recorded
+vote — are explained from that item's official description or purpose,
+under its label, in the amendment shape (what it changes, no if-it-passes);
+an amendment's identity in the cache, the batch and its held rows is
+amdt-<amendment key>, so it never collides with its parent bill's key.
 """
 
 import argparse
@@ -93,18 +98,30 @@ class Held:
     row: dict
 
 
+def subject_key(record: dict) -> str:
+    """A record's identity in the cache, the batch and the held rows: the bill
+    key, or amdt-<amendment key> for an amendment record, so an amendment and
+    its parent bill never share a slot."""
+    if record.get("amendment_key"):
+        return f"amdt-{record['amendment_key']}"
+    return record["bill_key"]
+
+
 def read_bills(path: Path) -> list[Bill]:
     records = json.loads(path.read_text())
     bills = {}
     for record in records:
         source_text, source_label = record_source(record)
         bill = Bill(
-            bill_key=record["bill_key"],
+            bill_key=subject_key(record),
             title=record["title"],
             short_title=record.get("short_title"),
             source_text=source_text,
             treatment=record.get("treatment", "normal"),
             source_label=source_label,
+            amendment_key=record.get("amendment_key", ""),
+            parent_bill_key=record["bill_key"] if record.get("amendment_key") else "",
+            designation=record.get("designation", ""),
         )
         bills[bill.bill_key] = bill
     return list(bills.values())
@@ -137,10 +154,14 @@ def plan(
             frozen.add((parts[1], parts[2]))
     todo, notes = [], []
     for bill in bills:
-        if bill.treatment not in ("normal", "massive", "fallback"):
+        if not bill.amendment_key and bill.treatment not in ("normal", "massive", "fallback"):
             notes.append(f"{bill.bill_key}: treatment {bill.treatment} is a later slice, skipped")
         elif not bill.source_text.strip():
-            if bill.treatment == "fallback":
+            if bill.amendment_key:
+                notes.append(
+                    f"{bill.bill_key}: no matched Bill Status description or purpose; skipped"
+                )
+            elif bill.treatment == "fallback":
                 notes.append(
                     f"{bill.bill_key}: no CRS summary, and no fallback text "
                     "in the project's data; skipped"
@@ -184,6 +205,22 @@ def route(
         return None, _held(bill, "output was not valid JSON", answer.text or "", today), None
     if isinstance(rendering, dict) and rendering.get("plain_english") == gates.NOT_AVAILABLE:
         return None, None, f"{bill.bill_key}: the model found too little to explain; no rendering"
+    if bill.amendment_key:
+        if isinstance(rendering, dict) and rendering.get("plain_english") == gates.NOT_AVAILABLE_AMENDMENT:
+            return None, None, f"{bill.bill_key}: the model found too little to explain; no rendering"
+        failures = gates.check_amendment(rendering, bill.source_text)
+        if failures:
+            return None, _held(bill, "; ".join(failures), answer.text or "", today), None
+        return (
+            {
+                "plain_english": rendering["plain_english"],
+                "short_line": rendering["short_line"],
+                "source": bill.source_label,
+                "source_hash": source_hash(bill.source_text),
+            },
+            None,
+            None,
+        )
     if bill.treatment == "massive":
         failures = gates.check_massive(rendering, bill.source_text)
     else:
@@ -230,7 +267,11 @@ def _held(bill: Bill, reason: str, raw_text: str, today: date) -> Held:
         "said_on": None,
         "exact_text": raw_text,
         "source_url": None,
-        "bill_key": bill.bill_key,
+        # An amendment's row names its parent bill, the queue's unit; the
+        # amendment key rides along so the queue's file pass can leave the
+        # row unfilled (the queue is bill-keyed) while the row still freezes
+        # the amendment itself in plan.
+        "bill_key": bill.parent_bill_key or bill.bill_key,
         "bill_title": bill.title,
         "bill_summary": gates.sentences(bill.source_text)[0] if bill.source_text.strip() else "",
         "proposed_side": None,
@@ -240,6 +281,8 @@ def _held(bill: Bill, reason: str, raw_text: str, today: date) -> Held:
         "redact": "",
         "proposed_on": today.isoformat(),
     }
+    if bill.amendment_key:
+        row["amendment_key"] = bill.amendment_key
     return Held(row)
 
 

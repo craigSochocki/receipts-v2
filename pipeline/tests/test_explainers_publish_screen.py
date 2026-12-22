@@ -153,6 +153,74 @@ def test_the_screen_passes_the_publish_check_including_a_not_available_entry():
     check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
 
 
+AMENDMENT_SOURCE = "To prohibit the use of appropriated amounts by DOGE."
+AMENDMENT_HASH = source_hash(AMENDMENT_SOURCE)
+
+
+def amendment_bill(**overrides) -> dict:
+    record = {
+        "amendment_key": "119-s-2360",
+        "bill_key": "119-hr-1",
+        "title": "One Big Beautiful Bill Act",
+        "short_title": None,
+        "summary_text": "",
+        "treatment": "amendment",
+        "designation": "S.Amdt. 2360",
+        "source_text": AMENDMENT_SOURCE,
+        "source_label": "the amendment's official purpose",
+    }
+    return {**record, **overrides}
+
+
+def amendment_rendering() -> dict:
+    return {
+        "plain_english": "The amendment bars DOGE from using the money this bill provides.",
+        "short_line": "Bars DOGE from using the bill's money.",
+        "source": "the amendment's official purpose",
+        "source_hash": AMENDMENT_HASH,
+    }
+
+
+def test_an_amendment_rendering_publishes_in_its_own_map_under_its_label():
+    cache = {"amdt-119-s-2360": {"source_hash": AMENDMENT_HASH, "rendering": amendment_rendering()}}
+    screen = build_screen([amendment_bill()], cache, [])
+    assert screen["entries"] == {}
+    assert screen["amendment_entries"] == {
+        "119-s-2360": {"status": "published", **amendment_rendering()}
+    }
+    check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
+
+
+def test_a_held_amendment_is_a_status_only_entry_in_its_own_map():
+    held = [
+        {
+            "bill_key": "119-hr-1",
+            "amendment_key": "119-s-2360",
+            "item_id": f"plain_english:amdt-119-s-2360:{AMENDMENT_HASH[:8]}",
+        }
+    ]
+    screen = build_screen([amendment_bill()], {}, held)
+    assert screen["entries"] == {}
+    assert screen["amendment_entries"] == {
+        "119-s-2360": {"status": "held", "source_hash": AMENDMENT_HASH}
+    }
+
+
+def test_an_amendments_hold_does_not_mark_its_parent_bill_held():
+    # The held row names the parent bill (the queue's unit) but its hash is the
+    # amendment's text: the parent's own entry must not pick it up.
+    held = [
+        {
+            "bill_key": "119-hr-1",
+            "amendment_key": "119-s-2360",
+            "item_id": f"plain_english:amdt-119-s-2360:{AMENDMENT_HASH[:8]}",
+        }
+    ]
+    parent = bill(bill_key="119-hr-1", title="One Big Beautiful Bill Act")
+    screen = build_screen([parent], {}, held)
+    assert screen["entries"] == {}
+
+
 def test_the_explainers_file_has_a_shard_of_its_own():
     assert shard_keys("explainers.json") == ["explainers"]
 
