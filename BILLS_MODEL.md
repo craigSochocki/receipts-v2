@@ -84,13 +84,18 @@ never guessed into a position.
   votes, unchanged in shape.
 - The Parquet archive as the store. D1 inclusion is Craig's call
   of Dec 9, 2026: bills and roll_calls load into D1 as serving
-  tables for the ask box; votes does not (its roughly three
-  million rows and their initial load do not fit the free tier's
-  write budget, and the ask box's member questions wait on the
-  Workers Paid decision). The load is folded into this remodel
-  (Craig's sequencing call, Dec 9, 2026): it lands with step 2 of
-  the build order, against the split shape, so identity and
-  details both load and D1 never carries the combined table.
+  tables for the ask box; votes did not (its roughly three
+  million rows and their initial load did not fit the free
+  tier's write budget). Workers Paid, taken the same day,
+  reopened that call, and Craig's Dec 21, 2026 call supersedes
+  it: votes loads too, as step 3's fourth PR, so the ask box can
+  answer member-vote questions on every roll call. Its first
+  load spans about two nights of the 2,000,000-row daily write
+  budget and resumes by design. The bills/roll_calls load was
+  folded into this remodel (Craig's sequencing call, Dec 9,
+  2026): it landed with step 2 of the build order, against the
+  split shape, so identity and details both load and D1 never
+  carries the combined table.
 
 ## Build order
 

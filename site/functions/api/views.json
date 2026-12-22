@@ -185,6 +185,21 @@
       "source_url"
     ]
   },
+  "ask_votes": {
+    "about": "Each member's position on each roll call, joined to their Bioguide ID through the roster.\n\nEvery roll call publishes, counted or not (bills remodel step 3): the swipe rule filters at read time, on\nroll_calls.swipe_kind, not here. position is yes, no, present or not_voting (Aye and Guilty read yes, No and\nNot Guilty read no, any Present wording reads present), or null where the filed value is not a position (a\nSpeaker election prints a name); position_as_filed always keeps the word the file prints. A null position\nanywhere else blocks the build (assert_vote_positions_recognized), so a new wording is never guessed.\nmember_id is the ID as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files.\nA vote whose member the roster lacks blocks the build, so bioguide_id is never null; a member-elect never\nsworn in (listed in members_never_sworn) is left out. Loaded into D1 for the ask box (Craig, Dec 21, 2026).",
+    "columns": [
+      "chamber",
+      "congress",
+      "session",
+      "roll_number",
+      "member_id",
+      "bioguide_id",
+      "party",
+      "state",
+      "position",
+      "position_as_filed"
+    ]
+  },
   "ask_bills": {
     "about": "Each bill a roll call names, one row, built from the vote files themselves (BILLS_MODEL.md, step 2).\n\nbill_key is \"<congress>-<type>-<number>\", e.g. 119-hr-9999, the key roll_calls.bill_key points at.\ntitle_as_printed is the title on the bill's newest final roll call (passage, concur, conference report\nor veto override), else on its newest roll call: the vote files' own words, not GovInfo's. The GovInfo\nrecord lives in bill_details. Loaded into D1 with roll_calls (Craig, Dec 9, 2026).",
     "columns": [

@@ -184,9 +184,12 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   in D1 (Craig's Dec 21 call, superseding the Dec 9 free-tier call below). Next in VERDICT.md's build
   order: the funding factor, then the verdict screen.
   Related call, also
-  Dec 9: bills and roll_calls load into D1 for the ask box; votes stays out. Per Craig's sequencing call the
-  loader change (D1 table entries, regenerated schema and views, ask views) is folded into the remodel: it
-  lands with step 2, against the split bills shape, not as a standalone build against today's tables.
+  Dec 9: bills and roll_calls load into D1 for the ask box; votes stayed out under the free tier. Superseded
+  Dec 21, 2026: Craig's "votes can go to D1" call enrolls votes as PR 4 of the step 3 stack (Workers Paid,
+  PR #150, gives 2,000,000 written rows a day; the roughly three-million-row first load spans about two
+  nights and resumes by design). Per Craig's sequencing call the bills/roll_calls loader change (D1 table
+  entries, regenerated schema and views, ask views) was folded into the remodel: it landed with step 2,
+  against the split bills shape, not as a standalone build against today's tables.
 - Fetch step: since PRs 220 and 222 (Dec 15) a PR dry run fetches only what it changes (about 4 min) and the
   campaign-site crawls run on their own at 06:00 UTC (`pipeline-crawls.yml`). dbt reuses master's build for
   unchanged models (PR 218). Per-source fetch times are in the fetch logs.

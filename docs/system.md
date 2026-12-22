@@ -316,7 +316,11 @@ candidate's itemized individual gifts this cycle summed by the
 employer the giver filed (trimmed and upper-cased, nothing more;
 a blank employer is null). pipeline/d1/schema.sql is generated
 from the published dataclasses (python3 -m model.d1): one table
-per published table, with single individual gifts left out, and
+per published table — votes included since Craig's Dec 21, 2026
+call (its roughly three million rows take about two nights of
+the daily write budget for the first load, which resumes by
+design) — with single individual gifts filtered out of
+contributions at load time, and
 an ask_ view for each, which is all the ask box may read. After
 each nightly publish, python3 -m publish d1 loads the snapshot
 into D1, writing only rows that changed, smallest tables first,
