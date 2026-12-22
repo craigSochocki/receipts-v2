@@ -52,7 +52,7 @@ def test_invalid_rule_generates_nothing():
 
 
 def test_non_publish_fixtures_generate_nothing():
-    for name in ("votes.rrl", "verdict.rrl", "promises.rrl", "conduct.rrl"):
+    for name in ("verdict.rrl", "promises.rrl", "conduct.rrl"):
         errors, _warnings, outputs = generate_file(FIXTURES / name)
         assert errors == [], name
         assert outputs == {}, name
@@ -76,3 +76,33 @@ def test_cli_generate_writes_outputs(tmp_path):
 def test_cli_generate_on_a_bad_rule_writes_nothing(tmp_path):
     assert cli_main(["generate", str(BAD / "mixed_units.rrl"), "--out", str(tmp_path)]) == 1
     assert list(tmp_path.iterdir()) == []
+
+
+def _votes(old: str = "", new: str = "") -> tuple[list, dict[str, str]]:
+    source = (FIXTURES / "votes.rrl").read_text()
+    assert old in source
+    errors, _warnings, outputs = generate_source(source.replace(old, new, 1), "votes.rrl")
+    return errors, outputs
+
+
+def test_a_record_generates_a_model_and_its_tests():
+    errors, outputs = _votes()
+    assert errors == []
+    assert sorted(outputs) == ["scored_procedural_votes.sql", "test_scored_procedural_votes_generated.py"]
+
+
+def test_a_record_outcome_other_than_absent_fails():
+    errors, outputs = _votes("is none\n    => absent", "is none\n    => null, reason no_side")
+    assert "has a null outcome" in str(errors[0])
+    assert outputs == {}
+
+
+def test_a_map_looks_up_a_kind_only():
+    errors, _outputs = _votes("tier_weight(procedural.roll_call_kind)", "tier_weight(procedural.side)")
+    assert "map tier_weight looks up one kind" in str(errors[0])
+
+
+def test_a_record_example_must_give_every_field():
+    errors, outputs = _votes("final_vote_after = no, last_gate = yes", "last_gate = yes")
+    assert "must give exactly" in str(errors[0])
+    assert outputs == {}

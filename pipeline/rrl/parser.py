@@ -82,9 +82,12 @@ class Parser:
 
     def parse_block(self) -> ast.Block:
         first = self.next()
-        kind = "publish" if first.text == "publish" else first.text
-        if first.text == "publish":
-            self.expect("factor", "write publish factor <name> { ... }.")
+        kind = first.text
+        if kind == "publish":
+            if self.eat("record"):
+                kind = "record"
+            else:
+                self.expect("factor", "write publish factor <name> or publish record <name>.")
         name = self.next()
         if name.kind != "IDENT":
             self.fail("a block needs a name", name, "write e.g. publish factor funding { ... }.")
@@ -258,6 +261,10 @@ class Parser:
             expr = self.parse_expr()
             reason = self.parse_reason()
             return self.node(ast.When, first, cond=cond, kind="score", expr=expr, reason=reason)
+        if tok.text == "weight" and cond is None:  # a record's example: expect weight = 0.5
+            self.next()
+            self.expect("=", "write expect weight = 0.5.")
+            return self.node(ast.When, first, kind="weight", expr=self.parse_expr())
         if tok.text == "renormalize":
             self.next()
             return self.node(ast.When, first, cond=cond, kind="renormalize")

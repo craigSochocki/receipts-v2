@@ -22,3 +22,21 @@ models:
           - accepted_values:
               arguments:
                 values: ['udp_only', 'no_countable_money']
+
+  - name: scored_procedural_votes
+    description: >
+      Each member's procedural votes that count in the verdict's votes factor, generated from
+      rules/rrl/votes.rrl by python -m rrl generate: the bill, the side the member took on it and the
+      weight against a final vote at 1.0. Not checked: whether the bill's text was replaced after the
+      vote (Craig, Dec 22, 2026).
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "chamber || '|' || congress || '|' || session || '|' || roll_number || '|' || bill_key || '|' || bioguide_id"
+    columns:
+      - name: side
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [for, against]

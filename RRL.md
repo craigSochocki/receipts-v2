@@ -593,3 +593,32 @@ Readability pass on the funding rule, before the pilot:
 Nothing else changes: the aggregate is the same, the types,
 three states, and guardrails are untouched, and the
 generated SQL is identical apart from the names.
+
+## Amendment (Craig, Dec 22, 2026): the votes record
+
+A votes score depends on the visitor's ratings, so the
+pipeline has no score per member to publish. `votes.rrl`
+gets a second publish shape instead:
+
+- `publish record <name>` makes one row per member and vote:
+  the keys, the named states it carries, and a weight. Its
+  `when` clauses may only say `=> absent`, and its examples
+  expect a weight or `absent`.
+- A map can be looked up by a field that names a kind:
+  `tier_weight(procedural.roll_call_kind)`. This is the
+  map, not a user-defined function.
+- Its inputs are the facts in `member_procedural_votes`.
+
+How the docs' gates are read:
+
+- **Terminal**: the member's last procedural vote on the
+  bill in their chamber, with no later final vote of their
+  own. A member who missed the final vote keeps their last
+  gate. A failed motion to table the bill never counts.
+- **Direction**: yes on cloture, a rule or the previous
+  question is for the bill; yes on tabling or recommitting
+  it is against. Tabling an amendment takes no side on the
+  bill, so it does not count toward one.
+- **Text changed afterward** (Craig's call): not checked in
+  v1, because no data shows it. The explain says so, and
+  the limit is stated wherever the score shows.

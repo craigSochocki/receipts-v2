@@ -35,3 +35,51 @@ cap procedural_share <= 0.25 of votes
 
 limit procedural_stamp_effect <= 1 level
   why: "procedural votes alone never move a verdict more than one stamp"
+
+# One row per procedural vote that counts, with the side it took on the bill. The visitor's half (their ratings, the
+# issue dials and the cap) runs in their browser.
+publish record scored_procedural_votes {
+  for each member, vote in procedural
+  keyed by chamber, congress, session, roll_number, bill_key, bioguide_id
+
+  kind : kind = procedural.roll_call_kind
+  side : side = procedural.side
+  weight : weight = tier_weight(procedural.roll_call_kind)
+
+  # No yes or no from the member, or a vote that took no side on the bill (tabling an amendment).
+  when procedural.side is none
+    => absent
+  # Only a successful motion to table the bill decided anything.
+  when procedural.roll_call_kind is table_bill and procedural.carried is no
+    => absent
+  # The member's own final vote on the bill governs.
+  when procedural.final_vote_after is yes
+    => absent
+  # Only the member's last gate on the bill is terminal.
+  when procedural.last_gate is no
+    => absent
+
+  explain """
+    A procedural vote counts only when it was the member's last
+    word on the bill: they cast no later final vote on it, and no
+    later procedural vote. It counts for less than a final vote
+    ({weight}), by how directly it decided the bill. We do not yet
+    check whether the bill's text was replaced after the vote.
+    """
+
+  example blocked_at_cloture {
+    given roll_call_kind = cloture_passage, side = against, carried = no,
+          final_vote_after = no, last_gate = yes
+    expect weight = 0.5
+  }
+  example a_successful_tabling_counts {
+    given roll_call_kind = table_bill, side = against, carried = yes,
+          final_vote_after = no, last_gate = yes
+    expect weight = 0.5
+  }
+  example the_final_vote_governs {
+    given roll_call_kind = rule, side = for, carried = yes,
+          final_vote_after = yes, last_gate = yes
+    expect absent
+  }
+}

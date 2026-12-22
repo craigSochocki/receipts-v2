@@ -28,6 +28,18 @@ FUNDING_UNITS: dict[str, dict[str, str]] = {
     },
 }
 
+# The votes record's inputs: the facts about each member's procedural votes
+# (rules/models/votes/member_procedural_votes.sql). All are named states.
+VOTES_UNITS: dict[str, dict[str, str]] = {
+    "procedural": {
+        "roll_call_kind": "kind",
+        "side": "side",
+        "carried": "answer",
+        "final_vote_after": "answer",
+        "last_gate": "answer",
+    },
+}
+
 
 class Registry:
     def __init__(self, models: dict[str, dict[str, str]]):
@@ -42,6 +54,11 @@ class Registry:
 
 def funding_registry() -> Registry:
     return Registry({m: dict(f) for m, f in FUNDING_UNITS.items()})
+
+
+def rules_registry() -> Registry:
+    """Every sealed input the production ruleset reads."""
+    return Registry({m: dict(f) for m, f in (FUNDING_UNITS | VOTES_UNITS).items()})
 
 
 def from_manifest(path: str | Path, units: dict[str, dict[str, str]]) -> Registry:

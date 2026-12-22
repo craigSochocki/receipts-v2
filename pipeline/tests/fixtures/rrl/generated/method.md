@@ -6,7 +6,9 @@
 
 Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [money_raised: dollars and cents]).
 
-## Votes
+## Scored procedural votes
+
+A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote.
 
 ### Judgment calls
 
