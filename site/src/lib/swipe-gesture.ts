@@ -49,7 +49,9 @@ export function attachSwipe(card: HTMLElement, choose: (rating: Rating) => void,
     setTimeout(() => choose(rating), 300);
   };
   card.addEventListener('pointerdown', (event) => {
-    if (done || (event.target as HTMLElement).closest('button, a')) return;
+    // Capturing the pointer here would retarget the click away from a summary, so the card's
+    // full-record fold could never open; interactive elements keep their own clicks.
+    if (done || (event.target as HTMLElement).closest('button, a, summary')) return;
     start = [event.clientX, event.clientY];
     card.setPointerCapture(event.pointerId);
     card.style.transition = 'none';
