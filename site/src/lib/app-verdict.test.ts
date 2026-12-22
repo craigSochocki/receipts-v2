@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findPicks, pickable, positionOn, reasonsFor, renderChoices, renderResult, scoreOf } from './app-verdict';
+import { findPicks, pickable, picksForDistricts, positionOn, reasonsFor, renderChoices, renderMemberStep, renderResult, scoreOf } from './app-verdict';
 import type { ExplainerEntries } from './app-swipe';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
@@ -112,5 +112,21 @@ describe('the picker', () => {
   test('says when no one matches', () => {
     expect(renderChoices([], 'zzz')).toContain('No member by that name');
     expect(renderChoices(pickable(dots), 'placeholder')).toContain('data-member="H0XX00001"');
+  });
+
+  test('a ZIP’s districts name the House member for each, then the state’s senators', () => {
+    const picks = pickable(dots);
+    expect(picksForDistricts(picks, ['XX-01']).map((item) => item.name)).toEqual(['Alex Placeholder', 'Sam Placeholder']);
+    expect(picksForDistricts(picks, ['XX-02'])).toEqual([picks[1]]);
+    expect(picksForDistricts(picks, ['YY-01'])).toEqual([]);
+  });
+
+  test('an at-large district matches the 00 seat, and the member step offers name, ZIP and skip', () => {
+    const atLarge = [{ candidate_id: 'H0XX00009', name: 'Jo Placeholder', seat: 'XX-00', chamber: 'H' as const, party: null, mark: null, aipac_cents: null }];
+    expect(picksForDistricts(atLarge, ['XX-AL']).map((item) => item.name)).toEqual(['Jo Placeholder']);
+    const step = renderMemberStep();
+    expect(step).toContain('id="member-search"');
+    expect(step).toContain('id="member-zip"');
+    expect(step).toContain('id="member-skip"');
   });
 });

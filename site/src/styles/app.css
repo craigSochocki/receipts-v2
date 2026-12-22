@@ -145,7 +145,17 @@ a.lr { text-decoration: none; }
 .plain ul { margin: 4px 0; padding-left: 18px; }
 .plain li { margin: 3px 0; }
 .plain .disc { margin-top: 6px; }
-.rates { display: flex; gap: 8px; margin-top: 12px; }
+/* The rating bar is pinned to the bottom of the screen (rater redesign, Craig, Dec 21, 2026): the same
+   thumb position on every card, whatever the card's height. It lives in the card's markup, so it exists
+   only while a card is shown, and it sits below the sheet (z-index 41). */
+.rates { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(440px, 100%); display: flex; gap: 8px; background: var(--paper); border-top: 1.5px solid var(--ink); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 30; box-sizing: border-box; }
+#swipe { padding-bottom: 88px; }
+details.record { border-top: 1px solid var(--line); margin-top: 10px; padding: 8px 0 2px; }
+details.record summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.rater-strip { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 10px 12px; margin: 12px 0 0; }
+.rater-strip .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+details.ratings-so-far { margin-top: 8px; }
+details.ratings-so-far summary { cursor: pointer; font-size: 13px; min-height: 36px; display: flex; align-items: center; }
 .rate { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); font: 700 15px/1 var(--sans, inherit); cursor: pointer; }
 .rates .rate { flex: 1; }
 .rate.support { border-color: var(--green, var(--ink)); }

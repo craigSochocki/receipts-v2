@@ -232,22 +232,28 @@ async function serveVerdict(page: import('@playwright/test').Page, cards: number
   });
 }
 
-test('the rating cards run five to start, keep ratings across a reload, and offer more', async ({ page }) => {
+test('the rater asks for a member first, then runs continuously past five with no round break', async ({ page }) => {
   await serveVerdict(page, 7);
   await page.goto('/receipts/app/verdict.html');
-  await expect(page.getByText('Bill 1 of 5')).toBeVisible();
+  await expect(page.getByText('First, who are we scoring?')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.getByText('Bill 1 of 7')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Placeholder Act 1' })).toBeVisible();
+  await page.getByText('The full record ›').click();
+  await expect(page.getByText('Funders who lobbied on it: PLACEHOLDER CORP.')).toBeVisible();
   await page.getByRole('button', { name: 'Support' }).click();
   await page.getByRole('button', { name: 'Oppose' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByText('Bill 4 of 5')).toBeVisible();
+  await expect(page.getByText('Bill 4 of 7')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Bill 4 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.getByText('Bill 4 of 7')).toBeVisible();
   await page.getByRole('button', { name: 'Support' }).click();
   await page.getByRole('button', { name: 'Support' }).click();
-  await expect(page.getByText('Your ratings')).toBeVisible();
-  await page.getByRole('button', { name: 'Keep swiping' }).click();
+  await expect(page.getByRole('button', { name: /Your verdict is ready/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Placeholder Act 6' })).toBeVisible();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await expect(page.getByRole('heading', { name: 'Placeholder Act 7' })).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
@@ -296,10 +302,11 @@ test('after rating, the visitor picks a member and sees the match score', async 
     return route.fulfill({ status: 404, body: '' });
   });
   await page.goto('/receipts/app/verdict.html');
-  await page.getByRole('button', { name: 'Support' }).click();
-  await page.getByRole('button', { name: 'Oppose' }).click();
   await page.getByLabel(/Type your House member/).fill('alex');
   await page.getByRole('button', { name: /Alex Placeholder/ }).click();
+  await expect(page.getByText('Scoring: Alex Placeholder')).toBeVisible();
+  await page.getByRole('button', { name: 'Support' }).click();
+  await page.getByRole('button', { name: 'Oppose' }).click();
   await expect(page.getByText('Matches you: 50%')).toBeVisible();
   await expect(page.getByText('on 2 bills you rated')).toBeVisible();
   await expect(page.getByRole('img', { name: 'On notice' })).toBeVisible();
@@ -318,9 +325,11 @@ test('after rating, the visitor picks a member and sees the match score', async 
 test('Start over clears the ratings and the picked member', async ({ page }) => {
   await serveVerdict(page, 3);
   await page.goto('/receipts/app/verdict.html');
+  await page.getByRole('button', { name: 'Skip for now' }).click();
   await expect(page.getByRole('button', { name: 'Start over' })).toBeHidden();
   await page.getByRole('button', { name: 'Support' }).click();
   await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
   await expect(page.getByText('Bill 1 of 3')).toBeVisible();
 });
 

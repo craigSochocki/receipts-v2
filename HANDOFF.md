@@ -4,7 +4,7 @@ Where the work stands, for whoever picks it up next (a person, Claude Code or an
 `AGENTS.md` and `VISION.md` first. This file is rewritten at each stop, not appended to. Every line names a
 PR or branch so it can be checked against the repo; where this file and the repo disagree, the repo wins.
 
-Last updated on `claude/explainers-massive`, the massive-explainers slice after PR 295. Older workstreams still
+Last updated on `claude/bill-rater-redesign`, the bill-rater redesign after PR 301. Older workstreams still
 carry the Dec 15 stop-state where they have not been updated since.
 
 ## Priority (Craig)
@@ -14,6 +14,19 @@ until the spec is done; stop only for a blocker (a decision, a credential, a mer
 the rules in `AGENTS.md`.
 
 ## Working now
+
+- **Bill rater redesign** (branch `claude/bill-rater-redesign`, PR pending Craig's merge): Craig called the
+  Door 2 rater "very clunky" Dec 21, 2026 and approved the mockup (Space `bill-rater-redesign-mockup`) the
+  same day. The verdict page now: the member is picked up front (name search or ZIP, with "Skip for now";
+  a stored member skips the step and the result opens straight to the score), each card carries one text
+  layer (the published plain-English rendering, or the CRS sentence — with the held note in front of it
+  when a rendering was held) over one compact metadata line, the CRS sentence for published cards plus the
+  funders paragraph and Congress.gov link sit in a "The full record" fold, the Support/Oppose/Skip bar is
+  pinned to the bottom of the screen, and the flow is continuous — no rounds and no "Keep swiping"; five
+  ratings (FIRST_ROUND, now the unlock threshold) put a "Your verdict is ready" button in the progress
+  strip, and the ratings list shows only at the end of the list, with a folded "Your ratings so far" under
+  the strip meanwhile. Ratings still persist under `receipts.ratings.v1`; the result screen's inputs and
+  scoring are unchanged. Not built, by design: the funding factor and the values dials (their own thread).
 
 - **Plain-English bills, Cycle 1** (spec `PLAIN_ENGLISH.md`, design PR 260): shipped Dec 19–20, 2026.
   PRs 261 (generation module), 262 (nightly wiring and producer), 263 (callthemap manifest fix),
