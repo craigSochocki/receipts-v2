@@ -19,6 +19,7 @@
     'bills': none,
     'bill_details': none,
     'roll_calls': none,
+    'votes': none,
 } %}
 {%- set samples = [] %}
 {%- if execute %}

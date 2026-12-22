@@ -303,6 +303,29 @@ FROM roll_calls AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
 
+CREATE TABLE IF NOT EXISTS votes (
+  chamber TEXT NOT NULL,
+  congress INTEGER NOT NULL,
+  session INTEGER NOT NULL,
+  roll_number INTEGER NOT NULL,
+  member_id TEXT NOT NULL,
+  bioguide_id TEXT NOT NULL,
+  party TEXT,
+  state TEXT,
+  position TEXT,
+  position_as_filed TEXT NOT NULL,
+  row_hash TEXT NOT NULL,
+  valid_from INTEGER NOT NULL,
+  valid_to INTEGER
+);
+
+DROP VIEW IF EXISTS ask_votes;
+CREATE VIEW ask_votes AS
+SELECT t.chamber, t.congress, t.session, t.roll_number, t.member_id, t.bioguide_id, t.party, t.state, t.position, t.position_as_filed
+FROM votes AS t
+CROSS JOIN shown_load AS s
+WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
+
 CREATE TABLE IF NOT EXISTS bills (
   bill_key TEXT NOT NULL,
   congress INTEGER NOT NULL,

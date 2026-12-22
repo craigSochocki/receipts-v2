@@ -43,14 +43,15 @@ class D1Table:
     where: str | None = None  # DuckDB filter on the archived Parquet; None loads every row
 
 
-# Published tables kept out of D1. Craig's call, Dec 9, 2026 (BILLS_MODEL.md): bills, bill_details and
-# roll_calls load; votes stays out.
-NOT_IN_D1 = {
-    "votes": "too many rows for the free plan's daily writes",
-}
+# Published tables kept out of D1: none today. votes was kept out under Craig's Dec 9, 2026 call, made on
+# the free plan; Workers Paid (taken Dec 9, PR #150: 2,000,000 written rows a day, 50 million a month)
+# reopened it, and Craig's Dec 21, 2026 call loads votes too. Its roughly three million rows take about
+# two nights of the day-shared write budget for the first load; the loader resumes by design, and nightly
+# increments after that are small.
+NOT_IN_D1: dict[str, str] = {}
 
-# Every published table but single individual gifts, which the free plan can't hold (choice 2); employer_gifts
-# stands in for them.
+# Every published table loads, with single individual gifts filtered out of contributions at load time
+# (choice 2); employer_gifts stands in for them.
 D1_TABLES: dict[str, D1Table] = {
     name: D1Table(row, "donor_kind <> 'individual'" if name == "contributions" else None)
     for name, row in PUBLISHED.items()

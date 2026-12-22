@@ -291,7 +291,7 @@ class Vote:
     anywhere else blocks the build (assert_vote_positions_recognized), so a new wording is never guessed.
     member_id is the ID as filed: the Bioguide ID in the House files, the Senate's LIS ID in the Senate files.
     A vote whose member the roster lacks blocks the build, so bioguide_id is never null; a member-elect never
-    sworn in (listed in members_never_sworn) is left out. Not loaded into D1: too many rows.
+    sworn in (listed in members_never_sworn) is left out. Loaded into D1 for the ask box (Craig, Dec 21, 2026).
     """
 
     chamber: str
