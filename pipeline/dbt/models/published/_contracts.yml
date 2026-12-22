@@ -384,6 +384,9 @@ models:
         data_type: varchar
       - name: swipe_kind
         data_type: varchar
+      - name: roll_call_kind
+        data_type: varchar
+        data_tests: [not_null]
       - name: bill_key
         data_type: varchar
       - name: amendment_key

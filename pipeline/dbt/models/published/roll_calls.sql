@@ -24,6 +24,7 @@ select
     roll_calls.question,
     roll_calls.result,
     kinds.swipe_kind,
+    kinds.roll_call_kind,
     kinds.bill_key,
     case
         when kinds.swipe_kind = 'amendment' and nullif(roll_calls.amendment_number, '') is not null
