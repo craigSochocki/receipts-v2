@@ -281,6 +281,7 @@ CREATE TABLE IF NOT EXISTS roll_calls (
   question TEXT NOT NULL,
   result TEXT,
   swipe_kind TEXT,
+  roll_call_kind TEXT NOT NULL,
   bill_key TEXT,
   amendment_key TEXT,
   document TEXT,
@@ -297,7 +298,7 @@ CREATE TABLE IF NOT EXISTS roll_calls (
 
 DROP VIEW IF EXISTS ask_roll_calls;
 CREATE VIEW ask_roll_calls AS
-SELECT t.chamber, t.congress, t.session, t.roll_number, t.vote_date, t.question, t.result, t.swipe_kind, t.bill_key, t.amendment_key, t.document, t.title, t.yea, t.nay, t.present, t.not_voting, t.source_url
+SELECT t.chamber, t.congress, t.session, t.roll_number, t.vote_date, t.question, t.result, t.swipe_kind, t.roll_call_kind, t.bill_key, t.amendment_key, t.document, t.title, t.yea, t.nay, t.present, t.not_voting, t.source_url
 FROM roll_calls AS t
 CROSS JOIN shown_load AS s
 WHERE t.valid_from <= s.load AND (t.valid_to IS NULL OR t.valid_to > s.load);
