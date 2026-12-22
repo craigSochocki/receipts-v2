@@ -663,3 +663,9 @@ table (Claude's reading, not yet confirmed).
   A lot: the score is 31.5 and the stamp stops at ON NOTICE,
   with the reason shown. This confirms what the code already
   did.
+- **Published shape** (Dec 22, 2026): the votes table holds one
+  row per member, vote and bill, with the side and the weight,
+  and lists only the procedural votes that count. The matching
+  runs in the visitor's browser, because their ratings never
+  leave it. Votes that do not count are not listed; the rules
+  say why.
