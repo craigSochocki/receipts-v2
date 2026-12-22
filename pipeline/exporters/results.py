@@ -16,9 +16,10 @@ general election and in any loaded primary (results/benefit.py
 states the rule). Outcomes are graded from the general results,
 then from a loaded primary, and otherwise inferred: with every
 other race called, a candidate with no result lost before the
-general election. Louisiana's two runoff races grade their
-finalists as in a runoff and everyone else in them as lost, on
-the first-round vote the file publishes.
+general election. A race the file shows headed to a runoff grades
+its finalists as in a runoff and everyone else in it as lost, on
+the first-round vote; once the runoff is counted the file lists
+only its finalists, so the others are inferred.
 
 The join is the matcher (MATCHER.md): hand-approved overrides,
 then exact token matches, then scored matches behind a surname
