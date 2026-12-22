@@ -166,3 +166,6 @@ Stink score, which still needs its own published formula.
   whenever a final vote stands beside them, and has nothing to
   cap when none does. This is mostly the Senate, where a bill
   the House passed often stops at cloture.
+- The Guns dial covers bills whose title or summary mentions
+  guns, picked by a published word list, because the CRS policy
+  areas have no guns category.

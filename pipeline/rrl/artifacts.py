@@ -297,6 +297,16 @@ def generate_verdict_spec(parsed_files: list[tuple[str, ast.FileAst]]) -> str:
         ],
         "inputs": [_input_spec(decl) for decl in block.inputs],
         "blend": _blend_spec(block),
+        "limits": [
+            {
+                "name": _expr_text(cap.left),
+                "kind": cap.kind,
+                "at_most": _num(cap.bound.raw),
+                "why": cap.why,
+            }
+            for _name, file in parsed_files
+            for cap in file.caps
+        ],
         "stamps": [
             {"label": stamp.label, **_condition(stamp.cond), "why": stamp.why}
             for stamp in block.stamps
@@ -309,7 +319,7 @@ def generate_verdict_spec(parsed_files: list[tuple[str, ast.FileAst]]) -> str:
 # The shape generate_verdict_spec emits and the site will read.
 # validate_spec checks a spec against it; it is a structural
 # check (keys, types, the retention rule), not a JSON Schema.
-VERDICT_SPEC_KEYS = {"schema", "generated_by", "rules_version", "applies_to", "roster", "inputs", "blend", "stamps", "explain"}
+VERDICT_SPEC_KEYS = {"schema", "generated_by", "rules_version", "applies_to", "roster", "inputs", "blend", "limits", "stamps", "explain"}
 
 
 def validate_spec(spec: dict) -> list[str]:

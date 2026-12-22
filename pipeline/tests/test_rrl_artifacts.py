@@ -124,6 +124,10 @@ def test_verdict_spec_carries_the_locked_verdict():
         "funding": ["null", "absent"],
         "votes": ["null", "absent"],
     }
+    assert {limit["name"]: limit["at_most"] for limit in spec["limits"]} == {
+        "procedural_share": 0.25,
+        "procedural_stamp_effect": 1,
+    }
     stamps = {stamp["label"]: stamp for stamp in spec["stamps"]}
     assert stamps["EARNED IT"]["above"] == 85
     assert stamps["ON NOTICE"]["between"] == [50, 85]

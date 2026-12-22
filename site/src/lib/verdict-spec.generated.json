@@ -1,0 +1,133 @@
+{
+  "schema": "verdict-spec/1",
+  "generated_by": "python -m rrl artifacts",
+  "rules_version": 1,
+  "applies_to": "congress >= 119",
+  "roster": [
+    {
+      "name": "funding",
+      "status": "scored"
+    },
+    {
+      "name": "votes",
+      "status": "scored"
+    },
+    {
+      "name": "promises",
+      "status": "not_scored"
+    },
+    {
+      "name": "conduct",
+      "status": "not_scored"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "ratings",
+      "type": "map",
+      "retention": "local_only"
+    },
+    {
+      "name": "money",
+      "type": "dial",
+      "retention": "local_only",
+      "stops": [
+        {
+          "stop": "not_at_all",
+          "weight": 0,
+          "why": "money does not move this visitor's verdict"
+        },
+        {
+          "stop": "a_little",
+          "weight": 15,
+          "why": "money counts, a little"
+        },
+        {
+          "stop": "a_lot",
+          "weight": 35,
+          "why": "the shipped default; money counts a lot"
+        },
+        {
+          "stop": "decisive",
+          "weight": 55,
+          "why": "money is decisive for this visitor"
+        }
+      ],
+      "default": "a_lot"
+    },
+    {
+      "name": "issues",
+      "type": "dial",
+      "retention": "local_only",
+      "stops": {
+        "range": [
+          0,
+          4
+        ]
+      },
+      "default": 2
+    }
+  ],
+  "blend": {
+    "factors": [
+      {
+        "factor": "funding",
+        "weight": {
+          "source": "dial",
+          "input": "money"
+        }
+      },
+      {
+        "factor": "votes",
+        "weight": {
+          "source": "remainder"
+        }
+      }
+    ],
+    "renormalize_when": {
+      "funding": [
+        "null",
+        "absent"
+      ],
+      "votes": [
+        "null",
+        "absent"
+      ]
+    }
+  },
+  "limits": [
+    {
+      "name": "procedural_share",
+      "kind": "cap",
+      "at_most": 0.25,
+      "why": "procedural votes inform the factor; they never dominate it"
+    },
+    {
+      "name": "procedural_stamp_effect",
+      "kind": "limit",
+      "at_most": 1,
+      "why": "procedural votes alone never move a verdict more than one stamp"
+    }
+  ],
+  "stamps": [
+    {
+      "label": "EARNED IT",
+      "above": 85,
+      "why": "over 85 on the published score"
+    },
+    {
+      "label": "ON NOTICE",
+      "between": [
+        50,
+        85
+      ],
+      "why": "the middle band of the published score"
+    },
+    {
+      "label": "NOT FOR YOU",
+      "below": 50,
+      "why": "under 50 on the published score"
+    }
+  ],
+  "explain": "The verdict blends the funding score and the votes score by the visitor's own dial settings; a factor that is null or absent drops out and the rest renormalize."
+}
