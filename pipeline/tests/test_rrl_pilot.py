@@ -22,7 +22,7 @@ import yaml
 from dbt_runner import query
 
 from model.d1 import D1Table, create_table, create_view, views_json
-from model.published import PUBLISHED, MemberFunding
+from model.published import PUBLISHED, MemberFunding, MemberScoredProceduralVotes
 from rrl import generate_artifacts_for_files, generate_file, parse, validate_ruleset
 from rrl.artifacts import ask_samples_entry
 
@@ -97,42 +97,53 @@ def test_the_verdict_spec_the_site_reads_is_the_generated_one():
     assert spec.read_text() == _artifacts()["verdict_spec.json"]
 
 
-def test_the_published_registration_is_the_generated_one(tmp_path):
-    outputs = _artifacts()
-    fragment = tmp_path / "funding.published.py"
-    fragment.write_text(outputs["funding.published.py"])
-    spec = importlib.util.spec_from_file_location("funding_published", fragment)
+# Each published table the rules generate: its rules file, its artifacts' name and its row.
+TABLES = {
+    "member_funding": ("funding.rrl", "funding", MemberFunding),
+    "member_scored_procedural_votes": (
+        "votes.rrl", "scored_procedural_votes", MemberScoredProceduralVotes,
+    ),
+}
+each_table = pytest.mark.parametrize("table", TABLES)
+
+
+@each_table
+def test_the_published_registration_is_the_generated_one(table, tmp_path):
+    _rules, name, row = TABLES[table]
+    fragment = tmp_path / f"{name}_published.py"
+    fragment.write_text(_artifacts()[f"{name}.published.py"])
+    spec = importlib.util.spec_from_file_location(f"{name}_published", fragment)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    generated = module.PUBLISHED["member_funding"]
-    assert PUBLISHED["member_funding"] is MemberFunding
+    generated = module.PUBLISHED[table]
+    assert PUBLISHED[table] is row
     assert [(f.name, f.type) for f in dataclasses.fields(generated)] == [
-        (f.name, f.type) for f in dataclasses.fields(MemberFunding)
+        (f.name, f.type) for f in dataclasses.fields(row)
     ]
-    assert generated.__doc__ == MemberFunding.__doc__
+    assert generated.__doc__ == row.__doc__
 
 
-def test_the_d1_entry_is_the_generated_one():
-    outputs = _artifacts()
-    expected = (
-        create_table("member_funding", MemberFunding)
-        + "\n\n"
-        + create_view("member_funding", MemberFunding)
-        + "\n"
-    )
-    assert outputs["funding.d1.sql"] == expected
+@each_table
+def test_the_d1_entry_is_the_generated_one(table):
+    _rules, name, row = TABLES[table]
+    expected = create_table(table, row) + "\n\n" + create_view(table, row) + "\n"
+    assert _artifacts()[f"{name}.d1.sql"] == expected
     assert expected in SCHEMA.read_text()
 
 
-def test_the_views_entry_is_the_generated_one():
-    outputs = _artifacts()
-    expected = json.loads(outputs["funding.views.json"])
-    assert json.loads(VIEWS.read_text())["ask_member_funding"] == expected["ask_member_funding"]
-    assert outputs["funding.views.json"] == views_json({"member_funding": D1Table(MemberFunding)})
+@each_table
+def test_the_views_entry_is_the_generated_one(table):
+    _rules, name, row = TABLES[table]
+    generated = _artifacts()[f"{name}.views.json"]
+    view = f"ask_{table}"
+    assert json.loads(VIEWS.read_text())[view] == json.loads(generated)[view]
+    assert generated == views_json({table: D1Table(row)})
 
 
-def test_the_ask_samples_entry_is_spliced():
-    block = parse((RULES_RRL / "funding.rrl").read_text(), "funding.rrl").blocks[0]
+@each_table
+def test_the_ask_samples_entry_is_spliced(table):
+    rules, _name, _row = TABLES[table]
+    block = parse((RULES_RRL / rules).read_text(), rules).blocks[0]
     assert ASK_SAMPLES.read_text().count(ask_samples_entry(block)) == 1
 
 

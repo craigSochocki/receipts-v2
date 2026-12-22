@@ -669,3 +669,6 @@ table (Claude's reading, not yet confirmed).
   runs in the visitor's browser, because their ratings never
   leave it. Votes that do not count are not listed; the rules
   say why.
+  The table is `member_scored_procedural_votes`; a record's
+  published entry, D1 table, view and ask-samples line are
+  generated the way a factor's are.

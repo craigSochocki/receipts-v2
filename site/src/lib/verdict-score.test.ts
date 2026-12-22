@@ -75,3 +75,15 @@ test('procedural votes alone move the stamp one level at most', () => {
   expect(verdict([gate(false)], 90, 'a_lot', MIDDLE))
     .toMatchObject({ score: 31.5, stamp: 'ON NOTICE', moved: true, limited: true });
 });
+
+test('a whole member by hand: two final votes, three gates, the cap, funding and the stamp', () => {
+  // Health and guns at 2, so their bills count 3 times; the others count once.
+  // Final votes: a match on a health bill (1 x 3 = 3) and a miss (1). 3 of 4 = 75.
+  // Procedural: a match on cloture for a guns bill (0.5 x 3 = 1.5), a miss on a rule (0.25) and a match on a motion
+  // to recommit (0.35). 1.85 of 2.1 = 88.095.
+  // Share: 2.1 of 6.1 is 34%, over the cap, so 25%. Votes: 75 x 0.75 + 88.095 x 0.25 = 56.25 + 22.024 = 78.274.
+  const votes = [final(true, 'health'), final(false), gate(true, 0.5, 'guns'), gate(false, 0.25), gate(true, 0.35)];
+  expect(votesScore(votes, MIDDLE)).toEqual({ score: 78.3, passage: 75, procedural: 88.1, proceduralShare: 0.25 });
+  // Funding 60 at A lot: 78.3 x 0.65 + 60 x 0.35 = 50.895 + 21 = 71.895.
+  expect(verdict(votes, 60, 'a_lot', MIDDLE)).toMatchObject({ score: 71.9, stamp: 'ON NOTICE', moved: false });
+});

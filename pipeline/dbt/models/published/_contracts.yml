@@ -353,6 +353,39 @@ models:
         data_type: decimal(5, 2)
       - name: reason
         data_type: varchar
+  - name: member_scored_procedural_votes
+    description: "A procedural vote counts only when it was the member's last word on the bill: they cast no later final vote on it, and no later procedural vote. It counts for less than a final vote ([weight: a weight]), by how directly it decided the bill. We do not yet check whether the bill's text was replaced after the vote. The Senate majority leader's no on a failed vote to start or end debate is not scored: only the winning side can ask for the vote again, so leaders often vote no on a bill they support."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: chamber
+        data_type: varchar
+        data_tests: [not_null]
+      - name: congress
+        data_type: bigint
+        data_tests: [not_null]
+      - name: session
+        data_type: bigint
+        data_tests: [not_null]
+      - name: roll_number
+        data_type: bigint
+        data_tests: [not_null]
+      - name: bill_key
+        data_type: varchar
+        data_tests: [not_null]
+      - name: bioguide_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: kind
+        data_type: varchar
+        data_tests: [not_null]
+      - name: side
+        data_type: varchar
+        data_tests: [not_null]
+      - name: weight
+        data_type: decimal(5, 2)
+        data_tests: [not_null]
   - name: employer_gifts
     description: "Individual gifts to each candidate summed by the employer the giver filed, this cycle."
     config:

@@ -21,6 +21,7 @@
     'roll_calls': none,
     'votes': none,
     'member_funding': none,
+    'member_scored_procedural_votes': none,
 } %}
 {%- set samples = [] %}
 {%- if execute %}
