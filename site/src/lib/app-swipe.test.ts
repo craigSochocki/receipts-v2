@@ -7,7 +7,7 @@ function card(rank: number, overrides: Partial<SwipeCard> = {}): SwipeCard {
   return {
     rank, card_key: `119-hr-${rank}`, card_kind: 'bill', bill_key: `119-hr-${rank}`, title: `Placeholder Act ${rank} (record)`,
     short_title: `Placeholder Act ${rank}`, summary_first_sentence: 'This bill changes a placeholder.',
-    congressgov_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1', chambers: 'both', margin_pct: 2,
+    issue: null, congressgov_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1', chambers: 'both', margin_pct: 2,
     last_vote_date: '2026-03-01', reason: 'House voted 216 to 214; 2 funders lobbied on it', amendment_purpose: null,
     amendment_key: null,
     rolls: [], blocs: [], funders: [

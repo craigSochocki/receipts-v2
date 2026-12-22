@@ -22,7 +22,7 @@ const roll = (number: number, chamber: string): CountedRollCall => ({
 
 const input: Evidence = {
   card, memberName: 'Alex Placeholder', memberChamber: 'H', rating: 'support', retrievedOn: '2026-12-09',
-  votes: { schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null, votes: [{ roll: '119-2-H-5', position: 'yes' }] },
+  votes: { schema: 'member-votes/1', candidate_id: 'H0XX00001', bioguide_id: 'X000001', filed_thru: null, procedural: [], funding: null, votes: [{ roll: '119-2-H-5', position: 'yes' }] },
   rolls: { schema: 'roll-calls/1', roll_calls: [roll(5, 'H'), roll(7, 'S')] } as never,
 };
 

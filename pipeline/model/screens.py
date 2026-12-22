@@ -450,11 +450,44 @@ class MemberVoteLine:
 
 
 @dataclass(frozen=True)
+class ProceduralVoteLine:
+    """One procedural vote that counts in the verdict (rules/rrl/votes.rrl), on a bill the visitor can rate.
+
+    side is for or against the bill, and weight is against a final vote at 1. Nothing checks whether the bill's text
+    was replaced after the vote, so a screen that shows the score says so (Craig, Dec 22, 2026).
+    """
+
+    roll: str
+    bill_key: str
+    kind: str  # cloture_passage, table_bill, recommit, rule, previous_question or cloture_proceed
+    side: str
+    weight: float
+    vote_date: date
+    question: str
+    result: str
+    source_url: str
+
+
+@dataclass(frozen=True)
+class MemberFundingScore:
+    """The member's funding score (rules/rrl/funding.rrl) and the figures behind it, for the current-term Clean mark's
+    window. score is null when the window has no money the formula can count; reason then says no_countable_money."""
+
+    score: float | None
+    reason: str | None  # udp_only or no_countable_money
+    years: str
+    corporate_pac_cents: int
+    aipac_cents: int
+    udp_for_cents: int
+    total_raised_cents: int
+
+
+@dataclass(frozen=True)
 class MemberVotesScreen:
     """One member's positions on the counted roll calls in roll-calls.json, newest first.
 
     Keyed by the FEC candidate ID the member's seat names; votes are found by Bioguide ID, never by name.
-    A member with no counted vote in the window has an empty list.
+    A member with no counted vote in the window has an empty list. funding is null when no money is on file.
     """
 
     schema: Literal["member-votes/1"]
@@ -462,6 +495,8 @@ class MemberVotesScreen:
     bioguide_id: str
     filed_thru: date | None  # the date of the member's newest counted roll call
     votes: tuple[MemberVoteLine, ...]
+    procedural: tuple[ProceduralVoteLine, ...]
+    funding: MemberFundingScore | None
 
 
 @dataclass(frozen=True)
@@ -521,6 +556,7 @@ class SwipeCard:
     short_title: str | None
     summary_first_sentence: str | None
     congressgov_url: str
+    issue: str | None  # health, guns, immigration, economy or democracy; null when no dial covers the bill
     chambers: str
     margin_pct: float
     last_vote_date: date

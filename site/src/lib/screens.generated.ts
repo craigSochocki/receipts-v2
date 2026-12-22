@@ -322,12 +322,36 @@ export interface MemberVoteLine {
   position: string;
 }
 
+export interface ProceduralVoteLine {
+  roll: string;
+  bill_key: string;
+  kind: string;
+  side: string;
+  weight: number;
+  vote_date: string;
+  question: string;
+  result: string;
+  source_url: string;
+}
+
+export interface MemberFundingScore {
+  score: number | null;
+  reason: string | null;
+  years: string;
+  corporate_pac_cents: number;
+  aipac_cents: number;
+  udp_for_cents: number;
+  total_raised_cents: number;
+}
+
 export interface MemberVotesScreen {
   schema: "member-votes/1";
   candidate_id: string;
   bioguide_id: string;
   filed_thru: string | null;
   votes: MemberVoteLine[];
+  procedural: ProceduralVoteLine[];
+  funding: MemberFundingScore | null;
 }
 
 export interface SwipeRoll {
@@ -360,6 +384,7 @@ export interface SwipeCard {
   short_title: string | null;
   summary_first_sentence: string | null;
   congressgov_url: string;
+  issue: string | null;
   chambers: string;
   margin_pct: number;
   last_vote_date: string;

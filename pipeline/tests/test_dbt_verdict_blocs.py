@@ -8,6 +8,9 @@ import pytest
 from dbt_runner import build, copy_fixtures, query
 from test_dbt_member_votes import ROSTER
 
+from model.screens import MemberVotesScreen
+from publish.check import check_screen
+
 pytestmark = pytest.mark.dbt
 
 
@@ -23,7 +26,7 @@ def filing(n: int, description: str) -> dict:
 
 
 @pytest.fixture(scope="module")
-def cards(tmp_path_factory):
+def world(tmp_path_factory):
     work = tmp_path_factory.mktemp("blocs")
     raw = copy_fixtures(work)
     (raw / "2026" / "legislators" / "legislators-current.json").write_text(json.dumps(ROSTER))
@@ -31,13 +34,29 @@ def cards(tmp_path_factory):
     twin = twin.replace("<type>S</type>", "<type>HR</type>").replace("Placeholder Act of 2026", "House Twin Act of 2026")
     (raw / "2026/govinfo_bills/119/hr").mkdir()
     (raw / "2026/govinfo_bills/119/hr/BILLSTATUS-119hr9999.xml").write_text(twin)
+    # The Senate's cloture vote on S. 9999 comes the day after it passed, so it stands beside the final vote.
+    gate = (raw / "2026/senate_votes/119_2/vote_119_2_00001.xml").read_text()
+    for old, new in (
+        ("<vote_number>00001<", "<vote_number>00340<"), ("January 8, 2026", "January 9, 2026"),
+        ("<question>On Passage of the Bill<", "<question>On the Cloture Motion<"),
+        ("<vote_title>Placeholder Act of 2026<", "<vote_title>Motion to Invoke Cloture on S. 9999<"),
+        ("<vote_result>Bill Passed<", "<vote_result>Cloture Motion Agreed to<"),
+    ):
+        assert old in gate
+        gate = gate.replace(old, new)
+    (raw / "2026/senate_votes/119_2/vote_119_2_00340.xml").write_text(gate)
     page = {"count": 2, "next": None, "previous": None, "results": [filing(1, "S. 9999"), filing(2, "H.R. 9999")]}
     (raw / "2026/lda_filings/2025_first_quarter/page-0002.json").write_text(json.dumps(page))
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", "2026-12-07")
         result = build(raw, work)
     assert result.returncode == 0, result.stdout[-3000:]
-    [(body,)] = query(work, "select body from verdict_screen")
+    return work
+
+
+@pytest.fixture(scope="module")
+def cards(world):
+    [(body,)] = query(world, "select body from verdict_screen")
     return {card["card_key"]: card for card in json.loads(body)["cards"]}
 
 
@@ -57,3 +76,31 @@ def test_senators_with_no_money_on_file_vote_in_the_none_group_on_the_cards_coun
     card = cards["119-s-9999"]
     assert [roll["roll"] for roll in card["rolls"]] == ["119-2-S-1"]
     assert blocs(card) == [("aipac", 0, 0, 0), ("corporate", 0, 0, 0), ("other", 0, 0, 0), ("none", 2, 1, 0)]
+
+
+def member_file(world, candidate_id: str) -> dict:
+    [(body,)] = query(world, f"select body from member_votes_screens where path = 'member-votes/{candidate_id}.json'")
+    check_screen(MemberVotesScreen, "member-votes", body)
+    return json.loads(body)
+
+
+def test_a_senators_file_has_the_procedural_votes_that_count_on_the_cards_bills(world):
+    [vote] = member_file(world, "S0YY00033")["procedural"]
+    assert (vote["roll"], vote["bill_key"]) == ("119-2-S-340", "119-s-9999")
+    assert (vote["kind"], vote["side"], vote["weight"]) == ("cloture_passage", "against", 0.5)
+    assert (vote["question"], vote["result"]) == ("On the Cloture Motion", "Cloture Motion Agreed to")
+
+
+def test_a_members_file_has_their_funding_score_and_the_figures_it_follows_from(world):
+    money = member_file(world, "H6XX01001")["funding"]
+    kept = money["corporate_pac_cents"] + money["aipac_cents"] + money["udp_for_cents"]
+    assert kept > 0 and money["total_raised_cents"] > 0
+    assert money["score"] == pytest.approx(100 * (1 - min(1, kept / money["total_raised_cents"])), abs=0.051)
+
+
+def test_a_member_with_no_money_on_file_has_no_funding_score(world):
+    assert member_file(world, "S0XX00011")["funding"] is None
+
+
+def test_a_card_whose_policy_area_no_dial_covers_has_no_issue(cards):
+    assert cards["119-s-9999"]["issue"] is None

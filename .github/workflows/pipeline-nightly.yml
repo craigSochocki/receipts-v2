@@ -380,6 +380,24 @@ jobs:
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
+      # What the verdict reads: cards per issue dial, the bills on the Guns dial, votes per kind, funding scores.
+      - name: Show the verdict's inputs
+        run: |
+          python3 - <<'PY'
+          import duckdb
+          c = duckdb.connect("pipeline/.build/receipts.duckdb", read_only=True)
+          cards = "swipe_bills join bill_issues using (bill_key)"
+          c.sql(f"select issue, policy_area, count(*) as cards from {cards} group by all order by all").show(max_rows=100)
+          c.sql(f"select bill_key, short_title, title from {cards} join bill_details using (bill_key) where issue = 'guns'").show(max_rows=100, max_width=200)
+          c.sql("""
+              create temp table files as
+              select unnest(from_json(body->'$.procedural', '["json"]')) as vote, body->>'$.candidate_id' as member
+              from member_votes_screens
+          """)
+          c.sql("select vote->>'$.kind' as kind, vote->>'$.side' as side, count(*) as votes, count(distinct member) as members, count(distinct vote->>'$.bill_key') as bills from files group by all order by all").show(max_rows=100)
+          c.sql("select member, vote->>'$.roll' as roll, vote->>'$.bill_key' as bill, vote->>'$.question' as question, vote->>'$.result' as result, vote->>'$.side' as side, vote->>'$.weight' as weight from files where vote->>'$.kind' <> 'rule' order by hash(member || (vote->>'$.roll')) limit 25").show(max_rows=25, max_width=250)
+          c.sql("select count(*) as members, count(body->>'$.funding.score') as scored, round(min((body->>'$.funding.score')::double), 1) as lowest, round(median((body->>'$.funding.score')::double), 1) as middle, round(max((body->>'$.funding.score')::double), 1) as highest from member_votes_screens").show()
+          PY
       # What the Upcoming view shows, then the newest week the House posted, so an empty view can be checked.
       - name: Show the House schedule
         run: |

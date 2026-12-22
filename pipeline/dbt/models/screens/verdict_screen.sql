@@ -1,6 +1,6 @@
 -- verdict.json: the ranked swipe cards (rules/models/votes/swipe_bills.sql), shaped like model.screens.VerdictScreen.
 -- Each card carries its bill's titles and CRS opening sentence, the counted votes behind it (by roll key, as in
--- roll-calls.json), how each money group's members voted on them (int_member_groups) and the funders who lobbied on the
+-- roll-calls.json), the issue dial it answers to (bill_issues), how each money group's members voted on them (int_member_groups) and the funders who lobbied on the
 -- bill with a link to each filing on lda.gov.
 with filing_urls as (
     select distinct filing_uuid, filing_document_url from {{ ref('stg_lda__activities') }}
@@ -85,6 +85,7 @@ cards as (
         details.short_title,
         details.summary_first_sentence,
         details.congressgov_url,
+        bill_issues.issue,
         swipe.chambers,
         swipe.margin_pct,
         swipe.last_vote_date,
@@ -110,6 +111,7 @@ cards as (
         blocs_per_card.blocs
     from {{ ref('swipe_bills') }} as swipe
     inner join {{ ref('bill_details') }} as details using (bill_key)
+    left join {{ ref('bill_issues') }} as bill_issues using (bill_key)
     inner join funders_per_bill using (bill_key)
     inner join blocs_per_card using (card_key)
 )
@@ -124,7 +126,7 @@ select
             select list({
                 'rank': rank, 'card_key': card_key, 'card_kind': card_kind, 'bill_key': bill_key, 'title': title,
                 'short_title': short_title, 'summary_first_sentence': summary_first_sentence,
-                'congressgov_url': congressgov_url, 'chambers': chambers, 'margin_pct': margin_pct,
+                'congressgov_url': congressgov_url, 'issue': issue, 'chambers': chambers, 'margin_pct': margin_pct,
                 'last_vote_date': last_vote_date, 'reason': reason, 'amendment_purpose': amendment_purpose,
                 'amendment_key': amendment_key,
                 'rolls': rolls, 'funders': funders, 'blocs': blocs
