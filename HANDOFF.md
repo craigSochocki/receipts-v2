@@ -117,8 +117,8 @@ the rules in `AGENTS.md`.
   progress, every toy a PLACEHOLDER stub. Then one toy per PR, each on `claude/nice-lovelace-7g14uj-<toy>`
   based on the one before. A toy PR adds its island in `site/src/components/learn/`, its pictures and its
   gates in `site/src/lib/learn-course/toys.ts`. Ported: Push a bill (`claude/nice-lovelace-7g14uj-bill`, steps 1, 3, 4, 9; its real-world step 7 stays
-  PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; the zip lookup is PLACEHOLDER,
-  no zip-to-district data). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Be the member (`-member`, steps 20, 22; the check now reveals each party's share of yea and nay votes cast with its majority, from votes.json; step 21 stays PLACEHOLDER, no district data). Follow a dollar (`-dollar`, steps 23, 25; step 24 stays PLACEHOLDER: it needs the reader's own rep). Read the floor (`-floor`, steps 161, 162; the transcript stays PLACEHOLDER: the Congressional Record is not fetched). the level 2-7 choices (`-levels`, the 24 choice toys and five checks; each real moment stays PLACEHOLDER, most still to pick). Level 4 motions (`-level4`, steps 1041-1044, 1046; each motion shows the newest published roll call on it from votes.json, fetched once per page). Run for the seat (`-run`, steps 203, 205; step 204 stays PLACEHOLDER, it needs the reader's rep). Follow the money, deeper (`-paths`, steps 303, 305; step 304 stays PLACEHOLDER, it needs the reader's rep). Pass a budget (`-budget`, steps 403, 405; step 404 stays PLACEHOLDER: no shutdown history published). The veto fight (`-veto`, steps 503, 505; step 504 stays PLACEHOLDER: no veto history published). Who handles it? (`-home`, steps 603, 605; step 604 stays PLACEHOLDER, it needs the reader's address). Weigh a reform (`-reform`, steps 703, 705; its case for and against stays PLACEHOLDER, a draft that needs sourcing). Next, in order: nothing; every toy is ported.
+  PLACEHOLDER because the pipeline publishes no committee actions). Find your rep (`-rep`, step 105; reads the real
+  ZIP district files since `claude/project-thread-05viiz`). Be the Speaker (`-speaker`, steps 11, 12, 15; real step 13 stays PLACEHOLDER: no committee or floor-schedule history published). Whip the votes (`-whip`, steps 16, 19; step 17 now reads the closest published roll call where the parties split and someone crossed, from votes.json, independents left out; step 18 stays PLACEHOLDER). Be the member (`-member`, steps 20, 22; the check now reveals each party's share of yea and nay votes cast with its majority, from votes.json; step 21 stays PLACEHOLDER, no district data). Follow a dollar (`-dollar`, steps 23, 25; step 24 stays PLACEHOLDER: it needs the reader's own rep). Read the floor (`-floor`, steps 161, 162; the transcript stays PLACEHOLDER: the Congressional Record is not fetched). the level 2-7 choices (`-levels`, the 24 choice toys and five checks; each real moment stays PLACEHOLDER, most still to pick). Level 4 motions (`-level4`, steps 1041-1044, 1046; each motion shows the newest published roll call on it from votes.json, fetched once per page). Run for the seat (`-run`, steps 203, 205; step 204 stays PLACEHOLDER, it needs the reader's rep). Follow the money, deeper (`-paths`, steps 303, 305; step 304 stays PLACEHOLDER, it needs the reader's rep). Pass a budget (`-budget`, steps 403, 405; step 404 stays PLACEHOLDER: no shutdown history published). The veto fight (`-veto`, steps 503, 505; step 504 stays PLACEHOLDER: no veto history published). Who handles it? (`-home`, steps 603, 605; step 604 stays PLACEHOLDER, it needs the reader's address). Weigh a reform (`-reform`, steps 703, 705; its case for and against stays PLACEHOLDER, a draft that needs sourcing). Next, in order: nothing; every toy is ported.
 - **Site builds failing on master** (run 48228472940): `tests/app-member.spec.ts` still asserted `noindex`, which the
   cutover (PR 114) removed from `AppLayout`. Fix is on `claude/fix-member-spec-noindex` (one line, no PR opened yet):
   open it and ask Craig to merge. PR 115's branch (`claude/verdict-result`) has the same failure until it merges master.
@@ -157,7 +157,8 @@ the rules in `AGENTS.md`.
    Craig's call; bring a proposal, do not invent it (votes Task 8, uses the review queue).
 3. Rest of the result screen (tally needs polls and lobbying positions; promises need step 5), then evidence screens,
    challenger comparison, gesture swiping with ink stamps.
-4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming needs `claude/step5-floor-schedule`).
+4. Explore Bills tab (Decided view needs polls and lobbying positions; Upcoming lists the House schedule, branch
+   `claude/project-thread-2i2je4`, and still needs forecasts and the Senate floor log).
 5. Named blocs (crypto, defense, pharma), step 7 clusters, member page promises list, Playwright spec for the Votes tab,
    "What's in it" line and its review queue, overrides for `bill_mentions`, the narrower funder test, stage the Senate
    `amendment_to_document_number` (amendment cards with no bill key are excluded until then), backfill lobbying before 2025
@@ -204,8 +205,9 @@ and subsetting not started (Dataverse unreachable from the sandbox; work goes th
 
 ### Step 5 (`2026-12-08-step-5-promises-challengers-forecasts.md`)
 Plan merged (79). Task 1 done: 85 (House schedule fetch), 88 (starting-point check: start 94.0% vs majority line 71.4%).
-Task 2 in progress: branch `claude/step5-floor-schedule` @ d42ed00, no PR, full tests not run; adds the
-`ask_floor_schedule` view. Tasks 3-18 not started. Open: Q5 forecast starting party line is decided in the plan; the
+Task 2: the Upcoming view reads `upcoming.json`, built from the staged schedule (branch `claude/project-thread-2i2je4`).
+Still open: the published `floor_schedule` table with each copy's SHA-256 and the `ask_floor_schedule` view, on the
+unmerged branch `claude/step5-floor-schedule` @ d42ed00 (redo on master, do not merge). Tasks 3-18 not started. Open: Q5 forecast starting party line is decided in the plan; the
 Senate start is Claude's call.
 
 ### Done plans

@@ -380,6 +380,29 @@ jobs:
       # Step 5, Task 1: the forecast starting point's hit rate on House passage votes, read in the log.
       - name: Show the forecast starting-point check
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from forecast_start_check').show(max_rows=100)"
+      # What the Upcoming view shows, then the newest week the House posted, so an empty view can be checked.
+      - name: Show the House schedule
+        run: |
+          python3 - <<'PY'
+          import duckdb
+          c = duckdb.connect("pipeline/.build/receipts.duckdb", read_only=True)
+          print(c.sql("select body from upcoming_screen").fetchall()[0][0])
+          c.sql("select week_date, count(*) as items, count(removed_at) as pulled from stg_house__floor_schedule group by all order by week_date desc limit 6").show()
+          for (row,) in c.sql("""
+              select to_json(item) from (
+                  select s.* exclude (added_at), d.* exclude (bill_key, congress, source_url, summary_text),
+                      (select arg_max({'name': full_name, 'party': party, 'state': state}, term_start)
+                       from stg_legislators__terms as t
+                       where t.bioguide_id = d.sponsor_bioguide_id
+                           and d.introduced_on between t.term_start and t.term_end) as sponsor
+                  from stg_house__floor_schedule as s
+                  left join bill_details as d using (bill_key)
+                  where s.week_date = (select max(week_date) from stg_house__floor_schedule)
+                  order by s.category, s.item_id
+              ) as item
+          """).fetchall():
+              print(row)
+          PY
       # Promises: the saved copies of each campaign site found, read in the log.
       - name: Show the campaign site captures
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select candidate_id, campaign_year, site, count(*) as page_versions, count(distinct page_url) as pages, min(captured_at) as first_saved, max(captured_at) as last_saved from stg_wayback__campaign_captures group by all order by all').show(max_rows=100)"

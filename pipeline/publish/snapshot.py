@@ -30,6 +30,7 @@ SINGLE_FILES = {
     "ask-samples.json": "ask-samples",
     "roll-calls.json": "roll-calls",
     "verdict.json": "verdict",
+    "upcoming.json": "upcoming",
     "explainers.json": "explainers",
 }
 DONOR = re.compile(r"donors/(C\d{5}(\d)(\d{2}))\.json")

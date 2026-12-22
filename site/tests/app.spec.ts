@@ -333,13 +333,26 @@ test('Start over clears the ratings and the picked member', async ({ page }) => 
   await expect(page.getByText('Bill 1 of 3')).toBeVisible();
 });
 
-test('the Bills tab lists decided bills with their votes and says forecasts are not in yet', async ({ page }) => {
+test('the Bills tab lists decided bills with their votes and Upcoming lists the House schedule', async ({ page }) => {
   await serveStory(page, true);
   await page.route('**/data/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/data/2026-12-07/verdict.json') {
       return route.fulfill({
         json: { schema: 'verdict/1', filed_thru: null, lobbying_retrieved_on: null, cards: [swipeCard(1)] },
+      });
+    }
+    if (path === '/data/2026-12-07/upcoming.json') {
+      return route.fulfill({
+        json: {
+          schema: 'upcoming/1', filed_thru: '2099-01-05',
+          items: [{
+            week_date: '2099-01-05', category: 'rule', legis_num: 'H.R. 9991', bill_key: '119-hr-9991', floor_text: 'Placeholder Floor Act',
+            source_url: 'https://docs.house.gov/x.xml', title: 'Placeholder Floor Act', short_title: null,
+            summary_first_sentence: 'This bill changes a floor placeholder.', sponsor_name: 'Pat Placeholder', sponsor_party: 'Democrat',
+            sponsor_state: 'MI', cosponsor_count: 2, latest_action: null, latest_action_on: null, congressgov_url: 'https://www.congress.gov/bill/1',
+          }],
+        },
       });
     }
     return route.fallback();
@@ -351,7 +364,11 @@ test('the Bills tab lists decided bills with their votes and says forecasts are 
   await page.getByText('Placeholder Act 1').click();
   await expect(page.getByText('PLACEHOLDER CORP')).toBeVisible();
   await page.getByRole('button', { name: 'Upcoming' }).click();
-  await expect(page.getByText('Nothing here is guessed in the meantime.')).toBeVisible();
+  await expect(page.getByText('Week of 01/05/2099')).toBeVisible();
+  await page.getByText('Placeholder Floor Act').click();
+  await expect(page.getByText('Sponsor: Pat Placeholder (D-MI) · 2 cosponsors')).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
 });
 
 test('a link with ?tab=donors opens the Donors tab', async ({ page }) => {
