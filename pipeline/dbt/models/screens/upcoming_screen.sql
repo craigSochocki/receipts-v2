@@ -1,11 +1,13 @@
 -- upcoming.json: the bills on the House's posted floor schedule for this week and later, shaped like
 -- model.screens.UpcomingScreen. An item pulled from its week is left out, and so is a bill the House has already
--- decided by roll call that week. An item that names no single bill keeps its row with no bill details. The Senate
+-- decided that week, by roll call or by voice. An item that names no single bill keeps its row with no bill details. The Senate
 -- posts no schedule file, so these are House items only.
 with schedule as (
     select * from {{ ref('stg_house__floor_schedule') }}
 ),
 
+-- A voice vote leaves no roll call, only the bill's latest action: the House's closing motion to reconsider, or what
+-- can only follow it.
 decided as (
     select distinct schedule.week_date, schedule.item_id
     from schedule
@@ -14,6 +16,15 @@ decided as (
         and roll_calls.chamber = 'H'
         and roll_calls.vote_date >= schedule.week_date
     where roll_calls.swipe_kind in ('passage', 'concur', 'conference_report', 'veto_override')
+    union
+    select schedule.week_date, schedule.item_id
+    from schedule
+    inner join {{ ref('bill_details') }} as details using (bill_key)
+    where details.latest_action_on >= schedule.week_date
+        and regexp_matches(
+            details.latest_action,
+            '^(Motion to reconsider laid on the table|Received in the Senate|Message on House action|Presented to President|Became Public Law)'
+        )
 ),
 
 ahead as (

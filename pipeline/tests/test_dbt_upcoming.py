@@ -3,6 +3,7 @@ placeholder: the week of Aug 31, 2026 from the shared world, and a week of Jan 5
 fixture votes and Bill Status record cover."""
 
 import json
+import re
 
 import pytest
 from dbt_runner import build, copy_fixtures, query
@@ -28,8 +29,12 @@ JANUARY = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def upcoming(tmp_path, as_of: str) -> dict:
+def upcoming(tmp_path, as_of: str, latest_action: str | None = None) -> dict:
     raw = copy_fixtures(tmp_path)
+    if latest_action is not None:
+        record = raw / "2026" / "govinfo_bills" / "119" / "s" / "BILLSTATUS-119s9999.xml"
+        action = f"<latestAction><actionDate>2026-01-06</actionDate><text>{latest_action}</text></latestAction>"
+        record.write_text(re.sub(r"<latestAction>.*?</latestAction>", action, record.read_text(), flags=re.DOTALL))
     (raw / "2026" / "house_schedule" / "119" / "20260105.xml").write_text(JANUARY)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("RECEIPTS_AS_OF", as_of)
@@ -59,6 +64,12 @@ def test_a_bill_carries_its_details_and_one_the_house_already_decided_is_left_ou
     assert bill["summary_first_sentence"] == "This bill makes a placeholder change for tests."
     assert bill["cosponsor_count"] == 2
     assert bill["sponsor_name"] and bill["sponsor_party"] and bill["sponsor_state"]
+
+
+def test_a_bill_passed_by_voice_that_week_is_left_out(tmp_path):
+    closing = "Motion to reconsider laid on the table Agreed to without objection."
+    items = upcoming(tmp_path, "2026-01-08", closing)["items"]
+    assert "119-s-9999" not in {item["bill_key"] for item in items}
 
 
 def test_with_nothing_ahead_the_list_is_empty_and_the_last_week_is_named(tmp_path):

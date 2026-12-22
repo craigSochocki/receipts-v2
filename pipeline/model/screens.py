@@ -577,7 +577,7 @@ class UpcomingItem:
 @dataclass(frozen=True)
 class UpcomingScreen:
     """What the House has scheduled for this week and later, soonest first. House only: the Senate posts no
-    schedule file. Items pulled from the schedule, or already decided by roll call that week, are left out.
+    schedule file. Items pulled from the schedule, or already decided that week, are left out.
     """
 
     schema: Literal["upcoming/1"]
