@@ -94,6 +94,7 @@ vote_counts as (
     inner join {{ ref('votes') }} as votes using (bioguide_id)
     inner join {{ ref('roll_calls') }} as roll_calls using (chamber, congress, session, roll_number)
     inner join newest on votes.congress >= newest.congress - 1
+    where roll_calls.swipe_kind is not null
     group by members.candidate_id
 ),
 

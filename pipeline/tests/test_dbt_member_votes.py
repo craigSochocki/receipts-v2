@@ -108,3 +108,12 @@ def test_a_member_with_no_counted_vote_in_the_window_gets_an_empty_list(tmp_path
         assert build(raw, tmp_path / "work", select=READS).returncode == 0
     file = screen(tmp_path / "work", "member-votes/H6XX01010.json")
     assert file["votes"] == [] and file["filed_thru"] is None
+
+
+def test_member_files_leave_out_roll_calls_the_swipe_rule_does_not_count(world):
+    # The fixture world holds two uncounted roll calls with positions filed: the House's Call of the House
+    # (119-2-H-1) and the Senate's nomination (119-2-S-2). Since votes published whole (step 3) those
+    # positions are in the votes table; this screen still shows counted roll calls only.
+    for path in ("member-votes/H6XX01001.json", "member-votes/S0XX00011.json"):
+        rolls = [line["roll"] for line in screen(world, path)["votes"]]
+        assert "119-2-H-1" not in rolls and "119-2-S-2" not in rolls
