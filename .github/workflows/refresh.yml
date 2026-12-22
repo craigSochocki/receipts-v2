@@ -31,6 +31,11 @@ jobs:
         run: python3 -m fec.refresh webl 2026
       - name: Refresh the candidate summary, all offices
         run: python3 -m fec.refresh weball 2026
+      # Call the Map being down must not hold up the FEC files; the last step still fails the run.
+      - name: Refresh the general election results
+        id: results
+        continue-on-error: true
+        run: python3 -m results.refresh 2026
       - name: Export the site's data files
         run: |
           python3 -m exporters.sources
@@ -46,3 +51,8 @@ jobs:
           git add docs/ data/results/
           git diff --cached --quiet || git commit -m "site: refresh the exported data"
           git push
+      - name: Fail if the results refresh failed
+        if: steps.results.outcome == 'failure'
+        run: |
+          echo "::error::Call the Map's results were not refreshed; the site keeps the last copy."
+          exit 1
