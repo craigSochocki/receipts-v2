@@ -577,3 +577,119 @@ Readability pass on the funding rule, before the pilot:
 Nothing else changes: the aggregate is the same, the types,
 three states, and guardrails are untouched, and the
 generated SQL is identical apart from the names.
+
+## Votes pilot: what is settled, what is blocked (Dec 22, 2026)
+
+Step 6 was attempted on Dec 22, 2026 and stopped where the
+locked docs stop. The tier map, cap and limit already in
+`rules/rrl/votes.rrl` are the whole of the votes factor that
+the docs fully define. The publish block cannot be written
+yet — not because the work is large, but because five
+decisions the docs never made are load-bearing, and writing
+the block anyway would invent them. They are recorded here
+for Craig, with the part that *is* settled first.
+
+### Settled: the data kinds land on the tiers
+
+`roll_call_kinds` names every roll call; the tier table
+(READ_THE_FLOOR.md, Procedural Record) weights five tiers.
+The landing of each data kind on a tier is fully derivable
+from those two places and is recorded here so the fixture
+work starts from it:
+
+| roll_call_kind | tier in votes.rrl | weight |
+|---|---|---|
+| passage, concur, conference_report, veto_override, amendment (the swipe kinds) | passage | 1.0 |
+| cloture_passage | terminal_cloture | 0.5 |
+| table_bill | terminal_cloture | 0.5 |
+| table_amendment | table_amendment | 0.35 |
+| recommit | table_amendment | 0.35 |
+| rule | rule_question | 0.25 |
+| previous_question | rule_question | 0.25 |
+| cloture_proceed | proceed_cloture | 0.15 |
+| other | _ | 0 |
+
+Two landings worth seeing: `table_bill` shares the
+`terminal_cloture` tier (the tier is "a terminal gate at
+0.5"; its key is named for cloture), and `recommit` shares
+the `table_amendment` tier at 0.35. The map's keys are tier
+names, not data kinds.
+
+### Blocked: five decisions for Craig
+
+1. **Direction.** How a yea or a nay on each procedural
+   kind reads as for or against the measure. The docs give
+   tiers and gates and never say: a yea to table is against
+   the bill, a yea on cloture is for advancing it — that
+   table exists nowhere. Without it, no procedural vote
+   can be matched against a visitor's rating, and no
+   fixture score can be computed by hand.
+2. **Component math.** How the procedural component
+   becomes a number (a match percent over the rated
+   measures where the member holds a scored procedural
+   vote? tier-weighted?), and how the passage and
+   procedural lines combine into the one votes score the
+   blend consumes, under the 25% cap — a cap on the
+   procedural share of the factor's total weight,
+   renormalized, or a fixed split when both lines exist?
+   VERDICT.md states the two lines and the cap bound, not
+   the combination. The stamp limit
+   (`limit procedural_stamp_effect <= 1 level`, recorded
+   in votes.rrl) is enforced nowhere either: its
+   enforcement point is the verdict's stamp step, on the
+   evaluate side.
+3. **Published shape.** The votes factor is
+   visitor-relative — it is computed against a visitor's
+   ratings — so there is no per-member score for the
+   pipeline to publish, and the compiler's one publish
+   shape is keys + score + reason (member_funding's
+   shape). Candidates: publish the gated procedural
+   record per member × roll call (kind, tier, gates
+   passed — the expansion READ_THE_FLOOR.md requires of
+   every scored procedural vote) as the factor's table,
+   with all scoring in the evaluate half; or publish per
+   member × bill effective positions; or another shape.
+   The first needs a second publish shape in the compiler.
+4. **The terminal gate, precisely.** The prose ("died or
+   advanced there"; "no later passage vote on the same
+   measure supersedes it"; "no later vote by the member
+   on the same measure contradicts the reading") permits
+   more than one test: the member's own later passage
+   vote, or any later passage roll call on the measure?
+   Is the vote's own outcome — a table that succeeded, a
+   cloture that failed — terminal by itself, regardless
+   of what came later? In the member's chamber only? Gate
+   (b)'s "contradicts the reading" also waits on
+   decision 1.
+5. **The text-changed gate has no data.** No model flags
+   a substitute replacing a measure's text after a vote:
+   amendments carry author and purpose, no substitute
+   flag, and bill text versions are not joined to roll
+   calls for this. The gate cannot be computed from
+   today's data. It needs a data build, or a v1 ruling
+   that the gate is deferred, with the limit stated
+   wherever the score shows.
+
+### Compiler mechanics that follow the decisions
+
+Not decisions, but work that only has a shape once 1–3
+are answered: the sealed registry carries only the funding
+inputs (a votes field is a compile error today —
+"unknown field member_votes.position"), and the unit
+system has no home for a position or a kind. The
+generator expresses single-model scalar rules plus the
+total block: `weighted_mean` validates (it is on the
+closed function list) but does not generate ("the step-3
+generator cannot express weighted_mean() yet"), and maps
+do not generate SQL. The rules project has no
+member-positions model — positions are pipeline models
+keyed by bioguide_id, and factor tables key by
+candidate_id.
+
+### Fixtures
+
+None were written. Every hand-worked fixture's expected
+score needs decisions 1 and 2; a fixture written today
+would record invented semantics as if they were locked.
+The tier landing table above is the part of the votes
+acceptance the docs do settle.
