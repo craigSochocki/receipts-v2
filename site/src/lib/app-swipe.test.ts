@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { nextCard, ratedCount, readRatings, renderCard, renderRound, type ExplainerEntries } from './app-swipe';
+import { nextCard, ratedCount, readRatings, renderCard, renderProgress, renderRound, type ExplainerEntries } from './app-swipe';
 import type { SwipeCard } from './screens.generated';
 
 // Placeholder cards, not real bills.
@@ -206,12 +206,26 @@ describe('ratings', () => {
     expect(ratedCount(cards, { '119-hr-1': 'skip', 'old-card': 'support' })).toBe(1);
   });
 
-  test('a round shows each choice and offers more only while the list has more', () => {
+  test('the end-of-list summary shows each choice and never a keep-swiping button', () => {
     const cards = [card(1), card(2)];
-    const html = renderRound(cards, { '119-hr-1': 'support' });
+    const html = renderRound(cards, { '119-hr-1': 'support', '119-hr-2': 'skip' });
     expect(html).toContain('Placeholder Act 1');
     expect(html).toContain('Support');
-    expect(html).toContain('id="swipe-more"');
-    expect(renderRound(cards, { '119-hr-1': 'support', '119-hr-2': 'skip' })).not.toContain('swipe-more');
+    expect(html).toContain('That is every bill on the list for now.');
+    expect(html).not.toContain('swipe-more');
+  });
+
+  test('the progress strip counts down to the verdict, then keeps it one tap away', () => {
+    const cards = [card(1), card(2), card(3), card(4), card(5), card(6)];
+    const early = renderProgress(cards, { '119-hr-1': 'support' }, null);
+    expect(early).toContain('1 rated · 4 more to unlock your verdict');
+    expect(early).toContain('id="member-pick"');
+    expect(early).toContain('Your ratings so far (1)');
+    const five = Object.fromEntries(cards.slice(0, 5).map((item) => [item.card_key, 'support' as const]));
+    const ready = renderProgress(cards, five, 'Alex Placeholder');
+    expect(ready).toContain('id="verdict-ready"');
+    expect(ready).toContain('Scoring: Alex Placeholder');
+    expect(ready).toContain('id="member-change-chip"');
+    expect(renderProgress(cards, {}, null)).not.toContain('ratings-so-far');
   });
 });

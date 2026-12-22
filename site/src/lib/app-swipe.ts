@@ -152,20 +152,41 @@ export function renderCard(card: SwipeCard, position: number, total: number, ent
     '<span class="inkst skip" data-stamp="skip" aria-hidden="true">SKIP</span></article>';
 }
 
-// After a round: what the visitor chose, and "Keep swiping" while the list has more.
-export function renderRound(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null = null): string {
-  const rows = cards
+function ratingRows(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null): string {
+  return cards
     .filter((card) => ratings[card.card_key] !== undefined)
     .map(
       (card) => `<div class="lr"><div class="ln"><span>${escapeHtml(cardTitle(card))}</span>` +
         `<span>${RATING_LABELS[ratings[card.card_key]]}</span></div>${explainerShortLine(card, entries)}</div>`,
     )
     .join('');
-  const more = nextCard(cards, ratings) === null
-    ? '<p class="sm mut">That is every bill on the list for now.</p>'
-    : '<button type="button" class="rate" id="swipe-more">Keep swiping</button>';
-  return `<div class="kick">Your ratings</div>${rows}${more}` +
-    '<p class="sm mut">Pick your member below to see how they voted on the bills you rated.</p>';
+}
+
+// The strip above the card in the continuous flow: how many are rated, how many more unlock the
+// verdict (FIRST_ROUND is that threshold now, not a round size), and who is being scored. Once the
+// verdict is unlocked it stays one tap away here, and the ratings so far fold underneath.
+export function renderProgress(
+  cards: SwipeCard[], ratings: Ratings, memberName: string | null, entries: ExplainerEntries | null = null,
+): string {
+  const rated = ratedCount(cards, ratings);
+  const left = FIRST_ROUND - rated;
+  const score = left > 0
+    ? `<span class="sm">${rated} rated · ${left} more to unlock your verdict</span>`
+    : '<button type="button" class="rate" id="verdict-ready">Your verdict is ready — see how your member voted</button>';
+  const member = memberName === null
+    ? '<button type="button" class="lnk" id="member-pick">Pick your member</button>'
+    : `<span class="sm">Scoring: ${escapeHtml(memberName)} · <button type="button" class="lnk" id="member-change-chip">Change</button></span>`;
+  const soFar = rated === 0
+    ? ''
+    : `<details class="ratings-so-far"><summary>Your ratings so far (${rated})</summary>${ratingRows(cards, ratings, entries)}</details>`;
+  return `<div class="rater-strip"><div class="row">${score}${member}</div>${soFar}</div>`;
+}
+
+// The end of the list: what the visitor chose, with the verdict below it.
+export function renderRound(cards: SwipeCard[], ratings: Ratings, entries: ExplainerEntries | null = null): string {
+  return `<div class="kick">Your ratings</div>${ratingRows(cards, ratings, entries)}` +
+    '<p class="sm mut">That is every bill on the list for now.</p>' +
+    '<p class="sm mut">See how your member voted on the bills you rated, below.</p>';
 }
 
 export const EMPTY =

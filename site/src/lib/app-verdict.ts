@@ -8,6 +8,7 @@ import { escapeHtml } from './member-receipt';
 import { renderStamp, verdictOf } from './verdict-stamp';
 import { renderWhy } from './verdict-why';
 import { partyDot } from './party-dot';
+import { districtId } from './zip-lookup';
 import type { MemberVotesScreen, SwipeCard } from './screens.generated';
 import type { Dot } from './story';
 
@@ -62,6 +63,16 @@ export function findPicks(picks: Pick[], text: string): Pick[] {
   return picks.filter((pick) => pick.name.toLowerCase().includes(needle)).slice(0, MAX_CHOICES);
 }
 
+// The picks a ZIP's districts name: the House member for each district, in district order, then the
+// senators of the states those districts sit in. A senator's seat is the state itself (or state-led).
+export function picksForDistricts(picks: Pick[], districts: string[]): Pick[] {
+  const house = districts.flatMap((district) =>
+    picks.filter((pick) => pick.chamber === 'H' && districtId(pick.seat) === districtId(district)));
+  const states = new Set(districts.map((district) => district.slice(0, 2)));
+  const senators = picks.filter((pick) => pick.chamber === 'S' && states.has(pick.seat.slice(0, 2)));
+  return [...house, ...senators];
+}
+
 // The member's position on the card's counted vote in their own chamber; null when the bill had none there.
 export function positionOn(card: SwipeCard, votes: MemberVotesScreen, chamber: 'H' | 'S'): Position | null {
   const roll = card.rolls.find((item) => item.chamber === chamber);
@@ -100,14 +111,27 @@ function reasonRow(reason: Reason, who: string, candidateId: string, entries: Ex
     `<div class="xs mut">${RATED[reason.rating]} · ${how}${said}</div></div>`;
 }
 
+// The member step shown before the first card (rater redesign, Craig, Dec 21, 2026): name search or a
+// ZIP, and a way to skip it and pick later.
+export function renderMemberStep(): string {
+  return '<div class="kick">First, who are we scoring?</div>' +
+    '<p class="sm">Pick your member first and your match builds as you rate. Or skip this and pick later.</p>' +
+    '<label class="sm" for="member-search">Type your House member\'s or a senator\'s name</label>' +
+    '<input id="member-search" type="search" autocomplete="off" class="field">' +
+    '<label class="sm" for="member-zip">Or your ZIP code</label>' +
+    '<input id="member-zip" type="text" inputmode="numeric" autocomplete="postal-code" class="field">' +
+    '<div id="member-choices" aria-live="polite"></div>' +
+    '<p><button type="button" class="lnk" id="member-skip">Skip for now</button></p>';
+}
+
 export function renderPicker(): string {
   return '<div class="kick">Your member</div><label class="sm" for="member-search">Type your House member\'s or a senator\'s name</label>' +
     '<input id="member-search" type="search" autocomplete="off" class="field"><div id="member-choices"></div>';
 }
 
-export function renderChoices(choices: Pick[], text: string): string {
+export function renderChoices(choices: Pick[], text: string, emptyText = 'No member by that name in this Congress.'): string {
   if (text.trim().length < 2) return '';
-  if (choices.length === 0) return '<p class="sm mut">No member by that name in this Congress.</p>';
+  if (choices.length === 0) return `<p class="sm mut">${escapeHtml(emptyText)}</p>`;
   return choices.map((pick) =>
     `<button type="button" class="rate" data-member="${escapeHtml(pick.candidate_id)}">${partyDot(pick.party)}${escapeHtml(pick.name)}` +
       ` · ${pick.chamber === 'H' ? 'House' : 'Senate'} ${escapeHtml(pick.seat)}${pick.party === null ? '' : `, ${escapeHtml(pick.party)}`}</button>`,
