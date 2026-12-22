@@ -76,6 +76,15 @@ def tokenize(source: str, path: str) -> list[Token]:
             j = i
             while j < len(source) and (source[j].isalnum() or source[j] == "_"):
                 j += 1
+            # A possessive rides on its word (the mark's window, in
+            # a total block); a lone apostrophe is still an error.
+            if (
+                j + 1 < len(source)
+                and source[j] == "'"
+                and source[j + 1] == "s"
+                and not (j + 2 < len(source) and (source[j + 2].isalnum() or source[j + 2] == "_"))
+            ):
+                j += 2
             text = source[i:j]
             tokens.append(Token("IDENT", text, line, start_col, start))
             i, col = j, col + len(text)

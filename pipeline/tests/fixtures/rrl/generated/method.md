@@ -4,7 +4,7 @@
 
 ## Funding
 
-Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [denominator: dollars and cents]).
+Funding score: 100 minus the share of the money raised in this window that came from corporate PACs, AIPAC, or UDP spending for them ([dirty_share: a percent] of [money_raised: dollars and cents]).
 
 ## Votes
 

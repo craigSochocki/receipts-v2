@@ -60,10 +60,11 @@ Two block kinds:
 
 This is the pilot rule. Its substance was locked in the
 funding-factor session on Dec 21, 2026 (window-matched totals;
-campaign-summary denominator; the two zero edges) and its
-hand-built implementation is the PR #306 stack (`window_totals`
-in the rules layer, with the published funding table and D1
-enrollment as the follow-on PRs in that thread).
+money raised from the campaign summaries; the two zero edges)
+and its hand-built implementation is the PR #306 stack
+(`window_totals` in the rules layer, with the published
+funding table and D1 enrollment as the follow-on PRs in that
+thread).
 
 ```
 version 1
@@ -73,43 +74,43 @@ publish factor funding {
   for each member, mark in [current, career]
   keyed by congress, candidate_id, mark_kind
 
-  # Numerator and denominator cover the same window, always:
-  # the window is the mark's, and both sides take it.
-  numerator : cents =
+  # Dirty money and money raised cover the same window,
+  # always: the window is the mark's, and both sides take it.
+  dirty_money : cents =
       marks.corporate_pac_kept
     + marks.aipac_kept
     + marks.udp_for
 
-  denominator : cents = window_total(campaign_summaries,
-      over mark.window,
-      parts   = [individual, committee, party],
-      exclude = [own_money, loans, transfers])
+  money_raised : cents = total of campaign_summaries
+    over the mark's window
+    counting individual, committee, party
+    excluding own_money, loans, transfers
 
-  dirty_share : share = numerator / denominator
+  dirty_share : share = dirty_money / money_raised
   score : score = 100 * (1 - cap(dirty_share, 0, 1))
   precision score = 0.1
 
   when mark is no_money
     => absent
-  when numerator > 0 and denominator == 0
+  when dirty_money > 0 and money_raised == 0
     => score 0, reason udp_only
-  when numerator == 0 and denominator == 0
+  when dirty_money == 0 and money_raised == 0
     => null, reason no_countable_money
 
   explain """
     Funding score: 100 minus the share of the money raised in
     this window that came from corporate PACs, AIPAC, or UDP
-    spending for them ({dirty_share} of {denominator}).
+    spending for them ({dirty_share} of {money_raised}).
     """
 
   example udp_only {
     given corporate_pac_kept = 0, aipac_kept = 0,
-          udp_for = 500_00, window_total = 0
+          udp_for = 500_00, money_raised = 0
     expect score = 0, reason udp_only
   }
   example no_countable_money {
     given corporate_pac_kept = 0, aipac_kept = 0,
-          udp_for = 0, window_total = 0
+          udp_for = 0, money_raised = 0
     expect null, reason no_countable_money
   }
 }
@@ -117,7 +118,7 @@ publish factor funding {
 
 Notes the example makes visible:
 
-- UDP is in the numerator and never the denominator, so a
+- UDP is in dirty_money and never in money_raised, so a
   dirty share can exceed 100% even with matched windows; the
   cap at 1 (funding floor of 0) applies generally, not only in
   the UDP-only edge.
@@ -236,9 +237,12 @@ Non-goals).
   `and / or / not`, and `when` clauses. Per member or per
   vote; no iteration constructs.
 - **Aggregates:** `sum`, `count`, `weighted_mean` — each over
-  a declared set and window, one pass over a named set.
-  `window_total(...)` is an aggregate over a mark's window
-  with named parts and exclusions.
+  a declared set and window, one pass over a named set. A
+  window total is written as a block, not a call:
+  `total of <model>` / `over the mark's window` /
+  `counting <field>, ...` / `excluding <field>, ...` — an
+  aggregate over a mark's window with named parts and
+  exclusions.
 - **Functions (closed list):** `cap`, `weighted`,
   `renormalize`, `dial`. That is all.
 - **Maps:** literal lookup tables. The `_` default is
@@ -354,7 +358,7 @@ deliberately, with the removal visible in the rule diff.
 
 - **Explain is required.** Every factor and the verdict
   block carries an `explain` block; no explain, no compile.
-  Placeholders are typed: `{denominator}` renders as money,
+  Placeholders are typed: `{money_raised}` renders as money,
   `{dirty_share}` as a percent — the published explanation
   cannot state a number in the wrong unit. The compiler
   generates the method-page text and the verdict-reason
@@ -555,3 +559,21 @@ step 2.
   method page.
 - Layout: one file per factor under `rules/rrl/`, plus
   `verdict.rrl` holding the roster.
+
+## Amendment (Craig, Dec 22, 2026)
+
+Readability pass on the funding rule, before the pilot:
+
+- The `window_total(...)` call is replaced by the block form
+  — `total of <model>` / `over the mark's window` /
+  `counting ...` / `excluding ...` (Style A, chosen over a
+  labeled-list form and an inline form). The old call is a
+  parse error pointing at the block; one spelling only.
+- The funding values are renamed for what they are:
+  `numerator` → `dirty_money`, `denominator` →
+  `money_raised`, in the formula, the `when` clauses, the
+  explain placeholders, and the examples.
+
+Nothing else changes: the aggregate is the same, the types,
+three states, and guardrails are untouched, and the
+generated SQL is identical apart from the names.
