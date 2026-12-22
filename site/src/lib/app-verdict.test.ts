@@ -60,6 +60,11 @@ describe('the match', () => {
     expect(renderResult(pick, scored({ a: 'support' }))).toContain('Verdict score: 100 of 100');
   });
 
+  test('the rated bills start folded under their count', () => {
+    const html = renderResult(pick, scored({ a: 'support', b: 'skip' }));
+    expect(html).toContain('<details class="factor" data-factor="Bills"><summary><span>Bills you rated</span><span>2</span></summary>');
+  });
+
   test("links the member's full record to their profile", () => {
     const html = renderResult(pick, scored({}));
     expect(html).toContain(`href="/receipts/app/profile?id=${pick.candidate_id}"`);

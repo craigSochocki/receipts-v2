@@ -234,8 +234,8 @@ export function renderSlip(pick: Pick, card: Scorecard, entries: ExplainerEntrie
     `<div class="who">${partyDot(pick.party)}${escapeHtml(pick.name)}</div>` +
     `<div class="xs mut">${pick.party === null ? '' : `${escapeHtml(pick.party)} · `}${where}</div>` +
     `${renderStamp(card.result.score, card.result.stamp)}${whyOf(card, 'why')}<hr>${renderFactors(card, entries)}<hr>` +
-    '<div class="kick">Final votes on the bills you rated</div>' +
-    `${card.reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries, amendments)).join('')}` +
+    `<details class="factor" data-factor="Bills"><summary><span>Bills you rated</span><span>${card.reasons.length}</span></summary>` +
+    `${card.reasons.map((reason) => reasonRow(reason, pick.name, pick.candidate_id, entries, amendments)).join('')}</details>` +
     '<div class="barcode" aria-hidden="true"></div></div></div>';
 }
 
