@@ -656,3 +656,10 @@ table (Claude's reading, not yet confirmed).
   25% of the votes score. With ten final votes and one 0.5
   vote at equal dials, that is 0.5 / 10.5, about 5%. The share
   is never a flat 25%. This confirms what the code already did.
+- **Component math, the one-stamp limit** (Dec 22, 2026): the
+  limit also holds for a member with no final votes on the
+  visitor's rated bills. It is measured from the stamp their
+  funding alone would earn. Funding 90, procedural 0, money at
+  A lot: the score is 31.5 and the stamp stops at ON NOTICE,
+  with the reason shown. This confirms what the code already
+  did.
