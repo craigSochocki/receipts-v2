@@ -222,6 +222,14 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   factor (share of money raised, from the marks record), weighted by visitor dials; default money
   weight 35%. Not built. Build order: bills step 3 (whole votes) first, then the funding factor, then
   the verdict screen. Step 3 is merged; the funding factor is in build (see Working now).
+- RRL (RRL.md): a rules language for the verdict — design decided by Craig Dec 21, 2026. The verdict's
+  factors and blend would be written once as `.rrl` files (one per factor, plus verdict.rrl) and compiled
+  into the dbt models, their tests, the publish registration, the D1 schema, the API views, the ask
+  samples, the site's verdict spec, and the method-page text. Strictly typed (cents/share/score/count/
+  weight), three-state results (value, null-with-reason, absent), versioned frozen by Congress, and not
+  Turing complete by design. Not built. Build order in RRL.md: this spec, then parser + validator, then
+  generators, then the funding pilot (golden diff against the hand-built stack), then the votes pilot,
+  then cutover.
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Steps 1 (amendments)
