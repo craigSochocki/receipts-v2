@@ -1,6 +1,14 @@
 version 1
 applies_to congress >= 119
 
+# The tier map and the caps below are the whole of votes.rrl
+# for now. The publish block is blocked on decisions recorded
+# in RRL.md ("Votes pilot: what is settled, what is blocked",
+# Dec 22, 2026): direction, component math and the published
+# shape are Craig's calls, the text-changed gate has no data,
+# and the compiler cannot yet generate a set aggregate.
+# Nothing for votes is generated or published until then.
+
 map tier_weight : weight {
   passage           => 1.0
     why: "passage is the unit; everything else is measured against it"
