@@ -646,11 +646,16 @@ table (confirmed by Craig the same day).
   bill back to committee counts. A yes is against the bill and a
   no is for it, at 0.35 of a final vote. This confirms what the
   code already did.
-- **Direction, motions to table an amendment** (Dec 22, 2026):
-  these will count, at 0.35 of a final vote, once each
-  amendment is labeled as helping or hurting its bill. No such
-  labels exist yet, so today the votes take no side and never
-  score. Who or what labels an amendment is still open.
+- **Direction, motions to table an amendment** (Dec 22, 2026,
+  settled Dec 23, 2026): shown and never scored. An amendment
+  can help its bill or hurt it, and nothing on file says which.
+  Craig first chose to count these at 0.35 once each amendment
+  was labeled, then decided against labels: ten such votes sat
+  on six bills a visitor could rate, and all six had a later
+  final vote. The verdict screen lists every yes or no on
+  killing an amendment to a rated bill, even when a final vote
+  followed, with a note on why it has no score. The 0.35 tier
+  stays in votes.rrl and applies to no vote.
 - **Component math, procedural share** (Dec 22, 2026): beside
   final votes, procedural votes keep their own weight, up to
   25% of the votes score. With ten final votes and one 0.5

@@ -144,7 +144,7 @@ describe('funding and procedural votes in the verdict', () => {
     udp_for_cents: 0, total_raised_cents: 100_000_00,
   };
   const gate = {
-    roll: '119-2-H-8', bill_key: 'b', kind: 'recommit', side: 'for', weight: 0.35, leader_no: false, vote_date: '2026-01-07',
+    roll: '119-2-H-8', bill_key: 'b', kind: 'recommit', side: 'for', position: 'no', weight: 0.35, leader_no: false, vote_date: '2026-01-07', title: null,
     question: 'On Motion to Recommit', result: 'Failed', source_url: 'https://clerk.example/roll8',
   };
 
@@ -180,6 +180,20 @@ describe('funding and procedural votes in the verdict', () => {
     expect(html).toContain('Whether to end debate on the bill: against the bill · not scored');
     expect(html).toContain('they may have voted no to keep the bill alive');
     expect(html).not.toContain('counts 0 of a final vote');
+  });
+
+  test('a vote to kill an amendment is shown with a note, takes no side and moves nothing', () => {
+    const killed = {
+      ...gate, kind: 'table_amendment', side: 'none', position: 'yes', weight: 0,
+      title: 'Motion to Table Placeholder Amdt. No. 5', result: 'Motion to Table Agreed to',
+    };
+    const card = scored({ b: 'support', a: 'support' }, { ...votes, procedural: [killed] });
+    expect(card.result).toEqual(scored({ b: 'support', a: 'support' }).result);
+    const html = renderResult(pick, card);
+    expect(html).toContain('Whether to kill an amendment to the bill: voted yes · not scored');
+    expect(html).toContain('Motion to Table Placeholder Amdt. No. 5');
+    expect(html).toContain('An amendment can help a bill or hurt it');
+    expect(html).not.toContain('As majority leader');
   });
 
   test('with no funding score votes carry the verdict, and the line says so', () => {

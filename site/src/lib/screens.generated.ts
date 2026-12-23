@@ -327,9 +327,11 @@ export interface ProceduralVoteLine {
   bill_key: string;
   kind: string;
   side: string;
+  position: string;
   weight: number;
   leader_no: boolean;
   vote_date: string;
+  title: string | null;
   question: string;
   result: string;
   source_url: string;
