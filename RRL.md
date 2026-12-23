@@ -677,3 +677,7 @@ table (Claude's reading, not yet confirmed).
   final vote on the bill. A member who missed the final vote
   keeps the earlier vote, so an absence never erases a
   position. This confirms what the code already did.
+- **Terminal gate, several procedural votes** (Dec 22, 2026):
+  only the member's last procedural vote on the bill counts, so
+  a bill counts once however many it had. This confirms what
+  the code already did.
