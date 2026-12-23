@@ -609,9 +609,8 @@ gets a second publish shape instead:
   map, not a user-defined function.
 - Its inputs are the facts in `member_procedural_votes`.
 
-How the docs' gates are read. **Terminal** and **Direction**
-are Claude's readings of the docs, except where a dated
-decision below confirms them. Each is being put to Craig.
+How the docs' gates are read. Craig confirmed each reading on
+Dec 22, 2026; the decisions are listed below.
 
 - **Terminal**: the member's last procedural vote on the
   bill in their chamber, with no later final vote of their
@@ -635,7 +634,7 @@ note saying so. The fact is `leader_no` in
 `member_procedural_votes`; who led and when comes from
 congress-legislators. Such a no does not replace the leader's
 earlier procedural vote on the bill, as with a failed motion to
-table (Claude's reading, not yet confirmed).
+table (confirmed by Craig the same day).
 
 ## Decisions on the votes pilot's open questions (Craig)
 
@@ -681,3 +680,7 @@ table (Claude's reading, not yet confirmed).
   only the member's last procedural vote on the bill counts, so
   a bill counts once however many it had. This confirms what
   the code already did.
+- **Terminal gate, the majority leader** (Dec 22, 2026): the
+  leader's unscored no does not replace their earlier vote. A
+  yes to start debate still counts when a no on ending debate
+  follows it. This confirms what the code already did.
