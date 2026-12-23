@@ -672,3 +672,8 @@ table (Claude's reading, not yet confirmed).
   The table is `member_scored_procedural_votes`; a record's
   published entry, D1 table, view and ask-samples line are
   generated the way a factor's are.
+- **Terminal gate, a missed final vote** (Dec 22, 2026): a
+  member's procedural vote is replaced only by their own later
+  final vote on the bill. A member who missed the final vote
+  keeps the earlier vote, so an absence never erases a
+  position. This confirms what the code already did.
