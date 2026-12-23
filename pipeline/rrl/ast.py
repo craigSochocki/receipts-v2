@@ -133,12 +133,6 @@ class Stamp(Node):
 
 
 @dataclass
-class RawSql(Node):
-    sql: str = ""
-    reason: str | None = None
-
-
-@dataclass
 class Block(Node):
     kind: str = ""  # publish | record | factor | evaluate | file
     name: str = ""
@@ -155,7 +149,6 @@ class Block(Node):
     explain: str | None = None
     explain_placeholders: list = field(default_factory=list)
     status: str | None = None
-    raw_sql: list = field(default_factory=list)
     precisions: list = field(default_factory=list)
 
 

@@ -6,12 +6,11 @@ a whole ruleset.
 
 Like generate.py, validation runs first: an invalid rule
 produces the validator's errors and no output at all. Output
-is deterministic. Nothing here splices into the real shared
+is deterministic. Nothing here writes to the real shared
 files (published.py, d1/schema.sql, views.json,
 ask_samples.sql); the artifacts are the entries those files
-will carry, and the pilot step splices them. The ask-samples
-splice convention is defined here and exercised in tests on
-fixture copies only: the generated entry line, preceded by
+carry, and test_rrl_pilot.py checks each one is there. The
+ask-samples splice convention is defined here: the generated entry line, preceded by
 its marker comment, is inserted into the views map of
 ask_samples.sql, and splicing is idempotent.
 """
@@ -319,6 +318,11 @@ def generate_verdict_spec(parsed_files: list[tuple[str, ast.FileAst]]) -> str:
             for _name, file in parsed_files
             for cap in file.caps
         ],
+        "maps": {
+            table.name: {entry.key: _num(entry.value.raw) for entry in table.entries}
+            for _name, file in parsed_files
+            for table in file.maps
+        },
         "stamps": [
             {"label": stamp.label, **_condition(stamp.cond), "why": stamp.why}
             for stamp in block.stamps
@@ -331,7 +335,7 @@ def generate_verdict_spec(parsed_files: list[tuple[str, ast.FileAst]]) -> str:
 # The shape generate_verdict_spec emits and the site will read.
 # validate_spec checks a spec against it; it is a structural
 # check (keys, types, the retention rule), not a JSON Schema.
-VERDICT_SPEC_KEYS = {"schema", "generated_by", "rules_version", "applies_to", "roster", "inputs", "blend", "limits", "stamps", "explain"}
+VERDICT_SPEC_KEYS = {"schema", "generated_by", "rules_version", "applies_to", "roster", "inputs", "blend", "limits", "maps", "stamps", "explain"}
 
 
 def validate_spec(spec: dict) -> list[str]:

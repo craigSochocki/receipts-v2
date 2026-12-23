@@ -109,6 +109,23 @@
       "why": "procedural votes alone never move a verdict more than one stamp"
     }
   ],
+  "maps": {
+    "tier_weight": {
+      "passage": 1.0,
+      "concur": 1.0,
+      "conference_report": 1.0,
+      "veto_override": 1.0,
+      "amendment": 1.0,
+      "cloture_passage": 0.5,
+      "table_bill": 0.5,
+      "table_amendment": 0.35,
+      "recommit": 0.35,
+      "rule": 0.25,
+      "previous_question": 0.25,
+      "cloture_proceed": 0.15,
+      "_": 0
+    }
+  },
   "stamps": [
     {
       "label": "EARNED IT",

@@ -1,15 +1,15 @@
-"""RRL funding pilot (RRL.md build step 5): the production ruleset in
-rules/rrl/, the artifacts generated from it spliced into the shared
-files, and the golden diff.
+"""The production ruleset in rules/rrl/, the source of truth for the
+verdict (RRL.md, cutover of Dec 23, 2026): the artifacts generated
+from it, spliced into the shared files, and the golden diff.
 
 The golden diff computes the funding score two independent ways over
 the same built data: the model the compiler generated from
 rules/rrl/funding.rrl, and a hand computation written here from the
 locked definition (VERDICT.md and RRL.md) over clean_marks and
 window_totals. Score, reason and row presence must match exactly,
-member by member, mark by mark. The hand-built stack stays
-authoritative until the cutover step; this test is the diff that has
-to stay empty for the pilot to pass.
+member by member, mark by mark. The rule is authoritative; the hand
+computation is an independent check on the compiler, so a change to
+the funding rule changes both.
 """
 
 import dataclasses
@@ -39,7 +39,7 @@ VIEWS = ROOT / "site" / "functions" / "api" / "views.json"
 ASK_SAMPLES = ROOT / "pipeline" / "dbt" / "models" / "screens" / "ask_samples.sql"
 
 
-def test_the_production_ruleset_validates_with_no_escape_hatches():
+def test_the_production_ruleset_validates():
     errors, warnings = validate_ruleset(RULES_RRL)
     assert errors == [], "\n".join(str(e) for e in errors)
     assert warnings == []

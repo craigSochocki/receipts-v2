@@ -1,6 +1,6 @@
 """rrl check <file-or-dir>... — validate .rrl files at PR time.
 
-Prints plain-English errors and the live escape-hatch count, and
+Prints plain-English errors and
 exits 1 when any file fails. A directory is checked as a ruleset
 (roster completeness included).
 
@@ -12,8 +12,8 @@ rrl artifacts <file>... --out <dir> — generate the remaining
 artifacts for the ruleset named by the files: each publish
 factor's published registration, D1 schema entry, views entry
 and ask-samples entry, plus the verdict spec JSON and the
-method text (RRL.md steps 3-4). Fixture-proven only; nothing
-is spliced into the real shared files.
+method text (RRL.md steps 3-4). Copy each entry into its shared
+file; test_rrl_pilot.py fails when one does not match.
 """
 
 import sys
@@ -47,10 +47,6 @@ def _check(argv: list[str]) -> int:
         warnings.extend(warns)
     for warning in warnings:
         print(warning)
-    if warnings:
-        print(
-            f"escape hatches live: {len(warnings)} (pilot only; the count must be zero at cutover)"
-        )
     for err in errors:
         print(err)
     if errors:

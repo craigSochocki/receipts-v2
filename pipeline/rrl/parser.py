@@ -148,7 +148,11 @@ class Parser:
             self.expect("=", "write precision score = 0.1.")
             block.precisions.append((name, self.next().text))
         elif word == "raw_sql":
-            block.raw_sql.append(self.parse_raw_sql())
+            self.fail(
+                "raw_sql is not in the language",
+                tok,
+                "say the rule in the language; what it cannot express is a language change (RRL.md).",
+            )
         elif word == "stamp":
             block.stamps.append(self.parse_stamp())
         elif tok.kind == "IDENT" and self.peek(1).text in (":", "="):
@@ -158,7 +162,7 @@ class Parser:
                 f"{word!r} does not start a statement",
                 tok,
                 "statements are assignments, when, explain, example, map, cap, "
-                "limit, input, roster, status, precision, raw_sql or stamp.",
+                "limit, input, roster, status, precision or stamp.",
             )
 
     def parse_for(self, block: ast.Block):
@@ -340,20 +344,6 @@ class Parser:
         return self.node(
             ast.CapStmt, first, kind=first.text, left=left, bound=bound, of=of, why=why
         )
-
-    def parse_raw_sql(self) -> ast.RawSql:
-        first = self.expect("raw_sql", "the escape hatch starts with raw_sql.")
-        sql = self.next()
-        if sql.kind != "STRING":
-            self.fail(
-                "raw_sql takes a quoted SQL string", sql, 'write raw_sql "..." reason: "...".'
-            )
-        reason = None
-        if self.eat("reason"):
-            self.expect(":", 'the hatch takes reason: "...".')
-            tok = self.next()
-            reason = tok.text.strip('"') if tok.kind in ("STRING", "TEXT") else None
-        return self.node(ast.RawSql, first, sql=sql.text, reason=reason)
 
     def parse_input(self) -> ast.InputDecl:
         first = self.expect("input", "a visitor input starts with input.")

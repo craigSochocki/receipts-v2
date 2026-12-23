@@ -1,6 +1,6 @@
 """The validator: strict units, sealed inputs, and the compile
-rules from RRL.md (explain, why, three states, retention, roster,
-the pilot escape hatch). No generation happens here.
+rules from RRL.md (explain, why, three states, retention, roster).
+No generation happens here.
 """
 
 from pathlib import Path
@@ -278,15 +278,6 @@ class Checker:
             self.check_map(map_block)
         for cap in block.caps:
             self.check_cap(cap)
-        for raw in block.raw_sql:
-            if raw.reason is None:
-                self.fail(
-                    raw,
-                    "raw_sql has no reason",
-                    'the escape hatch takes a mandatory reason: raw_sql "..." reason: "...".',
-                )
-            else:
-                self.warnings.append(f"escape hatch in {block.name}: {raw.reason}")
         if block.explain is None:
             self.fail(
                 block,

@@ -1,0 +1,10 @@
+version 1
+applies_to congress >= 119
+
+publish factor funding {
+  total : cents = marks.udp_for
+  raw_sql "select 1" reason: "a window function"
+  explain """
+    Bad on purpose.
+    """
+}

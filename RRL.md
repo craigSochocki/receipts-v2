@@ -457,24 +457,13 @@ someone cited must not silently change.
   across every tier, that would make a rule file unreadable.
 - The compiler generates tests from both.
 
-## Escape hatch (pilot only)
+## No escape hatch
 
-During the pilot only, a block may drop to raw SQL:
-
-```
-raw_sql "..." reason: "window function the language
-                       cannot express yet"
-```
-
-Rules for the hatch: the reason is mandatory; the block is
-fenced — no type guarantees inside it, and its `explain` is
-still required and written by hand; CI lists every live
-escape hatch in the PR summary, so the debt is always
-counted. The hatch is **removed** when `.rrl` becomes
-authoritative: anything still using it migrates into the
-language or drops. After the pilot there is no hatch; a
-rule the language cannot express is a language change — a
-compiler PR plus a spec amendment to this note.
+During the pilot a block could drop to raw SQL with a stated
+reason. No production rule ever did, and the hatch was removed
+at cutover (Craig, Dec 23, 2026); `raw_sql` is now a compile
+error. A rule the language cannot express is a language
+change: a compiler PR plus a spec amendment to this note.
 
 ## Pilot and golden acceptance
 
@@ -495,6 +484,14 @@ earns it:
 - Only after both pass — and the escape-hatch count is
   zero — does `.rrl` become authoritative and the hatch
   come out.
+
+Both passed, and Craig gave the word on Dec 23, 2026. The
+`.rrl` files are the source of truth for the verdict: change
+the rule, regenerate, and never edit a generated file. The
+hand computation of funding stays in the tests as an
+independent check on the compiler. The method page's wording is
+still written by hand; its cut-offs, money stops, cap and vote
+weights come from the generated verdict spec.
 
 ## Build order
 

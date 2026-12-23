@@ -11,7 +11,7 @@ from rrl.__main__ import main as cli_main
 FIXTURES = Path(__file__).parent / "fixtures" / "rrl"
 BAD = FIXTURES / "bad"
 
-VALID = ["funding.rrl", "votes.rrl", "verdict.rrl", "promises.rrl", "conduct.rrl", "hatch.rrl"]
+VALID = ["funding.rrl", "votes.rrl", "verdict.rrl", "promises.rrl", "conduct.rrl"]
 
 # One negative fixture per validator rule, with the message it must carry.
 NEGATIVE = {
@@ -25,7 +25,7 @@ NEGATIVE = {
     "missing_header.rrl": "has no version",
     "verdict_missing_absent.rrl": "never says what happens when funding is absent",
     "retention_server.rrl": "declares retention = server",
-    "raw_sql_no_reason.rrl": "raw_sql has no reason",
+    "raw_sql.rrl": "raw_sql is not in the language",
     "unknown_function.rrl": "function smooth is not in the language",
     "window_total_call.rrl": "window_total(...) is no longer the spelling",
     "syntax_error.rrl": "unexpected",
@@ -36,13 +36,6 @@ NEGATIVE = {
 def test_valid_fixtures_validate_clean(name):
     errors, _warnings = validate_file(FIXTURES / name)
     assert errors == [], "\n".join(str(e) for e in errors)
-
-
-def test_hatch_with_reason_warns_but_passes():
-    errors, warnings = validate_file(FIXTURES / "hatch.rrl")
-    assert errors == []
-    assert len(warnings) == 1
-    assert "escape hatch" in warnings[0]
 
 
 @pytest.mark.parametrize("name,message", NEGATIVE.items())
@@ -96,8 +89,6 @@ def test_total_block_parses_to_the_window_aggregate():
 
 def test_ruleset_validates_clean(tmp_path):
     for name in VALID:
-        if name == "hatch.rrl":
-            continue
         (tmp_path / name).write_text((FIXTURES / name).read_text())
     errors, _warnings = validate_ruleset(tmp_path)
     assert errors == [], "\n".join(str(e) for e in errors)

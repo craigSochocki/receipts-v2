@@ -1,10 +1,10 @@
 version 1
 applies_to congress >= 119
 
-publish factor funding {
+publish factor no_score {
   total : cents = marks.udp_for
-  raw_sql "select 1"
+
   explain """
-    Bad on purpose.
+    A factor with nothing to publish, for the artifact tests.
     """
 }
