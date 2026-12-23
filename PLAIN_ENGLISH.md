@@ -147,6 +147,11 @@ children, and requires public notice before they sell."
 - Renderings already published are asked for the two fields once and
   keep their other words. That one-time pass goes out only as far as
   the month's $10 cap allows; the rest wait for a later batch.
+- A question too vague to answer can be written by hand in
+  `pipeline/explainers/question_edits.json`, with the reason. The row
+  applies only while the bill's source text is the one it was written
+  for, and deleting it brings the generated question back. The first
+  four (Dec 23, 2026) were written by Claude and await Craig's word.
 - Not covered yet: amendment cards.
 
 ## Sources, in order (decided)

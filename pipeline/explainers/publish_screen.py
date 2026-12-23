@@ -27,9 +27,24 @@ from explainers import batch, question
 from explainers.generate import record_source, source_hash, subject_key
 from explainers.state import CACHE, HELD
 
+EDITS = Path(__file__).parent / "question_edits.json"
 
-def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
+
+def edited(bill_key: str, current: str, edits: dict) -> dict:
+    """The hand-written question and note for a bill, while its source is the one they were
+    written for. They are laid over the entry here and never reach the cache, so deleting a
+    row from question_edits.json brings the generated words back the next night."""
+    row = edits.get(bill_key)
+    if row is None or row["source_hash"] != current:
+        return {}
+    return {field: row[field] for field in question.FIELDS}
+
+
+def build_screen(
+    bills: list[dict], cache: dict, held: list[dict], edits: dict | None = None
+) -> dict:
     """The explainers.json body for tonight's bills, from the run folder's cache and held rows."""
+    edits = _read_json(EDITS, {}) if edits is None else edits
     held_hashes: dict[str, set[str]] = {}
     held_amendments: dict[str, set[str]] = {}
     for row in held:
@@ -61,6 +76,7 @@ def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
                 "status": "published",
                 **dict.fromkeys(question.FIELDS),
                 **cached["rendering"],
+                **edited(key, current, edits),
             }
         elif current[:8] in held_hashes.get(key, set()):
             entries[key] = {"status": "held", "source_hash": current}
@@ -106,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
         counts[entry["status"]] = counts.get(entry["status"], 0) + 1
     summary = ", ".join(f"{kind} {counts[kind]}" for kind in sorted(counts)) or "no entries"
     logging.info("explainers screen: %s", summary)
+    written = sum(
+        entry.get("question") == row["question"]
+        for key, row in _read_json(EDITS, {}).items()
+        if (entry := screen["entries"].get(key))
+    )
+    logging.info("explainers screen: %d hand-written questions", written)
     amendment_counts: dict[str, int] = {}
     for entry in screen["amendment_entries"].values():
         amendment_counts[entry["status"]] = amendment_counts.get(entry["status"], 0) + 1
