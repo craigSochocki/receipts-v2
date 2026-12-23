@@ -8,6 +8,7 @@ import pytest
 
 from explainers import batch, generate, question, queue
 from explainers.prompt import Bill
+from explainers.publish_screen import EDITS, build_screen
 
 FIXTURES = Path(__file__).parent / "fixtures" / "explainers"
 SOURCE = (FIXTURES / "s2_source.txt").read_text()
@@ -125,3 +126,23 @@ def test_an_approved_rendering_keeps_its_question_through_the_queue() -> None:
     assert rendering is not None and rendering["question"] == ANSWER["question"]
     half = {**item, "rendering": json.dumps({**ANSWER, "note": None})}
     assert queue._rendering(half, held) is None
+
+
+def test_a_hand_written_question_covers_the_generated_one_for_its_source_only() -> None:
+    record = {"bill_key": "119-s-2", "title": "An Act", "short_title": None, "summary_text": SOURCE}
+    words = {**OLD, "question": "Generated?", "note": "Generated."}
+    cache = {"119-s-2": {"source_hash": HASH, "rendering": words}}
+    edit = {"question": "Written?", "note": "Written.", "why": "vague", "source_hash": HASH}
+    entry = build_screen([record], cache, [], {"119-s-2": edit})["entries"]["119-s-2"]
+    assert entry == {"status": "published", **words, "question": "Written?", "note": "Written."}
+    assert cache["119-s-2"]["rendering"] == words
+    stale = {**edit, "source_hash": "older"}
+    entry = build_screen([record], cache, [], {"119-s-2": stale})["entries"]["119-s-2"]
+    assert entry["question"] == "Generated?"
+
+
+def test_every_hand_written_question_keeps_the_card_rules() -> None:
+    for bill_key, row in json.loads(EDITS.read_text()).items():
+        # The words stand in as their own source: only shape and language are checked here.
+        assert question.check_question(row, f"{row['question']} {row['note']}") == [], bill_key
+        assert row["why"] and len(row["source_hash"]) == 64

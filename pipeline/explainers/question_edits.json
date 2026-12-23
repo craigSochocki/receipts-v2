@@ -1,0 +1,26 @@
+{
+  "119-hjres-72": {
+    "question": "End the national emergency used to tax imports from Canada?",
+    "note": "The President declared it on February 1, 2025, in Executive Order 14193.",
+    "why": "The bill's own text names only the order's number, so the generated question didn't say what the emergency was for.",
+    "source_hash": "8e512eb8315e676ddc2b2b3c02f2a443bc83b8b3895067ea2ee09030b97c3787"
+  },
+  "119-hjres-139": {
+    "question": "Limit federal spending based on the previous three years’ average revenue?",
+    "note": "Congress could exceed the cap with a two-thirds vote in each chamber. Raising taxes would also take a two-thirds vote.",
+    "why": "The generated note left out the vote needed to raise taxes.",
+    "source_hash": "af89241b3a79561e95172ca5bedcfdedb6ac2cb163b27772a7876fb493bab01a"
+  },
+  "119-hr-11270": {
+    "question": "Renew the farm bill through 2031?",
+    "note": "It covers programs run by the Department of Agriculture and changes how some of them work.",
+    "why": "The generated question didn't say it was the farm bill.",
+    "source_hash": "1cc5b1ac2dfd27b603be5c288dc9c9aeba85ed08a721792e29f062936081ae12"
+  },
+  "119-hr-1834": {
+    "question": "Extend extra tax credits for health insurance through 2028?",
+    "note": "Taxpayers with household income above 400 percent of the poverty line could continue to qualify.",
+    "why": "The generated question said premiums without saying for what.",
+    "source_hash": "ab290698885b32bb14573e9967e485767dc71e5b3e985398e64f7399c088e3f4"
+  }
+}
