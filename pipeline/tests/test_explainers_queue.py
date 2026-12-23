@@ -127,9 +127,9 @@ def events(d1: SqliteD1) -> list[tuple]:
 
 
 def published_rendering() -> dict:
-    # The cache entry route() builds: the rendering's three fields, its source and its hash.
+    # The cache entry route() builds: the rendering's fields, its source and its hash.
     # (The raw answer the fixture carries also has main_pieces; route() doesn't cache it.)
-    fields = {name: RENDERING[name] for name in ("plain_english", "if_it_passes", "short_line")}
+    fields = {name: value for name, value in RENDERING.items() if name != "main_pieces"}
     return {**fields, "source": "CRS summary", "source_hash": HASH}
 
 

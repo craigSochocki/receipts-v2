@@ -26,6 +26,7 @@ NOT_AVAILABLE_AMENDMENT = (
     "Not available yet — the official source does not say enough to explain this amendment plainly."
 )
 FIELDS = ("plain_english", "if_it_passes", "short_line", "main_pieces")
+EXTRA_FIELDS = {"headline", "question", "note"}
 # The v2 prompt's rule 4 list, in the forms a rendering might use.
 BANNED_JARGON = (
     "rescinds",
@@ -96,10 +97,10 @@ def _short_failures(short: str) -> list[str]:
 def _shape(rendering: object) -> str | None:
     """Why this is not a rendering object at all, or None when it is one.
 
-    A headline (explainers.headline) may ride along as a fifth key: the
-    prompt asks for it only on eligible bills, and generate.route checks
-    the headline itself before anything publishes."""
-    if not isinstance(rendering, dict) or set(rendering) - {"headline"} != set(FIELDS):
+    A headline (explainers.headline) and the card's question and note
+    (explainers.question) may ride along as extra keys; generate.route
+    checks them itself before anything publishes."""
+    if not isinstance(rendering, dict) or set(rendering) - EXTRA_FIELDS != set(FIELDS):
         return f"not a JSON object with exactly the fields {', '.join(FIELDS)}"
     return None
 

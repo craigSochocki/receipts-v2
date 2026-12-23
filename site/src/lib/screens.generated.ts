@@ -603,6 +603,8 @@ export interface MassiveHeadlineExplainer {
   short_line: string;
   headline: string;
   main_pieces: string[];
+  question: string | null;
+  note: string | null;
   source: string;
   source_hash: string;
 }
@@ -613,6 +615,8 @@ export interface MassiveExplainer {
   if_it_passes: string;
   short_line: string;
   main_pieces: string[];
+  question: string | null;
+  note: string | null;
   source: string;
   source_hash: string;
 }
@@ -622,6 +626,8 @@ export interface PublishedExplainer {
   plain_english: string;
   if_it_passes: string;
   short_line: string;
+  question: string | null;
+  note: string | null;
   source: string;
   source_hash: string;
 }
@@ -632,6 +638,8 @@ export interface HeadlineExplainer {
   if_it_passes: string;
   short_line: string;
   headline: string;
+  question: string | null;
+  note: string | null;
   source: string;
   source_hash: string;
 }

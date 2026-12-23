@@ -109,7 +109,7 @@ def test_a_dry_run_appends_the_suffix_for_eligible_bills_only(tmp_path: Path) ->
     assert "working-class perspective" in prompts["119-hjres-130"]
     assert "working-class perspective" not in prompts["119-s-2"]
     # The bake-off template itself is untouched: S. 2's prompt is still the fixture's.
-    assert prompts["119-s-2"] == (FIXTURES / "s2_prompt.txt").read_text()
+    assert prompts["119-s-2"].startswith((FIXTURES / "s2_prompt.txt").read_text())
 
 
 # -- the headline gates --------------------------------------------------------
@@ -175,7 +175,7 @@ def test_an_ineligible_bills_stray_headline_is_dropped_not_published() -> None:
 
 def test_plan_regenerates_a_cached_eligible_rendering_that_has_no_headline() -> None:
     digest = generate.source_hash(HJRES130_SOURCE)
-    cache = {"119-hjres-130": {"source_hash": digest, "rendering": {"plain_english": "x"}}}
+    cache = {"119-hjres-130": {"source_hash": digest, "rendering": {"question": "x?", "note": "x"}}}
     todo, notes = generate.plan([hjres130()], cache)
     assert [bill.bill_key for bill in todo] == ["119-hjres-130"]
     assert any("no headline" in note for note in notes)

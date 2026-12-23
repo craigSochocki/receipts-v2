@@ -37,6 +37,8 @@ def rendering() -> dict:
         "plain_english": S2_ANSWER["plain_english"],
         "if_it_passes": S2_ANSWER["if_it_passes"],
         "short_line": S2_ANSWER["short_line"],
+        "question": S2_ANSWER["question"],
+        "note": S2_ANSWER["note"],
         "source": "CRS summary",
         "source_hash": S2_HASH,
     }
@@ -51,6 +53,13 @@ def test_a_cached_rendering_publishes_with_its_text_and_source():
     screen = build_screen([bill()], cache, [])
     assert screen["schema"] == "explainers/1" and screen["filed_thru"] is None
     assert screen["entries"] == {"119-s-2": {"status": "published", **rendering()}}
+
+
+def test_a_rendering_made_before_the_question_publishes_with_both_fields_null():
+    old = {key: value for key, value in rendering().items() if key not in ("question", "note")}
+    screen = build_screen([bill()], {"119-s-2": {"source_hash": S2_HASH, "rendering": old}}, [])
+    assert screen["entries"]["119-s-2"] == {"status": "published", **old, "question": None, "note": None}
+    check_screen(ExplainersScreen, "explainers.json", json.dumps(screen))
 
 
 def test_a_rendering_of_an_older_source_does_not_publish():
@@ -78,7 +87,7 @@ def massive_bill() -> dict:
 
 
 def massive_rendering() -> dict:
-    fields = ("plain_english", "if_it_passes", "short_line", "main_pieces")
+    fields = ("plain_english", "if_it_passes", "short_line", "main_pieces", "question", "note")
     return {
         **{name: HR1_ANSWER[name] for name in fields},
         "source": "CRS summary",
@@ -185,7 +194,7 @@ def test_every_mix_of_pieces_and_headline_passes_the_publish_check():
     # A massive undo resolution carries both; the publish check once knew only one or the other.
     plain = {
         "status": "published", "plain_english": "p", "if_it_passes": "i", "short_line": "s",
-        "source": "CRS summary", "source_hash": "h",
+        "question": None, "note": "n", "source": "CRS summary", "source_hash": "h",
     }
     pieces, line = {"main_pieces": ["one piece"]}, {"headline": "Allow a placeholder"}
     entries = {

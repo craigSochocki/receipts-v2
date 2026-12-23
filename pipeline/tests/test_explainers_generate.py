@@ -78,7 +78,12 @@ def hr1_record() -> dict:
 
 
 def test_plan_skips_cached_unbuilt_treatments_and_missing_summaries() -> None:
-    cache = {"119-s-2": {"source_hash": generate.source_hash(S2_SOURCE)}}
+    cache = {
+        "119-s-2": {
+            "source_hash": generate.source_hash(S2_SOURCE),
+            "rendering": json.loads(S2_RENDERING),
+        }
+    }
     todo, notes = generate.plan([s2()], cache)
     assert todo == [] and any("cached" in note for note in notes)
     todo, _ = generate.plan([s2(treatment="massive")], {})
