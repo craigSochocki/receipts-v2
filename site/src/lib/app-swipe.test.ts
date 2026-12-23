@@ -59,6 +59,8 @@ describe('the plain-English block', () => {
     plain_english: 'In plain words, this bill changes a placeholder.',
     if_it_passes: 'If it passes: the placeholder takes effect.',
     short_line: 'Changes a placeholder, in plain words.',
+    question: null,
+    note: null,
     source: 'CRS summary',
     source_hash: 'a'.repeat(64),
   };
@@ -158,6 +160,8 @@ describe('the plain-English block', () => {
         if_it_passes: 'If it passes: the pieces below take effect.',
         short_line: 'A package law, in plain words.',
         main_pieces: ['Taxes: the earlier rates stay.', 'Medicaid: less federal money.'],
+        question: null,
+        note: null,
         source: 'CRS summary',
         source_hash: 'a'.repeat(64),
       },
@@ -203,6 +207,8 @@ describe('consequence headlines', () => {
       if_it_passes: 'If it passes: the placeholder takes effect.',
       short_line: 'Changes a placeholder, in plain words.',
       headline: 'Allow coal leasing in eastern Montana',
+      question: null,
+      note: null,
       source: 'CRS summary',
       source_hash: 'a'.repeat(64),
     },
@@ -233,6 +239,50 @@ describe('consequence headlines', () => {
     const html = renderRound([undoCard()], { '119-hjres-104': 'support' }, headlineEntries);
     expect(html).toContain('Allow coal leasing in eastern Montana');
     expect(html).toContain('Support');
+  });
+});
+
+describe('the bill as a question', () => {
+  const asked: ExplainerEntries = {
+    '119-hr-1': {
+      status: 'published',
+      plain_english: 'In plain words, this bill changes a placeholder.',
+      if_it_passes: 'If it passes: the placeholder takes effect.',
+      short_line: 'Changes a placeholder, in plain words.',
+      question: 'Change the <b>placeholder</b>?',
+      note: 'It covers every placeholder.',
+      source: 'CRS summary',
+      source_hash: 'a'.repeat(64),
+    },
+  };
+
+  test('the question is the face, the note sits under it, and the bill is named above it', () => {
+    const html = renderCard(card(1), 1, 5, asked);
+    expect(html).toContain('<h2>Change the &#60;b&#62;placeholder&#60;/b&#62;?</h2>');
+    expect(html).toContain('<p class="note">It covers every placeholder.</p>');
+    expect(html).toContain('H.R. 1 · Placeholder Act 1');
+    expect(html).not.toContain('Bill 1 of 5');
+  });
+
+  test('the longer words fold, while the disclosure and the flag stay on the face', () => {
+    const html = renderCard(card(1), 1, 5, asked);
+    const fold = html.indexOf('More on what it does ›');
+    expect(fold).toBeGreaterThan(html.indexOf('data-flag'));
+    expect(fold).toBeGreaterThan(html.indexOf('Plain-English rendering of the official summary.'));
+    expect(html.indexOf('In plain words, this bill')).toBeGreaterThan(fold);
+    expect(html.indexOf('If it passes:')).toBeGreaterThan(fold);
+    expect(html).toContain('Official title: ');
+  });
+
+  test('a ratings row shows the question that was rated and names the bill under it', () => {
+    const html = renderRound([card(1)], { '119-hr-1': 'support' }, asked);
+    expect(html).toContain('Change the &#60;b&#62;placeholder');
+    expect(html).toContain('H.R. 1 · Placeholder Act 1');
+    expect(html).not.toContain('Changes a placeholder, in plain words.');
+  });
+
+  test('an amendment card never wears its bill’s question', () => {
+    expect(renderCard(card(1, { card_kind: 'amendment' }), 1, 5, asked)).toContain('Amendment to Placeholder Act 1');
   });
 });
 

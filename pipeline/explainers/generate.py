@@ -45,7 +45,7 @@ from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
-from explainers import batch, gates, headline
+from explainers import batch, gates, headline, question
 from explainers.prompt import Bill, build_prompt
 from explainers.state import BATCH_STATE, CACHE, HELD, LEDGER, QUEUE
 
@@ -132,6 +132,33 @@ def empty_queue() -> dict:
     return {"guidance": [], "dropped": [], "attempts": {}, "applied_item_ids": []}
 
 
+def missing_fields(bill: Bill, rendering: dict) -> list[str]:
+    """The card fields a cached rendering was made too early to carry."""
+    if bill.amendment_key:
+        return []
+    lacks = []
+    if headline.eligible(bill.title, bill.short_title) and "headline" not in rendering:
+        lacks.append("headline")
+    if question.missing(rendering):
+        lacks.append("question")
+    return lacks
+
+
+def within_cap(prompts: dict[str, str], optional: set[str], left: int) -> dict[str, str]:
+    """The prompts this month's money covers: every one that isn't optional, then
+    the optional ones in order while they fit. A cached bill waiting for a new
+    field already has words on its card, so it waits rather than stopping the
+    night; a batch over the cap without them still stops, as it always has."""
+    kept = {key: prompt for key, prompt in prompts.items() if key not in optional}
+    spent = estimate_microdollars(kept)
+    for key in (key for key in prompts if key in optional):
+        cost = estimate_microdollars({key: prompts[key]})
+        if spent + cost <= left:
+            kept[key] = prompts[key]
+            spent += cost
+    return kept
+
+
 def plan(
     bills: list[Bill], cache: dict, queue: dict | None = None, held: list | None = None
 ) -> tuple[list[Bill], list[str]]:
@@ -177,17 +204,16 @@ def plan(
                 notes.append(f"{bill.bill_key}: sent back by the reviewer; regenerating with their guidance")
             elif (bill.bill_key, digest[:8]) in frozen:
                 notes.append(f"{bill.bill_key}: waiting in the review queue, skipped")
-            elif cache.get(bill.bill_key, {}).get("source_hash") == digest and (
-                not headline.eligible(bill.title, bill.short_title)
-                or "headline" in cache.get(bill.bill_key, {}).get("rendering", {})
-            ):
-                notes.append(f"{bill.bill_key}: cached, source unchanged")
             elif cache.get(bill.bill_key, {}).get("source_hash") == digest:
-                # The source is unchanged but the cached rendering predates
-                # consequence headlines, and this bill is eligible for one:
-                # it regenerates once, so the headline can join its entry.
-                todo.append(bill)
-                notes.append(f"{bill.bill_key}: cached rendering has no headline; regenerating")
+                lacks = missing_fields(bill, cache[bill.bill_key]["rendering"])
+                if lacks:
+                    # The source is unchanged but the cached rendering predates
+                    # a field the card now shows: it is asked for once, and
+                    # joins the cached words (backfill).
+                    todo.append(bill)
+                    notes.append(f"{bill.bill_key}: cached rendering has no {' or '.join(lacks)}; asking for it")
+                else:
+                    notes.append(f"{bill.bill_key}: cached, source unchanged")
             else:
                 todo.append(bill)
     return todo, notes
@@ -243,11 +269,49 @@ def route(
         if failures:
             return None, _held(bill, "; ".join(failures), answer.text or "", today), None
         published["headline"] = rendering["headline"].strip()
+    if any(field in rendering for field in question.FIELDS):
+        # An answer to a batch sent before the card asked a question has neither
+        # field: it publishes as it is, and the next plan asks for them.
+        failures = question.check_question(rendering, bill.source_text)
+        if failures:
+            return None, _held(bill, "; ".join(failures), answer.text or "", today), None
+        published.update({field: rendering[field].strip() for field in question.FIELDS})
     if bill.treatment == "massive":
         # The pieces ride along only on a massive rendering: a normal entry's
         # shape is the one the first 213 published with, and it does not move.
         published["main_pieces"] = rendering["main_pieces"]
     return published, None, None
+
+
+def backfill(
+    bill: Bill, answer: batch.Answer, cached: dict, today: date
+) -> tuple[dict | None, Held | None, str | None]:
+    """route, for a bill whose published words stand and only lack a card field.
+
+    Only the missing fields are taken from the answer. The rest of the cached
+    rendering stays word for word, so a correction Craig approved is never
+    written over by a fresh answer that didn't have his guidance.
+    """
+    if answer.error is not None:
+        return None, None, f"{bill.bill_key}: {answer.error}; its cached rendering stands"
+    try:
+        rendering = json.loads(answer.text or "")
+    except ValueError:
+        rendering = None
+    if not isinstance(rendering, dict) or question.missing(rendering):
+        return None, None, f"{bill.bill_key}: no question in the answer; its cached rendering stands"
+    lacks = missing_fields(bill, cached)
+    failures: list[str] = []
+    added: dict[str, str] = {}
+    if "headline" in lacks:
+        failures += headline.check_headline(rendering.get("headline"), bill.source_text)
+        added["headline"] = str(rendering.get("headline"))
+    if "question" in lacks:
+        failures += question.check_question(rendering, bill.source_text)
+        added.update({field: rendering[field] for field in question.FIELDS})
+    if failures:
+        return None, _held(bill, "; ".join(failures), answer.text or "", today), None
+    return {**cached, **{field: value.strip() for field, value in added.items()}}, None, None
 
 
 # Craig's reason rides into a guided bill's prompt as this suffix, appended at
@@ -365,12 +429,25 @@ def main(argv: list[str] | None = None, opener=None) -> int:
     prompts = {
         bill.bill_key: build_prompt(bill)
         + (headline.HEADLINE_SUFFIX if headline.eligible(bill.title, bill.short_title) else "")
+        + ("" if bill.amendment_key else question.QUESTION_SUFFIX)
         + (GUIDANCE_SUFFIX.format(reason=guided[bill.bill_key]["reason"]) if bill.bill_key in guided else "")
         for bill in todo
     }
+    spent = month_spent(ledger, today)
+    optional = {
+        bill.bill_key
+        for bill in todo
+        if bill.bill_key not in guided
+        and cache.get(bill.bill_key, {}).get("source_hash") == source_hash(bill.source_text)
+    }
+    planned = len(prompts)
+    prompts = within_cap(prompts, optional, CAP_MICRODOLLARS - spent)
+    if len(prompts) < planned:
+        notes.append(f"{planned - len(prompts)} cached bills wait for a later batch: the month's cap")
+        logging.info(notes[-1])
+    todo = [bill for bill in todo if bill.bill_key in prompts]
     (args.out / "batch.jsonl").write_bytes(batch.batch_jsonl(prompts))
     estimate = estimate_microdollars(prompts)
-    spent = month_spent(ledger, today)
     manifest = {
         "model": batch.MODEL,
         "to_generate": [bill.bill_key for bill in todo],
@@ -481,8 +558,12 @@ def _collect(args, bills, cache, ledger, cache_path, ledger_path, opener, today)
             _append_held(held, changed_source.row)
             logging.info("%s: held for review (%s)", bill_key, changed_source.row["reasoning"])
             continue
-        published, held_item, note = route(bill, answer, today)
         guide = (state.get("guided") or {}).get(bill_key)
+        cached = cache.get(bill_key, {})
+        if guide is None and cached.get("source_hash") == source_hash(bill.source_text):
+            published, held_item, note = backfill(bill, answer, cached["rendering"], today)
+        else:
+            published, held_item, note = route(bill, answer, today)
         if guide is not None and published is not None:
             # A guided answer never publishes unreviewed, however good it is:
             # it waits in the queue as a correction for Craig's approval.

@@ -627,12 +627,16 @@ class UpcomingScreen:
 class PublishedExplainer:
     """One bill's plain-English rendering, published: the plain sentences, what happens if it
     passes, and the one line for the ratings list. source names the text it was made from and
-    source_hash is that text's SHA-256, so a rendering is never read as one of another text."""
+    source_hash is that text's SHA-256, so a rendering is never read as one of another text.
+    question and note are the card's face, the bill as a yes-or-no question and the facts under it;
+    both are null on a rendering made before the card asked one."""
 
     status: Literal["published"]
     plain_english: str
     if_it_passes: str
     short_line: str
+    question: str | None
+    note: str | None
     source: str
     source_hash: str
 
@@ -649,6 +653,8 @@ class MassiveExplainer:
     if_it_passes: str
     short_line: str
     main_pieces: tuple[str, ...]
+    question: str | None
+    note: str | None
     source: str
     source_hash: str
 
@@ -684,6 +690,8 @@ class HeadlineExplainer:
     if_it_passes: str
     short_line: str
     headline: str
+    question: str | None
+    note: str | None
     source: str
     source_hash: str
 
@@ -699,6 +707,8 @@ class MassiveHeadlineExplainer:
     short_line: str
     headline: str
     main_pieces: tuple[str, ...]
+    question: str | None
+    note: str | None
     source: str
     source_hash: str
 

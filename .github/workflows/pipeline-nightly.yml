@@ -374,6 +374,18 @@ jobs:
         run: |
           python3 -m explainers.publish_screen pipeline/.build/explainers/bills.json \
             --run pipeline/.build/explainers/run --out pipeline/.build/published
+      # Every question a card asks, read in the log: a dry run after a batch finishes shows them before a
+      # real run publishes them.
+      - name: Show the bill questions
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          cache = json.loads(pathlib.Path("pipeline/.build/explainers/run/cache.json").read_text())
+          asked = {key: slot["rendering"] for key, slot in sorted(cache.items()) if slot["rendering"].get("question")}
+          for key, words in asked.items():
+              print(f"QUESTION {key} | {words['question']} | {words['note']}")
+          print(f"{len(asked)} of {len(cache)} cached renderings have a question")
+          PY
       # The warn test only counts winners whose money isn't matched yet; this names them so they can be matched.
       - name: Show winners whose money isn't matched yet
         run: python3 -c "import duckdb; duckdb.connect('pipeline/.build/receipts.duckdb', read_only=True).sql('select * from race_results_unmatched_winners order by race_id').show(max_rows=100, max_width=100000)"

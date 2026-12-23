@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from explainers import question
 from explainers.generate import empty_queue, record_source, source_hash
 from explainers.state import CACHE, HELD, QUEUE
 from publish.d1 import D1, open_d1
@@ -148,6 +149,14 @@ def _rendering(item: dict, held: list[dict]) -> dict | None:
         if not isinstance(line, str) or not line.strip():
             return None
         rendering["headline"] = line
+    # So do the card's question and note, together or not at all.
+    asked = {field: parsed[field] for field in question.FIELDS if parsed.get(field) is not None}
+    if asked:
+        if len(asked) != len(question.FIELDS) or any(
+            not isinstance(value, str) or not value.strip() for value in asked.values()
+        ):
+            return None
+        rendering.update(asked)
     if item["kind"] == "correction":
         if parsed.get("source_hash") != item["source_hash"] or not parsed.get("source"):
             return None

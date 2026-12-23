@@ -124,6 +124,31 @@ working class perspective when generating these."
   Management rule"), and the full official title sits in the
   full-record fold, so nothing is hidden.
 
+## The card asks a question (Craig, Dec 22, 2026)
+
+Craig, on the redesign prototype's cards: "I really like how the
+bills were summarized in an easily understandable way. I need the
+prod receipt app to do that." So a bill card's face is now one short
+question and one short note, such as "Ban members of Congress from
+buying stocks?" with "It covers members, their spouses and dependent
+children, and requires public notice before they sell."
+
+- Yes always means the bill passes, so the question matches the
+  Support and Oppose buttons.
+- `question`: verb first, at most 18 words. `note`: at most 30 words,
+  the facts a voter most needs to answer. Both come from the same
+  source text under the same rules and gates as the rest.
+- The bill's number and short title sit above the question. The
+  longer rendering folds under "More on what it does", and the
+  official title and summary stay in the full record.
+- The question replaces the consequence headline on the card and in
+  the ratings and verdict lists. The headline stays in the data as
+  the fallback.
+- Renderings already published are asked for the two fields once and
+  keep their other words. That one-time pass goes out only as far as
+  the month's $10 cap allows; the rest wait for a later batch.
+- Not covered yet: amendment cards.
+
 ## Sources, in order (decided)
 
 1. The CRS summary (GovInfo), full text — not only the first

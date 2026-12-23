@@ -75,7 +75,7 @@ describe('the plain-English line in the reasons', () => {
   const entries: ExplainerEntries = {
     a: {
       status: 'published', plain_english: 'In plain words.', if_it_passes: 'If it passes: it takes effect.',
-      short_line: 'Act a, in plain words.', source: 'CRS summary', source_hash: 'a'.repeat(64),
+      short_line: 'Act a, in plain words.', question: null, note: null, source: 'CRS summary', source_hash: 'a'.repeat(64),
     },
     b: { status: 'held', source_hash: 'b'.repeat(64) },
   };

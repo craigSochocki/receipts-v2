@@ -23,7 +23,7 @@ import json
 import logging
 from pathlib import Path
 
-from explainers import batch
+from explainers import batch, question
 from explainers.generate import record_source, source_hash, subject_key
 from explainers.state import CACHE, HELD
 
@@ -56,7 +56,12 @@ def build_screen(bills: list[dict], cache: dict, held: list[dict]) -> dict:
         key, current = bill["bill_key"], source_hash(record_source(bill)[0])
         cached = cache.get(key, {})
         if cached.get("source_hash") == current:
-            entries[key] = {"status": "published", **cached["rendering"]}
+            # A rendering made before the card asked a question publishes with both null.
+            entries[key] = {
+                "status": "published",
+                **dict.fromkeys(question.FIELDS),
+                **cached["rendering"],
+            }
         elif current[:8] in held_hashes.get(key, set()):
             entries[key] = {"status": "held", "source_hash": current}
     return {
