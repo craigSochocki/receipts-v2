@@ -56,6 +56,13 @@ export function headlineOf(card: SwipeCard, entry: Entry | undefined): string | 
   return 'headline' in entry ? entry.headline : null;
 }
 
+// The bill as a yes-or-no question, with the note under it (PLAIN_ENGLISH.md, Craig, Dec 22, 2026), or null: a
+// rendering made before the card asked one has neither, and an amendment card rates the amendment, not its bill.
+export function questionOf(card: SwipeCard, entry: Entry | undefined): { question: string; note: string } | null {
+  if (card.card_kind === 'amendment' || entry === undefined || entry.status !== 'published') return null;
+  return entry.question && entry.note ? { question: entry.question, note: entry.note } : null;
+}
+
 const DISPLAY: Record<string, string> = {
   hr: 'H.R.', s: 'S.', hjres: 'H.J.Res.', sjres: 'S.J.Res.',
   hconres: 'H.Con.Res.', sconres: 'S.Con.Res.', hres: 'H.Res.', sres: 'S.Res.',
@@ -80,7 +87,15 @@ export function mechanismKick(card: SwipeCard): string | null {
   return `${billLabel(card)} · Overturns a ${agency} rule`;
 }
 
+// The line that names the bill beside its question: its number, with its short title or what it formally does.
+export function billName(card: SwipeCard): string {
+  if (card.short_title !== null) return `${billLabel(card)} · ${card.short_title}`;
+  return mechanismKick(card) ?? billLabel(card);
+}
+
 export function cardTitle(card: SwipeCard, entry?: Entry): string {
+  const asked = questionOf(card, entry);
+  if (asked !== null) return asked.question;
   const headline = headlineOf(card, entry);
   if (headline !== null) return headline;
   const name = card.short_title ?? plainTitle(card.title);

@@ -2,7 +2,7 @@
 // continuous flow. Ratings live in the visitor's browser, keyed by card, so a returning visitor keeps theirs and
 // a new nightly list never makes a saved rating stale. Pure builders.
 
-import { cardTitle, headlineOf, mechanismKick } from './bill-title';
+import { billName, cardTitle, headlineOf, mechanismKick, questionOf } from './bill-title';
 import { escapeHtml } from './member-receipt';
 import type { ExplainersScreen, MassiveExplainer, PublishedAmendmentExplainer, PublishedExplainer, SwipeCard, SwipeFunder } from './screens.generated';
 
@@ -115,11 +115,17 @@ function explainerBlock(card: SwipeCard, entries: ExplainerEntries | null): stri
   // carries only the bill and the hash of the source the rendering was made from; the words
   // themselves are never sent. lib/flag.ts runs Turnstile on tap and posts it. Held entries
   // get no button — there is nothing published to flag.
-  return '<div class="plain"><div class="kick">In plain English</div>' +
-    `<p>${escapeHtml(entry.plain_english)}</p>${piecesList(entry)}<p>${escapeHtml(entry.if_it_passes)}</p>` +
-    `<p class="xs mut disc">${disclosure(entry)}</p>` +
+  const words = `<p>${escapeHtml(entry.plain_english)}</p>${piecesList(entry)}<p>${escapeHtml(entry.if_it_passes)}</p>`;
+  const label = `<p class="xs mut disc">${disclosure(entry)}</p>` +
     `<p class="xs"><button type="button" class="lnk" data-flag data-bill="${escapeHtml(card.bill_key)}" ` +
-    `data-hash="${escapeHtml(entry.source_hash)}">This rendering looks wrong</button></p></div>`;
+    `data-hash="${escapeHtml(entry.source_hash)}">This rendering looks wrong</button></p>`;
+  // Under a question the face is the note alone, and the longer words fold.
+  const asked = questionOf(card, entry);
+  if (asked !== null) {
+    return `<p class="note">${escapeHtml(asked.note)}</p>${label}` +
+      `<details class="record"><summary>More on what it does ›</summary>${words}</details>`;
+  }
+  return `<div class="plain"><div class="kick">In plain English</div>${words}${label}</div>`;
 }
 
 function entryOf(card: SwipeCard, entries: ExplainerEntries | null): ExplainerEntries[string] | undefined {
@@ -182,6 +188,8 @@ export function explainerShortLine(card: SwipeCard, entries: ExplainerEntries | 
   }
   if (entries === null) return '';
   const entry = entries[card.bill_key];
+  // Under a question the line names the bill: the question already says what it does.
+  if (questionOf(card, entry) !== null) return `<div class="xs mut">${escapeHtml(billName(card))}</div>`;
   return entry !== undefined && entry.status === 'published'
     ? `<div class="xs mut">${escapeHtml(entry.short_line)}</div>`
     : '';
@@ -192,11 +200,12 @@ export function renderCard(card: SwipeCard, position: number, total: number, ent
     (choice) => `<button type="button" class="rate ${choice.rating}" data-rate="${choice.rating}">${choice.label}</button>`,
   ).join('');
   const entry = entryOf(card, entries);
-  // A headline card's kick carries the mechanism (what the bill formally does);
-  // every other card keeps its place in the list.
-  const kick = headlineOf(card, entry) !== null
-    ? mechanismKick(card) ?? `Bill ${position} of ${total}`
-    : `Bill ${position} of ${total}`;
+  // A question card's kick names the bill, and a headline card's carries the mechanism
+  // (what the bill formally does); every other card keeps its place in the list.
+  const place = `Bill ${position} of ${total}`;
+  const kick = questionOf(card, entry) !== null
+    ? billName(card)
+    : headlineOf(card, entry) !== null ? mechanismKick(card) ?? place : place;
   return `<article class="swipe-card" data-card="${escapeHtml(card.card_key)}">` +
     `<div class="kick">${escapeHtml(kick)}</div>` +
     `<h2>${escapeHtml(cardTitle(card, entry))}</h2>${cardText(card, entries, amendments)}` +

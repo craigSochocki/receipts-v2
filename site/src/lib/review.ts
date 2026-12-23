@@ -160,6 +160,8 @@ function flagRendering(item: QueueItemView, entries: ExplainersScreen['entries']
     ...('main_pieces' in entry ? { main_pieces: entry.main_pieces } : {}),
     // So is a consequence headline, where the rendering carries one.
     ...('headline' in entry ? { headline: entry.headline } : {}),
+    // And the question and note, the card's face.
+    ...(entry.question && entry.note ? { question: entry.question, note: entry.note } : {}),
   });
 }
 
@@ -304,6 +306,9 @@ interface Rendering {
   main_pieces?: string[];
   // A consequence headline, present only on an undo-style resolution's words.
   headline?: string;
+  // The card's question and the note under it, absent on words made before it asked one.
+  question?: string;
+  note?: string;
 }
 
 // The rendering as its fields when the stored text parses as one; null when
@@ -331,6 +336,10 @@ function parseRendering(rendering: string | null): Rendering | null {
       if (typeof parsed.headline === 'string' && parsed.headline.trim()) {
         rendering.headline = parsed.headline;
       }
+      if (typeof parsed.question === 'string' && typeof parsed.note === 'string') {
+        rendering.question = parsed.question;
+        rendering.note = parsed.note;
+      }
       return rendering;
     }
   } catch {
@@ -350,9 +359,12 @@ function renderingShort(rendering: string | null): string {
   const pieces = parsed.main_pieces?.length
     ? `<ul>${parsed.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`
     : '';
+  const asked = parsed.question
+    ? `<p><b>${escapeHtml(parsed.question)}</b></p><p>${escapeHtml(parsed.note ?? '')}</p>`
+    : '';
   const headline = parsed.headline ? `<p><b>${escapeHtml(parsed.headline)}</b></p>` : '';
   return (
-    `<div class="review-rendering"><p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
+    `<div class="review-rendering">${asked}<p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
     `${headline}<p>${escapeHtml(parsed.plain_english)}</p>${pieces}</div>`
   );
 }
