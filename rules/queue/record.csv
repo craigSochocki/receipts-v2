@@ -1,2 +1,10 @@
 absorbed_on,item_id,item_kind,bill_key,source_hash,event,reason
 2026-12-21T17:00:00.077Z,plain_english:119-hr-7744:930de04f,held,119-hr-7744,930de04f856f248a19867178010dc7540bf9b419725712fcf3d0eb0f82b758b2,filed,
+2026-12-22T18:35:56.614Z,plain_english:119-hr-7744:930de04f,held,119-hr-7744,930de04f856f248a19867178010dc7540bf9b419725712fcf3d0eb0f82b758b2,approved,
+2026-12-22T18:35:56.614Z,plain_english:119-hr-7744:930de04f,held,119-hr-7744,930de04f856f248a19867178010dc7540bf9b419725712fcf3d0eb0f82b758b2,published,
+2026-12-22T18:35:58.838Z,plain_english_flag:119-hjres-142:2955b29d,flag,119-hjres-142,2955b29dc15f5c4fbb5f17ee138f580fbdddc9e8f63b181299fec502c5944f72,flag_filed,1
+2026-12-22T18:35:58.838Z,plain_english_flag:119-sjres-18:a52a72a8,flag,119-sjres-18,a52a72a8cd5a1053b5eed9741bd8c9f7b80eb80c3a993f4e14e24c60817d241b,flag_filed,1
+2026-12-23T00:25:59.969Z,plain_english_flag:119-hjres-142:2955b29d,flag,119-hjres-142,2955b29dc15f5c4fbb5f17ee138f580fbdddc9e8f63b181299fec502c5944f72,rejected,I want more info on the actual changes from a working class voters perspective
+2026-12-23T00:25:59.969Z,plain_english_flag:119-hjres-142:2955b29d,flag,119-hjres-142,2955b29dc15f5c4fbb5f17ee138f580fbdddc9e8f63b181299fec502c5944f72,regenerating,I want more info on the actual changes from a working class voters perspective
+2026-12-23T00:25:59.969Z,plain_english_flag:119-sjres-18:a52a72a8,flag,119-sjres-18,a52a72a8cd5a1053b5eed9741bd8c9f7b80eb80c3a993f4e14e24c60817d241b,rejected,"Too confusing. Just tell me what the outcome here is — ie, allows banks to charge more in fees etc when customers spend more than they have in their accounts"
+2026-12-23T00:25:59.969Z,plain_english_flag:119-sjres-18:a52a72a8,flag,119-sjres-18,a52a72a8cd5a1053b5eed9741bd8c9f7b80eb80c3a993f4e14e24c60817d241b,regenerating,"Too confusing. Just tell me what the outcome here is — ie, allows banks to charge more in fees etc when customers spend more than they have in their accounts"
