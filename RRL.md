@@ -609,8 +609,12 @@ gets a second publish shape instead:
   map, not a user-defined function.
 - Its inputs are the facts in `member_procedural_votes`.
 
-How the docs' gates are read. Craig confirmed each reading on
-Dec 22, 2026; the decisions are listed below.
+How the docs' gates are read. Craig's decisions of Dec 22,
+2026 are listed below. Three readings are still Claude's,
+because no decision covers them: a yes on cloture is for the
+bill, a yes on tabling the bill is against it, and a failed
+motion to table never counts. Craig was told of the first two
+and did not object.
 
 - **Terminal**: the member's last procedural vote on the
   bill in their chamber, with no later final vote of their
