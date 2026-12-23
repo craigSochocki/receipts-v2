@@ -2,6 +2,6 @@
 
 Source: https://www.fec.gov/files/bulk-downloads/2026/webl26.zip
 (the file `webl26.txt` inside the zip, stored here unmodified)
-Downloaded: 2026-12-22T19:45:24+00:00
-Rows: 3,031
-SHA-256: e81806d88b21633c24db997ae7749b7149292ba10e192c34b47cff4fd3b6d480
+Downloaded: 2026-12-23T19:24:20+00:00
+Rows: 3,032
+SHA-256: b4063104e154198f98f01fdae9a8294258babc21bed616708d3153bd75270b53
