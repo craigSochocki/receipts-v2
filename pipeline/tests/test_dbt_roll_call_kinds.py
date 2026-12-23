@@ -157,6 +157,23 @@ SENATE_KIND_CASES = [
     (S, "On the Motion", "Motion to Recommit H.R. 9999 to the Committee on Finance", "H.R. 9999", "recommit"),
     (S, "On the Motion", "Motion to Commit H.R. 9 to the Committee on Finance", "H.R. 9", "other"),
     (S, "On the Nomination", "A nomination", "PN1272-11", "other"),
+    # The Senate's files say "Amdt." far more often than "Amendment". Titles below are ones it printed, renumbered.
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Collins Amdt. No. 6732 to H.R. 9999", "H.R. 9999", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture Re: Amdt. No. 4308", "H.R. 9999", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture on Husted Amdt. No. 4732", "S. 1383", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Tuberville Amdt. No. 4421 to the Motion to Concur in the House Amendment to S. 1383 with Amendment", "S. 1383", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Schumer Motion to Suspend the Rules re: TSA Funding", "S. 1383", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Motion to Suspend the rules under Rule V Re: Amdt No 1092", "H.R. 9999", "other"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: H.R. 5371, As Amended", "H.R. 5371", "cloture_passage"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Motion to Concur in the House Amdt to the Senate Amdt to H.R. 815", "H.R. 815", "cloture_passage"),
+    (S, "On the Cloture Motion", "Motion to Invoke Cloture: Motion to Concur in the House Amendment to the Senate Amendment to H.R. 7776 with the Manchin Amendment No. 6513", "H.R. 7776", "cloture_passage"),
+    (S, "On the Motion to Table", "Motion to Table Lee Amdt. No. 4236", "H.R. 7148", "table_amendment"),
+    (S, "On the Motion to Table", "Motion to Table Amdt. No. 2893", "H.R. 4", "table_amendment"),
+    (S, "On the Motion to Table", "Baldwin Motion to Table Amdt. No. 3947", "H.R. 5371", "table_amendment"),
+    (S, "On the Motion to Table", "Budd Motion to Table Schumer Amdt No. 1794", "H.R. 2882", "table_amendment"),
+    (S, "On the Motion to Table", "Motion to Table: Amdt. No. 5100", "S. 2938", "table_amendment"),
+    (S, "On the Motion to Table", "Motion to Table the Motion to Concur in the House Amdt to the Senate Amdt to H.R. 2882 with Johnson Amdt No. 1706", "H.R. 2882", "other"),
+    (S, "On the Motion to Table", "Motion to Table the Motion to Refer H.R. 601 to the Committee on Appropriations with Instructions to Report Back Forthwith with Amdt. No. 816", "H.R. 601", "other"),
 ]
 
 # The tables these tests read; their builds make only these and what feeds them.

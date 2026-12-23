@@ -685,3 +685,14 @@ table (confirmed by Craig the same day).
   leader's unscored no does not replace their earlier vote. A
   yes to start debate still counts when a no on ending debate
   follows it. This confirms what the code already did.
+
+## Correction (Dec 23, 2026): votes on an amendment read as votes on the bill
+
+The rules leave a vote to end debate on an amendment unscored,
+because it is not a vote on the bill. The model that sorts roll
+calls looked for the word "Amendment", and the Senate mostly
+prints "Amdt.", so those votes were scored as ending debate on
+the bill, at 0.5. The same gap meant no motion to table an
+amendment was ever recognized. Cloture on a motion to suspend
+the rules was also read as cloture on the bill. The sorting now
+follows the rules as written; no weight or direction changed.

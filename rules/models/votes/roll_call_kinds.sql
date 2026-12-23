@@ -19,7 +19,10 @@
 -- cloture_proceed when its question or its title says the motion to proceed and cloture_passage when it names the bill itself
 -- or the motion to concur in the House's amendments, a final vote (cloture on an amendment or a nomination is
 -- in no tier and stays other); a Senate tabling vote is
--- table_amendment when its title says an amendment and table_bill when its title names the bill itself.
+-- table_amendment when its title says an amendment and table_bill when its title names the bill itself. The Senate
+-- writes an amendment both ways, "Amendment No. 2360" and, far more often, "Amdt. No. 2360". Cloture on a motion to
+-- suspend the rules, or on an amendment to the motion to concur, is not on the bill and stays other; so does tabling
+-- another motion that only mentions an amendment.
 -- A House rule vote is the "On Agreeing to the Resolution" whose vote-desc begins "Providing for consideration";
 -- the same question on any other resolution stays other, as does a House motion to table, whose vote-desc names
 -- appeals and motions to reconsider as often as bills or amendments. The Senate's motion to commit, with or
@@ -60,10 +63,17 @@ with both_chambers as (
         case
             when question ilike 'On Cloture on the Motion to Proceed%' then 'cloture_proceed'
             when question = 'On the Cloture Motion' and title ilike '%Motion to Proceed%' then 'cloture_proceed'
+            when question = 'On the Cloture Motion' and (
+                title ilike '%Motion to Suspend%'
+                or regexp_matches(title, '(Amdt|Amendment).* to the Motion to Concur', 'i')
+            ) then 'other'
             when question = 'On the Cloture Motion' and title ilike '%Motion to Concur%' then 'cloture_passage'
-            when question = 'On the Cloture Motion' and coalesce(title, '') not ilike '%Amendment%'
-                and coalesce(title, '') not ilike '%Nomination%' then 'cloture_passage'
-            when question = 'On the Motion to Table' and title ilike 'Motion to Table Amendment%' then 'table_amendment'
+            when question = 'On the Cloture Motion'
+                and not regexp_matches(coalesce(title, ''), 'Amdt|Amendment|Nomination', 'i') then 'cloture_passage'
+            when question = 'On the Motion to Table'
+                and regexp_matches(title, 'Motion to Table.* ?(Amdt|Amendment)\.? ?(No\.?)? ?[0-9]', 'i')
+                and not regexp_matches(title, 'Motion to Table.*(Motion|Point of Order|Appeal)', 'i')
+                then 'table_amendment'
             when question = 'On the Motion to Table'
                 and regexp_matches(title, 'Motion to Table (the )?(H\.R\.|S\.|H\.J\.Res\.|S\.J\.Res\.) [0-9]')
                 then 'table_bill'
