@@ -6,7 +6,9 @@
 -- For the verdict, the file also has the member's procedural votes that count (scored_procedural_votes) on the bills a
 -- visitor can rate, and their funding score with the figures it was worked out from, for the newest Congress the member
 -- has a seat in, the same one whose Clean mark the site shows. The Senate majority leader's no on a failed cloture vote
--- is listed too, marked leader_no at weight 0, so the site can show it without scoring it (Craig, Dec 22, 2026).
+-- is listed too, marked leader_no at weight 0, so the site can show it without scoring it (Craig, Dec 22, 2026). So is
+-- every yes or no on killing an amendment to one of those bills, at weight 0 with side none: nothing says whether the
+-- amendment helped or hurt the bill, so the vote takes no side on it (Craig, Dec 23, 2026).
 with newest as (
     select max(congress) as congress from {{ ref('roll_calls') }}
 ),
@@ -42,6 +44,10 @@ shown_gates as (
     select chamber, congress, session, roll_number, bill_key, bioguide_id, roll_call_kind, side, 0.0, true
     from {{ ref('member_procedural_votes') }}
     where leader_no = 'yes' and final_vote_after = 'no'
+    union all
+    select chamber, congress, session, roll_number, bill_key, bioguide_id, roll_call_kind, side, 0.0, false
+    from {{ ref('member_procedural_votes') }}
+    where roll_call_kind = 'table_amendment'
 ),
 
 procedural as (
@@ -52,17 +58,20 @@ procedural as (
             'bill_key': scored.bill_key,
             'kind': scored.kind,
             'side': scored.side,
+            'position': votes.position,
             'weight': scored.weight,
             'leader_no': scored.leader_no,
             'vote_date': roll_calls.vote_date,
+            'title': roll_calls.title,
             'question': roll_calls.question,
             'result': roll_calls.result,
             'source_url': roll_calls.source_url
         } order by roll_calls.vote_date desc, scored.session desc, scored.roll_number desc, scored.bill_key) as votes
     from members
     inner join shown_gates as scored using (bioguide_id)
+    inner join {{ ref('votes') }} as votes using (chamber, congress, session, roll_number, bioguide_id)
     inner join {{ ref('roll_calls') }} as roll_calls using (chamber, congress, session, roll_number)
-    where scored.bill_key in (select bill_key from {{ ref('swipe_bills') }} where card_kind = 'bill')
+    where votes.position in ('yes', 'no') and scored.bill_key in (select bill_key from {{ ref('swipe_bills') }} where card_kind = 'bill')
     group by members.candidate_id
 ),
 

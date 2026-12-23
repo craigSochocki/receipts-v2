@@ -34,8 +34,9 @@ export interface Reason {
   match: boolean | null; // null: skipped, or the member has no yes or no vote on it
 }
 
-// One procedural vote on a bill the visitor supported or opposed. match is null for the Senate majority leader's no on a
-// failed cloture vote, which is shown and not scored (Craig, Dec 22, 2026).
+// One procedural vote on a bill the visitor supported or opposed. match is null for the two kinds that are shown and not
+// scored: the Senate majority leader's no on a failed cloture vote (Craig, Dec 22, 2026), and a vote to kill an amendment,
+// which takes no side on the bill (Craig, Dec 23, 2026).
 export interface Gate {
   card: SwipeCard;
   vote: ProceduralVoteLine;
@@ -105,7 +106,7 @@ export function gatesFor(cards: SwipeCard[], ratings: Ratings, votes: MemberVote
     const rating = ratings[card.card_key];
     if (card.card_kind !== 'bill' || rating === undefined || rating === 'skip') return [];
     return (votes.procedural ?? []).filter((vote) => vote.bill_key === card.bill_key)
-      .map((vote) => ({ card, vote, match: vote.leader_no ? null : (rating === 'support') === (vote.side === 'for') }));
+      .map((vote) => ({ card, vote, match: vote.leader_no || vote.side === 'none' ? null : (rating === 'support') === (vote.side === 'for') }));
   });
 }
 
@@ -172,6 +173,7 @@ const GATES: Record<string, string> = {
   cloture_passage: 'Whether to end debate on the bill',
   cloture_proceed: 'Whether to start debate on the bill',
   table_bill: 'Whether to kill the bill without a final vote',
+  table_amendment: 'Whether to kill an amendment to the bill',
   recommit: 'Whether to send the bill back to committee',
   rule: 'The rules for debating the bill',
   previous_question: 'Whether to move ahead on the debate rules',
@@ -181,14 +183,19 @@ const GATES: Record<string, string> = {
 const LEADER_NOTE = 'As majority leader, they may have voted no to keep the bill alive. Only someone on the winning side can ask for a new vote, ' +
   'so leaders often do this on bills they support.';
 
+const AMENDMENT_NOTE = 'An amendment can help a bill or hurt it, so a vote to kill one does not show which side of the bill they were on.';
+
 function gateRow(gate: Gate, entries: ExplainerEntries | null): string {
   const { vote, card } = gate;
   const source = vote.source_url.startsWith('https://')
     ? ` · <a class="lnk" href="${escapeHtml(vote.source_url)}" rel="noopener">the roll call ›</a>` : '';
+  const onAmendment = vote.side === 'none';
+  const said = onAmendment ? `voted ${escapeHtml(vote.position)}` : `${vote.side === 'for' ? 'for' : 'against'} the bill`;
+  const named = onAmendment && vote.title !== null ? `${escapeHtml(vote.title)} · ` : '';
   return `<div class="lr"><div><b>${escapeHtml(cardTitle(card, entries === null ? undefined : entries[card.bill_key]))}</b></div>` +
-    `<div class="xs">${escapeHtml(GATES[vote.kind] ?? vote.question)}: ${vote.side === 'for' ? 'for' : 'against'} the bill · ${gate.match === null ? 'not scored' : gate.match ? 'matches you' : 'does not match you'}</div>` +
-    `<div class="xs mut">${escapeHtml(shortDate(vote.vote_date))} · ${escapeHtml(vote.result)} ${gate.match === null ? '' : ` · counts ${vote.weight} of a final vote`}${source}</div>` +
-    `${gate.match === null ? `<div class="xs">${LEADER_NOTE}</div>` : ''}</div>`;
+    `<div class="xs">${escapeHtml(GATES[vote.kind] ?? vote.question)}: ${said} · ${gate.match === null ? 'not scored' : gate.match ? 'matches you' : 'does not match you'}</div>` +
+    `<div class="xs mut">${named}${escapeHtml(shortDate(vote.vote_date))} · ${escapeHtml(vote.result)}${gate.match === null ? '' : ` · counts ${vote.weight} of a final vote`}${source}</div>` +
+    `${gate.match === null ? `<div class="xs">${onAmendment ? AMENDMENT_NOTE : LEADER_NOTE}</div>` : ''}</div>`;
 }
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;

@@ -50,6 +50,17 @@ def world(tmp_path_factory):
     (raw / "2026/senate_votes/119_2/vote_119_2_00340.xml").write_text(gate)
     failed = gate.replace("<vote_number>00340<", "<vote_number>00341<").replace("Cloture Motion Agreed to", "Cloture Motion Rejected")
     (raw / "2026/senate_votes/119_2/vote_119_2_00341.xml").write_text(failed)
+    # The day before S. 9999 passed, the Senate killed an amendment to it.
+    killed = gate
+    for old, new in (
+        ("<vote_number>00340<", "<vote_number>00342<"), ("January 9, 2026", "January 7, 2026"),
+        ("<question>On the Cloture Motion<", "<question>On the Motion to Table<"),
+        ("<vote_title>Motion to Invoke Cloture on S. 9999<", "<vote_title>Motion to Table Placeholder Amdt. No. 5<"),
+        ("<vote_result>Cloture Motion Agreed to<", "<vote_result>Motion to Table Agreed to<"),
+    ):
+        assert old in killed
+        killed = killed.replace(old, new)
+    (raw / "2026/senate_votes/119_2/vote_119_2_00342.xml").write_text(killed)
     page = {"count": 2, "next": None, "previous": None, "results": [filing(1, "S. 9999"), filing(2, "H.R. 9999")]}
     (raw / "2026/lda_filings/2025_first_quarter/page-0002.json").write_text(json.dumps(page))
     with pytest.MonkeyPatch.context() as patch:
@@ -90,17 +101,24 @@ def member_file(world, candidate_id: str) -> dict:
 
 
 def test_a_senators_file_has_the_procedural_votes_that_count_on_the_cards_bills(world):
-    [_leader_no, vote] = member_file(world, "S0YY00033")["procedural"]
+    [_leader_no, vote, _killed] = member_file(world, "S0YY00033")["procedural"]
     assert (vote["roll"], vote["bill_key"]) == ("119-2-S-340", "119-s-9999")
     assert (vote["kind"], vote["side"], vote["weight"]) == ("cloture_passage", "against", 0.5)
     assert (vote["question"], vote["result"]) == ("On the Cloture Motion", "Cloture Motion Agreed to")
 
 
 def test_the_majority_leaders_no_on_failed_cloture_is_listed_and_not_scored(world):
-    [vote, _carried] = member_file(world, "S0YY00033")["procedural"]
+    [vote, _carried, _killed] = member_file(world, "S0YY00033")["procedural"]
     assert (vote["roll"], vote["side"], vote["weight"], vote["leader_no"]) == ("119-2-S-341", "against", 0, True)
-    [other] = member_file(world, "S0XX00011")["procedural"]
+    [other, _killed] = member_file(world, "S0XX00011")["procedural"]
     assert (other["roll"], other["weight"], other["leader_no"]) == ("119-2-S-341", 0.5, False)
+
+
+def test_a_vote_to_kill_an_amendment_is_listed_and_not_scored_even_before_a_final_vote(world):
+    vote = member_file(world, "S0YY00033")["procedural"][-1]
+    assert (vote["roll"], vote["bill_key"], vote["kind"]) == ("119-2-S-342", "119-s-9999", "table_amendment")
+    assert (vote["side"], vote["weight"], vote["leader_no"]) == ("none", 0, False)
+    assert (vote["position"], vote["title"]) == ("no", "Motion to Table Placeholder Amdt. No. 5")
 
 
 def test_a_members_file_has_their_funding_score_and_the_figures_it_follows_from(world):

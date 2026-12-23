@@ -40,7 +40,8 @@ const weight = spec.maps.tier_weight;
     votes they make up at most {cap}% of the votes part. If a member has only procedural votes on your bills, those decide it.
     They can move the stamp one level at most. When the Senate majority leader votes no on a failed vote to start or end
     debate, we show it and don't score it. Only someone on the winning side can ask for a new vote, so leaders often vote no
-    on bills they support. We do not check whether a bill's text was changed after a procedural vote.
+    on bills they support. We also show votes to kill an amendment without scoring them, because an amendment can help a bill
+    or hurt it. We do not check whether a bill's text was changed after a procedural vote.
   </p>
   <p class="sm">
     <b>Issue dials.</b> The five dials are {Object.values(ISSUE_LABELS).join(', ')}, each from 0 to 4. A bill under a dial counts
