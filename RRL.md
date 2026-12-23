@@ -609,9 +609,12 @@ gets a second publish shape instead:
   map, not a user-defined function.
 - Its inputs are the facts in `member_procedural_votes`.
 
-How the docs' gates are read. **Terminal** and **Direction**
-are Claude's readings of the docs, except where a dated
-decision below confirms them. Each is being put to Craig.
+How the docs' gates are read. Craig's decisions of Dec 22,
+2026 are listed below. Three readings are still Claude's,
+because no decision covers them: a yes on cloture is for the
+bill, a yes on tabling the bill is against it, and a failed
+motion to table never counts. Craig was told of the first two
+and did not object.
 
 - **Terminal**: the member's last procedural vote on the
   bill in their chamber, with no later final vote of their
@@ -635,7 +638,7 @@ note saying so. The fact is `leader_no` in
 `member_procedural_votes`; who led and when comes from
 congress-legislators. Such a no does not replace the leader's
 earlier procedural vote on the bill, as with a failed motion to
-table (Claude's reading, not yet confirmed).
+table (confirmed by Craig the same day).
 
 ## Decisions on the votes pilot's open questions (Craig)
 
@@ -672,3 +675,16 @@ table (Claude's reading, not yet confirmed).
   The table is `member_scored_procedural_votes`; a record's
   published entry, D1 table, view and ask-samples line are
   generated the way a factor's are.
+- **Terminal gate, a missed final vote** (Dec 22, 2026): a
+  member's procedural vote is replaced only by their own later
+  final vote on the bill. A member who missed the final vote
+  keeps the earlier vote, so an absence never erases a
+  position. This confirms what the code already did.
+- **Terminal gate, several procedural votes** (Dec 22, 2026):
+  only the member's last procedural vote on the bill counts, so
+  a bill counts once however many it had. This confirms what
+  the code already did.
+- **Terminal gate, the majority leader** (Dec 22, 2026): the
+  leader's unscored no does not replace their earlier vote. A
+  yes to start debate still counts when a no on ending debate
+  follows it. This confirms what the code already did.

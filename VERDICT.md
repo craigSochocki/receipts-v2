@@ -63,8 +63,8 @@ lines with their weights stated, never as one blended percent:
 - *Procedural* — the member's procedural votes on measures the
   visitor rated, scored under the rules Craig set in the Learn
   spec the same day (Dec 9, 2026): a procedural vote scores only
-  if it was a terminal gate (no later passage vote on the
-  measure), the member cast no later contradicting vote on the
+  if it was a terminal gate (no later passage vote by the
+  member on the measure), the member cast no later contradicting vote on the
   same measure, and the measure's text did not materially change
   after it. Weights are tiered by how directly the vote decided
   the measure's fate — 0.5 / 0.35 / 0.25 / 0.15 against passage
