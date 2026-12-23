@@ -64,7 +64,7 @@ def test_invalid_rule_generates_no_artifacts():
 
 
 def test_publish_block_without_a_score_generates_no_artifacts():
-    errors, _warnings, outputs = generate_artifacts_for_files([FIXTURES / "hatch.rrl"])
+    errors, _warnings, outputs = generate_artifacts_for_files([FIXTURES / "no_score.rrl"])
     assert errors
     assert "no score to publish" in str(errors[0])
     assert outputs == {}
@@ -128,6 +128,7 @@ def test_verdict_spec_carries_the_locked_verdict():
         "procedural_share": 0.25,
         "procedural_stamp_effect": 1,
     }
+    assert spec["maps"]["tier_weight"]["recommit"] == 0.35
     stamps = {stamp["label"]: stamp for stamp in spec["stamps"]}
     assert stamps["EARNED IT"]["above"] == 85
     assert stamps["ON NOTICE"]["between"] == [50, 85]

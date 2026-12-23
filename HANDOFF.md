@@ -208,8 +208,8 @@ visual. Never tune verdicts toward far-right authoritarian ends.
   and enrolled in D1 additively (the verdict reads the same score from the member-votes files), and the golden diff
   against the hand-built stack runs in `pipeline/tests/test_rrl_pilot.py` — empty on both test
   worlds. The compiler also emits the verdict spec and method text for the production ruleset;
-  the site reads the spec. The votes rules are built (see Working now). Remaining: cutover
-  (escape-hatch count is zero; the hand-built stack stays authoritative until then).
+  the site reads the spec. The votes rules are built (see Working now). Cutover is
+  done (Craig, Dec 23, 2026): the `.rrl` files are the source of truth, and the escape hatch is gone.
 - Bills model redesign (BILLS_MODEL.md): approved by Craig Dec 9, 2026. Three steps, each its
   own PR: stage the Senate amendment target field and build amendments; split bills into identity and
   bill_details; publish votes whole and move the swipe filter into the screen models. Steps 1 (amendments)
