@@ -155,10 +155,6 @@ const chapterMap = (k: number): Pic => ({
 const ladder = (k: number) =>
   [...Array(7)].map((_, i) => `<rect x="${30 + i * 45}" y="${150 - (i + 1) * 18}" width="35" height="${(i + 1) * 18}" fill="${i < k ? INK : i === k ? MID : SOFT}"/>`).join('');
 
-export const toyMarks = (j: number, rule: string) =>
-  ['Bill', 'Speaker', 'Whip', 'Member', 'Dollar'].map((s, i) => `<circle cx="${50 + i * 65}" cy="80" r="20" fill="${i === j ? INK : i < j ? MID : SOFT}"/><text x="${50 + i * 65}" y="125" text-anchor="middle" font-size="12" fill="var(--ink)">${s}</text>`).join('') +
-  `<text x="180" y="165" text-anchor="middle" font-size="12" fill="var(--mid)">New: ${esc(rule)}</text>`;
-
 // ---- The cast of 9 ----
 
 export const HIDDEN: (i: number) => Dot = (i) => ({ x: 42 + (MINI[i].x - 180) * 0.36, y: 196 + (MINI[i].y - 178) * 0.36, r: 4.5, f: SOFT, o: 0, sw: 0 });

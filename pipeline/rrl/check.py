@@ -10,7 +10,6 @@ from .errors import RrlError
 from .parser import parse
 from .registry import Registry, rules_registry
 
-UNITS = ("cents", "share", "score", "count", "weight", "kind", "side", "answer")
 FACTOR_NAMES = ("funding", "votes", "promises", "conduct")
 FUNCTIONS = (
     "cap",

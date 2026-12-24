@@ -44,10 +44,6 @@ def congress_url(congress: int) -> str:
     return f"{API}/bill/{congress}"
 
 
-def bill_url(key: BillKey) -> str:
-    return f"{congress_url(key.congress)}/{key.bill_type}/{key.number}"
-
-
 def bills_voted(raw_dir: Path) -> dict[int, set[BillKey]]:
     """Every bill a saved roll call was on, by Congress."""
     keys = [of_house_roll_call(roll_call) for roll_call, _ in house.read_saved(raw_dir)]
