@@ -74,7 +74,6 @@ const chapterOne: Step[] = [
 // Levels 2 to 7 of chapter one: one new rule per toy per level. [rule, what it adds, the real moment
 // still to come]. Real moments marked "to pick." are not chosen yet.
 export const TOY_NAMES = ['Push a bill', 'Be the Speaker', 'Whip the votes', 'Be the member', 'Follow a dollar'];
-export const TOY_SHORT = ['Bill', 'Speaker', 'Whip', 'Member', 'Dollar'];
 
 export interface Level {
   title: string;
@@ -193,21 +192,6 @@ const chapters: Step[] = [
 export const STEPS: Step[] = [...chapterOne, ...levelSteps, ...chapters];
 export const ORDER: number[] = STEPS.map((step) => step.n);
 export const FIRST = ORDER[0];
-
-export function stepByNumber(n: number): Step | undefined {
-  return STEPS.find((step) => step.n === n);
-}
-
-// The seven chapters, for the chapter map picture.
-export const CHAPTERS = [
-  'How does Congress work?',
-  'How do they get and keep the job?',
-  'Who pays them, and what does it buy?',
-  'What do they control?',
-  'Who checks them?',
-  'What about closer to home?',
-  'Is it working?',
-];
 
 // "Jump to" links in the header note.
 export const JUMPS: { label: string; to: number | 'last' }[] = [

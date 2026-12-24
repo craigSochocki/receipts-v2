@@ -77,7 +77,6 @@ export const vocabulariesSchema = z.record(
   z.string(),
   z.array(vocabularyMember),
 );
-export type Vocabularies = z.infer<typeof vocabulariesSchema>;
 
 const officeCount = z.object({
   office: z.string(),
@@ -105,7 +104,6 @@ export const committeeTypesSchema = z.array(
     committees: count,
   }),
 );
-export type CommitteeTypes = z.infer<typeof committeeTypesSchema>;
 
 export const linkagesSchema = z.array(
   z.object({
@@ -172,7 +170,6 @@ export const resultsSchema = z.object({
   ),
 });
 export type Results = z.infer<typeof resultsSchema>;
-export type BenefitRow = Results['table'][number];
 
 const rosterRow = z.object({
   name: z.string(),

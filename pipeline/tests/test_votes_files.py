@@ -1,5 +1,6 @@
 """Fetching vote files politely and packing them."""
 
+import http.client
 import io
 import urllib.error
 
@@ -45,3 +46,21 @@ def test_a_missing_file_is_none_and_a_refusal_that_lasts_fails(monkeypatch):
 def test_files_are_fetched_one_at_a_time_with_a_pause(no_waiting):
     assert files.fetch_each([1, 2], lambda n: n) == [1, 2]
     assert no_waiting == [files.PAUSE, files.PAUSE]
+
+
+@pytest.mark.parametrize(
+    "dropped", [http.client.IncompleteRead(b"half", 4), ConnectionResetError("reset by peer")]
+)
+def test_a_file_cut_off_partway_is_asked_for_again(monkeypatch, dropped):
+    reads = [dropped, b"whole"]
+
+    class Answer(io.BytesIO):
+        def read(self, *_):
+            outcome = reads.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda url, timeout: Answer())
+    assert files.fetch("https://example.test/bills.zip") == b"whole"
+    assert reads == []
