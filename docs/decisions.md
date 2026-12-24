@@ -323,6 +323,9 @@ Craig, Dec 14, 2026: port the Learn prototype (claude.ai artifact
    `/receipts/app/learn` is retired and redirects to `/learn`; its
    level pages and glossary stay for now, because the glossary
    term links across the app point to them.
+   (Dec 23, 2026: the old start, Money and Elections pages, which
+   nothing linked to, were removed and redirect to `/learn`. Claude's
+   call while Craig was away; Craig has not confirmed it.)
 2. **How it is built:** the steps are rendered by Astro, so their
    words read without JavaScript. The pinned picture and each toy
    are React islands (`@astrojs/react`) sharing one store

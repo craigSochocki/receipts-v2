@@ -1,9 +1,8 @@
 import { glossaryEntries } from './term-matcher';
 
-// The Learn hub's content (READ_THE_FLOOR.md): three tracks, each an eight-level ladder with one new
-// idea per level. The Floor track is complete: full text for the shared levels, both chamber paths and
-// the shared last level. The other two tracks ship as labeled outlines until their own build steps
-// land. Content lives here, not in the pages, so every track renders the same way.
+// The Read the Floor track (READ_THE_FLOOR.md): an eight-level ladder with one new idea per level, with
+// full text for the shared levels, both chamber paths and the shared last level. Content lives here, not
+// in the pages.
 
 export interface LearnLevel {
   n: number;
@@ -12,38 +11,6 @@ export interface LearnLevel {
   body?: string;
   tryIt?: TryIt;
 }
-
-export interface LearnTrack {
-  slug: string;
-  title: string;
-  question: string;
-  throughLine: string;
-  status: 'built' | 'outline';
-}
-
-export const tracks: LearnTrack[] = [
-  {
-    slug: 'floor',
-    title: 'Read the Floor',
-    question: 'What is actually happening on the House or Senate floor?',
-    throughLine: 'Power is split on purpose, so an outcome requires different actors to agree — and procedure is where that agreement is won, lost, or hidden.',
-    status: 'built',
-  },
-  {
-    slug: 'elections',
-    title: 'How Elections Work',
-    question: 'How does someone get on the ballot, get picked, and get seated?',
-    throughLine: 'An election is a sequence of filters — who can run, who can vote in each round, and who counts — and each filter changes who wins before a single general-election vote is cast.',
-    status: 'outline',
-  },
-  {
-    slug: 'money',
-    title: 'How the Money Works',
-    question: 'What kind of money is this, and how did it move?',
-    throughLine: 'Money types are different things. They move through different legal channels with different limits and different disclosure, and blending them is how the record gets hidden.',
-    status: 'outline',
-  },
-];
 
 export interface TryIt {
   prompt: string;
@@ -155,28 +122,6 @@ export const floorSharedFinalLevel: LearnLevel = {
   idea: 'Read a floor day the way a staffer does \u2014 and know what the record cannot show.',
   body: 'The expert tools are workarounds to everything above. In the Senate, reconciliation lets a budget bill pass with a majority of those voting \u2014 the Vice President breaks a tie \u2014 and limited debate, which is why so much major law now travels inside budget bills. In the House, a discharge petition — 218 signatures, public — can pry a bill out of a committee that refuses to move it, and the threat of one sometimes moves the bill by itself. Veto overrides are sequenced theater as often as substance: everyone counts to two-thirds of those present before the vote is called. And in the Senate, the most powerful instrument leaves no trace at all: the unanimous-consent agreement, which sets the terms of debate by nobody objecting. Specialists still argue, honestly, about whether the filibuster is the Senate\u2019s design or its accident, and whether real power has moved from committees to party leaders. What no level of this track can give you is motive. The record shows what was done, by whom, in the open. That is exactly what this site holds people to — no more, and no less.',
 };
-
-export const electionsOutline: LearnLevel[] = [
-  { n: 1, name: 'Toddler', idea: 'A group picks its helpers by voting.' },
-  { n: 2, name: 'Kindergartner', idea: 'Everyone suggests, the group narrows it down, then everyone chooses.' },
-  { n: 3, name: 'Primary school', idea: 'There are two votes, not one: a primary picks each party\u2019s candidate, a general election picks the winner. A cycle is one full round, every two years.' },
-  { n: 4, name: 'Middle school', idea: 'The map is the election: districts, states, terms and staggered classes. Incumbent, challenger, open seat.' },
-  { n: 5, name: 'High school', idea: 'The filters before the filters: ballot access, filing deadlines, primary types, runoffs, and certification.' },
-  { n: 6, name: 'College', idea: 'The reading questions for elections: What round is this? Who was allowed to vote in it? Is this result certified, called, or inferred?' },
-  { n: 7, name: 'Graduate', idea: 'The machinery this site joins on: elections, races, results, and why a name on a ballot is not a person until it is matched.' },
-  { n: 8, name: 'Expert', idea: 'Where specialists argue: primary electorates, gerrymandering\u2019s limits, and what a result can and cannot prove.' },
-];
-
-export const moneyOutline: LearnLevel[] = [
-  { n: 1, name: 'Toddler', idea: 'Running a group costs things, and people give to help.' },
-  { n: 2, name: 'Kindergartner', idea: 'Small gifts from many classmates are a different thing from one rich uncle paying for everything.' },
-  { n: 3, name: 'Primary school', idea: 'Candidates raise money and spend it, and they must report it to the FEC. A filing is the receipt.' },
-  { n: 4, name: 'Middle school', idea: 'The channels are separate: money to the candidate, money to a PAC, money spent about a candidate by outsiders.' },
-  { n: 5, name: 'High school', idea: 'Limits and disclosure differ by channel: capped contributions, unlimited super PAC spending, and dark money.' },
-  { n: 6, name: 'College', idea: 'The reading questions for money: Whose money is this, originally? Which channel did it move through? Was it spent for, against, or given to?' },
-  { n: 7, name: 'Graduate', idea: 'The structures: earmarking and conduits, joint fundraising, transfers, bundlers, leadership PACs, and lobbying filings.' },
-  { n: 8, name: 'Expert', idea: 'The hiding places: front groups, the Form 990 hop past FEC disclosure, and what filings structurally cannot show.' },
-];
 
 export interface GlossaryTerm {
   id: string;
