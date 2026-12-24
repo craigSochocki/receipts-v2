@@ -22,5 +22,23 @@
     "note": "Taxpayers with household income above 400 percent of the poverty line could continue to qualify.",
     "why": "The generated question said premiums without saying for what.",
     "source_hash": "ab290698885b32bb14573e9967e485767dc71e5b3e985398e64f7399c088e3f4"
+  },
+  "119-hr-1520": {
+    "question": "Keep federal agencies funded past December 11, 2026?",
+    "note": "Most agencies would be funded through March 19, 2027. Congress, military construction and Veterans Affairs would get full-year 2027 funding.",
+    "why": "The generated note was only about organ transplants, a small part of a funding bill.",
+    "source_hash": "7ae058ce9050a38833f0a152114060543885e2bff69c0ea22036af3ac89d64c8"
+  },
+  "119-hr-7757": {
+    "question": "Require parental controls online and block minors from sexual material?",
+    "note": "Parental controls would cover social media and online video games. The block covers platforms where sexual material is more than one-third of the content.",
+    "why": "The generated question and note left out the block on sexual material.",
+    "source_hash": "32a5b4bd33728eae4eaa897368a133dcc01cd1bdc754265f16131b196aca3a12"
+  },
+  "119-hjres-142": {
+    "question": "Restore several federal tax deductions in D.C. and end its child tax credit?",
+    "note": "Taxpayers 65 and older could subtract $6,000 from their taxable income. Workers could deduct eligible tips and overtime pay.",
+    "why": "The generated question said 'undo the return of' the credit, which is hard to follow.",
+    "source_hash": "2955b29dc15f5c4fbb5f17ee138f580fbdddc9e8f63b181299fec502c5944f72"
   }
 }
