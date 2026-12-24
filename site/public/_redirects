@@ -4,3 +4,11 @@
 # The older Learn hub retired; its levels and glossary stay for term links.
 /receipts/app/learn /learn 301
 /receipts/app/learn/ /learn 301
+
+# Older Learn pages nothing linked to, removed Dec 23, 2026.
+/receipts/app/learn/start /learn 301
+/receipts/app/learn/start/ /learn 301
+/receipts/app/learn/money /learn 301
+/receipts/app/learn/money/ /learn 301
+/receipts/app/learn/elections /learn 301
+/receipts/app/learn/elections/ /learn 301

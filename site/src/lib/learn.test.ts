@@ -1,15 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { electionsOutline, floorGlossary, floorHouseLevels, floorLevelPages, floorPasses, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, floorTrackRows, moneyOutline, tracks } from './learn';
-
-describe('learn tracks', () => {
-  test('the tracks are in the decided order: floor, elections, money', () => {
-    expect(tracks.map((track) => track.slug)).toEqual(['floor', 'elections', 'money']);
-  });
-
-  test('the floor track is built and the other two are labeled outlines', () => {
-    expect(tracks.map((track) => track.status)).toEqual(['built', 'outline', 'outline']);
-  });
-});
+import { floorGlossary, floorHouseLevels, floorLevelPages, floorPasses, floorSenateLevels, floorSharedFinalLevel, floorSharedLevels, floorTrackRows } from './learn';
 
 describe('the floor ladder', () => {
   test('the shared levels run 1 to 5, both chamber paths carry 6 and 7, and level 8 rejoins', () => {
@@ -24,11 +14,6 @@ describe('the floor ladder', () => {
       expect(level.idea.length).toBeGreaterThan(0);
       expect(level.body).toBeTruthy();
     }
-  });
-
-  test('both outline tracks carry all eight level ideas', () => {
-    expect(electionsOutline.map((level) => level.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(moneyOutline.map((level) => level.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   test('try-its sit only where a check tests the idea: 4, house 6 and 7, senate 6', () => {

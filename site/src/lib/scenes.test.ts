@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { floorLevelPages } from './learn';
-import { BEAT_BAND, FLOOR_SCROLL_ORDER, TICK_BAND, floorScenes, startScenes } from './scenes';
+import { BEAT_BAND, FLOOR_SCROLL_ORDER, TICK_BAND, floorScenes } from './scenes';
 
 describe('scroll scenes', () => {
   test('the Floor scenes follow the scroll order, House path before Senate path', () => {
@@ -15,12 +15,8 @@ describe('scroll scenes', () => {
     }
   });
 
-  test('the Start Here scenes are the five beats in reading order', () => {
-    expect(startScenes.map((scene) => scene.id)).toEqual(['layers', 'federal', 'bill', 'road', 'doors']);
-  });
-
   test('every scene declares the still it falls back to', () => {
-    for (const scene of [...floorScenes, ...startScenes]) {
+    for (const scene of floorScenes) {
       expect(scene.staticFrame.length).toBeGreaterThan(0);
     }
   });

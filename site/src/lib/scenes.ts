@@ -1,10 +1,10 @@
-// The scroll pages' scenes, declared as data (the scrollytelling skill's scene contract, working
-// pattern 5): every beat on the Start Here page and the Floor course is a scene with a stable id,
+// The Floor course's scenes, declared as data (the scrollytelling skill's scene contract, working
+// pattern 5): every beat on the Floor course is a scene with a stable id,
 // the pinned panel it activates, and the still it shows when no scroll drives it — the no-JS
-// stacked fallback and the reduced-motion path both land on that still. The pages render their
-// panels and beats from these lists and their scroll controllers consume them, so scene order
-// lives in exactly one place per page. The trigger bands are named here, once: no observer
-// margin is written inline in a page again.
+// stacked fallback and the reduced-motion path both land on that still. The page renders its
+// panels and beats from this list and its scroll controller consumes it, so scene order
+// lives in exactly one place. The trigger bands are named here, once: no observer
+// margin is written inline in the page again.
 
 import { floorLevelPages, type LevelPage } from './learn';
 
@@ -45,12 +45,3 @@ export const floorScenes: FloorScene[] = FLOOR_SCROLL_ORDER.map((slug) => {
   if (level === undefined) throw new Error(`no level page for scroll scene ${slug}`);
   return { id: slug, slug, staticFrame: floorStaticFrame(level) };
 });
-
-// Start Here's five beats, in reading order.
-export const startScenes: ScrollScene[] = [
-  { id: 'layers', staticFrame: 'The grid of three layers against the three jobs: make, enforce, judge.' },
-  { id: 'federal', staticFrame: 'Three boxes: Congress makes the laws, the President carries them out, the federal courts settle arguments.' },
-  { id: 'bill', staticFrame: 'The bill card: a written idea for a law — a draft, not a law yet.' },
-  { id: 'road', staticFrame: 'The road strip with the marker on Introduced, the start of the trip.' },
-  { id: 'doors', staticFrame: 'The road strip with the marker on the President, the end of the trip.' },
-];
