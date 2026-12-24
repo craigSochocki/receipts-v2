@@ -7,12 +7,12 @@
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3754
+    "committees": 3755
   },
   {
     "type": "PAC Qualified",
     "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
-    "committees": 3310
+    "committees": 3311
   },
   {
     "type": "Super PAC",
