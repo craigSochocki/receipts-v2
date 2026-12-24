@@ -7,6 +7,7 @@ The House Clerk's site answers a burst of requests with 403 Forbidden (seen Dec 
 once), so files are fetched one after another, and a 403 or 429 waits a while before trying again.
 """
 
+import http.client
 import logging
 import time
 import urllib.error
@@ -24,8 +25,8 @@ PACKED_AT = (2017, 1, 1, 0, 0, 0)
 
 
 def fetch(url: str | urllib.request.Request, timeout: float = 60) -> bytes | None:
-    """The file, or None when the publisher has no such file. A server error or a timeout is tried
-    again.
+    """The file, or None when the publisher has no such file. A server error, a timeout or a
+    download cut off partway is tried again.
 
     A request with headers (an API key, say) logs only its address.
     """
@@ -44,8 +45,9 @@ def fetch(url: str | urllib.request.Request, timeout: float = 60) -> bytes | Non
                 logging.warning(f"{name}: {error.code} on try {attempt}, waiting before the next")
                 time.sleep(THROTTLE_WAIT * attempt)
                 continue
-        except (urllib.error.URLError, TimeoutError):
-            # A read that stalls past the timeout raises TimeoutError, not URLError.
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+            # A read that stalls past the timeout raises TimeoutError, not URLError. A read the publisher
+            # cuts off raises ConnectionError or IncompleteRead (GovInfo's bill zips, Dec 24, 2026).
             if attempt == TRIES:
                 raise
         logging.warning(f"{name}: try {attempt} failed, trying again")
