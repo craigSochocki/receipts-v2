@@ -23,9 +23,9 @@ import '../../styles/review.css';
   import { loadScreen } from '../../lib/data';
   import { escapeHtml } from '../../lib/member-receipt';
   import {
-    batchTargets, entryGroup, isWaiting, mergeQueue, renderBatchBar, renderBatchConfirm, renderCard,
-    renderChips, renderDone, renderQueueCard, renderQueueDecided, renderSaved,
-    UNDO_SECONDS, type Call, type Decision, type MergedEntry, type QueueGroup, type QueueItemView,
+    batchTargets, entryGroup, isWaiting, mergeQueue, queueOutcome, renderBulk, renderBulkConfirm, renderCard,
+    renderDone, renderQueueCard, renderSaved, rewriteReason,
+    type Call, type Decision, type MergedEntry, type QueueGroup, type QueueItemView,
   } from '../../lib/review';
   import type { ExplainersScreen, ReviewScreen } from '../../lib/screens.generated';
 
@@ -79,150 +79,104 @@ import '../../styles/review.css';
     }
     let queue: MergedEntry[] = mergeQueue(screen, calls, queueItems, entries);
 
-    // The filter chip picked at the top: 'all', or one group's key. The card flow
-    // shows only that group's entries; the batch bar follows the same pick.
-    let filter = 'all';
     // A batch call waiting on its confirm step: the group, how many, which way.
     let batchPending: { group: QueueGroup; count: number; decision: Decision } | null = null;
-
-    // After a save the card holds the SAVED stamp; savedId (a call) or savedQueueId (a queue
-    // item) is the decision Undo would take back.
-    let savedId: number | null = null;
-    let savedQueueId: string | null = null;
-    let savedEntry: MergedEntry | null = null;
-    let timer: number | undefined;
+    // The call just made: the entry to put back, and the saved row Undo would delete (a dbt call's id).
+    let last: { entry: MergedEntry; callId: number | null; outcome: string } | null = null;
 
     const status = (text: string) => {
       const line = target.querySelector('.review-status');
       if (line) line.textContent = text;
     };
-    const batchStatus = (text: string) => {
-      const line = target.querySelector('.review-batch-status');
-      if (line) line.textContent = text;
-    };
     const buttons = (disabled: boolean) =>
-      target.querySelectorAll<HTMLButtonElement>('.review-card button').forEach((button) => (button.disabled = disabled));
-
-    const visible = (): MergedEntry[] =>
-      filter === 'all' ? queue : queue.filter((entry) => entryGroup(entry).key === filter);
-
-    const head = () =>
-      renderChips(queue, filter) +
-      (batchPending
-        ? renderBatchConfirm(batchPending.group, batchPending.count, batchPending.decision)
-        : renderBatchBar(queue, filter));
+      target.querySelectorAll<HTMLButtonElement>('button').forEach((button) => (button.disabled = disabled));
 
     function show() {
-      window.clearInterval(timer);
-      savedId = null;
-      savedQueueId = null;
-      savedEntry = null;
-      if (!queue.length) {
-        target.innerHTML = renderDone(screen);
+      if (batchPending) {
+        target.innerHTML = renderBulkConfirm(batchPending.group, batchPending.count, batchPending.decision);
         return;
       }
-      const entry = visible()[0];
-      if (!entry) {
-        target.innerHTML = head() + message('Nothing is waiting in this group.');
+      const left = queue.filter(isWaiting);
+      const saved = last ? renderSaved(last.outcome) : '';
+      if (!left.length) {
+        // The closing screen lists every queue call with its own undo; only a dbt call needs the line.
+        target.innerHTML = (last?.entry.source === 'dbt' ? saved : '') + renderDone(queue);
         return;
       }
-      const left = queue.filter(isWaiting).length;
-      const card =
-        entry.source === 'dbt'
-          ? renderCard(entry.item, left, screen.filed_thru)
-          : entry.item.status === 'decided'
-            ? renderQueueDecided(entry, left, screen.filed_thru)
-            : renderQueueCard(entry, left, screen.filed_thru);
-      target.innerHTML = head() + card;
+      const entry = left[0];
+      const card = entry.source === 'dbt' ? renderCard(entry.item, left.length) : renderQueueCard(entry, left.length);
+      target.innerHTML = saved + card + renderBulk(queue);
     }
 
-    function next() {
-      const entry = visible()[0];
-      if (entry) queue = queue.filter((e) => e !== entry);
+    const markDecided = (item: QueueItemView, decision: Decision, reason: string) => {
+      item.status = 'decided';
+      item.decision = decision;
+      item.decision_reason = reason;
+    };
+    const markWaiting = (item: QueueItemView) => {
+      item.status = 'waiting';
+      item.decision = null;
+      item.decision_reason = null;
+      item.decided_at = null;
+    };
+
+    // Saves one call and takes the entry out of the waiting work; returns a dbt call's saved id.
+    async function save(entry: MergedEntry, decision: Decision, reason: string): Promise<number | null> {
+      if (entry.source === 'dbt') {
+        const { saved } = await api('', { method: 'POST', body: JSON.stringify({ item: entry.item, decision, reason }) });
+        queue = queue.filter((other) => other !== entry);
+        return (saved as { id: number }).id;
+      }
+      await queueApi('', { method: 'POST', body: JSON.stringify({ item_id: entry.item.item_id, decision, reason }) });
+      markDecided(entry.item, decision, reason);
+      return null;
+    }
+
+    async function decide(decision: Decision, rewrite = false) {
+      const entry = queue.find(isWaiting);
+      if (!entry) return;
+      const typed = target.querySelector<HTMLTextAreaElement>('textarea[name="reason"]')?.value ?? '';
+      // On a plain-English item a reason means "rewrite it", so only that button sends one.
+      const reason = entry.source === 'dbt' ? typed.trim() : rewrite ? rewriteReason(entry.item, typed) : '';
+      buttons(true);
+      status('Saving…');
+      try {
+        const callId = await save(entry, decision, reason);
+        const outcome =
+          entry.source === 'queue' ? queueOutcome(entry.item) : decision === 'approved' ? 'You said yes.' : 'You said no.';
+        last = { entry, callId, outcome };
+      } catch (error) {
+        buttons(false);
+        status(`Not saved. ${(error as Error).message}`);
+        return;
+      }
       show();
       window.scrollTo({ top: 0 });
     }
 
-    async function decide(decision: Decision) {
-      const entry = visible()[0];
-      const reason = target.querySelector<HTMLTextAreaElement>('textarea[name="reason"]')?.value ?? '';
+    // Takes back a call: the item returns to the front of the list.
+    async function undo(entry: MergedEntry, callId: number | null) {
       buttons(true);
-      status('Saving…');
       try {
-        if (entry.source === 'dbt') {
-          const { saved } = await api('', { method: 'POST', body: JSON.stringify({ item: entry.item, decision, reason }) });
-          savedId = (saved as { id: number }).id;
-        } else {
-          await queueApi('', {
-            method: 'POST',
-            body: JSON.stringify({ item_id: entry.item.item_id, decision, reason }),
-          });
-          savedQueueId = entry.item.item_id;
-          entry.item.status = 'decided';
-          entry.item.decision = decision;
-          entry.item.decision_reason = reason.trim();
-        }
-        savedEntry = entry;
+        if (entry.source === 'dbt') await api(`?id=${callId}`, { method: 'DELETE' });
+        else await queueApi(`?item_id=${encodeURIComponent(entry.item.item_id)}`, { method: 'DELETE' });
       } catch (error) {
-        status(`Not saved. ${(error as Error).message}`);
         buttons(false);
+        status(`Not undone. ${(error as Error).message}`);
         return;
       }
-      status('');
-      target.querySelector('.review-reason')?.remove();
-      let secondsLeft = UNDO_SECONDS;
-      const actions = target.querySelector('.review-actions') as HTMLElement;
-      actions.outerHTML = renderSaved(decision, secondsLeft);
-      timer = window.setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft <= 0) return next();
-        const undo = target.querySelector('[data-undo]');
-        if (undo) undo.textContent = `Undo (${secondsLeft})`;
-      }, 1000);
+      if (entry.source === 'queue') markWaiting(entry.item);
+      queue = [entry, ...queue.filter((other) => other !== entry)];
+      last = null;
+      show();
+      status('Undone.');
     }
 
-    async function undo() {
-      if (savedId === null && savedQueueId === null) return;
-      window.clearInterval(timer);
-      buttons(true);
-      try {
-        if (savedId !== null) await api(`?id=${savedId}`, { method: 'DELETE' });
-        else await queueApi(`?item_id=${encodeURIComponent(savedQueueId as string)}`, { method: 'DELETE' });
-      } catch (error) {
-        status(`Not undone. ${(error as Error).message}`);
-        target.querySelector('[data-undo]')?.remove();
-        target.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
-        return;
-      }
-      if (savedEntry?.source === 'queue') {
-        savedEntry.item.status = 'waiting';
-        savedEntry.item.decision = null;
-        savedEntry.item.decision_reason = null;
-        savedEntry.item.decided_at = null;
-      }
-      show();
-      status('Undone. The item is waiting again.');
-    }
-
-    // Undo on a decided queue item from an earlier sitting: the call stands until the
-    // nightly absorbs it, and can be taken back until then.
-    async function undoDecided() {
-      const entry = visible()[0];
-      if (entry.source !== 'queue') return;
-      buttons(true);
-      try {
-        await queueApi(`?item_id=${encodeURIComponent(entry.item.item_id)}`, { method: 'DELETE' });
-      } catch (error) {
-        status(`Not undone. ${(error as Error).message}`);
-        buttons(false);
-        return;
-      }
-      entry.item.status = 'waiting';
-      entry.item.decision = null;
-      entry.item.decision_reason = null;
-      entry.item.decided_at = null;
-      show();
-      status('Undone. The item is waiting again.');
+    // Undo from the closing screen: a call stands until the nightly takes it, and can be taken back until then.
+    async function undoDecided(itemId: string) {
+      const entry = queue.find((other) => other.item.item_id === itemId);
+      if (entry?.source !== 'queue') return;
+      await undo(entry, null);
     }
 
     // A batch call: the same posts the one-at-a-time buttons make, one after another
@@ -230,58 +184,46 @@ import '../../styles/review.css';
     // when its own post lands; the first failure stops the run and says how far
     // it got — the rest are still waiting, exactly as they were.
     async function runBatch() {
-      const pending = batchPending;
-      if (!pending) return;
-      batchPending = null;
-      const targets = batchTargets(queue, pending.group.key);
-      const total = targets.length;
+      if (!batchPending) return;
+      const { group, decision } = batchPending;
+      const targets = batchTargets(queue, group.key);
       let done = 0;
-      show();
-      target
-        .querySelectorAll<HTMLButtonElement>('.review-batch button, .review-chip')
-        .forEach((button) => (button.disabled = true));
+      let failure = '';
+      buttons(true);
       for (const entry of targets) {
-        batchStatus(`Saving ${done + 1} of ${total}…`);
+        status(`Saving ${done + 1} of ${targets.length}…`);
         try {
-          if (entry.source === 'dbt') {
-            await api('', {
-              method: 'POST',
-              body: JSON.stringify({ item: entry.item, decision: pending.decision, reason: '' }),
-            });
-            queue = queue.filter((e) => e !== entry);
-          } else {
-            await queueApi('', {
-              method: 'POST',
-              body: JSON.stringify({ item_id: entry.item.item_id, decision: pending.decision, reason: '' }),
-            });
-            entry.item.status = 'decided';
-            entry.item.decision = pending.decision;
-            entry.item.decision_reason = '';
-          }
+          await save(entry, decision, '');
           done += 1;
         } catch (error) {
-          show();
-          batchStatus(`Saved ${done} of ${total}. The rest are still waiting. ${(error as Error).message}`);
-          return;
+          failure = ` The rest are still waiting. ${(error as Error).message}`;
+          break;
         }
       }
+      batchPending = null;
+      last = null;
       show();
-      batchStatus(`Saved ${done} of ${total}.`);
+      status(`Saved ${done} of ${targets.length}.${failure}`);
+    }
+
+    // The fix box swaps in for the two answers, so the card never shows four buttons.
+    function fixing(open: boolean) {
+      target.querySelector<HTMLElement>('[data-answers]')!.hidden = open;
+      target.querySelector<HTMLElement>('.review-fix')!.hidden = !open;
+      if (open) target.querySelector<HTMLTextAreaElement>('.review-fix textarea')!.focus();
+      else target.querySelector<HTMLButtonElement>('[data-fix]')!.focus();
     }
 
     target.addEventListener('click', (event) => {
       const pressed = (event.target as HTMLElement).closest('button');
-      if (!pressed || !queue.length) return;
+      if (!pressed) return;
       if (pressed.dataset.decision) void decide(pressed.dataset.decision as Decision);
-      else if (pressed.hasAttribute('data-undo')) void undo();
-      else if (pressed.hasAttribute('data-queue-undo')) void undoDecided();
-      else if (pressed.hasAttribute('data-next')) next();
-      else if (pressed.dataset.filter) {
-        filter = pressed.dataset.filter;
-        batchPending = null;
-        show();
-        window.scrollTo({ top: 0 });
-      } else if (pressed.dataset.batch) {
+      else if (pressed.hasAttribute('data-rewrite')) void decide('rejected', true);
+      else if (pressed.hasAttribute('data-fix')) fixing(true);
+      else if (pressed.hasAttribute('data-fix-cancel')) fixing(false);
+      else if (pressed.hasAttribute('data-undo') && last) void undo(last.entry, last.callId);
+      else if (pressed.dataset.queueUndo) void undoDecided(pressed.dataset.queueUndo);
+      else if (pressed.dataset.batch) {
         const targets = batchTargets(queue, pressed.dataset.group as string);
         if (!targets.length) return;
         batchPending = {
@@ -290,6 +232,7 @@ import '../../styles/review.css';
           decision: pressed.dataset.batch as Decision,
         };
         show();
+        window.scrollTo({ top: 0 });
       } else if (pressed.hasAttribute('data-batch-confirm')) void runBatch();
       else if (pressed.hasAttribute('data-batch-cancel')) {
         batchPending = null;
