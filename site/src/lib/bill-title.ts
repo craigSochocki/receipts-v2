@@ -69,10 +69,14 @@ const DISPLAY: Record<string, string> = {
 };
 
 // The bill's name as a reader writes it: 119-hjres-104 is H.J.Res. 104.
-export function billLabel(card: SwipeCard): string {
-  const found = /^\d+-([a-z]+)-(\d+)$/.exec(card.bill_key);
-  if (found === null || DISPLAY[found[1]] === undefined) return card.bill_key;
+export function billKeyLabel(key: string): string {
+  const found = /^\d+-([a-z]+)-(\d+)$/.exec(key);
+  if (found === null || DISPLAY[found[1]] === undefined) return key;
   return `${DISPLAY[found[1]]} ${found[2]}`;
+}
+
+export function billLabel(card: SwipeCard): string {
+  return billKeyLabel(card.bill_key);
 }
 
 // The kick line for a headline card: the mechanism, so the headline above the

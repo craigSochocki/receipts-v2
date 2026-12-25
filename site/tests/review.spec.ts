@@ -30,37 +30,57 @@ async function fakeServer(page: Page) {
   return sent;
 }
 
-test('the review queue shows one item, saves a call with SAVED, and undoes it', async ({ page }) => {
+test('the review queue asks about one item, moves on after an answer, and undoes it', async ({ page }) => {
   const sent = await fakeServer(page);
   await page.goto('/receipts/review.html');
-  await expect(page.getByText('2 waiting')).toBeVisible();
-  await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeHidden();
-  await page.getByText('Details', { exact: true }).click();
+  await expect(page.getByText('2 left')).toBeVisible();
   await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeVisible();
   await expect(page.getByText('We back H.R. 9998.')).toHaveCount(0);
 
-  await page.getByLabel('Your reason (optional)').fill('Names the bill.');
-  await page.getByRole('button', { name: 'Approve', exact: true }).click();
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.getByText('More about this').click();
+  await page.getByLabel('Add a note (optional)').fill('Names the bill.');
+  await page.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(page.getByText('We back H.R. 9998.')).toBeVisible();
+  await expect(page.getByText('1 left')).toBeVisible();
   const post = sent.find((call) => call.method === 'POST');
   expect(post?.body).toMatchObject({ decision: 'approved', reason: 'Names the bill.', item: { item_id: item.item_id } });
 
-  await page.getByRole('button', { name: /^Undo/ }).click();
-  await expect(page.getByText('Undone. The item is waiting again.')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone.')).toBeVisible();
   expect(sent.some((call) => call.method === 'DELETE' && call.url.endsWith('?id=7'))).toBe(true);
-  await page.getByText('Details', { exact: true }).click();
   await expect(page.getByText('We urge you to oppose H.R. 9999.')).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
-test('Next moves on to the following item after a save', async ({ page }) => {
+test('a plain-English item is published, or sent back with a reason even when none is typed', async ({ page }) => {
   await fakeServer(page);
+  const posts: Record<string, unknown>[] = [];
+  const held = (n: number) => ({
+    item_id: `plain_english:119-hr-${n}:aaaaaaaa`, kind: 'held', bill_key: `119-hr-${n}`, source_hash: 'a'.repeat(64),
+    bill_title: `Placeholder Act ${n}`, bill_summary: 'Placeholder summary.', reasoning: 'Held.', flag_count: 0, attempt: 0,
+    rendering: JSON.stringify({ plain_english: `Words ${n}.`, if_it_passes: 'If it passes: things.', short_line: 'Short.' }),
+    status: 'waiting', decision: null, decision_reason: null, first_filed_at: `2026-12-0${n - 9990}T07:00:00Z`,
+    decided_at: null, absorbed_night: null,
+  });
+  await page.route('**/data/2026-12-07/review.json', (route) => route.fulfill({ json: { ...review, items: [] } }));
+  await page.route('**/api/review/queue**', (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: { items: [held(9991), held(9992)] } });
+    if (request.method() === 'POST') posts.push(request.postDataJSON());
+    return route.fulfill({ json: {} });
+  });
   await page.goto('/receipts/review.html');
-  await page.getByRole('button', { name: 'Reject', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByText('Details', { exact: true }).click();
-  await expect(page.getByText('We back H.R. 9998.')).toBeVisible();
-  await expect(page.getByText('1 waiting')).toBeVisible();
+  await expect(page.getByText('Words 9991.')).toBeVisible();
+  await page.getByRole('button', { name: 'Fix it' }).click();
+  await expect(page.getByRole('button', { name: 'Looks good' })).toBeHidden();
+  await page.getByRole('button', { name: 'Rewrite it', exact: true }).click();
+  await expect(page.getByText('Words 9992.')).toBeVisible();
+  await page.getByRole('button', { name: 'Looks good' }).click();
+  await expect(page.getByText('All caught up')).toBeVisible();
+  expect(posts[0]).toMatchObject({ decision: 'rejected', reason: expect.stringMatching(/\S/) });
+  expect(posts[1]).toMatchObject({ decision: 'approved', reason: '' });
+  await page.getByRole('button', { name: 'Undo' }).first().click();
+  await expect(page.getByText('Words 9991.')).toBeVisible();
 });
 
 test('the home page footer links the hidden review queue', async ({ page }) => {

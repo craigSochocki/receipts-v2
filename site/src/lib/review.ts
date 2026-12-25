@@ -1,12 +1,11 @@
-// HTML for the locked blind review queue: one waiting item at a time, Approve or Reject, and the
-// SAVED stamp with its undo. Pure string builders so the tests can read the markup without a browser.
+// HTML for the locked blind review queue: one waiting item at a time, one question, two buttons. A call
+// moves straight to the next item, with an undo line above it. Pure string builders so the tests can read
+// the markup without a browser.
 
+import { billKeyLabel, plainTitle, undoKind } from './bill-title';
 import { number } from './format';
 import { escapeHtml, shortDate } from './member-receipt';
 import type { ExplainersScreen, ReviewItem, ReviewScreen } from './screens.generated';
-
-const DASH = '—';
-export const UNDO_SECONDS = 10;
 
 const KINDS: Record<string, string> = {
   funder_letter: 'Funder letter',
@@ -18,10 +17,10 @@ const KINDS: Record<string, string> = {
 };
 
 const MATCH_TYPES: Record<string, string> = {
-  named_the_bill: 'Named the bill',
-  on_what_it_does: 'Took a side on what the bill does',
-  no_bill_named: 'A promise that names no bill yet',
-  no_bill_one_read: 'One AI read only: a promise that names no bill',
+  named_the_bill: 'It names the bill.',
+  on_what_it_does: 'It takes a side on what the bill does.',
+  no_bill_named: 'The AI says this is a promise that names no bill yet.',
+  no_bill_one_read: 'The AI says this is a promise that names no bill. Only one AI read it.',
 };
 
 export type Decision = 'approved' | 'rejected';
@@ -51,66 +50,60 @@ function source(item: ReviewItem): string {
   return `${link} · said ${shortDate(item.said_on)}`;
 }
 
+function billNamed(key: string, title: string | null): string {
+  return `${escapeHtml(billKeyLabel(key))}${title ? ` · ${escapeHtml(plainTitle(title))}` : ''}`;
+}
+
 function proposal(item: ReviewItem): string {
   const matchType = MATCH_TYPES[item.match_type] ?? escapeHtml(item.match_type);
   // No bill named: there is no side to propose, only the kind of promise it is.
-  if (!item.bill_key) return `<p class="review-proposal">Proposed: ${matchType}</p>`;
-  const side = item.proposed_side ? escapeHtml(item.proposed_side.toUpperCase()) : DASH;
-  return `<p class="review-proposal">Proposed: <b>${side}</b> · ${matchType}</p>`;
+  if (!item.bill_key) return `<p>${matchType}</p>`;
+  const side = item.proposed_side ? `<b>${escapeHtml(item.proposed_side)}</b> ` : 'about ';
+  return `<p>The AI says this is ${side}<b>${billNamed(item.bill_key, item.bill_title)}</b>. ${matchType}</p>`;
 }
 
 // The long read, folded away behind one tap: nothing leaves the card, it just
 // stops standing between Craig and the call.
-function details(parts: string[]): string {
+function details(summary: string, parts: string[]): string {
   const body = parts.filter(Boolean).join('\n');
-  return body ? `<details class="review-details"><summary>Details</summary>\n${body}\n</details>` : '';
+  return body ? `<details class="review-details"><summary>${summary}</summary>\n${body}\n</details>` : '';
 }
 
-export function renderCard(item: ReviewItem, left: number, filedThru: string | null): string {
+function top(left: number): string {
+  return `<p class="review-count">${number(left)} left</p>`;
+}
+
+const STATUS = '<p class="review-status" role="status"></p>';
+
+export function renderCard(item: ReviewItem, left: number): string {
   const kind = KINDS[item.item_kind] ?? escapeHtml(item.item_kind);
-  // A promise that names no bill has nothing on the card but the words themselves:
-  // they go on the face, and the identity line drops the empty bill slots.
-  const noBill = !item.bill_key;
-  const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
-  const key = item.bill_key ? ` (${escapeHtml(item.bill_key)})` : '';
-  const identity = noBill
-    ? `${kind} · proposed ${shortDate(item.proposed_on)}`
-    : `${kind} · ${title}${key} · proposed ${shortDate(item.proposed_on)}`;
-  const text = `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`;
   return [
-    `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
-    '<div class="receipt-rule"></div>',
+    top(left),
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">${identity}</p>`,
+    '<h1>Did the AI get this right?</h1>',
+    `<p class="review-why">${kind}</p>`,
+    `<blockquote>${escapeHtml(item.exact_text)}</blockquote>`,
     proposal(item),
-    ...(noBill ? [text] : []),
-    details([
-      ...(noBill ? [] : [text]),
-      `<p class="receipt-about">${source(item)}</p>`,
-      item.bill_summary ? `<p class="review-bill">${escapeHtml(item.bill_summary)}</p>` : '',
-      `<p class="receipt-about">Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,
-    ]),
-    '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
     '<div class="review-actions">',
-    '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
-    '<button type="button" class="review-reject" data-decision="rejected">Reject</button>',
+    '<button type="button" class="review-approve" data-decision="approved">Yes</button>',
+    '<button type="button" class="review-reject" data-decision="rejected">No</button>',
     '</div>',
-    '<p class="review-status" role="status"></p>',
+    STATUS,
+    details('More about this', [
+      `<p>${source(item)}</p>`,
+      item.bill_summary ? `<p>${escapeHtml(item.bill_summary)}</p>` : '',
+      `<p>Why the AI matched it: ${escapeHtml(item.reasoning)}</p>`,
+      '<label class="review-reason">Add a note (optional)<textarea name="reason" rows="2"></textarea></label>',
+    ]),
     '</article>',
-    '<div class="receipt-rule"></div>',
-    `<p class="receipt-row"><span>Names and parties hidden</span><span>Proposed thru ${shortDate(filedThru)}</span></p>`,
   ].join('\n');
 }
 
-export function renderSaved(decision: Decision, secondsLeft: number): string {
-  const word = decision === 'approved' ? 'Approved' : 'Rejected';
+// The line above the next card: what was just saved, and the way back.
+export function renderSaved(outcome: string): string {
   return (
-    `<div class="review-saved"><span class="stamp review-stamp ${decision}">Saved</span>` +
-    `<p>${word}. It reaches the repo with the next nightly run.</p></div>` +
-    '<div class="review-actions">' +
-    `<button type="button" data-undo>Undo (${secondsLeft})</button>` +
-    '<button type="button" data-next>Next</button>' +
-    '</div>'
+    `<div class="review-saved"><p role="status">Saved. ${escapeHtml(outcome)}</p>` +
+    '<button type="button" data-undo>Undo</button></div>'
   );
 }
 
@@ -175,9 +168,9 @@ export interface QueueGroup {
 }
 
 const QUEUE_GROUPS: Record<QueueItemView['kind'], QueueGroup> = {
-  flag: { key: 'queue:flag', label: 'Flags', tier: 1 },
-  correction: { key: 'queue:correction', label: 'Corrections', tier: 2 },
-  held: { key: 'queue:held', label: 'Held items', tier: 3 },
+  flag: { key: 'queue:flag', label: 'Flagged by readers', tier: 1 },
+  correction: { key: 'queue:correction', label: 'Rewrites', tier: 2 },
+  held: { key: 'queue:held', label: 'Stopped by a check', tier: 3 },
 };
 
 export function entryGroup(entry: MergedEntry): QueueGroup {
@@ -207,7 +200,7 @@ export function groupCounts(entries: MergedEntry[]): { group: QueueGroup; waitin
 // One list over both sources, waiting work first in priority tiers: flags by flag
 // count (then filed date), corrections and held by filed date, dbt proposals by
 // filed date. Decided queue items stay on the list after the waiting work, in
-// filed order, so their undo is still there when Craig reaches the end of it.
+// filed order, so their undo is still there on the closing screen.
 export function mergeQueue(
   screen: ReviewScreen,
   calls: Call[],
@@ -251,50 +244,46 @@ export function batchTargets(entries: MergedEntry[], groupKey: string): MergedEn
   return entries.filter((entry) => isWaiting(entry) && entryGroup(entry).key === groupKey);
 }
 
-export function renderChips(entries: MergedEntry[], active: string): string {
-  const chip = (key: string, label: string, count: number) =>
-    `<button type="button" class="review-chip" data-filter="${escapeHtml(key)}" aria-pressed="${active === key}">${escapeHtml(label)} · ${number(count)}</button>`;
-  const chips = [chip('all', 'All', entries.filter(isWaiting).length)];
-  for (const { group, waiting: count } of groupCounts(entries)) chips.push(chip(group.key, group.label, count));
-  return `<div class="review-chips">${chips.join('')}</div>`;
+// Below this many waiting in one group, answering one at a time is the shorter way.
+export const BULK_MINIMUM = 5;
+
+// What a bare "no" means for a whole group, in the words of what happens next.
+const BULK_REJECT: Record<string, string> = {
+  'queue:flag': 'Keep all as they are',
+  'queue:correction': 'Use none of these',
+  'queue:held': 'Use none of these',
+};
+
+function bulkWords(group: QueueGroup, decision: Decision): string {
+  if (decision === 'approved') return 'Yes to all';
+  return BULK_REJECT[group.key] ?? 'No to all';
 }
 
-function batchButtons(group: QueueGroup): string {
-  return [
-    canBatchApprove(group)
-      ? `<button type="button" data-batch="approved" data-group="${escapeHtml(group.key)}">Approve all</button>`
-      : '',
-    `<button type="button" data-batch="rejected" data-group="${escapeHtml(group.key)}">Retire all</button>`,
-  ]
-    .filter(Boolean)
-    .join('');
-}
-
-// The batch bar: one row per group with work waiting (just the filtered group when
-// a chip is picked), plus the status line the batch run reports into. The row says
-// the count only — the card header already says "N waiting", and the page speaks
-// with one voice per number.
-export function renderBatchBar(entries: MergedEntry[], active: string): string {
+// Folded under the card: answer a whole group at once, offered only for the groups
+// big enough to need it. Empty when none is.
+export function renderBulk(entries: MergedEntry[]): string {
   const rows = groupCounts(entries)
-    .filter(({ group, waiting: count }) => count > 0 && (active === 'all' || active === group.key))
-    .map(
-      ({ group, waiting: count }) =>
-        `<p class="review-batch-row"><span>${escapeHtml(group.label)} · ${number(count)}</span>` +
-        `<span class="review-batch-actions">${batchButtons(group)}</span></p>`,
-    );
-  return `<div class="review-batch">${rows.join('')}<p class="review-batch-status" role="status"></p></div>`;
+    .filter(({ waiting: count }) => count >= BULK_MINIMUM)
+    .map(({ group, waiting: count }) => {
+      const button = (decision: Decision) =>
+        `<button type="button" data-batch="${decision}" data-group="${escapeHtml(group.key)}">${bulkWords(group, decision)}</button>`;
+      return (
+        `<p class="review-bulk-row"><span>${escapeHtml(group.label)} (${number(count)})</span>` +
+        `<span>${canBatchApprove(group) ? button('approved') : ''}${button('rejected')}</span></p>`
+      );
+    });
+  return rows.length ? details('Answer many at once', rows) : '';
 }
 
 // The confirm step before a batch runs: it names the count and the group.
-export function renderBatchConfirm(group: QueueGroup, count: number, decision: Decision): string {
-  const verb = decision === 'approved' ? 'Approve' : 'Retire';
-  const noun = group.key.startsWith('dbt:') ? `${group.label} items` : group.label;
+export function renderBulkConfirm(group: QueueGroup, count: number, decision: Decision): string {
   return (
-    `<div class="review-batch"><p class="review-batch-row"><span>${verb} all ${number(count)} ${escapeHtml(noun)}?</span>` +
-    '<span class="review-batch-actions">' +
+    `<div class="review-card"><h1>${bulkWords(group, decision)}?</h1>` +
+    `<p>This answers ${number(count)} waiting: ${escapeHtml(group.label)}.</p>` +
+    '<div class="review-actions">' +
     '<button type="button" data-batch-confirm>Confirm</button>' +
     '<button type="button" data-batch-cancel>Cancel</button>' +
-    '</span></p><p class="review-batch-status" role="status"></p></div>'
+    `</div>${STATUS}</div>`
   );
 }
 
@@ -348,126 +337,120 @@ function parseRendering(rendering: string | null): Rendering | null {
   return null;
 }
 
-// The short form the call is made on: the one-line verdict, then the plain words.
-// A massive rendering's pieces are its substance, so they ride in the short form
-// too; the if-it-passes line is what folds away (renderingRest). An answer that
-// does not parse shows raw, in a blockquote, escaped.
-function renderingShort(rendering: string | null): string {
+// The words as a reader meets them: the question and its note, then the longer text.
+// Words made before the card asked a question lead with their headline or one-line
+// version. An answer that does not parse shows raw, in a blockquote, escaped.
+function renderingWords(rendering: string | null): string {
   if (rendering === null) return '';
   const parsed = parseRendering(rendering);
   if (!parsed) return `<blockquote>${escapeHtml(rendering)}</blockquote>`;
+  const lead = parsed.question
+    ? `<p class="review-lead">${escapeHtml(parsed.question)}</p><p>${escapeHtml(parsed.note ?? '')}</p>`
+    : `<p class="review-lead">${escapeHtml(parsed.headline ?? parsed.short_line)}</p>`;
   const pieces = parsed.main_pieces?.length
     ? `<ul>${parsed.main_pieces.map((piece) => `<li>${escapeHtml(piece)}</li>`).join('')}</ul>`
     : '';
-  const asked = parsed.question
-    ? `<p><b>${escapeHtml(parsed.question)}</b></p><p>${escapeHtml(parsed.note ?? '')}</p>`
-    : '';
-  const headline = parsed.headline ? `<p><b>${escapeHtml(parsed.headline)}</b></p>` : '';
   return (
-    `<div class="review-rendering">${asked}<p class="receipt-about">${escapeHtml(parsed.short_line)}</p>` +
-    `${headline}<p>${escapeHtml(parsed.plain_english)}</p>${pieces}</div>`
+    `<div class="review-words">${lead}<p>${escapeHtml(parsed.plain_english)}</p>${pieces}` +
+    `<p>${escapeHtml(parsed.if_it_passes)}</p></div>`
   );
 }
 
-// What the short form leaves out — the if-it-passes line — folded into Details.
+// The words the card's face leaves out: readers see these lines elsewhere.
 function renderingRest(rendering: string | null): string {
   const parsed = parseRendering(rendering);
-  return parsed ? `<p>${escapeHtml(parsed.if_it_passes)}</p>` : '';
+  if (!parsed) return '';
+  const rest = [parsed.question ? parsed.headline : undefined, parsed.question || parsed.headline ? parsed.short_line : undefined];
+  return rest.filter((line) => line !== undefined).map((line) => `<p>Also shown to readers: ${escapeHtml(line)}</p>`).join('');
 }
 
-// The card's one identity line: the bill, named by title and key.
-function queueIdentity(item: QueueItemView): string {
-  const title = item.bill_title ? `<b>${escapeHtml(item.bill_title)}</b>` : `<b>${DASH}</b>`;
-  return `${title} (${escapeHtml(item.bill_key)})`;
+const SOURCE_CHANGED = /summary changed after/i;
+
+// Why the item is here, in one plain sentence.
+export function queueWhy(item: QueueItemView): string {
+  if (item.kind === 'flag') {
+    return item.flag_count === 1 ? 'A reader said this looks wrong.' : `${number(item.flag_count)} readers said this looks wrong.`;
+  }
+  if (item.kind === 'correction') return 'This is the rewrite you asked for.';
+  if (SOURCE_CHANGED.test(item.reasoning ?? '')) return 'The official summary changed after this was written, so it may be out of date.';
+  return 'An automatic check stopped this before it went live.';
 }
 
-function queueSummary(item: QueueItemView): string {
-  return item.bill_summary ? `<p class="review-bill">${escapeHtml(item.bill_summary)}</p>` : '';
+// What a rewrite is told when Craig sends one back without saying why. It must never be
+// empty: the nightly reads a reject with no reason as "don't use this at all".
+export function rewriteReason(item: QueueItemView, typed: string): string {
+  if (typed.trim()) return typed.trim();
+  if (item.kind === 'held' && SOURCE_CHANGED.test(item.reasoning ?? '')) {
+    return 'The official summary changed. Write it again from the current summary.';
+  }
+  return 'This is wrong or hard to follow. Check it against the source and write it again more plainly.';
 }
 
-// A flag's count is the reason it sits at the top of the list, so it stays on the
-// card's face; the held and correction reasoning prose folds into Details instead.
-function queueFlagLine(item: QueueItemView): string {
-  return (
-    `<p class="receipt-about">Flagged by readers · ${number(item.flag_count)} ` +
-    `${item.flag_count === 1 ? 'flag' : 'flags'} — the rendering above is the published one they saw.</p>`
-  );
+// What a call on a queue item does next, in one sentence.
+export function queueOutcome(item: QueueItemView): string {
+  if (item.kind === 'flag' && item.decision === 'rejected' && !item.decision_reason) return 'It stays as it is.';
+  if (item.kind !== 'flag' && item.decision === 'approved') return 'It goes live with the next daily update.';
+  if (item.kind === 'flag' || item.decision_reason) return 'It will be rewritten, then come back here.';
+  return "This version won't be used.";
 }
 
-function queueReasoning(item: QueueItemView): string {
-  if (item.kind === 'flag') return '';
-  return item.reasoning ? `<p class="receipt-about">${escapeHtml(item.reasoning)}</p>` : '';
-}
+type QueueEntry = Extract<MergedEntry, { source: 'queue' }>;
 
-// What the two buttons do to a queue item, said on the card in as few words as
-// they allow (design rule R2).
-const QUEUE_HINTS: Record<QueueItemView['kind'], string> = {
-  held: 'Reject + reason = regenerate · Reject alone = retire',
-  correction: 'Reject + reason = regenerate again · Reject alone = retire',
-  flag: 'Approve or reject + reason = regenerate · Reject alone = dismiss',
-};
-
-const QUEUE_KIND_WORDS: Record<QueueItemView['kind'], string> = {
-  held: 'Held',
-  correction: 'Correction',
-  flag: 'Flag',
-};
-
-export function renderQueueCard(entry: Extract<MergedEntry, { source: 'queue' }>, left: number, filedThru: string | null): string {
+// Two answers on the card: it is fine, or fix it. A flagged rendering is already live, so
+// "Looks good" is the nightly's bare reject there (dismiss the flag); on a held or corrected
+// one it is the approve that publishes it. "Fix it" opens the box and always sends a reason.
+export function renderQueueCard(entry: QueueEntry, left: number): string {
   const { item } = entry;
   return [
-    `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
-    '<div class="receipt-rule"></div>',
+    top(left),
     `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">Plain-English rendering · ${QUEUE_KIND_WORDS[item.kind]} · ${queueIdentity(item)} · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
-    renderingShort(entry.rendering),
-    item.kind === 'flag' ? queueFlagLine(item) : '',
-    details([renderingRest(entry.rendering), queueSummary(item), queueReasoning(item)]),
-    `<p class="receipt-about">${QUEUE_HINTS[item.kind]}</p>`,
-    '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
-    '<div class="review-actions">',
-    '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
-    '<button type="button" class="review-reject" data-decision="rejected">Reject</button>',
+    `<h1>${item.kind === 'flag' ? 'Is this OK to keep showing?' : 'Is this OK to show people?'}</h1>`,
+    `<p class="review-why">${queueWhy(item)}</p>`,
+    // An undo-style resolution's title is a long formula, and the words below say what it does.
+    `<p class="review-bill">${billNamed(item.bill_key, undoKind(item.bill_title ?? '') ? null : item.bill_title)}</p>`,
+    renderingWords(entry.rendering),
+    '<div class="review-actions" data-answers>',
+    `<button type="button" class="review-approve" data-decision="${item.kind === 'flag' ? 'rejected' : 'approved'}">Looks good</button>`,
+    '<button type="button" class="review-reject" data-fix>Fix it</button>',
     '</div>',
-    '<p class="review-status" role="status"></p>',
+    '<div class="review-fix" hidden>',
+    '<label class="review-reason">What should change? (optional)<textarea name="reason" rows="3" maxlength="1000"></textarea></label>',
+    '<div class="review-actions">',
+    '<button type="button" class="review-approve" data-rewrite>Rewrite it</button>',
+    '<button type="button" data-fix-cancel>Cancel</button>',
+    '</div>',
+    item.kind === 'flag'
+      ? ''
+      : '<button type="button" class="review-link" data-decision="rejected">Don’t rewrite it, just don’t use this version</button>',
+    '</div>',
+    STATUS,
+    details('Compare with the official summary', [
+      item.bill_summary ? `<p>${escapeHtml(item.bill_summary)}</p>` : '',
+      renderingRest(entry.rendering),
+      item.kind !== 'flag' && item.reasoning ? `<p>Why it is here: ${escapeHtml(item.reasoning)}</p>` : '',
+    ]),
     '</article>',
-    '<div class="receipt-rule"></div>',
-    `<p class="receipt-row"><span>Held words stay off the public site</span><span>Proposed thru ${shortDate(filedThru)}</span></p>`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
-// A queue item Craig already called, still waiting for tonight's absorb: the call can be
-// taken back any time before the nightly takes it (design rule R6), so it stays on the list.
-export function renderQueueDecided(entry: Extract<MergedEntry, { source: 'queue' }>, left: number, filedThru: string | null): string {
-  const { item } = entry;
-  const word = item.decision === 'approved' ? 'Approved' : 'Rejected';
-  const reason = item.decision_reason ? `: ${escapeHtml(item.decision_reason)}` : '';
-  return [
-    `<p class="receipt-row"><span>Review queue</span><span>${number(left)} waiting</span></p>`,
-    '<div class="receipt-rule"></div>',
-    `<article class="review-card" data-item="${escapeHtml(item.item_id)}">`,
-    `<p class="receipt-about">Plain-English rendering · ${QUEUE_KIND_WORDS[item.kind]} · ${queueIdentity(item)} · filed ${shortDate(item.first_filed_at.slice(0, 10))}</p>`,
-    renderingShort(entry.rendering),
-    item.kind === 'flag' ? queueFlagLine(item) : '',
-    details([renderingRest(entry.rendering), queueSummary(item), queueReasoning(item)]),
-    `<p class="receipt-about">${word}${reason}. It applies with tonight's nightly run; undo takes the call back any time before then.</p>`,
-    '<div class="review-actions">',
-    '<button type="button" data-queue-undo>Undo the call</button>',
-    '<button type="button" data-next>Next</button>',
-    '</div>',
-    '<p class="review-status" role="status"></p>',
-    '</article>',
-    '<div class="receipt-rule"></div>',
-    `<p class="receipt-row"><span>Held words stay off the public site</span><span>Proposed thru ${shortDate(filedThru)}</span></p>`,
-  ].join('\n');
+// The calls the nightly hasn't taken yet: each can be undone until it does (design rule R6).
+export function renderDecided(entries: MergedEntry[]): string {
+  const rows = entries
+    .filter((entry): entry is QueueEntry => entry.source === 'queue' && !isWaiting(entry))
+    .map(
+      ({ item }) =>
+        `<li><span><b>${escapeHtml(billKeyLabel(item.bill_key))}</b> ${escapeHtml(queueOutcome(item))}</span>` +
+        `<button type="button" data-queue-undo="${escapeHtml(item.item_id)}">Undo</button></li>`,
+    );
+  return rows.length ? `<h2>You answered</h2><ul class="review-decided">${rows.join('')}</ul>` : '';
 }
 
-export function renderDone(screen: ReviewScreen): string {
+export function renderDone(entries: MergedEntry[]): string {
   return (
-    '<p class="receipt-row"><span>Review queue</span><span>0 waiting</span></p>' +
-    '<div class="receipt-rule"></div>' +
-    '<p class="review-empty"><span class="stamp grey">All caught up</span></p>' +
-    '<p class="receipt-about">Nothing is waiting for a call. New proposals arrive with the nightly run.</p>' +
-    `<p class="receipt-row"><span></span><span>Proposed thru ${shortDate(screen.filed_thru)}</span></p>`
+    '<div class="review-card"><h1>All caught up</h1>' +
+    '<p>Nothing needs you right now. New items arrive with the daily update.</p>' +
+    `${renderDecided(entries)}${STATUS}</div>`
   );
 }

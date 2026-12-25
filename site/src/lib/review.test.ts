@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
-  batchTargets, canBatchApprove, entryGroup, groupCounts, isWaiting, mergeQueue, renderBatchBar,
-  renderBatchConfirm, renderCard, renderChips, renderDone, renderQueueCard, renderQueueDecided,
-  renderSaved, waiting,
+  BULK_MINIMUM, batchTargets, canBatchApprove, entryGroup, groupCounts, isWaiting, mergeQueue, queueOutcome,
+  renderBulk, renderBulkConfirm, renderCard, renderDecided, renderDone, renderQueueCard, renderSaved,
+  rewriteReason, waiting,
   type MergedEntry, type QueueItemView,
 } from './review';
 import type { ExplainersScreen, ReviewItem, ReviewScreen } from './screens.generated';
@@ -43,74 +43,38 @@ const noBill: ReviewItem = {
 const screen = (items: ReviewItem[]): ReviewScreen => ({ schema: 'review/1', filed_thru: '2026-12-02', items });
 
 describe('renderCard', () => {
-  test('shows one item with its text escaped, its bill, the proposed side and the count waiting', () => {
-    const html = renderCard(letter, 275, '2026-12-02');
-    expect(html).toContain('275 waiting');
-    expect(html).toContain('We urge you to oppose H.R. 9999 &#60;now&#62;.');
-    expect(html).toContain('<b>Placeholder Act of 2026</b> (119-hr-9999)');
-    expect(html).toContain('Proposed: <b>AGAINST</b> · Named the bill');
-    expect(html).toContain('href="https://placeholdertrade.example/letters/hr9999"');
-    expect(html).toContain('Your reason (optional)');
-    expect(html).toContain('data-decision="approved">Approve</button>');
-    expect(html).toContain('data-decision="rejected">Reject</button>');
+  test('asks one question about the words, the bill and the side, with two answers', () => {
+    const html = renderCard(letter, 275);
+    expect(html).toContain('275 left');
+    expect(html).toContain('<h1>Did the AI get this right?</h1>');
+    expect(html).toContain('<blockquote>We urge you to oppose H.R. 9999 &#60;now&#62;.</blockquote>');
+    expect(html).toContain('<b>against</b> <b>H.R. 9999 · Placeholder Act of 2026</b>. It names the bill.');
+    expect(html).toContain('data-decision="approved">Yes</button>');
+    expect(html).toContain('data-decision="rejected">No</button>');
+  });
+
+  test('the source, summary, AI reason and note fold under the answers, nothing dropped', () => {
+    const html = renderCard(letter, 3);
+    const folded = html.slice(html.indexOf('<details'));
+    expect(folded).toContain('href="https://placeholdertrade.example/letters/hr9999"');
+    expect(folded).toContain('Placeholder summary.');
+    expect(folded).toContain('Why the AI matched it: Names H.R. 9999 and asks for a No.');
+    expect(folded).toContain('Add a note (optional)');
+    expect(html.indexOf('review-actions')).toBeLessThan(html.indexOf('<details'));
   });
 
   test('says why a hidden link is hidden', () => {
-    const html = renderCard(statement, 1, null);
+    const html = renderCard(statement, 1);
     expect(html).toContain('link hidden until the call');
     expect(html).not.toContain('href=');
   });
 
-  test('labels a promise only one AI read', () => {
-    expect(renderCard({ ...statement, match_type: 'no_bill_one_read' }, 1, null)).toContain('One AI read only');
-  });
-
-  test('the face is the identity and the proposal; the long read folds into Details, nothing dropped', () => {
-    const html = renderCard(letter, 3, '2026-12-02');
-    expect(html).toContain('Funder letter · <b>Placeholder Act of 2026</b> (119-hr-9999) · proposed 12/02/2026');
-    expect(html.indexOf('Proposed: <b>AGAINST</b>')).toBeLessThan(html.indexOf('<details'));
-    expect(html).toContain('<summary>Details</summary>');
-    expect(html.indexOf('We urge you to oppose H.R. 9999')).toBeGreaterThan(html.indexOf('<details'));
-    expect(html.indexOf('Placeholder summary.')).toBeGreaterThan(html.indexOf('<details'));
-    expect(html.indexOf('Why the AI matched it: Names H.R. 9999 and asks for a No.')).toBeGreaterThan(html.indexOf('<details'));
-  });
-
-  test('a promise that names no bill puts its own words on the face, with no empty slots', () => {
-    const html = renderCard(noBill, 200, '2026-12-14');
-    expect(html).toContain('Candidate statement · proposed 12/02/2026');
-    expect(html).toContain('Proposed: A promise that names no bill yet');
-    expect(html).not.toContain('<b>—</b>');
-    expect(html.indexOf('I will vote to protect the program')).toBeLessThan(html.indexOf('<details'));
-    const folded = html.slice(html.indexOf('<details'));
-    expect(folded).not.toContain('I will vote to protect the program');
-    expect(folded).toContain('link hidden until the call');
-    expect(folded).toContain('Why the AI matched it: A promise, but it names no bill.');
-    expect(html).toContain('data-decision="approved">Approve</button>');
-  });
-
-  test('a card for an item with a bill renders exactly as before', () => {
-    expect(renderCard(letter, 275, '2026-12-02')).toBe([
-      '<p class="receipt-row"><span>Review queue</span><span>275 waiting</span></p>',
-      '<div class="receipt-rule"></div>',
-      '<article class="review-card" data-item="funder_letter:placeholder-2">',
-      '<p class="receipt-about">Funder letter · <b>Placeholder Act of 2026</b> (119-hr-9999) · proposed 12/02/2026</p>',
-      '<p class="review-proposal">Proposed: <b>AGAINST</b> · Named the bill</p>',
-      '<details class="review-details"><summary>Details</summary>',
-      '<blockquote>We urge you to oppose H.R. 9999 &#60;now&#62;.</blockquote>',
-      '<p class="receipt-about"><a href="https://placeholdertrade.example/letters/hr9999" rel="nofollow noopener">Placeholder Trade Group</a> · said 02/10/2026</p>',
-      '<p class="review-bill">Placeholder summary.</p>',
-      '<p class="receipt-about">Why the AI matched it: Names H.R. 9999 and asks for a No.</p>',
-      '</details>',
-      '<label class="review-reason">Your reason (optional)<textarea name="reason" rows="2"></textarea></label>',
-      '<div class="review-actions">',
-      '<button type="button" class="review-approve" data-decision="approved">Approve</button>',
-      '<button type="button" class="review-reject" data-decision="rejected">Reject</button>',
-      '</div>',
-      '<p class="review-status" role="status"></p>',
-      '</article>',
-      '<div class="receipt-rule"></div>',
-      '<p class="receipt-row"><span>Names and parties hidden</span><span>Proposed thru 12/02/2026</span></p>',
-    ].join('\n'));
+  test('a promise that names no bill has no empty bill slot, and says when only one AI read it', () => {
+    const html = renderCard(noBill, 200);
+    expect(html).toContain('I will vote to protect the program');
+    expect(html).toContain('a promise that names no bill yet');
+    expect(html).not.toContain('null');
+    expect(renderCard({ ...noBill, match_type: 'no_bill_one_read' }, 1)).toContain('Only one AI read it.');
   });
 });
 
@@ -265,93 +229,103 @@ describe('mergeQueue', () => {
 });
 
 describe('renderQueueCard', () => {
-  const entry = asEntry(mergeQueue(screen([]), [], [heldItem], null)[0]);
+  const only = (item: QueueItemView) => asEntry(mergeQueue(screen([]), [], [item], publishedEntries)[0]);
+  const card = (item: QueueItemView) => renderQueueCard(only(item), 4);
+  const words = (rendering: object): QueueItemView => ({ ...heldItem, rendering: JSON.stringify(rendering) });
+  const BASE = { plain_english: 'In plain words.', if_it_passes: 'If it passes: things.', short_line: 'Short line.' };
 
-  test('shows the rendering as its three fields, with the gate reason and the bill', () => {
-    const html = renderQueueCard(entry, 4, '2026-12-02');
-    expect(html).toContain('Plain-English rendering');
-    expect(html).toContain('4 waiting');
-    expect(html).toContain('In plain words.');
-    expect(html).toContain('If it passes: things.');
-    expect(html).toContain('A very long short line.');
-    expect(html).toContain('Held unpublished at generation');
-    expect(html).toContain('<b>Placeholder Act of 2026</b> (119-hr-9999)');
-    expect(html).toContain('data-decision="approved">Approve</button>');
-    expect(html).toContain('data-decision="rejected">Reject</button>');
+  test('asks one question and shows the words, the bill and why it is here', () => {
+    const html = card(heldItem);
+    expect(html).toContain('4 left');
+    expect(html).toContain('<h1>Is this OK to show people?</h1>');
+    expect(html).toContain('An automatic check stopped this before it went live.');
+    expect(html).toContain('H.R. 9999 · Placeholder Act of 2026');
+    const face = html.slice(0, html.indexOf('review-actions'));
+    expect(face).toContain('A very long short line.');
+    expect(face).toContain('In plain words.');
+    expect(face).toContain('If it passes: things.');
+    const folded = html.slice(html.indexOf('<details'));
+    expect(folded).toContain('It does placeholder things.');
+    expect(folded).toContain('Held unpublished at generation');
   });
 
-  test('has no speaker line and no proposed line — there is no speaker and no side', () => {
-    const html = renderQueueCard(entry, 1, null);
-    expect(html).not.toContain('Proposed:');
-    expect(html).not.toContain('said ');
-    expect(html).not.toContain('Why the AI matched it');
+  test('the question and note lead, as they do for readers; the other lines fold away', () => {
+    const html = card(words({ ...BASE, headline: 'A headline', question: 'Do it?', note: 'A note.' }));
+    expect(html).toContain('<p class="review-lead">Do it?</p><p>A note.</p>');
+    const folded = html.slice(html.indexOf('<details'));
+    expect(folded).toContain('Also shown to readers: A headline');
+    expect(folded).toContain('Also shown to readers: Short line.');
+  });
+
+  test("an undo-style resolution is named by its number, not its formula title", () => {
+    const title = 'Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Placeholder Agency relating to "Placeholder Rule".';
+    expect(card({ ...heldItem, bill_title: title })).toContain('<p class="review-bill">H.R. 9999</p>');
+  });
+
+  test('says so when the official summary changed', () => {
+    const changed = { ...heldItem, reasoning: 'Held unpublished at generation: the CRS summary changed after the batch was submitted' };
+    expect(card(changed)).toContain('The official summary changed after this was written');
   });
 
   test('an answer that does not parse shows raw, in a blockquote, escaped', () => {
-    const raw = { ...heldItem, item_id: 'plain_english:119-hr-9998:aaaaaaaa', rendering: 'Half a rendering <here>.' };
-    const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [raw], null)[0]), 1, null);
-    expect(html).toContain('<blockquote>Half a rendering &#60;here&#62;.</blockquote>');
+    expect(card({ ...heldItem, rendering: 'Half a rendering <here>.' })).toContain(
+      '<blockquote>Half a rendering &#60;here&#62;.</blockquote>',
+    );
   });
 
   test('a massive rendering shows its pieces on the card face', () => {
-    const massiveHeld = {
-      ...heldItem,
-      item_id: 'plain_english:119-hr-9998:aaaaaaaa',
-      rendering: JSON.stringify({
-        plain_english: 'A package law.',
-        if_it_passes: 'If it passes: the pieces take effect.',
-        short_line: 'A package, in plain words.',
-        main_pieces: ['The tax piece.', 'The Medicaid piece.'],
-      }),
-    };
-    const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [massiveHeld], null)[0]), 1, null);
-    expect(html).toContain('<li>The tax piece.</li>');
+    const html = card(words({ ...BASE, main_pieces: ['The tax piece.', 'The Medicaid piece.'] }));
     expect(html).toContain('<li>The Medicaid piece.</li>');
     expect(html.indexOf('The tax piece.')).toBeLessThan(html.indexOf('<details'));
   });
 
-  test('a flag card shows the count and the published words, and says what reject does', () => {
-    const html = renderQueueCard(asEntry(mergeQueue(screen([]), [], [flagItem], publishedEntries)[0]), 1, null);
-    expect(html).toContain('Flagged by readers · 3 flags');
-    expect(html).toContain('The published words.');
-    expect(html).toContain('Reject alone = dismiss');
-    expect(html).not.toContain('(119-hr-9999)<br');
+  test('"Looks good" publishes a held or corrected item, and dismisses a flag on a live one', () => {
+    expect(card(heldItem)).toContain('data-decision="approved">Looks good</button>');
+    expect(card(correctionItem)).toContain('data-decision="approved">Looks good</button>');
+    expect(card(correctionItem)).toContain('This is the rewrite you asked for.');
+    const flag = card(flagItem);
+    expect(flag).toContain('<h1>Is this OK to keep showing?</h1>');
+    expect(flag).toContain('3 readers said this looks wrong.');
+    expect(flag).toContain('The published words.');
+    expect(flag).toContain('data-decision="rejected">Looks good</button>');
+    expect(flag).not.toContain('data-decision="approved"');
   });
 
-  test('a held card says a bare reject retires it', () => {
-    expect(renderQueueCard(entry, 1, null)).toContain('Reject alone = retire');
-  });
-
-  test('the face is the short line and the plain words; the rest folds into Details, nothing dropped', () => {
-    const html = renderQueueCard(entry, 4, '2026-12-02');
-    expect(html).toContain('Held · <b>Placeholder Act of 2026</b> (119-hr-9999)');
-    expect(html.indexOf('A very long short line.')).toBeLessThan(html.indexOf('<details'));
-    expect(html.indexOf('In plain words.')).toBeLessThan(html.indexOf('<details'));
-    expect(html.indexOf('If it passes: things.')).toBeGreaterThan(html.indexOf('<details'));
-    expect(html.indexOf('Held unpublished at generation')).toBeGreaterThan(html.indexOf('<details'));
-    expect(html.indexOf('It does placeholder things.')).toBeGreaterThan(html.indexOf('<details'));
+  test('the fix box starts closed, and only a version not yet live can be dropped', () => {
+    expect(card(heldItem)).toContain('<div class="review-fix" hidden>');
+    expect(card(heldItem)).toContain('data-decision="rejected">Don’t rewrite it');
+    expect(card(flagItem)).not.toContain('Don’t rewrite it');
   });
 });
 
-describe('renderQueueDecided', () => {
-  test('shows the call, its reason, and the way back', () => {
-    const decided = {
-      ...heldItem, status: 'decided' as const, decision: 'rejected' as const,
-      decision_reason: 'Keep it to the tax-credit point only.',
-    };
-    const html = renderQueueDecided(asEntry(mergeQueue(screen([]), [], [decided], null)[0]), 0, null);
-    expect(html).toContain('Rejected: Keep it to the tax-credit point only.');
-    expect(html).toContain('applies with tonight');
-    expect(html).toContain('data-queue-undo');
-    expect(html).toContain('data-next');
-    expect(html).not.toContain('data-decision');
+describe('rewriteReason and queueOutcome', () => {
+  test('a rewrite always carries a reason, because a bare reject retires the item', () => {
+    expect(rewriteReason(heldItem, ' Too long. ')).toBe('Too long.');
+    for (const item of [heldItem, flagItem, correctionItem]) expect(rewriteReason(item, '  ')).not.toBe('');
+    expect(rewriteReason({ ...heldItem, reasoning: 'the CRS summary changed after the batch was submitted' }, '')).toContain(
+      'current summary',
+    );
+  });
+
+  test('says what each call does, matching the nightly (pipeline/explainers/queue.py)', () => {
+    const called = (item: QueueItemView, decision: 'approved' | 'rejected', decision_reason = '') =>
+      queueOutcome({ ...item, status: 'decided', decision, decision_reason });
+    expect(called(heldItem, 'approved')).toContain('goes live');
+    expect(called(correctionItem, 'approved')).toContain('goes live');
+    expect(called(heldItem, 'rejected', 'Too long.')).toContain('rewritten');
+    expect(called(heldItem, 'rejected')).toContain("won't be used");
+    expect(called(flagItem, 'rejected')).toContain('stays as it is');
+    expect(called(flagItem, 'rejected', 'Wrong.')).toContain('rewritten');
+    expect(called(flagItem, 'approved')).toContain('rewritten');
   });
 });
 
-describe('groups, chips and batch calls', () => {
+describe('groups and batch calls', () => {
   const merged = () =>
     mergeQueue(screen([letter, statement]), [], [heldItem, correctionItem, flagItem], publishedEntries);
   const byKey = (list: MergedEntry[], key: string) => list.find((entry) => entryGroup(entry).key === key) as MergedEntry;
+  const many = (item: ReviewItem, count: number) =>
+    Array.from({ length: count }, (_, i) => ({ ...item, item_id: `${item.item_kind}:many-${i}` }));
 
   test('counts the waiting items of each group, in tier order, dbt kinds in list order', () => {
     expect(groupCounts(merged()).map(({ group, waiting: count }) => [group.key, count])).toEqual([
@@ -366,34 +340,22 @@ describe('groups, chips and batch calls', () => {
   test('a decided queue item is present in its group but not counted as waiting', () => {
     const decided = { ...heldItem, status: 'decided' as const, decision: 'approved' as const };
     const counts = groupCounts(mergeQueue(screen([]), [], [decided], null));
-    expect(counts).toEqual([{ group: { key: 'queue:held', label: 'Held items', tier: 3 }, waiting: 0 }]);
+    expect(counts).toEqual([{ group: { key: 'queue:held', label: 'Stopped by a check', tier: 3 }, waiting: 0 }]);
   });
 
-  test('chips carry the live counts and mark the picked one', () => {
-    const list = merged();
-    const all = renderChips(list, 'all');
-    expect(all).toContain('data-filter="all" aria-pressed="true">All · 5</button>');
-    expect(all).toContain('data-filter="queue:flag" aria-pressed="false">Flags · 1</button>');
-    expect(all).toContain('data-filter="dbt:funder_letter" aria-pressed="false">Funder letter · 1</button>');
-    const picked = renderChips(list, 'queue:held');
-    expect(picked).toContain('data-filter="queue:held" aria-pressed="true">Held items · 1</button>');
-    expect(picked).toContain('data-filter="all" aria-pressed="false"');
+  test('answering many at once is offered only for a group big enough to need it', () => {
+    expect(renderBulk(merged())).toBe('');
+    const html = renderBulk(mergeQueue(screen([...many(letter, BULK_MINIMUM), statement]), [], [heldItem], null));
+    expect(html).toContain('data-batch="approved" data-group="dbt:funder_letter">Yes to all</button>');
+    expect(html).toContain('data-batch="rejected" data-group="dbt:funder_letter">No to all</button>');
+    expect(html).not.toContain('dbt:statement');
+    expect(html).not.toContain('queue:held');
   });
 
-  test('the batch bar offers Approve all only to dbt groups; every group can retire', () => {
-    const html = renderBatchBar(merged(), 'all');
-    expect(html).toContain('data-batch="approved" data-group="dbt:funder_letter"');
-    expect(html).toContain('data-batch="approved" data-group="dbt:statement"');
-    expect(html).toContain('data-batch="rejected" data-group="queue:flag"');
-    expect(html).toContain('data-batch="rejected" data-group="queue:held"');
-    expect(html).not.toContain('data-batch="approved" data-group="queue:');
-    expect(html).toContain('review-batch-status');
-  });
-
-  test('a picked chip narrows the batch bar to that group alone', () => {
-    const html = renderBatchBar(merged(), 'queue:held');
-    expect(html).toContain('Held items · 1');
-    expect(html).not.toContain('Funder letter');
+  test('plain-English items can never be approved in a batch', () => {
+    const held = Array.from({ length: BULK_MINIMUM }, (_, i) => ({ ...heldItem, item_id: `plain_english:${i}` }));
+    const html = renderBulk(mergeQueue(screen([]), [], held, null));
+    expect(html).toContain('data-batch="rejected" data-group="queue:held">Use none of these</button>');
     expect(html).not.toContain('data-batch="approved"');
   });
 
@@ -407,26 +369,25 @@ describe('groups, chips and batch calls', () => {
   });
 
   test('the confirm step names the count and the group', () => {
-    const list = merged();
-    expect(renderBatchConfirm(entryGroup(byKey(list, 'dbt:funder_letter')), 12, 'approved')).toContain(
-      'Approve all 12 Funder letter items?',
-    );
-    expect(renderBatchConfirm(entryGroup(byKey(list, 'queue:held')), 3, 'rejected')).toContain(
-      'Retire all 3 Held items?',
-    );
-    expect(renderBatchConfirm(entryGroup(byKey(list, 'queue:flag')), 2, 'rejected')).toContain('Retire all 2 Flags?');
+    const html = renderBulkConfirm(entryGroup(byKey(merged(), 'dbt:funder_letter')), 12, 'approved');
+    expect(html).toContain('<h1>Yes to all?</h1>');
+    expect(html).toContain('This answers 12 waiting: Funder letter.');
   });
 });
 
-describe('renderSaved and renderDone', () => {
-  test('stamps SAVED with the call and the seconds left to undo', () => {
-    const html = renderSaved('rejected', 10);
-    expect(html).toContain('stamp review-stamp rejected">Saved</span>');
-    expect(html).toContain('Rejected.');
-    expect(html).toContain('Undo (10)');
+describe('renderSaved, renderDecided and renderDone', () => {
+  test('the saved line says what happens next and offers undo', () => {
+    const html = renderSaved('It stays as it is.');
+    expect(html).toContain('Saved. It stays as it is.');
+    expect(html).toContain('data-undo');
   });
 
-  test('says so when nothing is waiting', () => {
-    expect(renderDone(screen([]))).toContain('Nothing is waiting for a call.');
+  test('the closing screen lists the calls the nightly has not taken, each with its undo', () => {
+    const decided = { ...heldItem, status: 'decided' as const, decision: 'approved' as const };
+    const list = mergeQueue(screen([]), [], [decided], null);
+    expect(renderDone(list)).toContain('All caught up');
+    expect(renderDone(list)).toContain(`data-queue-undo="${heldItem.item_id}"`);
+    expect(renderDecided(list)).toContain('<b>H.R. 9999</b> It goes live with the next daily update.');
+    expect(renderDecided(mergeQueue(screen([letter]), [], [heldItem], null))).toBe('');
   });
 });
