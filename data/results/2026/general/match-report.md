@@ -451,7 +451,7 @@ candidacy the matcher can see.
 - Arizona 4th District: 3 · Tisha Benoit, Write-in, Steven Sanders
 - Arizona 9th District: 3 · Write-in, William Perry, G. Seville Hatch
 - Colorado 1st District: 3 · Chad Humphrey, Stephen Replin, Kevin StClair
-- Colorado 7th District: 3 · Dan ''Kilo'' Sallis, Susan Hall, Lawrence Kyle Clark
+- Colorado 7th District: 3 · Dan “Kilo” Sallis, Susan Hall, Lawrence Kyle Clark
 - Delaware Senate: 3 · JOHN SHULLI (write-in), TRAVIS JACK STEVENS (write-in), WILLIAM MCVAY (write-in)
 - Maryland 4th District: 3 · George E. McDermott, Sam Husseini, Other Write-Ins
 - Tennessee 8th District: 3 · Pamela Jeanine “P.” Moses, Wendell “Wells” Blankenship, Henry J. Ward, III

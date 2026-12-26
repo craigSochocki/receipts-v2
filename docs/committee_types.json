@@ -22,7 +22,7 @@
   {
     "type": "Presidential",
     "description": "A candidate's principal campaign committee for President.",
-    "committees": 1528
+    "committees": 1529
   },
   {
     "type": "Senate",
@@ -42,7 +42,7 @@
   {
     "type": "Party Nonqualified",
     "description": "A political party committee that has not yet qualified.",
-    "committees": 397
+    "committees": 396
   },
   {
     "type": "Party Qualified",

@@ -84,7 +84,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 129532500,
+    "corporate_pac_cents": 129132500,
     "contributions_cents": 294961100,
     "ie_for_cents": 4135843800,
     "ie_against_cents": 3591241000
@@ -318,7 +318,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 1250000,
+    "corporate_pac_cents": 950000,
     "contributions_cents": 56616000,
     "ie_for_cents": 908299700,
     "ie_against_cents": 1050428800
@@ -696,7 +696,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 65235000,
+    "corporate_pac_cents": 65035000,
     "contributions_cents": 176686500,
     "ie_for_cents": 156241400,
     "ie_against_cents": 653151900
@@ -732,7 +732,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 67784200,
+    "corporate_pac_cents": 67384200,
     "contributions_cents": 189006800,
     "ie_for_cents": 167451500,
     "ie_against_cents": 574782500
@@ -912,7 +912,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 64920000,
+    "corporate_pac_cents": 64420000,
     "contributions_cents": 158512800,
     "ie_for_cents": 99962400,
     "ie_against_cents": 493060100
@@ -1038,7 +1038,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 124599900,
+    "corporate_pac_cents": 124449900,
     "contributions_cents": 256216800,
     "ie_for_cents": 153903900,
     "ie_against_cents": 307143400
@@ -1146,7 +1146,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 84267500,
+    "corporate_pac_cents": 84167500,
     "contributions_cents": 257496600,
     "ie_for_cents": 64073700,
     "ie_against_cents": 353175200
@@ -1326,7 +1326,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 73200000,
+    "corporate_pac_cents": 72350000,
     "contributions_cents": 146960000,
     "ie_for_cents": 18063600,
     "ie_against_cents": 434446300
@@ -1344,7 +1344,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 45325000,
+    "corporate_pac_cents": 44325000,
     "contributions_cents": 155008300,
     "ie_for_cents": 86227000,
     "ie_against_cents": 356770400
@@ -1560,7 +1560,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 59000000,
+    "corporate_pac_cents": 58900000,
     "contributions_cents": 245606500,
     "ie_for_cents": 82850300,
     "ie_against_cents": 177914500
@@ -1884,7 +1884,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 40112900,
+    "corporate_pac_cents": 39962900,
     "contributions_cents": 156292400,
     "ie_for_cents": 2720500,
     "ie_against_cents": 292796900
@@ -2406,7 +2406,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 38700000,
+    "corporate_pac_cents": 38350000,
     "contributions_cents": 109981800,
     "ie_for_cents": 273122700,
     "ie_against_cents": 279000
@@ -2424,7 +2424,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 47248000,
+    "corporate_pac_cents": 47148000,
     "contributions_cents": 185537700,
     "ie_for_cents": 18570100,
     "ie_against_cents": 175378200
@@ -2676,7 +2676,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 193615500,
+    "corporate_pac_cents": 193115500,
     "contributions_cents": 334477400,
     "ie_for_cents": 0,
     "ie_against_cents": 24800
@@ -2766,7 +2766,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 15950000,
+    "corporate_pac_cents": 15600000,
     "contributions_cents": 56555000,
     "ie_for_cents": 237273300,
     "ie_against_cents": 24190000
@@ -2802,7 +2802,7 @@
     "aipac_cents": 1500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 9200000,
+    "corporate_pac_cents": 9100000,
     "contributions_cents": 35839400,
     "ie_for_cents": 275586800,
     "ie_against_cents": 2650000
@@ -2946,7 +2946,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 91085000,
+    "corporate_pac_cents": 90835000,
     "contributions_cents": 188315500,
     "ie_for_cents": 79579500,
     "ie_against_cents": 26574400
@@ -2982,7 +2982,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 35450000,
+    "corporate_pac_cents": 35350000,
     "contributions_cents": 89200000,
     "ie_for_cents": 178369300,
     "ie_against_cents": 21582100
@@ -3072,7 +3072,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 98125000,
+    "corporate_pac_cents": 97825000,
     "contributions_cents": 203596100,
     "ie_for_cents": 62278500,
     "ie_against_cents": 17399600
@@ -3090,7 +3090,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 135100000,
+    "corporate_pac_cents": 134600000,
     "contributions_cents": 278334100,
     "ie_for_cents": 1000,
     "ie_against_cents": 3209900
@@ -3108,7 +3108,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 108274100,
+    "corporate_pac_cents": 107774100,
     "contributions_cents": 221840000,
     "ie_for_cents": 59691700,
     "ie_against_cents": 0
@@ -3162,7 +3162,7 @@
     "aipac_cents": 2000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 21030000,
+    "corporate_pac_cents": 20930000,
     "contributions_cents": 56894400,
     "ie_for_cents": 213641600,
     "ie_against_cents": 4735100
@@ -3288,7 +3288,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 138695000,
+    "corporate_pac_cents": 138495000,
     "contributions_cents": 247499400,
     "ie_for_cents": 16023000,
     "ie_against_cents": 0
@@ -3342,7 +3342,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 83750000,
+    "corporate_pac_cents": 83500000,
     "contributions_cents": 157099400,
     "ie_for_cents": 53047000,
     "ie_against_cents": 48521000
@@ -3396,7 +3396,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 83403000,
+    "corporate_pac_cents": 83203000,
     "contributions_cents": 209447700,
     "ie_for_cents": 45637500,
     "ie_against_cents": 0
@@ -3576,7 +3576,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 25850000,
+    "corporate_pac_cents": 25600000,
     "contributions_cents": 77856900,
     "ie_for_cents": 131105400,
     "ie_against_cents": 30000000
@@ -3630,7 +3630,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 109194400,
+    "corporate_pac_cents": 108444400,
     "contributions_cents": 200189000,
     "ie_for_cents": 0,
     "ie_against_cents": 36594200
@@ -3774,7 +3774,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 123225000,
+    "corporate_pac_cents": 122725000,
     "contributions_cents": 222449000,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -3918,7 +3918,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 46748900,
+    "corporate_pac_cents": 46598900,
     "contributions_cents": 101847900,
     "ie_for_cents": 59771000,
     "ie_against_cents": 54312000
@@ -4458,7 +4458,7 @@
     "aipac_cents": 1000100,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 78950000,
+    "corporate_pac_cents": 78750000,
     "contributions_cents": 159024500,
     "ie_for_cents": 28297500,
     "ie_against_cents": 0
@@ -4530,7 +4530,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 110100000,
+    "corporate_pac_cents": 110000000,
     "contributions_cents": 183325000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -4584,7 +4584,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 43024900,
+    "corporate_pac_cents": 42874900,
     "contributions_cents": 117518700,
     "ie_for_cents": 46669700,
     "ie_against_cents": 14000000
@@ -4836,7 +4836,7 @@
     "aipac_cents": 1100000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 50450000,
+    "corporate_pac_cents": 50300000,
     "contributions_cents": 144941900,
     "ie_for_cents": 5431000,
     "ie_against_cents": 14854500
@@ -4854,7 +4854,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 35624900,
+    "corporate_pac_cents": 35574900,
     "contributions_cents": 81079300,
     "ie_for_cents": 74987800,
     "ie_against_cents": 7200000
@@ -4872,7 +4872,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 74745000,
+    "corporate_pac_cents": 74645000,
     "contributions_cents": 161749400,
     "ie_for_cents": 1156900,
     "ie_against_cents": 0
@@ -4908,7 +4908,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": -158000,
+    "corporate_pac_cents": 42000,
     "contributions_cents": 109294600,
     "ie_for_cents": 52045100,
     "ie_against_cents": 0
@@ -4944,7 +4944,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 96800000,
+    "corporate_pac_cents": 96450000,
     "contributions_cents": 157538700,
     "ie_for_cents": 1135200,
     "ie_against_cents": 0
@@ -5070,7 +5070,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 35700000,
+    "corporate_pac_cents": 35500000,
     "contributions_cents": 85324500,
     "ie_for_cents": 70510500,
     "ie_against_cents": 0
@@ -5214,7 +5214,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 71650000,
+    "corporate_pac_cents": 71350000,
     "contributions_cents": 142141900,
     "ie_for_cents": 2581100,
     "ie_against_cents": 107600
@@ -5358,7 +5358,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 50450000,
+    "corporate_pac_cents": 50150000,
     "contributions_cents": 132674200,
     "ie_for_cents": 8402700,
     "ie_against_cents": 0
@@ -5394,7 +5394,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 69700000,
+    "corporate_pac_cents": 69100000,
     "contributions_cents": 139670000,
     "ie_for_cents": 45500,
     "ie_against_cents": 0
@@ -5448,7 +5448,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 68400000,
+    "corporate_pac_cents": 68300000,
     "contributions_cents": 138509000,
     "ie_for_cents": 9500,
     "ie_against_cents": 0
@@ -5556,7 +5556,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 65025000,
+    "corporate_pac_cents": 64925000,
     "contributions_cents": 136814400,
     "ie_for_cents": 27400,
     "ie_against_cents": 0
@@ -5628,7 +5628,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 57603800,
+    "corporate_pac_cents": 57503800,
     "contributions_cents": 133305800,
     "ie_for_cents": 0,
     "ie_against_cents": 329000
@@ -5664,7 +5664,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 62475000,
+    "corporate_pac_cents": 62225000,
     "contributions_cents": 132387600,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -5736,7 +5736,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 41075000,
+    "corporate_pac_cents": 40975000,
     "contributions_cents": 130506900,
     "ie_for_cents": 0,
     "ie_against_cents": 345000
@@ -5826,7 +5826,7 @@
     "aipac_cents": 7573000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 66600000,
+    "corporate_pac_cents": 66500000,
     "contributions_cents": 128502400,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -5970,7 +5970,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 38950000,
+    "corporate_pac_cents": 38750000,
     "contributions_cents": 124781900,
     "ie_for_cents": 32300,
     "ie_against_cents": 0
@@ -6006,7 +6006,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 60250000,
+    "corporate_pac_cents": 60150000,
     "contributions_cents": 124422300,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -6114,7 +6114,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 19753500,
+    "corporate_pac_cents": 19453500,
     "contributions_cents": 99847800,
     "ie_for_cents": 17079000,
     "ie_against_cents": 5158300
@@ -6366,7 +6366,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 61850000,
+    "corporate_pac_cents": 61750000,
     "contributions_cents": 116760900,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -6420,7 +6420,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 51885000,
+    "corporate_pac_cents": 51485000,
     "contributions_cents": 115135000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -6510,7 +6510,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 69200000,
+    "corporate_pac_cents": 68950000,
     "contributions_cents": 113142200,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -6618,7 +6618,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 41175000,
+    "corporate_pac_cents": 40975000,
     "contributions_cents": 91624400,
     "ie_for_cents": 18952400,
     "ie_against_cents": 0
@@ -6672,7 +6672,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 65400000,
+    "corporate_pac_cents": 65150000,
     "contributions_cents": 108048300,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -6888,7 +6888,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 67645500,
+    "corporate_pac_cents": 67545500,
     "contributions_cents": 101995500,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -6906,7 +6906,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 43300000,
+    "corporate_pac_cents": 43050000,
     "contributions_cents": 101950000,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -6996,7 +6996,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 40100000,
+    "corporate_pac_cents": 40000000,
     "contributions_cents": 101249800,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -7032,7 +7032,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 27950000,
+    "corporate_pac_cents": 27850000,
     "contributions_cents": 100653700,
     "ie_for_cents": 16600,
     "ie_against_cents": 0
@@ -7122,7 +7122,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 54400000,
+    "corporate_pac_cents": 54200000,
     "contributions_cents": 99425000,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -7194,7 +7194,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 50663300,
+    "corporate_pac_cents": 50188300,
     "contributions_cents": 97063300,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -7212,7 +7212,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 59462500,
+    "corporate_pac_cents": 58962500,
     "contributions_cents": 96347500,
     "ie_for_cents": 0,
     "ie_against_cents": 395800
@@ -7320,7 +7320,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 27874900,
+    "corporate_pac_cents": 27724900,
     "contributions_cents": 94512900,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -7338,7 +7338,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 36124900,
+    "corporate_pac_cents": 36024900,
     "contributions_cents": 83227200,
     "ie_for_cents": 10746700,
     "ie_against_cents": 0
@@ -7356,7 +7356,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 22000000,
+    "corporate_pac_cents": 21900000,
     "contributions_cents": 59424400,
     "ie_for_cents": 0,
     "ie_against_cents": 33995500
@@ -7464,7 +7464,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 45900000,
+    "corporate_pac_cents": 45800000,
     "contributions_cents": 88755000,
     "ie_for_cents": 1209700,
     "ie_against_cents": 0
@@ -7536,7 +7536,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 40150000,
+    "corporate_pac_cents": 40050000,
     "contributions_cents": 88260000,
     "ie_for_cents": 10500,
     "ie_against_cents": 9600
@@ -7572,7 +7572,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 54499900,
+    "corporate_pac_cents": 54299900,
     "contributions_cents": 88064000,
     "ie_for_cents": 19100,
     "ie_against_cents": 0
@@ -7608,7 +7608,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 32200000,
+    "corporate_pac_cents": 32000000,
     "contributions_cents": 87200000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -7716,7 +7716,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 37000000,
+    "corporate_pac_cents": 36900000,
     "contributions_cents": 85881800,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -7860,7 +7860,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 37550000,
+    "corporate_pac_cents": 37300000,
     "contributions_cents": 81267900,
     "ie_for_cents": 94300,
     "ie_against_cents": 0
@@ -7914,7 +7914,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 42604900,
+    "corporate_pac_cents": 41729900,
     "contributions_cents": 80777200,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -7968,7 +7968,7 @@
     "aipac_cents": 100000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 37300000,
+    "corporate_pac_cents": 37200000,
     "contributions_cents": 80321100,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -8076,7 +8076,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 33429900,
+    "corporate_pac_cents": 33129900,
     "contributions_cents": 77284900,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -8094,7 +8094,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 33287100,
+    "corporate_pac_cents": 32937100,
     "contributions_cents": 76503500,
     "ie_for_cents": 683000,
     "ie_against_cents": 0
@@ -8274,7 +8274,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 19359800,
+    "corporate_pac_cents": 19259800,
     "contributions_cents": 67985500,
     "ie_for_cents": 7125200,
     "ie_against_cents": 33000
@@ -8364,7 +8364,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 32400000,
+    "corporate_pac_cents": 32100000,
     "contributions_cents": 73560000,
     "ie_for_cents": 97900,
     "ie_against_cents": 0
@@ -9354,7 +9354,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 29800000,
+    "corporate_pac_cents": 29750000,
     "contributions_cents": 58926400,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -9462,7 +9462,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 32050000,
+    "corporate_pac_cents": 31950000,
     "contributions_cents": 57499400,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -9588,7 +9588,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 26000000,
+    "corporate_pac_cents": 25750000,
     "contributions_cents": 55997500,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -9624,7 +9624,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 26400000,
+    "corporate_pac_cents": 26150000,
     "contributions_cents": 55641900,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -9660,7 +9660,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 20350000,
+    "corporate_pac_cents": 20250000,
     "contributions_cents": 55142500,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -9966,7 +9966,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 30180000,
+    "corporate_pac_cents": 30080000,
     "contributions_cents": 52129400,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -10110,7 +10110,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 22061200,
+    "corporate_pac_cents": 21811200,
     "contributions_cents": 50195600,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -10254,7 +10254,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 14799900,
+    "corporate_pac_cents": 14699900,
     "contributions_cents": 48538600,
     "ie_for_cents": 13200,
     "ie_against_cents": 0
@@ -10272,7 +10272,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 9675000,
+    "corporate_pac_cents": 9425000,
     "contributions_cents": 48484600,
     "ie_for_cents": 15100,
     "ie_against_cents": 0
@@ -10344,7 +10344,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 21100000,
+    "corporate_pac_cents": 21000000,
     "contributions_cents": 47349400,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -10416,7 +10416,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 15800000,
+    "corporate_pac_cents": 15450000,
     "contributions_cents": 46802300,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -10542,7 +10542,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 14396400,
+    "corporate_pac_cents": 14296400,
     "contributions_cents": 44528200,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -10560,7 +10560,7 @@
     "aipac_cents": -500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 15800000,
+    "corporate_pac_cents": 15200000,
     "contributions_cents": 44167000,
     "ie_for_cents": 1300,
     "ie_against_cents": 0
@@ -10614,7 +10614,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 22150000,
+    "corporate_pac_cents": 22050000,
     "contributions_cents": 43857700,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -10758,7 +10758,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 12200000,
+    "corporate_pac_cents": 12100000,
     "contributions_cents": 41649400,
     "ie_for_cents": 800,
     "ie_against_cents": 166200
@@ -10776,7 +10776,7 @@
     "aipac_cents": 500000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 22950000,
+    "corporate_pac_cents": 22600000,
     "contributions_cents": 41556700,
     "ie_for_cents": 9500,
     "ie_against_cents": 0
@@ -10866,7 +10866,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 13250000,
+    "corporate_pac_cents": 12550000,
     "contributions_cents": 40370000,
     "ie_for_cents": 17700,
     "ie_against_cents": 0
@@ -10902,7 +10902,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 16400000,
+    "corporate_pac_cents": 16050000,
     "contributions_cents": 39995200,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -11172,7 +11172,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 14200000,
+    "corporate_pac_cents": 14100000,
     "contributions_cents": 35252400,
     "ie_for_cents": 1292200,
     "ie_against_cents": 0
@@ -11370,7 +11370,7 @@
     "aipac_cents": 1000000,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 5450000,
+    "corporate_pac_cents": 5350000,
     "contributions_cents": 35400000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -11406,7 +11406,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 12000000,
+    "corporate_pac_cents": 11850000,
     "contributions_cents": 34905000,
     "ie_for_cents": 1000,
     "ie_against_cents": 0
@@ -11424,7 +11424,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 19275000,
+    "corporate_pac_cents": 19125000,
     "contributions_cents": 34825000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -13386,7 +13386,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 7000000,
+    "corporate_pac_cents": 6800000,
     "contributions_cents": 16000000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -13566,7 +13566,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 1200000,
+    "corporate_pac_cents": 1100000,
     "contributions_cents": 14000000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
@@ -14610,7 +14610,7 @@
     "aipac_cents": 0,
     "udp_for_cents": 0,
     "udp_against_cents": 0,
-    "corporate_pac_cents": 2550000,
+    "corporate_pac_cents": 2450000,
     "contributions_cents": 7350000,
     "ie_for_cents": 0,
     "ie_against_cents": 0
