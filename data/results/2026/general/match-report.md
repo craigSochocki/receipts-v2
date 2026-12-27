@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,218 of 1,485 ballot rows: 753 exact, 419 scored, 46 by override.
-Staged for review: 0. Unmatched: 267.
+Matched 1,213 of 1,481 ballot rows: 751 exact, 416 scored, 46 by override.
+Staged for review: 0. Unmatched: 268.
 
 ## Scored matches
 
@@ -44,7 +44,6 @@ matches are the easiest to audit.
 - 1.000 · Angela “heli” Rodriguez Prilliman → Angela Rodriguez Prilliman (H6TX12169, Texas 12th District)
 - 1.000 · Ann Wagner → Ann L. Wagner (H2MO02102, Missouri 2nd District)
 - 1.000 · Anthony Constantino → Anthony Thomas Constantino (H6NY21157, New York 21st District)
-- 1.000 · Anthony Holliman → Anthony John Holliman (S6OH00437, Ohio Senate)
 - 1.000 · Arthur G. Purves → Arthur Grahame Purves (H6VA11249, Virginia 11th District)
 - 1.000 · Ashley A. Banks → Ashley Banks (H6IL02371, Illinois 2nd District)
 - 1.000 · August Pfluger → August Lee Pfluger II (H0TX11230, Texas 11th District)
@@ -377,7 +376,6 @@ matches are the easiest to audit.
 - 1.000 · Spencer Meline → Spencer Harrison Meline (H6WA08167, Washington 8th District)
 - 1.000 · Stephanie Vargas → Stephanie M. Vargas (H6CA33114, California 33rd District)
 - 1.000 · Stephen F. Lynch → Stephen Lynch (H2MA09072, Massachusetts 8th District)
-- 1.000 · Stephen Faris → Stephen I Faris (S8OH00144, Ohio Senate)
 - 1.000 · Steve Cohen → Stephen Jay Cohen (H6CA50324, California 50th District)
 - 1.000 · Steve Womack → Stephen A The Womack (H0AR03055, Arkansas 3rd District)
 - 1.000 · Steven A Hohe → Steven Adam Hohe (H0KS03269, Kansas 3rd District)
@@ -392,7 +390,6 @@ matches are the easiest to audit.
 - 1.000 · Tano E. Tijerina → Tano Tijerina (H6TX28124, Texas 28th District)
 - 1.000 · Tanya Lloyd → Tanya W Lloyd (H4TX27089, Texas 27th District)
 - 1.000 · Terri Sewell → Terri A. Sewell (H0AL07086, Alabama 7th District)
-- 1.000 · Thahbia Asad → Thahbia I Asad (H6OH07192, Ohio 7th District)
 - 1.000 · Thomas F. McMasters → Thomas McMasters (H6OH10113, Ohio 10th District)
 - 1.000 · Thomas Kean Jr. → Thomas H. Kean Jr. (H0NJ07261, New Jersey 7th District)
 - 1.000 · Thomas Laehn → Thomas Raymond Laehn (S6IA00181, Iowa Senate)
@@ -597,11 +594,12 @@ candidacy the matcher can see.
 - New York 8th District: 1 · Write-in
 - New York 9th District: 1 · Write-in
 - North Dakota at-large District: 1 · write-in
-- Ohio 15th District: 1 · Gary Josephson
+- Ohio 15th District: 1 · Write-in
 - Ohio 4th District: 1 · Tracey L. Tackett
 - Ohio 5th District: 1 · Michael J. Veloff
-- Ohio 7th District: 1 · Andrey Joseph Martinichin
-- Ohio Senate: 1 · Timothy Telymonde
+- Ohio 7th District: 1 · Write-in
+- Ohio 9th District: 1 · Write-in
+- Ohio Senate: 1 · Write-in
 - Oklahoma 4th District: 1 · Rocco Bonacci
 - Oregon 1st District: 1 · Write-in
 - Oregon 2nd District: 1 · Write-in
