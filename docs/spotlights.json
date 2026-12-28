@@ -9,11 +9,11 @@
       "aipac_cents": 500000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 191720000,
-      "contributions_cents": 336184100,
+      "corporate_pac_cents": 192970000,
+      "contributions_cents": 337434100,
       "ie_for_cents": 8027600,
       "ie_against_cents": 0,
-      "total_cents": 336184100
+      "total_cents": 337434100
     },
     {
       "name": "Jason T Smith",
@@ -24,11 +24,11 @@
       "aipac_cents": 1000000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 193115500,
-      "contributions_cents": 334477400,
+      "corporate_pac_cents": 193615500,
+      "contributions_cents": 335777400,
       "ie_for_cents": 0,
       "ie_against_cents": 24800,
-      "total_cents": 334477400
+      "total_cents": 335777400
     },
     {
       "name": "James Michael Johnson",
@@ -39,11 +39,11 @@
       "aipac_cents": 1000000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 130785000,
-      "contributions_cents": 325031000,
+      "corporate_pac_cents": 131035000,
+      "contributions_cents": 325281000,
       "ie_for_cents": 200,
       "ie_against_cents": 13575800,
-      "total_cents": 325031000
+      "total_cents": 325281000
     },
     {
       "name": "Colin Allred",
@@ -70,10 +70,10 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 129132500,
-      "contributions_cents": 294961100,
+      "contributions_cents": 296311100,
       "ie_for_cents": 4135843800,
       "ie_against_cents": 3591241000,
-      "total_cents": 294961100
+      "total_cents": 296311100
     },
     {
       "name": "Susan M. Collins",
@@ -84,11 +84,11 @@
       "aipac_cents": 1000000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 123136300,
-      "contributions_cents": 283897900,
+      "corporate_pac_cents": 123436300,
+      "contributions_cents": 284797900,
       "ie_for_cents": 471895000,
       "ie_against_cents": 1244541400,
-      "total_cents": 283897900
+      "total_cents": 284797900
     },
     {
       "name": "Hakeem Jeffries",
@@ -99,11 +99,11 @@
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 134600000,
-      "contributions_cents": 278334100,
+      "corporate_pac_cents": 134850000,
+      "contributions_cents": 279084100,
       "ie_for_cents": 1000,
       "ie_against_cents": 3209900,
-      "total_cents": 278334100
+      "total_cents": 279084100
     },
     {
       "name": "Brian Fitzpatrick",
@@ -114,11 +114,26 @@
       "aipac_cents": 1050000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 83950000,
-      "contributions_cents": 268895700,
+      "corporate_pac_cents": 84450000,
+      "contributions_cents": 270895700,
       "ie_for_cents": 55178200,
       "ie_against_cents": 103766900,
-      "total_cents": 268895700
+      "total_cents": 270895700
+    },
+    {
+      "name": "Ashley Moody",
+      "candidate_id": "S6FL00640",
+      "party": "REP",
+      "state": "FL",
+      "seat": "Senate",
+      "aipac_cents": 1000000,
+      "udp_for_cents": 0,
+      "udp_against_cents": 0,
+      "corporate_pac_cents": 126049900,
+      "contributions_cents": 258566800,
+      "ie_for_cents": 153903900,
+      "ie_against_cents": 307143400,
+      "total_cents": 258566800
     },
     {
       "name": "Thomas Earl Emmer Jr.",
@@ -129,26 +144,11 @@
       "aipac_cents": 1050000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 146600000,
-      "contributions_cents": 258124400,
+      "corporate_pac_cents": 146750000,
+      "contributions_cents": 258274400,
       "ie_for_cents": 0,
       "ie_against_cents": 109400,
-      "total_cents": 258124400
-    },
-    {
-      "name": "Mariannette Jane Miller-Meeks",
-      "candidate_id": "H8IA02043",
-      "party": "REP",
-      "state": "IA",
-      "seat": "House 01",
-      "aipac_cents": 1000000,
-      "udp_for_cents": 0,
-      "udp_against_cents": 0,
-      "corporate_pac_cents": 84167500,
-      "contributions_cents": 257496600,
-      "ie_for_cents": 64073700,
-      "ie_against_cents": 353175200,
-      "total_cents": 257496600
+      "total_cents": 258274400
     }
   ],
   "ie_for": [
@@ -177,7 +177,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 129132500,
-      "contributions_cents": 294961100,
+      "contributions_cents": 296311100,
       "ie_for_cents": 4135843800,
       "ie_against_cents": 3591241000,
       "total_cents": 4135843800
@@ -192,7 +192,7 @@
       "udp_for_cents": 1051781100,
       "udp_against_cents": 0,
       "corporate_pac_cents": 14225000,
-      "contributions_cents": 90923100,
+      "contributions_cents": 89773100,
       "ie_for_cents": 3400354900,
       "ie_against_cents": 108564400,
       "total_cents": 3400354900
@@ -206,8 +206,8 @@
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 33000000,
-      "contributions_cents": 133697100,
+      "corporate_pac_cents": 33500000,
+      "contributions_cents": 135197100,
       "ie_for_cents": 3299251700,
       "ie_against_cents": 2635655500,
       "total_cents": 3299251700
@@ -222,7 +222,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 0,
-      "contributions_cents": 5350000,
+      "contributions_cents": 4850000,
       "ie_for_cents": 2344373400,
       "ie_against_cents": 816608100,
       "total_cents": 2344373400
@@ -237,7 +237,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 20550000,
-      "contributions_cents": 80489900,
+      "contributions_cents": 80739900,
       "ie_for_cents": 1651400600,
       "ie_against_cents": 301800,
       "total_cents": 1651400600
@@ -252,7 +252,7 @@
       "udp_for_cents": 573400800,
       "udp_against_cents": 0,
       "corporate_pac_cents": 1850000,
-      "contributions_cents": 23015500,
+      "contributions_cents": 24265500,
       "ie_for_cents": 1209497300,
       "ie_against_cents": 0,
       "total_cents": 1209497300
@@ -266,8 +266,8 @@
       "aipac_cents": 500000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 36250000,
-      "contributions_cents": 107760000,
+      "corporate_pac_cents": 36500000,
+      "contributions_cents": 108010000,
       "ie_for_cents": 1208055400,
       "ie_against_cents": 1086176300,
       "total_cents": 1208055400
@@ -282,7 +282,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 0,
-      "contributions_cents": 60388100,
+      "contributions_cents": 60638100,
       "ie_for_cents": 1202885700,
       "ie_against_cents": 3495438000,
       "total_cents": 1202885700
@@ -344,7 +344,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 2014090100,
       "corporate_pac_cents": 0,
-      "contributions_cents": 48108100,
+      "contributions_cents": 49769100,
       "ie_for_cents": 992568800,
       "ie_against_cents": 8290778400,
       "total_cents": 8290778400
@@ -373,8 +373,8 @@
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 8942100,
-      "contributions_cents": 106570300,
+      "corporate_pac_cents": 9542100,
+      "contributions_cents": 107420300,
       "ie_for_cents": 233400700,
       "ie_against_cents": 4091763100,
       "total_cents": 4091763100
@@ -389,7 +389,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 0,
-      "contributions_cents": 41372500,
+      "contributions_cents": 41877500,
       "ie_for_cents": 800562100,
       "ie_against_cents": 3847824500,
       "total_cents": 3847824500
@@ -404,7 +404,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 129132500,
-      "contributions_cents": 294961100,
+      "contributions_cents": 296311100,
       "ie_for_cents": 4135843800,
       "ie_against_cents": 3591241000,
       "total_cents": 3591241000
@@ -419,7 +419,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 0,
-      "contributions_cents": 60388100,
+      "contributions_cents": 60638100,
       "ie_for_cents": 1202885700,
       "ie_against_cents": 3495438000,
       "total_cents": 3495438000
@@ -433,8 +433,8 @@
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 33000000,
-      "contributions_cents": 133697100,
+      "corporate_pac_cents": 33500000,
+      "contributions_cents": 135197100,
       "ie_for_cents": 3299251700,
       "ie_against_cents": 2635655500,
       "total_cents": 2635655500
@@ -465,8 +465,8 @@
       "aipac_cents": 7573000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 66500000,
-      "contributions_cents": 128502400,
+      "corporate_pac_cents": 67050000,
+      "contributions_cents": 129552400,
       "ie_for_cents": 0,
       "ie_against_cents": 0,
       "own_cents": 1000000,
@@ -482,7 +482,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 1200000,
-      "contributions_cents": 93435500,
+      "contributions_cents": 93635500,
       "ie_for_cents": 2335100,
       "ie_against_cents": 0,
       "own_cents": 0,
@@ -498,7 +498,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 25670000,
-      "contributions_cents": 89209500,
+      "contributions_cents": 89709500,
       "ie_for_cents": 2425700,
       "ie_against_cents": 53713500,
       "own_cents": 1000000,
@@ -513,8 +513,8 @@
       "aipac_cents": 2180000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 22125000,
-      "contributions_cents": 94055900,
+      "corporate_pac_cents": 22625000,
+      "contributions_cents": 94855900,
       "ie_for_cents": 19682600,
       "ie_against_cents": 309053200,
       "own_cents": 1000000,
@@ -529,8 +529,8 @@
       "aipac_cents": 2000000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 20930000,
-      "contributions_cents": 56894400,
+      "corporate_pac_cents": 21030000,
+      "contributions_cents": 56994400,
       "ie_for_cents": 213641600,
       "ie_against_cents": 4735100,
       "own_cents": 2000000,
@@ -545,8 +545,8 @@
       "aipac_cents": 1850000,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 13650000,
-      "contributions_cents": 69761800,
+      "corporate_pac_cents": 14050000,
+      "contributions_cents": 70161800,
       "ie_for_cents": 246075400,
       "ie_against_cents": 166396800,
       "own_cents": 1500000,
@@ -561,8 +561,8 @@
       "aipac_cents": 1840200,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 34000000,
-      "contributions_cents": 75567500,
+      "corporate_pac_cents": 34150000,
+      "contributions_cents": 75967500,
       "ie_for_cents": 10651600,
       "ie_against_cents": 0,
       "own_cents": 1000000,
@@ -578,7 +578,7 @@
       "udp_for_cents": 68562500,
       "udp_against_cents": 0,
       "corporate_pac_cents": 29174500,
-      "contributions_cents": 68048900,
+      "contributions_cents": 68548900,
       "ie_for_cents": 98676900,
       "ie_against_cents": 3952000,
       "own_cents": 1000000,
@@ -610,7 +610,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 9100000,
-      "contributions_cents": 35839400,
+      "contributions_cents": 36339400,
       "ie_for_cents": 275586800,
       "ie_against_cents": 2650000,
       "own_cents": 1500000,
@@ -628,7 +628,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 2014090100,
       "corporate_pac_cents": 0,
-      "contributions_cents": 48108100,
+      "contributions_cents": 49769100,
       "ie_for_cents": 992568800,
       "ie_against_cents": 8290778400,
       "for_cents": 0,
@@ -644,7 +644,7 @@
       "udp_for_cents": 1051781100,
       "udp_against_cents": 0,
       "corporate_pac_cents": 14225000,
-      "contributions_cents": 90923100,
+      "contributions_cents": 89773100,
       "ie_for_cents": 3400354900,
       "ie_against_cents": 108564400,
       "for_cents": 1051781100,
@@ -660,7 +660,7 @@
       "udp_for_cents": 573400800,
       "udp_against_cents": 0,
       "corporate_pac_cents": 1850000,
-      "contributions_cents": 23015500,
+      "contributions_cents": 24265500,
       "ie_for_cents": 1209497300,
       "ie_against_cents": 0,
       "for_cents": 573400800,
@@ -740,7 +740,7 @@
       "udp_for_cents": 0,
       "udp_against_cents": 164213800,
       "corporate_pac_cents": 450000,
-      "contributions_cents": 13156800,
+      "contributions_cents": 14256800,
       "ie_for_cents": 122530800,
       "ie_against_cents": 279330700,
       "for_cents": 0,
@@ -772,7 +772,7 @@
       "udp_for_cents": 68562500,
       "udp_against_cents": 0,
       "corporate_pac_cents": 29174500,
-      "contributions_cents": 68048900,
+      "contributions_cents": 68548900,
       "ie_for_cents": 98676900,
       "ie_against_cents": 3952000,
       "for_cents": 68562500,
@@ -788,7 +788,7 @@
       "udp_for_cents": 57931600,
       "udp_against_cents": 0,
       "corporate_pac_cents": 200000,
-      "contributions_cents": 23062700,
+      "contributions_cents": 23262700,
       "ie_for_cents": 537812500,
       "ie_against_cents": 701868000,
       "for_cents": 57931600,
@@ -869,10 +869,10 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 129132500,
-      "contributions_cents": 294961100,
+      "contributions_cents": 296311100,
       "ie_for_cents": 4135843800,
       "ie_against_cents": 3591241000,
-      "paid_cents": 4430804900
+      "paid_cents": 4432154900
     },
     {
       "name": "Haley Stevens",
@@ -884,10 +884,10 @@
       "udp_for_cents": 1051781100,
       "udp_against_cents": 0,
       "corporate_pac_cents": 14225000,
-      "contributions_cents": 90923100,
+      "contributions_cents": 89773100,
       "ie_for_cents": 3400354900,
       "ie_against_cents": 108564400,
-      "paid_cents": 3491278000
+      "paid_cents": 3490128000
     },
     {
       "name": "Mike Rogers",
@@ -898,11 +898,11 @@
       "aipac_cents": 0,
       "udp_for_cents": 0,
       "udp_against_cents": 0,
-      "corporate_pac_cents": 33000000,
-      "contributions_cents": 133697100,
+      "corporate_pac_cents": 33500000,
+      "contributions_cents": 135197100,
       "ie_for_cents": 3299251700,
       "ie_against_cents": 2635655500,
-      "paid_cents": 3432948800
+      "paid_cents": 3434448800
     },
     {
       "name": "Barry Moore",
@@ -914,19 +914,19 @@
       "udp_for_cents": 0,
       "udp_against_cents": 0,
       "corporate_pac_cents": 20550000,
-      "contributions_cents": 80489900,
+      "contributions_cents": 80739900,
       "ie_for_cents": 1651400600,
       "ie_against_cents": 301800,
-      "paid_cents": 1731890500
+      "paid_cents": 1732140500
     }
   ],
-  "paid_total_cents": 103369823800,
+  "paid_total_cents": 103628239600,
   "counts": {
-    "contributions": 1369,
+    "contributions": 1370,
     "ie_for": 805,
     "ie_against": 423,
     "aipac": 295,
     "udp": 14,
-    "paid": 664
+    "paid": 666
   }
 }
