@@ -2,20 +2,20 @@
   {
     "source": "Candidate-committee linkage, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip",
-    "rows": 8506,
-    "updated": "2026-12-27T18:18:09+00:00"
+    "rows": 8505,
+    "updated": "2026-12-28T23:06:29+00:00"
   },
   {
     "source": "Committee master, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
-    "rows": 21247,
-    "updated": "2026-12-27T18:18:04+00:00"
+    "rows": 21249,
+    "updated": "2026-12-28T23:06:26+00:00"
   },
   {
     "source": "Candidate master, 2026 cycle",
     "url": "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip",
-    "rows": 9045,
-    "updated": "2026-12-27T18:18:06+00:00"
+    "rows": 9049,
+    "updated": "2026-12-28T23:06:28+00:00"
   },
   {
     "source": "Communication costs, 2026 cycle",
@@ -86,8 +86,8 @@
   {
     "source": "General election results, 2026 cycle",
     "url": "https://www.callthemap.com/results/data/2026/races.csv",
-    "rows": 2111,
-    "updated": "2026-12-27T18:18:15+00:00"
+    "rows": 2102,
+    "updated": "2026-12-28T23:06:32+00:00"
   },
   {
     "source": "Michigan primary results, 2026 cycle",

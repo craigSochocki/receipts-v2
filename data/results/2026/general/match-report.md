@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,213 of 1,481 ballot rows: 751 exact, 416 scored, 46 by override.
-Staged for review: 0. Unmatched: 268.
+Matched 1,212 of 1,491 ballot rows: 750 exact, 416 scored, 46 by override.
+Staged for review: 0. Unmatched: 279.
 
 ## Scored matches
 
@@ -41,7 +41,7 @@ matches are the easiest to audit.
 - 1.000 · Andrew J. Koontz → Andrew Koontz (H6TN06288, Tennessee 7th District)
 - 1.000 · Andrew Rice → Andrew James Rice (H6CT03194, Connecticut 3rd District)
 - 1.000 · Andrew Sneed → Andrew Rankin Guyton Sneed (H6AL05244, Alabama 5th District)
-- 1.000 · Angela “heli” Rodriguez Prilliman → Angela Rodriguez Prilliman (H6TX12169, Texas 12th District)
+- 1.000 · Angela “Heli” Rodriguez Prilliman → Angela Rodriguez Prilliman (H6TX12169, Texas 12th District)
 - 1.000 · Ann Wagner → Ann L. Wagner (H2MO02102, Missouri 2nd District)
 - 1.000 · Anthony Constantino → Anthony Thomas Constantino (H6NY21157, New York 21st District)
 - 1.000 · Arthur G. Purves → Arthur Grahame Purves (H6VA11249, Virginia 11th District)
@@ -70,7 +70,7 @@ matches are the easiest to audit.
 - 1.000 · Brad A. Meyer → Bradley Allen Meyer (H6IN09242, Indiana 9th District)
 - 1.000 · Brad Schneider → Bradley S. Schneider (H2IL10068, Illinois 10th District)
 - 1.000 · Brad Smith → Bradley Smith (H6WI06191, Wisconsin 6th District)
-- 1.000 · Bradford “brad” Hall → Bradford Winston Hall (S6TX00636, Texas Senate)
+- 1.000 · Bradford “Brad” Hall → Bradford Winston Hall (S6TX00636, Texas Senate)
 - 1.000 · Brendan Boyle → Brendan F Boyle (H4PA13199, Pennsylvania 2nd District)
 - 1.000 · Brendan J. Gomez → Brendan Joseph Gomez (H4ID01149, Idaho 1st District)
 - 1.000 · Brian A. Shaver → Brian Alan Shaver (H6OH05154, Ohio 5th District)
@@ -234,7 +234,7 @@ matches are the easiest to audit.
 - 1.000 · Jonathan Nez → Jonathan Michael Nez (H4AZ02184, Arizona 2nd District)
 - 1.000 · Jordan S. Conley → Jordan Conley (H6HI01394, Hawaii 1st District)
 - 1.000 · Joseph Morelle → Joseph D Morelle (H8NY25105, New York 25th District)
-- 1.000 · Joseph “dr. Joe” Arminio → Joseph Joe Arminio (H6DE01121, Delaware at-large District)
+- 1.000 · Joseph “Dr. Joe” Arminio → Joseph Joe Arminio (H6DE01121, Delaware at-large District)
 - 1.000 · Josh Turek → Joshua Turek (S6IA00298, Iowa Senate)
 - 1.000 · Joshua D. Kolasinski → Joshua Kolasinski (H6OH04181, Ohio 4th District)
 - 1.000 · Joshua E. Ertle → Joshua Ertle (H6VA07346, Virginia 7th District)
@@ -295,7 +295,7 @@ matches are the easiest to audit.
 - 1.000 · Michael J. Quirk → Michael Quirk (H6FL17081, Florida 17th District)
 - 1.000 · Michael McGuire → Michael Patrick McGuire (H6NJ03184, New Jersey 3rd District)
 - 1.000 · Michael Ted Goldstein → Michael Goldstein (H6CT04143, Connecticut 4th District)
-- 1.000 · Michael “dr. Mike” Katz → Michael S Katz (S6DE00206, Delaware Senate)
+- 1.000 · Michael “Dr. Mike” Katz → Michael S Katz (S6DE00206, Delaware Senate)
 - 1.000 · Mike Bost → Michael Bost (H4IL12060, Illinois 12th District)
 - 1.000 · Mike Collins → Michael A Collins Jr. (S6GA00390, Georgia Senate)
 - 1.000 · Mike Ezell → Walter Michael Ezell (H2MS04258, Mississippi 4th District)
@@ -440,24 +440,23 @@ Rows that matched no filed candidate, grouped by race: the states'
 published write-ins, and ballot candidates who filed no 2026 FEC
 candidacy the matcher can see.
 
-- Michigan Senate: 6 · Write-in, George Earnest Huffman, Craig HenleyJohnson, and 3 more
 - Colorado Senate: 4 · Blake Huber, Christopher Baum, Ryan Apelbaum, and 1 more
 - Illinois 10th District: 4 · Alexandria Keating-Sofiakis, Thomas Rudd, James Jay Mote, and 1 more
 - Tennessee 1st District: 4 · Joshua Ray Ashburn, Billy Cody, Chris Campbell, and 1 more
+- Tennessee Senate: 4 · Andrew Gerena, Jeremy Dean Hearn, James William Macon III, and 1 more
 - Arizona 1st District: 3 · Write-in, Gage Dylan Thunder, Dev Gupta
 - Arizona 4th District: 3 · Tisha Benoit, Write-in, Steven Sanders
 - Arizona 9th District: 3 · Write-in, William Perry, G. Seville Hatch
 - Colorado 1st District: 3 · Chad Humphrey, Stephen Replin, Kevin StClair
 - Colorado 7th District: 3 · Dan “Kilo” Sallis, Susan Hall, Lawrence Kyle Clark
-- Delaware Senate: 3 · JOHN SHULLI (write-in), TRAVIS JACK STEVENS (write-in), WILLIAM MCVAY (write-in)
+- Delaware Senate: 3 · John Shulli (write-in), Travis Jack Stevens (write-in), William McVay (write-in)
 - Maryland 4th District: 3 · George E. McDermott, Sam Husseini, Other Write-Ins
 - Tennessee 8th District: 3 · Pamela Jeanine “P.” Moses, Wendell “Wells” Blankenship, Henry J. Ward, III
-- Tennessee Senate: 3 · Andrew Gerena, Jeremy Dean Hearn, James William Macon III
 - Arizona 2nd District: 2 · Curtis Goodwin, Write-in
 - Arizona 3rd District: 2 · Jacob Parkman, Write-in
 - Arizona 6th District: 2 · Write-in, Michael Dorland
 - Colorado 3rd District: 2 · Cory Robertson, Clifton Brown
-- Delaware at-large District: 2 · EARL COOPER (write-in), SCOTT WALKER (write-in)
+- Delaware at-large District: 2 · Earl Cooper (write-in), Scott Walker (write-in)
 - Florida 6th District: 2 · Andrew Parrott, Write-in
 - Illinois Senate: 2 · Chris Gant, Brooks Edward Gargiulo
 - Indiana 1st District: 2 · Alexander R (Alex) Degman (W/I), Prescription Dope Deaths Johnson, (W/I) Jr
@@ -468,9 +467,7 @@ candidacy the matcher can see.
 - Maryland 3rd District: 2 · Other Write-Ins, Robert L. Coffman (Write-In)
 - Maryland 5th District: 2 · Other Write-Ins, Mildred Marie Hall (Write-In)
 - Massachusetts 3rd District: 2 · Dennis R. Conlon, Write-in
-- Michigan 10th District: 2 · Kwabena Nkromo, Write-in
 - Michigan 13th District: 2 · Simone R. Coleman, Write-in
-- Michigan 6th District: 2 · Write-in, Bree Arlene Taylor
 - Nebraska 1st District: 2 · Nik Sandman, Dan Hartong
 - New Jersey 8th District: 2 · Craig Honts, Aristotle Eliopoulos
 - North Carolina 2nd District: 2 · Matthew Laszacs, Write-in
@@ -478,10 +475,11 @@ candidacy the matcher can see.
 - South Carolina 2nd District: 2 · Dayna Alane Smith, Write-In
 - South Carolina 3rd District: 2 · Brian Corriea, Write-In
 - South Carolina Senate: 2 · Mark Hackett, Write-In
-- Utah 1st District: 2 · Elias Henry Montgomery, Babak “bobby” Darvish
+- Utah 1st District: 2 · Elias Henry Montgomery, Write-in
 - Vermont at-large District: 2 · Phoenix K. Altair, Write-in
 - Virginia 7th District: 2 · Taner E. Demirci Lopez, Write-In
 - Virginia 8th District: 2 · Shelly M. Arnoldi, Write-In
+- Wisconsin 4th District: 2 · Arthur Burks, Write-in
 - Wyoming at-large District: 2 · Shawn Johnson, Write-in
 - Alabama 1st District: 1 · Write-In
 - Alabama 2nd District: 1 · Write-In
@@ -538,15 +536,9 @@ candidacy the matcher can see.
 - Massachusetts 8th District: 1 · Write-in
 - Massachusetts 9th District: 1 · Write-in
 - Massachusetts Senate: 1 · Write-in
-- Michigan 12th District: 1 · Write-in
-- Michigan 1st District: 1 · Write-in
-- Michigan 2nd District: 1 · Write-in
-- Michigan 3rd District: 1 · Write-in
-- Michigan 4th District: 1 · Write-in
-- Michigan 5th District: 1 · Write-in
-- Michigan 7th District: 1 · Write-in
-- Michigan 8th District: 1 · Write-in
-- Michigan 9th District: 1 · Write-in
+- Michigan 10th District: 1 · Kwabena Nkromo
+- Michigan 6th District: 1 · Write-in
+- Michigan Senate: 1 · Write-in
 - Minnesota 1st District: 1 · Write-In
 - Minnesota 2nd District: 1 · Write-In
 - Minnesota 3rd District: 1 · Write-In
@@ -558,6 +550,10 @@ candidacy the matcher can see.
 - Minnesota Senate: 1 · Write-In
 - Mississippi 1st District: 1 · Johnny Baucom
 - Missouri 2nd District: 1 · Brandon Coulter Daugherty
+- Missouri 3rd District: 1 · Write-in
+- Missouri 4th District: 1 · Write-in
+- Missouri 6th District: 1 · Write-in
+- Missouri 7th District: 1 · Write-in
 - Missouri 8th District: 1 · Rebecca Sharpe Lombard
 - Montana 1st District: 1 · Nick Sheedy
 - Nevada 1st District: 1 · Steven “Chap” St John
@@ -608,6 +604,23 @@ candidacy the matcher can see.
 - Oregon 5th District: 1 · Write-in
 - Oregon 6th District: 1 · Write-in
 - Oregon Senate: 1 · Write-in
+- Pennsylvania 10th District: 1 · Write-in
+- Pennsylvania 11th District: 1 · Write-in
+- Pennsylvania 12th District: 1 · Write-in
+- Pennsylvania 13th District: 1 · Write-in
+- Pennsylvania 14th District: 1 · Write-in
+- Pennsylvania 15th District: 1 · Write-in
+- Pennsylvania 16th District: 1 · Write-in
+- Pennsylvania 17th District: 1 · Write-in
+- Pennsylvania 1st District: 1 · Write-in
+- Pennsylvania 2nd District: 1 · Write-in
+- Pennsylvania 3rd District: 1 · Write-in
+- Pennsylvania 4th District: 1 · Write-in
+- Pennsylvania 5th District: 1 · Write-in
+- Pennsylvania 6th District: 1 · Write-in
+- Pennsylvania 7th District: 1 · Write-in
+- Pennsylvania 8th District: 1 · Write-in
+- Pennsylvania 9th District: 1 · Write-in
 - Rhode Island 1st District: 1 · Write-in
 - Rhode Island 2nd District: 1 · Write-in
 - Rhode Island Senate: 1 · Write-in
@@ -618,6 +631,7 @@ candidacy the matcher can see.
 - South Carolina 7th District: 1 · Write-In
 - Tennessee 2nd District: 1 · Bruce Fine
 - Tennessee 3rd District: 1 · Dean Arnold
+- Tennessee 4th District: 1 · Write-in
 - Tennessee 6th District: 1 · Angus Purdy
 - Tennessee 9th District: 1 · Michelle Davis Head
 - Texas 33rd District: 1 · Michelle Craig
@@ -641,8 +655,10 @@ candidacy the matcher can see.
 - Washington 7th District: 1 · Write-in
 - Washington 8th District: 1 · Write-in
 - Washington 9th District: 1 · Write-in
+- Wisconsin 1st District: 1 · Write-in
+- Wisconsin 2nd District: 1 · Write-in
 - Wisconsin 3rd District: 1 · Write-in
-- Wisconsin 4th District: 1 · Arthur Burks
+- Wisconsin 5th District: 1 · Write-in
 - Wisconsin 6th District: 1 · Write-in
 - Wisconsin 7th District: 1 · Write-in
 - Wyoming Senate: 1 · Write-in
