@@ -2,6 +2,6 @@
 
 Source: https://www.fec.gov/files/bulk-downloads/2026/cm26.zip
 (the file `cm.txt` inside the zip, stored here unmodified)
-Downloaded: 2026-12-28T23:06:26+00:00
-Rows: 21,249
-SHA-256: 82d7c9affb1002501bed922ff1d76b2edbdf0abb1dfedcdeaaef7ff01f6d1b0c
+Downloaded: 2026-12-29T20:33:01+00:00
+Rows: 21,255
+SHA-256: 683bf530b6e1b5706f3c8a6881b929a255c13597007523bdff64183fb16c4528
