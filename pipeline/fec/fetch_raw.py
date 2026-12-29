@@ -399,10 +399,12 @@ def fetch_congress_votes(
             url, target = house.year_url(year), folder / str(year)
         else:
             url, target = senate.session_url(number, session), folder / f"{number}_{session}"
-        restore_votes(key, url, raw_dir, last_night, VOTES_REFETCHED)
+        restored = restore_votes(key, url, raw_dir, last_night, VOTES_REFETCHED)
         try:
             if key == house.KEY:
-                archive = house.fetch_year(year, target)
+                # A year that is over held at least one vote, whatever the Clerk answers tonight.
+                known = restored or int(year < today.year)
+                archive = house.fetch_year(year, target, known)
             else:
                 archive = senate.fetch_session(number, session, target)
         except CONNECTION_FAILURES as error:
@@ -491,20 +493,21 @@ def fetch_campaign_websites(cycle: int, raw_dir: Path, last_night: LastNight | N
     return [describe_packed(fec_websites.KEY, url, archive, raw_dir)]
 
 
-def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None, refetched: int) -> None:
-    """Last night's zip for these votes unpacked beside it, if the store still has it.
+def restore_votes(key: str, url: str, raw_dir: Path, last_night: LastNight | None, refetched: int) -> int:
+    """Last night's zip for these votes unpacked beside it, if the store still has it; the votes it held.
 
     Its newest files are dropped so they are fetched again: a correction to a vote tends to come
     within days of it.
     """
     entry = last_night.find(key, url) if last_night is not None else None
     if last_night is None or entry is None or not last_night.restore(entry, raw_dir):
-        return
+        return 0
     archive = raw_dir / entry["path"]
     kept = sorted(unpack(archive).glob("*.xml"))
     for path in kept[-refetched:]:
         path.unlink()
     logging.info(f"{entry['path']}: {max(len(kept) - refetched, 0):,} files kept from {last_night.snapshot_id}")
+    return len(kept)
 
 
 def restore_packed(key: str, url: str, raw_dir: Path, last_night: LastNight | None) -> Path | None:

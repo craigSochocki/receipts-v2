@@ -1,5 +1,6 @@
 """House roll calls: reading the Clerk's vote files, finding the newest roll and fetching a whole year."""
 
+import io
 import shutil
 import urllib.error
 import zipfile
@@ -179,3 +180,42 @@ def test_a_clerk_refusal_still_fails_the_night(tmp_path, monkeypatch):
     monkeypatch.setattr(house, "fetch_roll", roll_2025_served_until(2, then=403))
     with pytest.raises(urllib.error.HTTPError):
         fetch_house_night(tmp_path, "night2", "2026-12-29")
+
+
+def clerk_answering_500(newest):
+    """The Clerk as it answered on Dec 29, 2026: a 500 for every roll past the newest."""
+    message = b"The vote file could not be read. Please try again later."
+
+    def urlopen(url, timeout):
+        roll = int(url.removesuffix(".xml")[-3:])
+        if roll > newest:
+            raise urllib.error.HTTPError(url, 500, "Internal Server Error", {}, io.BytesIO(message))
+        return io.BytesIO((ROLLS / f"roll{roll:03d}.xml").read_bytes())
+
+    return urlopen
+
+
+@pytest.fixture
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(files.time, "sleep", lambda seconds: None)
+
+
+def test_the_clerks_500_for_a_roll_it_lacks_ends_the_year(tmp_path, monkeypatch, no_waiting):
+    monkeypatch.setattr("urllib.request.urlopen", clerk_answering_500(newest=3))
+    with zipfile.ZipFile(house.fetch_year(2026, tmp_path / "2026")) as packed:
+        assert packed.namelist() == ["roll001.xml", "roll002.xml", "roll003.xml"]
+
+
+def test_a_clerk_serving_fewer_rolls_than_known_keeps_last_nights(tmp_path, monkeypatch, no_waiting):
+    monkeypatch.setattr("fec.fetch_raw.VOTES_REFETCHED", 1)
+    monkeypatch.setattr("urllib.request.urlopen", clerk_answering_500(newest=3))
+    [first] = fetch_house_night(tmp_path, "night1", "2026-12-28")
+    monkeypatch.setattr("urllib.request.urlopen", clerk_answering_500(newest=0))
+    [second] = fetch_house_night(tmp_path, "night2", "2026-12-29")
+    assert (second.sha256, second.rows, second.reused_from) == (first.sha256, 3, "2026-12-28")
+
+
+def test_a_finished_year_with_no_votes_served_fails(tmp_path, monkeypatch, no_waiting):
+    monkeypatch.setattr("urllib.request.urlopen", clerk_answering_500(newest=0))
+    with pytest.raises(ConnectionError, match="0 rolls of 2025"):
+        fetch_votes(house.KEY, 2026, tmp_path, date(2026, 1, 5))
