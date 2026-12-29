@@ -1,12 +1,17 @@
 """House roll calls: reading the Clerk's vote files, finding the newest roll and fetching a whole year."""
 
 import shutil
+import urllib.error
 import zipfile
 from datetime import date
 
 import pytest
 from dbt_runner import FIXTURES
 
+from fec.fetch_raw import fetch_votes, write_manifest
+from publish.__main__ import publish_raw
+from publish.reuse import last_night
+from publish.store import LocalStore
 from votes import files, house
 from votes.house import Position, latest_roll, read_roll_call, read_saved
 
@@ -129,3 +134,48 @@ def test_a_year_with_no_roll_yet_has_nothing_to_pack(tmp_path, monkeypatch):
     monkeypatch.setattr(house, "fetch_roll", served_rolls(0)[0])
     assert house.fetch_year(2026, tmp_path / "2026") is None
     assert not (tmp_path / "2026").exists()
+
+
+def fetch_house_night(tmp_path, name, snapshot):
+    """One night's House votes, fetched into their own folder and stored in the shared bucket."""
+    bucket, raw_dir = LocalStore(tmp_path / "bucket"), tmp_path / name
+    raw_files = fetch_votes(house.KEY, 2026, raw_dir, date(2025, 12, 1), last_night(bucket))
+    write_manifest(raw_dir, 2026, raw_files)
+    publish_raw(bucket, raw_dir, snapshot)
+    return raw_files
+
+
+def roll_2025_served_until(newest, then=None):
+    """The Clerk with 2025 rolls up to newest; past it, no such roll, or an HTTP status if given."""
+
+    def fetch_roll(year, roll):
+        if roll <= newest:
+            return (ROLLS / f"roll{roll:03d}.xml").read_bytes()
+        if then is not None:
+            raise urllib.error.HTTPError(house.roll_url(year, roll), then, "down", {}, None)
+        return None
+
+    return fetch_roll
+
+
+def test_a_clerk_outage_keeps_last_nights_votes_for_one_night_only(tmp_path, monkeypatch):
+    monkeypatch.setattr("fec.fetch_raw.VOTES_REFETCHED", 1)
+    monkeypatch.setattr(house, "fetch_roll", roll_2025_served_until(2))
+    [first] = fetch_house_night(tmp_path, "night1", "2026-12-28")
+
+    monkeypatch.setattr(house, "fetch_roll", roll_2025_served_until(3, then=500))
+    [second] = fetch_house_night(tmp_path, "night2", "2026-12-29")
+    assert (second.sha256, second.reused_from) == (first.sha256, "2026-12-28")
+    saved = (tmp_path / "night2/2026/house_votes/2025").glob("*.xml")
+    assert sorted(path.name for path in saved) == ["roll001.xml", "roll002.xml"]
+
+    with pytest.raises(urllib.error.HTTPError):
+        fetch_house_night(tmp_path, "night3", "2026-12-30")
+
+
+def test_a_clerk_refusal_still_fails_the_night(tmp_path, monkeypatch):
+    monkeypatch.setattr(house, "fetch_roll", roll_2025_served_until(2))
+    fetch_house_night(tmp_path, "night1", "2026-12-28")
+    monkeypatch.setattr(house, "fetch_roll", roll_2025_served_until(2, then=403))
+    with pytest.raises(urllib.error.HTTPError):
+        fetch_house_night(tmp_path, "night2", "2026-12-29")

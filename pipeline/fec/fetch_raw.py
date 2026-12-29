@@ -73,7 +73,7 @@ from results.files import LEGISLATORS, ROSTER_FILES
 from schedule import house as house_schedule
 from statements import fec_websites, live_pages, wayback
 from votes import congress, house, senate
-from votes.files import unpack, unpacked_count
+from votes.files import CONNECTION_FAILURES, refused, unpack, unpacked_count
 
 # Each night fetches again this many of a House year's or Senate session's newest votes.
 VOTES_REFETCHED = 25
@@ -393,20 +393,46 @@ def fetch_congress_votes(
     key: str, number: int, today: date, folder: Path, raw_dir: Path, last_night: LastNight | None = None
 ) -> list[RawFile]:
     """One Congress's roll calls in one chamber, for each session begun by today, packed into folder."""
-    packed: list[tuple[Path, str]] = []
+    raw_files: list[RawFile] = []
     for session, year in congress.sessions_begun(number, today):
         if key == house.KEY:
             url, target = house.year_url(year), folder / str(year)
         else:
             url, target = senate.session_url(number, session), folder / f"{number}_{session}"
         restore_votes(key, url, raw_dir, last_night, VOTES_REFETCHED)
-        if key == house.KEY:
-            archive = house.fetch_year(year, target)
-        else:
-            archive = senate.fetch_session(number, session, target)
+        try:
+            if key == house.KEY:
+                archive = house.fetch_year(year, target)
+            else:
+                archive = senate.fetch_session(number, session, target)
+        except CONNECTION_FAILURES as error:
+            kept = None if refused(error) else kept_votes(key, url, target, raw_dir, last_night)
+            if kept is None:
+                raise
+            logging.warning(f"{kept.path}: keeping {kept.reused_from}'s votes, since {url} failed: {error}")
+            raw_files.append(kept)
+            continue
         if archive is not None:
-            packed.append((archive, url))
-    return [describe_packed(key, url, archive, raw_dir) for archive, url in packed]
+            raw_files.append(describe_packed(key, url, archive, raw_dir))
+    return raw_files
+
+
+def kept_votes(
+    key: str, url: str, folder: Path, raw_dir: Path, last_night: LastNight | None
+) -> RawFile | None:
+    """Last night's votes for a chamber's site that is down tonight, marked reused.
+
+    They stand in for one night only: a second night in a row fails, so stale votes never pass unseen.
+    """
+    entry = last_night.find(key, url) if last_night is not None else None
+    if last_night is None or entry is None or entry.get("reused_from"):
+        return None
+    # Tonight's partial fetch goes, so the build reads exactly the votes in the zip.
+    shutil.rmtree(folder, ignore_errors=True)
+    if restore_packed(key, url, raw_dir, last_night) is None:
+        return None
+    raw_file = describe_packed(key, url, raw_dir / entry["path"], raw_dir)
+    return replace(raw_file, reused_from=last_night.snapshot_id)
 
 
 def fetch_schedule(cycle: int, raw_dir: Path, today: date, last_night: LastNight | None = None) -> list[RawFile]:

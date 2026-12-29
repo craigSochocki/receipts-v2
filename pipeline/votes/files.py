@@ -20,6 +20,10 @@ TRIES = 3
 PAUSE = 0.1  # seconds between files
 THROTTLED = (403, 429)
 THROTTLE_WAIT = 30  # seconds, times the try number
+# What fetch raises when a publisher can't be reached or drops the download. HTTPError is a URLError.
+CONNECTION_FAILURES = (
+    urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead
+)
 # A fixed time inside the zip, so the same files always pack to the same bytes and checksum.
 PACKED_AT = (2017, 1, 1, 0, 0, 0)
 
@@ -45,7 +49,7 @@ def fetch(url: str | urllib.request.Request, timeout: float = 60) -> bytes | Non
                 logging.warning(f"{name}: {error.code} on try {attempt}, waiting before the next")
                 time.sleep(THROTTLE_WAIT * attempt)
                 continue
-        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+        except CONNECTION_FAILURES:
             # A read that stalls past the timeout raises TimeoutError, not URLError. A read the publisher
             # cuts off raises ConnectionError or IncompleteRead (GovInfo's bill zips, Dec 24, 2026).
             if attempt == TRIES:
@@ -53,6 +57,11 @@ def fetch(url: str | urllib.request.Request, timeout: float = 60) -> bytes | Non
         logging.warning(f"{name}: try {attempt} failed, trying again")
         time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+def refused(error: Exception) -> bool:
+    """True when the publisher answered and turned the request down, which trying later won't fix."""
+    return isinstance(error, urllib.error.HTTPError) and error.code < 500
 
 
 def fetch_each[T](items: Iterable[T], save: Callable[[T], Path]) -> list[Path]:

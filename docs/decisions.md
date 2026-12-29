@@ -826,3 +826,13 @@ The profile page now follows E19, which Craig approved ("Send E19 to a build", D
   shown value is "81%", and its detail says "81% of Senate Republicans". The number itself is unchanged.
 - The 593 written sentences that held an "N in 100" rank were rewritten in place to the same figure as a percent, so
   no sentence hides. The read prompt and checker now ask for a percent and never "N in 100".
+
+## A vote site that is down doesn't stop the night — 2026-12-29
+
+- On Dec 29 the House Clerk's site answered three tries in 6 seconds with a server error, and the whole night
+  failed at Fetch (run 52554804256). The same request failed a PR's dry run twice on Dec 22, over 4 minutes apart,
+  so more tries alone would not have been enough.
+- When the House or Senate vote site is down, last night's votes now stand in, marked `reused_from` in the manifest.
+  The rest of the night fetches and publishes as usual.
+- They stand in for one night only. If the site is down on the next night too, that night fails, so stale votes
+  never pass unseen. A refusal (a 403, say) still fails at once, since waiting won't fix it.
