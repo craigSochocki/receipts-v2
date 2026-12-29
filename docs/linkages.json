@@ -2,7 +2,7 @@
   {
     "designation": "Principal Campaign Committee",
     "description": "The candidate's own principal campaign committee.",
-    "linkages": 7228
+    "linkages": 7230
   },
   {
     "designation": "Joint Fundraiser",
@@ -17,7 +17,7 @@
   {
     "designation": "Unauthorized",
     "description": "Not authorized by any candidate.",
-    "linkages": 217
+    "linkages": 218
   },
   {
     "designation": "Leadership PAC",
