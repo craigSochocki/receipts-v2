@@ -5,6 +5,7 @@ https://clerk.house.gov/evs/{year}/roll{NNN}.xml, roll numbers counting from 1 e
 Each legislator carries a name-id in Bioguide's format, which is how votes join to members.
 """
 
+import urllib.error
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -15,6 +16,8 @@ from votes.files import fetch, fetch_each, pack
 
 KEY = "house_votes"
 SESSIONS = {"1st": 1, "2nd": 2}
+# The Clerk's answer, with a 500, for a roll it doesn't have (seen Dec 29, 2026).
+NO_SUCH_ROLL = b"The vote file could not be read."
 
 
 @dataclass(frozen=True)
@@ -107,7 +110,12 @@ def total(totals: ElementTree.Element | None, path: str) -> int | None:
 
 def fetch_roll(year: int, roll: int) -> bytes | None:
     """The roll's file, or None when the Clerk has no such roll yet."""
-    body = fetch(roll_url(year, roll))
+    try:
+        body = fetch(roll_url(year, roll))
+    except urllib.error.HTTPError as error:
+        if error.code == 500 and error.read().startswith(NO_SUCH_ROLL):
+            return None
+        raise
     if body is None:
         return None
     try:
@@ -130,11 +138,12 @@ def latest_roll(exists: Callable[[int], bool]) -> int:
     return low
 
 
-def fetch_year(year: int, folder: Path) -> Path | None:
+def fetch_year(year: int, folder: Path, at_least: int = 0) -> Path | None:
     """Every roll call of the year, saved as the Clerk serves them and packed into one zip.
 
     Rolls already in the folder, as when last night's zip was restored there, are not fetched again.
-    None before the year's first roll call.
+    None before the year's first roll call. Raises when the Clerk serves fewer rolls than at_least, the
+    number known to exist: its answer for a missing roll can also mean it can't read its files just now.
     """
     seen: dict[int, bytes] = {}
 
@@ -150,6 +159,8 @@ def fetch_year(year: int, folder: Path) -> Path | None:
         return body is not None
 
     newest = latest_roll(exists)
+    if newest < at_least:
+        raise ConnectionError(f"the Clerk serves {newest} rolls of {year}, but {at_least} are known")
     if newest == 0:
         return None
     folder.mkdir(parents=True, exist_ok=True)

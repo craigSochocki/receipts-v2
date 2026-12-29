@@ -826,3 +826,15 @@ The profile page now follows E19, which Craig approved ("Send E19 to a build", D
   shown value is "81%", and its detail says "81% of Senate Republicans". The number itself is unchanged.
 - The 593 written sentences that held an "N in 100" rank were rewritten in place to the same figure as a percent, so
   no sentence hides. The read prompt and checker now ask for a percent and never "N in 100".
+
+## The House Clerk's answer for a missing roll, and a vote site that is down — 2026-12-29
+
+- To find the newest House vote, the fetch asks for roll numbers past the end. On Dec 29 the Clerk's site served every
+  real 2025 and 2026 vote asked for, but answered roll numbers that don't exist with a 500, "The vote file could not
+  be read." The fetch took that for an outage, and the whole night failed (run 52554804256 and its rerun).
+- That exact answer now means "no such roll". Any other server error is still an error.
+- The same words could also mean the Clerk can't read its files just now, so a year that comes back with fewer votes
+  than last night held is treated as the site being down, never as votes that went away.
+- When the House or Senate vote site is down, last night's votes stand in, marked `reused_from` in the manifest, and
+  the rest of the night publishes as usual. They stand in for one night only: a second night in a row fails, so stale
+  votes never pass unseen. A refusal (a 403, say) still fails at once.
