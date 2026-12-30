@@ -2,7 +2,7 @@
   {
     "designation": "Principal Campaign Committee",
     "description": "The candidate's own principal campaign committee.",
-    "linkages": 7230
+    "linkages": 7232
   },
   {
     "designation": "Joint Fundraiser",
@@ -22,7 +22,7 @@
   {
     "designation": "Leadership PAC",
     "description": "A leadership PAC: sponsored by a candidate or officeholder, it raises money to support others.",
-    "linkages": 45
+    "linkages": 44
   },
   {
     "designation": "Lobbyist Registrant PAC",

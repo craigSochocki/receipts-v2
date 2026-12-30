@@ -920,13 +920,13 @@
       "paid_cents": 1732140500
     }
   ],
-  "paid_total_cents": 103628239600,
+  "paid_total_cents": 103605957800,
   "counts": {
-    "contributions": 1370,
-    "ie_for": 805,
+    "contributions": 1369,
+    "ie_for": 804,
     "ie_against": 423,
-    "aipac": 295,
+    "aipac": 294,
     "udp": 14,
-    "paid": 666
+    "paid": 665
   }
 }

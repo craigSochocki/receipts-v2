@@ -3,7 +3,7 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,212 of 1,491 ballot rows: 750 exact, 416 scored, 46 by override.
+Matched 1,212 of 1,491 ballot rows: 750 exact, 417 scored, 45 by override.
 Staged for review: 0. Unmatched: 279.
 
 ## Scored matches
@@ -267,6 +267,7 @@ matches are the easiest to audit.
 - 1.000 · Marc Joseph Sosnowski → Marc Sosnowski (H0MI14214, Michigan 12th District)
 - 1.000 · Marcy Kaptur → Marcy M.c. Kaptur (H2OH09031, Ohio 9th District)
 - 1.000 · Mariannette Miller-Meeks → Mariannette Jane Miller-Meeks (H8IA02043, Iowa 1st District)
+- 1.000 · Mark Harris → Mark E Harris (H6NC09200, North Carolina 8th District)
 - 1.000 · Mark R. Warner → Mark Robert Warner (S6VA00093, Virginia Senate)
 - 1.000 · Mark Teixeira → Mark Charles Teixeira (H6TX21301, Texas 21st District)
 - 1.000 · Mark “Marky Jr” Elworth → Mark Elworth (H4CO03340, Colorado 5th District)

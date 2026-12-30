@@ -4200,7 +4200,7 @@
     "state": "MO",
     "seat": "House 05",
     "party": "REP",
-    "committee": "TAYLOR BURKS FOR CONGRESS 2026",
+    "committee": "TAYLOR BURKS FOR CONGRESS",
     "aipac_own_cents": 0,
     "aipac_earmarked_cents": 0,
     "aipac_cents": 0,
@@ -12759,24 +12759,6 @@
     "corporate_pac_cents": 0,
     "contributions_cents": 4805000,
     "ie_for_cents": 17500000,
-    "ie_against_cents": 0
-  },
-  {
-    "name": "Mark E Harris",
-    "filed_name": "HARRIS, MARK E",
-    "candidate_id": "H4NC08066",
-    "state": "NC",
-    "seat": "House 08",
-    "party": "REP",
-    "committee": "MARK HARRIS FOR CONGRESS",
-    "aipac_own_cents": 1000000,
-    "aipac_earmarked_cents": 0,
-    "aipac_cents": 1000000,
-    "udp_for_cents": 0,
-    "udp_against_cents": 0,
-    "corporate_pac_cents": 1850000,
-    "contributions_cents": 20899900,
-    "ie_for_cents": 1381900,
     "ie_against_cents": 0
   },
   {
