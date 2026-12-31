@@ -12,12 +12,12 @@
   {
     "designation": "Authorized",
     "description": "Authorized by a candidate to raise and spend money on their behalf.",
-    "linkages": 413
+    "linkages": 415
   },
   {
     "designation": "Unauthorized",
     "description": "Not authorized by any candidate.",
-    "linkages": 218
+    "linkages": 219
   },
   {
     "designation": "Leadership PAC",

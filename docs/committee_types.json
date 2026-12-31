@@ -2,17 +2,17 @@
   {
     "type": "House",
     "description": "A candidate's principal campaign committee for the U.S. House.",
-    "committees": 5794
+    "committees": 5795
   },
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3763
+    "committees": 3760
   },
   {
     "type": "PAC Qualified",
     "description": "A PAC that has qualified: registered at least six months, at least 50 donors, and contributions to at least five candidates.",
-    "committees": 3309
+    "committees": 3313
   },
   {
     "type": "Super PAC",
@@ -42,7 +42,7 @@
   {
     "type": "Party Nonqualified",
     "description": "A political party committee that has not yet qualified.",
-    "committees": 397
+    "committees": 398
   },
   {
     "type": "Party Qualified",
