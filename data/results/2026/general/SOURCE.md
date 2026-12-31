@@ -2,9 +2,9 @@
 
 Source: https://www.callthemap.com/results/data/2026/races.csv
 (stored here unmodified)
-Downloaded: 2026-12-30T23:46:36+00:00
+Downloaded: 2026-12-31T20:19:12+00:00
 Rows: 2,102
-SHA-256: f3f086157adf0f960c84584fa6d5a6ea02023c02cf5e1b7af9eba76896953c32
+SHA-256: 57695e4582a16241f8c4dcd0f70a84ffb63c398be1eda1af7245bfdd3ae52cd4
 
 Published by Call the Map under CC BY 4.0. The checksum above
 matches the publisher's own manifest. The counts are the states'
