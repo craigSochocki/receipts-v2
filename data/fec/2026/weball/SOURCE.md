@@ -2,6 +2,6 @@
 
 Source: https://www.fec.gov/files/bulk-downloads/2026/weball26.zip
 (the file `weball26.txt` inside the zip, stored here unmodified)
-Downloaded: 2026-12-30T23:46:33+00:00
+Downloaded: 2026-12-31T20:19:10+00:00
 Rows: 4,380
-SHA-256: 8404549ca66f51b17ba02b214fca725f78d1248830f10ea643add724e567c12a
+SHA-256: 67777aa4d7ac4742be9c2851d0f601abcbc24bd65d4e092bf93b46af96ca4378
