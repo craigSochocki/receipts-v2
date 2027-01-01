@@ -3,8 +3,8 @@
 The join between the pinned general results and the roster, as the
 matcher currently stands. MATCHER.md is the design.
 
-Matched 1,212 of 1,491 ballot rows: 750 exact, 417 scored, 45 by override.
-Staged for review: 0. Unmatched: 279.
+Matched 1,213 of 1,491 ballot rows: 751 exact, 417 scored, 45 by override.
+Staged for review: 0. Unmatched: 278.
 
 ## Scored matches
 
@@ -509,7 +509,6 @@ candidacy the matcher can see.
 - Florida 5th District: 1 · Write-in
 - Florida Senate: 1 · Neil J. Gillespie
 - Illinois 17th District: 1 · Brad Ahrens
-- Illinois 5th District: 1 · Frank Rowder
 - Illinois 7th District: 1 · Lien Choi
 - Illinois 8th District: 1 · Christopher Krumpack
 - Indiana 3rd District: 1 · Phillip D. Beachy (Phil) (W/I)

@@ -7,7 +7,7 @@
   {
     "type": "PAC Nonqualified",
     "description": "A PAC that has not yet met the FEC's requirements to qualify.",
-    "committees": 3760
+    "committees": 3761
   },
   {
     "type": "PAC Qualified",
@@ -27,7 +27,7 @@
   {
     "type": "Senate",
     "description": "A candidate's principal campaign committee for the U.S. Senate.",
-    "committees": 1130
+    "committees": 1132
   },
   {
     "type": "Hybrid PAC Nonqualified",
