@@ -2,6 +2,6 @@
 
 Source: https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip
 (the file `ccl.txt` inside the zip, stored here unmodified)
-Downloaded: 2026-12-31T20:19:07+00:00
-Rows: 8,512
-SHA-256: c41032eb3e9d31bb9a4c33acc410e6646d31750f85f543eafc88b4d304893dfe
+Downloaded: 2027-01-01T20:37:37+00:00
+Rows: 8,515
+SHA-256: 0b96da0840ad85e6f310813cbd9694ddd2c411fc729d3a8934ed4fbf9115ff56
